@@ -1,0 +1,53 @@
+name: Ruby
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    name: Ruby ${{ matrix.ruby }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        ruby: ['3.3', '3.4', '4.0', '4.1']
+        include:
+          - os: macos-latest
+            ruby: '4.1'
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Ubuntu only packages OpenCV 4.
+      - name: Cache OpenCV (Linux)
+        if: runner.os == 'Linux'
+        id: opencv
+        uses: actions/cache@v4
+        with:
+          path: ~/opencv5
+          key: opencv-${{ matrix.os }}-${{ hashFiles('bin/build-opencv') }}
+      - name: Build OpenCV (Linux)
+        if: runner.os == 'Linux' && steps.opencv.outputs.cache-hit != 'true'
+        run: bin/build-opencv ~/opencv5
+      - name: Set OpenCV path (Linux)
+        if: runner.os == 'Linux'
+        run: echo "PKG_CONFIG_PATH=$HOME/opencv5/lib/pkgconfig" >> "$GITHUB_ENV"
+      - name: Install OpenCV (macOS)
+        if: runner.os == 'macOS'
+        run: brew install opencv
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run the default task
+        run: bundle exec rake

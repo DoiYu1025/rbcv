@@ -1,0 +1,136 @@
+module RbCV
+  type point = [Integer, Integer]
+  type color = Numeric | Array[Numeric]
+  type path = String | _ToPath
+
+  VERSION: String
+  OPENCV_VERSION: String
+
+  CV_8UC1: Integer
+  CV_8UC2: Integer
+  CV_8UC3: Integer
+  CV_8UC4: Integer
+  CV_8SC1: Integer
+  CV_8SC2: Integer
+  CV_8SC3: Integer
+  CV_8SC4: Integer
+  CV_16UC1: Integer
+  CV_16UC2: Integer
+  CV_16UC3: Integer
+  CV_16UC4: Integer
+  CV_16SC1: Integer
+  CV_16SC2: Integer
+  CV_16SC3: Integer
+  CV_16SC4: Integer
+  CV_32SC1: Integer
+  CV_32SC2: Integer
+  CV_32SC3: Integer
+  CV_32SC4: Integer
+  CV_32FC1: Integer
+  CV_32FC2: Integer
+  CV_32FC3: Integer
+  CV_32FC4: Integer
+  CV_64FC1: Integer
+  CV_64FC2: Integer
+  CV_64FC3: Integer
+  CV_64FC4: Integer
+  CV_16FC1: Integer
+  CV_16FC2: Integer
+  CV_16FC3: Integer
+  CV_16FC4: Integer
+  CV_16BFC1: Integer
+  CV_16BFC2: Integer
+  CV_16BFC3: Integer
+  CV_16BFC4: Integer
+  CV_BoolC1: Integer
+  CV_BoolC2: Integer
+  CV_BoolC3: Integer
+  CV_BoolC4: Integer
+  CV_64UC1: Integer
+  CV_64UC2: Integer
+  CV_64UC3: Integer
+  CV_64UC4: Integer
+  CV_64SC1: Integer
+  CV_64SC2: Integer
+  CV_64SC3: Integer
+  CV_64SC4: Integer
+  CV_32UC1: Integer
+  CV_32UC2: Integer
+  CV_32UC3: Integer
+  CV_32UC4: Integer
+  IMREAD_UNCHANGED: Integer
+  IMREAD_GRAYSCALE: Integer
+  IMREAD_COLOR: Integer
+  INTER_NEAREST: Integer
+  INTER_LINEAR: Integer
+  INTER_CUBIC: Integer
+  INTER_AREA: Integer
+  INTER_LANCZOS4: Integer
+  COLOR_BGR2GRAY: Integer
+  COLOR_GRAY2BGR: Integer
+  COLOR_BGR2RGB: Integer
+  COLOR_RGB2BGR: Integer
+  COLOR_BGR2BGRA: Integer
+  COLOR_BGRA2BGR: Integer
+  COLOR_BGR2HSV: Integer
+  COLOR_HSV2BGR: Integer
+  COLOR_BGR2Lab: Integer
+  COLOR_Lab2BGR: Integer
+  COLOR_BGR2YCrCb: Integer
+  COLOR_YCrCb2BGR: Integer
+  THRESH_BINARY: Integer
+  THRESH_BINARY_INV: Integer
+  THRESH_TRUNC: Integer
+  THRESH_TOZERO: Integer
+  THRESH_TOZERO_INV: Integer
+  THRESH_OTSU: Integer
+  THRESH_TRIANGLE: Integer
+  RETR_EXTERNAL: Integer
+  RETR_LIST: Integer
+  RETR_CCOMP: Integer
+  RETR_TREE: Integer
+  CHAIN_APPROX_NONE: Integer
+  CHAIN_APPROX_SIMPLE: Integer
+  FONT_HERSHEY_SIMPLEX: Integer
+  FONT_HERSHEY_PLAIN: Integer
+  FONT_HERSHEY_DUPLEX: Integer
+  FONT_HERSHEY_COMPLEX: Integer
+  FILLED: Integer
+
+  def self?.imread: (path path, ?Integer flags) -> Mat
+  def self?.imdecode: (String data, ?Integer flags) -> Mat
+
+  class Error < StandardError
+  end
+
+  # Optional arguments can also be passed as keywords.
+  class Mat
+    def self.new: (Integer rows, Integer cols, ?Integer type) -> Mat
+    def self.from_binary: (String data, Integer rows, Integer cols, ?Integer type) -> Mat
+
+    def rows: () -> Integer
+    def cols: () -> Integer
+    def channels: () -> Integer
+    def type: () -> Integer
+    def empty?: () -> bool
+    def clone: () -> Mat
+    def dup: () -> Mat
+    def to_binary: () -> String
+
+    def imwrite: (path path) -> self
+    def imencode: (String ext) -> String
+
+    def resize: (Integer width, Integer height, ?Integer pos_interpolation, ?interpolation: Integer) -> Mat
+    def cvt_color: (Integer code) -> Mat
+    def gaussian_blur: (Integer ksize, ?Numeric pos_sigma, ?sigma: Numeric) -> Mat
+    def threshold: (Numeric thresh, ?Numeric pos_maxval, ?Integer pos_type, ?maxval: Numeric, ?type: Integer) -> Mat
+    def canny: (Numeric low, Numeric high) -> Mat
+    def find_contours: (?Integer pos_mode, ?Integer pos_method, ?mode: Integer, ?method: Integer) -> Array[Array[point]]
+
+    def line: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+    def rectangle: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+    def circle: (point center, Integer radius, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+    def put_text: (String text, point origin, color color, ?scale: Numeric, ?thickness: Integer, ?font: Integer) -> self
+    def draw_contours: (Array[Array[point]] contours, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+  end
+end
