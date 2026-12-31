@@ -20,6 +20,11 @@ if RUBY_PLATFORM.include?("linux") && !ENV["MALLOC_CHECK_"]
   exec({ "LD_PRELOAD" => heap_check, "MALLOC_CHECK_" => "3" }, RbConfig.ruby, *$LOAD_PATH.first(1).map { |d| "-I#{d}" },
        __FILE__, *ARGV)
 end
+# macOS aborts a process made with fork when it uses OpenCL.
+if RUBY_PLATFORM.include?("darwin") && !ENV["OPENCV_OPENCL_RUNTIME"]
+  exec({ "OPENCV_OPENCL_RUNTIME" => "disabled", "OBJC_DISABLE_INITIALIZE_FORK_SAFETY" => "YES" }, RbConfig.ruby,
+       *$LOAD_PATH.first(1).map { |d| "-I#{d}" }, __FILE__, *ARGV)
+end
 
 # How to make an object of a class: the arguments of new, and calls that change its state.
 FuzzObject = Struct.new(:owner, :arguments, :steps) do

@@ -525,7 +525,11 @@ dists = cv::Mat(query.rows, knn, query.type(), Scalar::all(query.depth() == CV_3
 CHECKS |= {
     "ft.createKernel(function)": 'require(radius > 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");',
     "ft.createKernel(A)": 'require(chn > 0 && chn <= CV_CN_MAX, "the number of channels is out of range");',
-    "ft.inpaint": 'require(radius > 0 && radius <= 1000, "the radius is out of range");\ncheck_mask(image, mask);',
+    "ft.inpaint": """
+require(radius > 0 && radius <= 1000, "the radius is out of range");
+check_mask(image, mask);
+require(!mask.empty() && cv::countNonZero(mask) > 0, "the mask must not be 0 everywhere");  // OpenCV never returns
+""",
     "line_descriptor.drawLineMatches": """
 if (matchesMask.empty()) matchesMask.assign(matches1to2.size(), 1);
 check_line_matches(keylines1.size(), keylines2.size(), matches1to2, matchesMask);

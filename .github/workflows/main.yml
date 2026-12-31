@@ -111,6 +111,35 @@ jobs:
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
+      - name: Windows
+        if: always()
+        timeout-minutes: 2
+        run: |
+          cat > "$RUNNER_TEMP/gui.rb" <<'RUBY'
+          require "rbcv"
+          $stdout.sync = true
+          p RbCV::NONFREE, RbCV::OCL.have_opencl?, RbCV::OCL.use_opencl?
+          p RbCV.named_window("a")
+          values = []
+          RbCV.create_trackbar("t", "a", 5, 10) { |v| values << v }
+          RbCV::Mat.new(100, 100).imshow("a")
+          p RbCV.wait_key(200)
+          RbCV.set_trackbar_pos("t", "a", 7)
+          p RbCV.wait_key(200), values, RbCV.get_trackbar_pos("t", "a")
+          RbCV.create_trackbar("u", "a", 0, 10) { |v| raise "from the block" if v == 3 }
+          begin
+            RbCV.set_trackbar_pos("u", "a", 3)
+            RbCV.wait_key(200)
+            puts "no error"
+          rescue RuntimeError => e
+            p e
+          end
+          RbCV.set_mouse_callback("a") { |*arguments| p arguments }
+          RbCV.destroy_all_windows
+          RbCV.wait_key(100)
+          puts "done"
+          RUBY
+          bundle exec ruby -Ilib "$RUNNER_TEMP/gui.rb"
       - name: Fuzz
         if: always()
         run: bundle exec ruby -Ilib test/fuzz.rb 120 3

@@ -29,7 +29,9 @@ VALUE dispatch(int argc, const VALUE* argv, VALUE self, const Function* overload
   });
 }
 
-void set_flann_param(cvflann::IndexParams& params, const std::string& name, VALUE value) {
+// OpenCV has to make the values itself. FLANN compares their types with typeid, and on macOS an enum in this library is
+// not the same type as in OpenCV's.
+void set_flann_param(cv::flann::IndexParams& params, const std::string& name, VALUE value) {
   static const std::map<std::string, std::pair<int, int>> integers = {
     {"trees", {1, 256}}, {"branching", {2, 1024}}, {"iterations", {-1, 100000}}, {"leaf_size", {1, INT_MAX}},
     {"leaf_max_size", {1, INT_MAX}}, {"dim", {-1, INT_MAX}}, {"table_number", {1, 256}}, {"key_size", {1, 30}},
@@ -43,28 +45,29 @@ void set_flann_param(cvflann::IndexParams& params, const std::string& name, VALU
     if (n < found->second.first || n > found->second.second)
       throw std::invalid_argument(name + " must be between " + std::to_string(found->second.first) + " and " +
                                   std::to_string(found->second.second));
-    params[name] = n;
+    params.setInt(name, n);
   } else if (auto found = floats.find(name); found != floats.end()) {
     float n;
     get(value, n);
     if (!(n >= 0 && n <= found->second)) throw std::invalid_argument(name + " is out of range");
-    params[name] = n;
+    params.setFloat(name, n);
   } else if (name == "algorithm") {
     cvflann::flann_algorithm_t algorithm;
     get(value, algorithm);
-    params[name] = algorithm;
+    params.setAlgorithm(algorithm);
   } else if (name == "centers_init") {
     cvflann::flann_centers_init_t centers;
     get(value, centers);
-    params[name] = centers;
+    cv::flann::KMeansIndexParams source(32, 11, centers);
+    (*static_cast<cvflann::IndexParams*>(params.params))[name] = (*static_cast<cvflann::IndexParams*>(source.params))[name];
   } else if (name == "sorted" || name == "explore_all_trees" || name == "reorder") {
     bool on;
     get(value, on);
-    params[name] = on;
+    params.setBool(name, on);
   } else if (name == "filename") {
     std::string path;
     get_path(value, path);
-    params[name] = path;
+    params.setString(name, path);
   } else {
     throw std::invalid_argument("FLANN has no setting named " + name);
   }

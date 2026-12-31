@@ -5811,6 +5811,7 @@ VALUE ft_inpaint_2698(Args& args) {
   cv::Mat output{};
   require(radius > 0 && radius <= 1000, "the radius is out of range");
   check_mask(image, mask);
+  require(!mask.empty() && cv::countNonZero(mask) > 0, "the mask must not be 0 everywhere");  // OpenCV never returns
   without_gvl([&] { cv::ft::inpaint(image, mask, output, radius, function, algorithm); });
   return put(std::move(output));
 }

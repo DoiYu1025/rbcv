@@ -1,11 +1,6 @@
 // Shared by rbcv.cpp (written by hand) and the files that bin/generate-bindings writes.
 #pragma once
 #include <rice/rice.hpp>
-// FLANN compares the types of its settings with typeid. macOS only finds that they are the same as in the library of
-// OpenCV if they are visible, and extconf.rb hides everything.
-#pragma GCC visibility push(default)
-#include <opencv2/flann/defines.h>
-#pragma GCC visibility pop
 #include <ruby/thread.h>
 #include <opencv2/core.hpp>
 #include <opencv2/dnn.hpp>
@@ -617,16 +612,15 @@ struct FlannParams {
   operator const cv::Ptr<T>&() const { return object; }
 };
 // Checks the names and the values, because FLANN ignores unknown names and crashes with many values.
-void set_flann_param(cvflann::IndexParams& params, const std::string& name, VALUE value);
+void set_flann_param(cv::flann::IndexParams& params, const std::string& name, VALUE value);
 template <typename T>
 void get(VALUE v, FlannParams<T>& out) {
   if (!RB_TYPE_P(v, T_HASH)) throw Rice::Exception(rb_eTypeError, "expected a Hash");
-  auto& params = *static_cast<cvflann::IndexParams*>(out.object->params);
-  if (std::is_same_v<T, cv::flann::IndexParams>) params.clear();
+  if (std::is_same_v<T, cv::flann::IndexParams>) static_cast<cvflann::IndexParams*>(out.object->params)->clear();
   Rice::Array pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
   for (long i = 0; i < pairs.size(); ++i) {
     Rice::Array pair(pairs[i].value());
-    set_flann_param(params, Rice::String(protect(rb_obj_as_string, pair[0].value())).str(), pair[1].value());
+    set_flann_param(*out.object, Rice::String(protect(rb_obj_as_string, pair[0].value())).str(), pair[1].value());
   }
 }
 

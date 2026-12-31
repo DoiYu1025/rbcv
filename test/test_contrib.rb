@@ -99,6 +99,8 @@ class TestContrib < Minitest::Test
     mask = Mat.new(60, 80).add(255).rectangle(*box(20, 20, 4, 0))
     damaged = Mat.new(60, 80).add(100).rectangle(*box(20, 20, 4, 0))
     assert_equal [100.0], damaged.ft_inpaint(mask, 2, FT::LINEAR, FT::MULTI_STEP)[21, 21]
+    # OpenCV never returned.
+    assert_raises(ArgumentError) { damaged.ft_inpaint(Mat.new(*mask.shape), 2, FT::LINEAR, FT::MULTI_STEP) }
 
     balanced = XPhoto::GrayworldWB.new.balance_white(Mat.new(20, 20, CV_8UC3).add([50, 100, 150]))
     balanced[3, 3].each { |value| assert_in_delta 50, value, 1 }
