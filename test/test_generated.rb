@@ -42,6 +42,17 @@ class TestGenerated < Minitest::Test
 
   def test_numbers_and_colors_as_operands
     assert_equal [11, 12, 13], color.add(10)[0, 0]
+    # OpenCV took the color for an image if the other one was as small.
+    [[1, 1], [3, 1], [1, 3], [4, 1], [20, 30]].each do |rows, cols|
+      small = Mat.new(rows, cols, CV_8UC3).add(50)
+      sum = small.add([100, 1, 0])
+      assert_equal [[rows, cols], [150, 51, 50]], [sum.shape, sum[0, 0]]
+      assert_equal [255], small.in_range([50, 0, 50], [50, 99, 60])[0, 0]
+      difference = small.absdiff(10)
+      assert_equal [CV_8UC3, [40, 40, 40]], [difference.type, difference[0, 0]]
+    end
+    assert_raises(ArgumentError) { color.add([1, 2]) }
+    assert_equal [[2.0, 4.0]], f64([[1, 2]]).add([1, 2]).to_a
     assert_equal [2, 4, 6], color.add([1, 2, 3])[0, 0]
     assert_equal [0, 0, 1], color.subtract(2)[0, 0]
     assert_equal [255, 0], color.in_range([0, 0, 0], [3, 3, 3]).to_a.first

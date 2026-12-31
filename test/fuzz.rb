@@ -343,7 +343,7 @@ class FuzzCall
     case type
     when "vector_uchar" then pick([Onnx.channel_means, Random.new(rand(99)).bytes(rand(0..200))])
     when /\Avector_(.*)/ then Array.new(rand(0..4)) { argument(Regexp.last_match(1)) }
-    when "Mat", "UMat" then plain_input || (rand(8).zero? ? nil : any_input(type))
+    when "Mat", "UMat", "Operand" then plain_input || (rand(8).zero? ? nil : any_input(type))
     when "MatRows" then rand(2).zero? ? mat : Array.new(rand(0..4)) { mat }
     when "InOutList" then Array.new(rand(0..4)) { mat }
     when "InOut" then rand(8).zero? ? nil : any_input(type)

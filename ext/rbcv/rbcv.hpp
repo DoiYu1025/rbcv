@@ -602,6 +602,31 @@ inline void get(VALUE v, cv::Mat& out) {
   }
 }
 
+// An image, or a number or color for all pixels of another one. As a Mat, OpenCV takes a color for an image if the
+// other one is as small, and the result can get the type of the number.
+struct Operand {
+  cv::Mat m;
+  size_t numbers = 0;  // 0 for an image
+  cv::Scalar color;
+  cv::_InputArray of(const cv::Mat& other) const {
+    int channels = other.channels();
+    // Several numbers and one channel: a row of a matrix. A Scalar has no more than four numbers.
+    if (numbers == 0 || channels > 4 || (channels == 1 && numbers > 1)) return m;
+    if (numbers != 1 && numbers != 4 && numbers != static_cast<size_t>(channels))
+      throw std::invalid_argument("expected a number or a color with " + std::to_string(channels) + " numbers");
+    return color;
+  }
+};
+inline void get(VALUE v, Operand& out) {
+  get(v, out.m);
+  if (is_number(v) || (RB_TYPE_P(v, T_ARRAY) && RARRAY_LEN(v) > 0 && is_number(rb_ary_entry(v, 0)))) {
+    out.numbers = out.m.total();
+    out.color = cv::Scalar::all(out.m.at<double>(0));
+    if (out.numbers > 1)
+      for (int i = 0; i < 4; ++i) out.color[i] = i < static_cast<int>(out.numbers) ? out.m.at<double>(i) : 0;
+  }
+}
+
 template <typename T, int N, std::enable_if_t<(N > 1), int> = 0>
 void get(VALUE v, cv::Matx<T, N, N>& out) {
   cv::Mat m;

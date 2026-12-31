@@ -391,4 +391,5 @@ fuzz は CI では走らせない。引数どおりに何十 GB も計算する�
   - 楕円は、描画に渡せる `RotatedRect` にそろえた。`find_ellipses` は軸の半分とラジアン、`EdgeDrawing#detect_ellipses` は軸の半分と度で、`Mat` のときは単位も違った。`find_ellipses` の 5 列目は score、6 列目が角度（ヘッダーの説明は逆）。
   - ほかに `convexity_defects`（`depth` は 256 で割った画素数）、`fit_line`、`GeneralizedHough#detect`、`connected_components_with_stats`（`components` の添え字が `labels` の値。0 は背景）。
 - `Mat` のまま残したもの: `compute_correspond_epilines`（係数）、`find_non_zero`、`QRCodeDetector#detect` の四隅など、列の意味が座標や係数だけのもの。
+- 数値や色を足す、比べるなどの計算（`add`、`in_range` など 13 個）は、色を `Mat` で渡していたので、縦横が 1〜4 画素のカラー画像では色を画像とみなして形や値が変わった。`absdiff(10)` と `max(10)` は小数の `Mat` を返した。C++ と同じく `Scalar` で渡すようにした（`rbcv.hpp` の `Operand`）。数値 1 つは、`cv::add(image, 10, dst)` と同じく全チャンネルに効く。
 - `LineSegmentDetector#compare_segments` は、画像を省略すると必ず失敗していた。省略したら新しい画像に描く。
