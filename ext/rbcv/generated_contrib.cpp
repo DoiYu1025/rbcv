@@ -23347,6 +23347,7 @@ VALUE ximgproc_segmentation_graph_segmentation_process_image_3992(Args& args) {
   args.required("src", src);
   args.done();
   cv::Mat dst{};
+  check_auto_kernel(true, self->getSigma());
   without_gvl([&] { self->processImage(src, dst); });
   return put(std::move(dst));
 }
@@ -23657,6 +23658,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_add_graph_segmentation
   Ref<cv::ximgproc::segmentation::GraphSegmentation> g;
   args.required("g", g);
   args.done();
+  check_auto_kernel(true, g->getSigma());
   without_gvl([&] { self->addGraphSegmentation(g.pointer()); });
   return args.self();
 }

@@ -337,6 +337,9 @@ class TestContrib < Minitest::Test
     assert_equal points.to_a, Optflow::SparseRLOFOpticalFlow.new.calc(color, color, points, nil).first.to_a
     small = Mat.new(39, 30, CV_8UC3)
     assert_raises(RbCV::Error) { small.calc_optical_flow_sparse_rlof(small, points, nil) }
+    # On ARM, OpenCV wrote outside its memory.
+    far = Mat.from_array([[[1e10, 5]]], CV_32FC2)
+    assert_raises(ArgumentError) { color.calc_optical_flow_sparse_rlof(color, far, nil) }
   end
 
   needs(*(CONTRIB_MODULES | [:ml])) do

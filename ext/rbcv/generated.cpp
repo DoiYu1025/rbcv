@@ -10207,6 +10207,7 @@ VALUE sift_create_706(Args& args) {
   bool enable_precise_upscale = false;
   args.optional("enable_precise_upscale", enable_precise_upscale);
   args.done();
+  check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, enable_precise_upscale); });
   check(result != nullptr, "OpenCV made no object");
@@ -10230,6 +10231,7 @@ VALUE sift_create_707(Args& args) {
   bool enable_precise_upscale = false;
   args.optional("enable_precise_upscale", enable_precise_upscale);
   args.done();
+  check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, descriptorType, enable_precise_upscale); });
   check(result != nullptr, "OpenCV made no object");
@@ -10333,6 +10335,7 @@ VALUE sift_set_sigma_717(Args& args) {
   double sigma;
   args.required("sigma", sigma);
   args.done();
+  check_auto_kernel(true, sigma * 8);
   self->setSigma(sigma);
   return args.self();
 }

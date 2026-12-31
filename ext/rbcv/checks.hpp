@@ -33,7 +33,7 @@ struct WithoutIpp {
 
 // A kernel size of 0 is computed from sigma. A huge or NaN sigma means a kernel that takes forever or all memory.
 inline void check_auto_kernel(bool automatic, double sigma) {
-  require(!automatic || sigma <= 10000, "sigma is too large; give the kernel size");
+  require(!automatic || sigma <= 10000, "sigma is too large");
 }
 
 inline void check_border(int type) {

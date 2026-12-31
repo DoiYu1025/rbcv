@@ -56,6 +56,8 @@ class TestClasses < Minitest::Test
   end
 
   def test_threads_cannot_share_an_object
+    # OpenCV used all memory.
+    assert_raises(ArgumentError) { SIFT.new(sigma: Float::INFINITY) }
     sift = SIFT.new
     affine = AffineFeature.new(sift)
     noise = Mat.new(300, 300).tap { |m| m.randu(0, 255) }

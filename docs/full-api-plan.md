@@ -295,3 +295,18 @@ OpenCV の `ENABLE_BUILD_HARDENING` は、OpenCV の既定に従って無効の�
 | 手書きのメソッドは、省略できる引数だけがキーワードになる | すべての引数がキーワードになる |
 
 `Mat` の演算子（`+` など）は作らない。飽和するか、行列の積か要素ごとの積かが、書き方から分からないため。
+
+## macOS の CI
+
+段階 6 の後に加えた。GitHub の `macos-26`（Apple シリコン）で、Homebrew の OpenCV 5.1.0 を使い、Ruby 3.3 と 4.1 のビルドとテストを行う。Homebrew の OpenCV は追加モジュールをすべて含み、NONFREE も有効。
+
+| 見つかったもの | 直し方 |
+|---|---|
+| clang でコンパイルできない（`noreturn` の関数を Rice が扱えない） | 間に関数を挟む |
+| FLANN の設定がすべて `bad_any_cast` になる（隠された enum は、macOS では OpenCV のものと別の型になる） | 値を OpenCV の関数に作らせる |
+| 縦に並べた点の `Octree`、`triangle_rasterize` などが失敗する（IPP がないと、OpenCV は同じ行列への転置に失敗する） | 横に並べて渡す |
+| `find4_quad_corner_subpix` と `calc_optical_flow_sparse_rlof` が、遠くの点で落ちる（ARM では、整数にした座標が最大値になり、足し算で桁があふれる） | 点の範囲を調べる |
+
+macOS で走らせた fuzz から、OS に関係のない欠陥も見つかった。`ft_inpaint` は、使える画素が 1 つもないと終わらない。`SIFT` と `GraphSegmentation` は、`sigma` が大きすぎると終わらないか、メモリーを使い尽くす。どれも `ArgumentError` にした。
+
+ウィンドウとトラックバーは、macOS の CI で一度だけ手で確かめた。Intel の Mac とカメラは確かめていない。

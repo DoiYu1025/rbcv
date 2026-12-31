@@ -101,6 +101,9 @@ inline void check_rlof_images(const cv::Mat& a, const cv::Mat& b, const cv::Ptr<
 // With points in a column, OpenCV writes the result to other memory than it returns: use a row. Returns the number of rows.
 inline int rlof_points(cv::Mat& points, cv::Mat& next) {
   int count = points.checkVector(2, CV_32F, true), rows = points.dims == 2 ? points.rows : 0;
+  // OpenCV adds the size of the window to the points as int. The sum of points far away is negative on ARM.
+  auto near = [](const cv::Mat& list) { return cv::checkRange(list, true, nullptr, -(1 << 24), 1 << 24); };
+  require(near(points) && (next.depth() != CV_32F || near(next)), "the points are too far away");
   if (count <= 0 || rows <= 1) return 0;
   points = points.reshape(2, 1);
   if (next.checkVector(2, CV_32F, true) == count) next = next.reshape(2, 1);

@@ -27,7 +27,7 @@ paths:
 - 手元の Linux でも、かなりの部分を先に確かめられる。`OPENCV_IPP=disabled` で、IPP（ARM にはない）に隠れた OpenCV の欠陥が出る。`clang++ -stdlib=libc++ -fsyntax-only` で、コンパイルの失敗が分かる。
 - 戻らない Ruby の関数（`rb_error_frozen_object` など）を `protect` に直接渡さない。clang では `noreturn` が型の一部になり、Rice が扱えない。
 - OpenCV が `typeid` で比べる値（FLANN の設定の enum）は、OpenCV の関数に作らせる。macOS では、隠された型はライブラリーごとに別の型になる。
-- NaN を整数にすると、x86 では負の最小値、ARM では 0 になる。範囲外の値は、x86 と違って最大値か最小値になる。
+- 小数を整数にすると、範囲外の値と NaN は、x86 ではどれも負の最小値になる。ARM では、大きすぎる値は最大値、NaN は 0 になる。最大値に大きさを足すと負になり、OpenCV の範囲の検査を通る（`find4QuadCornerSubpix`、RLOF）。座標の範囲は、OpenCV に渡す前に調べる。
 - `fork` の後は OpenCL を使えない。fuzz は OpenCL を切って走る。
 
 ## GVL
