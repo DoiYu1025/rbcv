@@ -4950,6 +4950,7 @@ VALUE face_facemark_load_model_2642(Args& args) {
   args.required_path("model", model);
   args.done();
   check_matrix_file(model);
+  check_facemark_file(*self, model);
   without_gvl([&] { self->loadModel(model); });
   return args.self();
 }
@@ -14097,6 +14098,8 @@ VALUE saliency_static_saliency_spectral_residual_compute_saliency_3319(Args& arg
   args.required("image", image);
   args.done();
   cv::Mat saliencyMap{};
+  require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
+          "image_width and image_height must be 1 to 8192");
   bool result{};
   without_gvl([&] { result = self->computeSaliency(image, saliencyMap); });
   check(result, "the saliency cannot be computed");
@@ -21435,6 +21438,7 @@ VALUE ximgproc_qconj_3845(Args& args) {
   args.receiver(qimg);
   args.done();
   cv::Mat qcimg{};
+  require(!qimg.empty(), "the image must not be empty");
   without_gvl([&] { cv::ximgproc::qconj(qimg, qcimg); });
   return put(std::move(qcimg));
 }
@@ -21457,6 +21461,7 @@ VALUE ximgproc_qmultiply_3847(Args& args) {
   args.required("src2", src2);
   args.done();
   cv::Mat dst{};
+  require(!src1.empty() && !src2.empty(), "the images must not be empty");
   without_gvl([&] { cv::ximgproc::qmultiply(src1, src2, dst); });
   return put(std::move(dst));
 }
@@ -21471,6 +21476,7 @@ VALUE ximgproc_qdft_3848(Args& args) {
   args.required("side_left", sideLeft);
   args.done();
   cv::Mat qimg{};
+  require(!img.empty(), "the image must not be empty");
   without_gvl([&] { cv::ximgproc::qdft(img, qimg, flags, sideLeft); });
   return put(std::move(qimg));
 }

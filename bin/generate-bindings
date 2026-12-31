@@ -111,10 +111,6 @@ RAISE_ON_FALSE = {
     "face.loadTrainingData": "cannot read the training data", "face.loadFacePoints": "cannot read the points",
     "saliency.Saliency.computeSaliency": "the saliency cannot be computed",
     "saliency.StaticSaliency.computeBinaryMap": "the binary map cannot be computed",
-    "saliency.StaticSaliencySpectralResidual.computeSaliency": """
-require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
-        "image_width and image_height must be 1 to 8192");
-""",
     "saliency.MotionSaliencyBinWangApr2014.init": "the image size is not set",
     "structured_light.StructuredLightPattern.generate": "the patterns cannot be generated",
     "structured_light.StructuredLightPattern.decode": "the patterns cannot be decoded with these flags",
@@ -638,7 +634,7 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
     "face.FaceRecognizer.train": "check_lbph(*self, src);",
     "face.FaceRecognizer.update": "check_lbph(*self, src);",
     "face.MACE.load": "check_matrix_file(filename);",
-    "face.Facemark.loadModel": "check_matrix_file(model);",
+    "face.Facemark.loadModel": "check_matrix_file(model);\ncheck_facemark_file(*self, model);",
     "face.getFacesHAAR": "check_cascade_file(face_cascade_name);",
     "quality.QualityBRISQUE.create(model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
     "quality.QualityBRISQUE.compute(img, model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
@@ -910,6 +906,10 @@ check_all_finite(wrappedPhaseMap);
 require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() < 1 << 15 && self->getImageHeight() < 1 << 15,
         "set the size of the images first");
 """,
+    "saliency.StaticSaliencySpectralResidual.computeSaliency": """
+require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
+        "image_width and image_height must be 1 to 8192");
+""",
     "saliency.MotionSaliencyBinWangApr2014.computeSaliency": """
 check(self.state(), "init has not been called");
 require(self.state() == size_state(image) && image.type() == CV_8UC1, "the image must be CV_8UC1 and have the size of image_width and image_height");
@@ -1110,6 +1110,9 @@ for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
     "ximgproc.RICInterpolator.setK": "self.state() = -k;",
     "line_descriptor.BinaryDescriptor.setNumOfOctaves": "self->setWidthOfBand(self->getWidthOfBand());",
 }
+CHECKS["ximgproc.qconj"] = 'require(!qimg.empty(), "the image must not be empty");'
+CHECKS["ximgproc.qdft"] = 'require(!img.empty(), "the image must not be empty");'
+CHECKS["ximgproc.qmultiply"] = 'require(!src1.empty() && !src2.empty(), "the images must not be empty");'
 CHECKS["HoughCirclesWithAccumulator"] = CHECKS["HoughCircles"]
 for name in ["goodFeaturesToTrack", "GFTTDetector.create", "GFTTDetector.setMinDistance"]:
     CHECKS[name] = 'require(!(minDistance > 1 << 24), "min_distance is too large");'

@@ -268,7 +268,7 @@ OpenCV に入っていることは、第三者の特許を使う許可にはな�
 次のファイルは番号を確かめきれないので、信頼できるものだけを使うよう README に書いた。
 
 - `FLANN::Index`、`ANNIndex` の索引: 壊すと約 1% で落ちる。独自のバイナリー形式で、読み込みと検証を分けられない。
-- `Face::Facemark`、`XImgProc::StructuredEdgeDetection`、`DNN` のモデル。
+- `Face::Facemark`（必要な項目があるかだけを確かめる）、`XImgProc::StructuredEdgeDetection`、`DNN` のモデル。
 
 `VideoCapture.new` に渡した文字列は、URL や GStreamer のパイプラインとしても開かれる。OpenCV の機能なので変えず、README に書いた。画像の大きさの上限も OpenCV の既定（2^30 画素）のまま。
 
@@ -315,6 +315,9 @@ macOS で `test/fuzz.rb` を約 55 万回走らせ、落ちるもの、終わら
 | すべて | `ft_inpaint` は使える画素がないと終わらない |
 | すべて | `SIFT` と `GraphSegmentation` は大きすぎる `sigma`、`SIFT` は 0 の `n_octave_layers` で終わらないか、メモリーを使い尽くす |
 | すべて | `approx_poly_dp` と FLANN の索引は、NaN か無限大があると終わらないか、無限に再帰する |
+| すべて | 長方形の `x + 幅` が整数の範囲を超えると、OpenCV の範囲の検査を通り抜けて、メモリの外を読む（`compute_bad_pixel_percent` など）。引数を読むところで拒否する |
+| すべて | `FacemarkAAM#load_model` は、ファイルがなくても、別のファイルでも成功し、`fit` で落ちる |
+| すべて | `qconj` などは空の画像で、`StaticSaliencySpectralResidual` は負の大きさで落ちる |
 | すべて | `min_enclosing_triangle` は、点がほぼ一直線か、ほぼ 1 か所に集まっていると終わらない |
 | すべて | `er_grouping` は画像の外の領域、`StarDetector` は合わない `suppress_nonmax_size`、`TrackerCSRT` は特徴を 1 つも選ばないと、範囲の外を読む |
 | すべて | `FastLineDetector#detect` は、`canny_aperture_size` が 0 だと元の画像から線を消す |

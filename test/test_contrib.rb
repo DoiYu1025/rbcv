@@ -363,6 +363,35 @@ class TestContrib < Minitest::Test
     assert_raises(ArgumentError) { color.calc_optical_flow_sparse_rlof(color, far, nil) }
   end
 
+  # These crashed.
+  needs :face do
+    [Face::FacemarkAAM, Face::FacemarkLBF].each do |kind|
+      facemark = kind.new
+      assert_raises(RbCV::Error) { facemark.load_model("/nonexistent/model.yml") }
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "other.yml")
+        File.write(path, "%YAML:1.0\n---\nnumber: 1\n")
+        assert_match(/not a model/, assert_raises(RbCV::Error) { facemark.load_model(path) }.message)
+      end
+      assert_raises(RbCV::Error) { facemark.fit(color, Mat.from_array([[1, 1, 20, 20]], CV_32SC1)) }
+    end
+  end
+
+  needs :saliency do
+    saliency = Saliency::StaticSaliencySpectralResidual.new
+    saliency.image_height = -1
+    assert_raises(ArgumentError) { saliency.compute_saliency(color) }
+  end
+
+  needs :ximgproc do
+    empty = Mat.new(0, 3, CV_64FC4)
+    [-> { empty.qconj }, -> { empty.qdft(0, true) }, -> { empty.qmultiply(empty) }].each do |call|
+      assert_raises(ArgumentError, &call)
+    end
+    disparity = Mat.new(60, 80, CV_16SC1)
+    assert_raises(ArgumentError) { disparity.compute_bad_pixel_percent(disparity, [(2**31) - 1, 0, 80, 60]) }
+  end
+
   needs(*(CONTRIB_MODULES | [:ml])) do
     srand(1)
     CONTRIB_CALLS.each do |name, call|

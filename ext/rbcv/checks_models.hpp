@@ -251,6 +251,22 @@ inline void check_face_file(const cv::face::FaceRecognizer& recognizer, const cv
   double size = std::exp2(neighbors) * x * y;
   for (const auto& node : faces) check_model(static_cast<double>(model_mat(node, CV_32FC1).total()) == size);
 }
+
+// OpenCV counts the model as loaded even if there is no such file, or something else in it, and crashes when it is used.
+inline void check_facemark_file(const cv::face::Facemark& facemark, const std::string& path) {
+  std::vector<std::string> names;
+  if (dynamic_cast<const cv::face::FacemarkAAM*>(&facemark)) {
+    names = {"AAM_tri", "scales", "s0", "S", "Q", "scale0_resolution", "scale0_textureIdx", "scale0_base_shape", "scale0_A",
+             "scale0_A0", "scale0_AA", "scale0_AA0", "scale0_ind1", "scale0_ind2"};
+  } else if (dynamic_cast<const cv::face::FacemarkLBF*>(&facemark)) {
+    names = {"stages_n", "tree_n", "tree_depth", "n_landmarks", "regressor_meanshape", "weights_0"};
+  } else {
+    return;
+  }
+  cv::FileStorage file(path, cv::FileStorage::READ);
+  check(file.isOpened(), "cannot read the model", path);
+  for (auto& name : names) check(!file[name].empty(), "this is not a model of this class", path);
+}
 #endif
 
 // Does nothing for other classes and for files that OpenCV rejects itself.

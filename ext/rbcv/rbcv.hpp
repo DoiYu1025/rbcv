@@ -405,6 +405,14 @@ template <typename T>
 void get(VALUE v, cv::Rect_<T>& out) {
   T n[4];
   get_numbers(v, "a rectangle: [x, y, width, height]", n);
+  // OpenCV adds these without a check, so that a sum which does not fit would count as inside of the image.
+  if constexpr (std::is_integral_v<T>) {
+    for (int i : {0, 1}) {
+      long long end = static_cast<long long>(n[i]) + n[i + 2];
+      if (end > std::numeric_limits<T>::max() || end < std::numeric_limits<T>::min())
+        throw std::invalid_argument("the rectangle is too large");
+    }
+  }
   out = {n[0], n[1], n[2], n[3]};
 }
 // 128 or [b, g, r] or [b, g, r, a]
