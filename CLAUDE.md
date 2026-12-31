@@ -23,11 +23,11 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 
 - `bin/generate-bindings`: ヘッダーから下の 3 つを作る。メソッドの置き場所、例外にする戻り値などの個別の指定は、この先頭にまとめてある
   - `ext/rbcv/generated.cpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`（どれも手で編集しない）
-- `ext/rbcv/rbcv.hpp`: 共通部品（`Mat` と `Contour`、型の変換、引数の読み取り、GVL）
+- `ext/rbcv/rbcv.hpp`: 共通部品（`Mat` と `Contour`、クラスの入れ物、型の変換、引数の読み取り、GVL）
 - `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査
-- `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、`VideoCapture`、初期化）。Rice で書く
+- `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、初期化）。Rice で書く
 - `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙
-- `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open` など）
+- `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open`、`KeyPoint` などの `Data` など）
 - `sig/rbcv.rbs`: 手書きの部分の型定義
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
@@ -40,6 +40,7 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
   - 対象があるものは、インスタンスのメソッドにする（`image.gaussian_blur([5, 5], 0)`、`contour.area`）。`RbCV.gaussian_blur(image, ...)` のような関数は作らない。
   - 対等な複数の `Mat` を受け取るものと、`Mat` を作るものは、`Mat` のクラスメソッドにする（`Mat.merge([b, g, r])`）。
   - 対象がないものは、`RbCV` のモジュール関数にする（`RbCV.tick_count`、`RbCV.num_threads = 4`）。
+  - OpenCV のクラスは同じ名前のクラスにする。`createXxx` と `create` は `new`、`getXi` / `setXi` は `xi` / `xi=`、`isOpened` と `release` は `open?` と `close` にする。
 - OpenCV の関数の引数は、出力を除いて OpenCV と同じ順番と省略時の値にする。
 - 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
@@ -57,6 +58,7 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 - 座標は常に x, y の順。点は `[x, y]`、大きさは `[幅, 高さ]`、色は BGR 順の数値の配列か、数値 1 つ。
 - 整数の点の集まりは `Contour`、それ以外は `Mat`。
 - OpenCV の失敗は `RbCV::Error`。`nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。
+- クラスのオブジェクトは、同時に 2 つのスレッドから使うと `RbCV::Error`。`dup` できるのは値だけのクラス（`SimpleBlobDetector::Params` など）。
 - 引数は、位置でもキーワードでも渡せる。手書きの部分でキーワードにできるのは、省略できる引数だけ。
 
 メソッドの追加には `add-opencv-binding` スキルを使う。

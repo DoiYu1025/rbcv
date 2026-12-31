@@ -8,6 +8,7 @@
 #include <exception>
 #include <initializer_list>
 #include <limits>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -18,7 +19,7 @@ namespace rbcv {
 
 using Rice::detail::protect;
 
-extern Rice::Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect;
+extern Rice::Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect, rb_cKeyPoint, rb_cDMatch;
 extern Rice::Module rb_mRbCV;
 
 // Defines everything in generated.cpp.
@@ -74,6 +75,122 @@ void without_gvl(F f) {
   if (error) std::rethrow_exception(error);
 }
 
+// ---- Classes of OpenCV, such as CLAHE and VideoCapture ----
+
+// True for the classes that generated.cpp binds.
+template <typename T>
+inline constexpr bool is_bound = false;
+template <typename T>
+inline VALUE class_of = Qnil;
+
+// A method of Feature2D also gets a SIFT, so all algorithms are stored as cv::Algorithm.
+template <typename T>
+using Root = std::conditional_t<std::is_base_of_v<cv::Algorithm, T>, cv::Algorithm, T>;
+
+template <typename R>
+struct Instance {
+  std::shared_ptr<R> object;  // empty until initialize
+  // OpenCV's objects are not thread-safe, and calls release the GVL. Guarded by the GVL.
+  // Shared by objects that use each other.
+  std::shared_ptr<bool> busy = std::make_shared<bool>(false);
+  std::shared_ptr<cv::FileStorage> storage;  // where a FileNode points into
+  int state = 0, size = 0;                   // for the checks in checks.hpp
+};
+
+template <typename R>
+const rb_data_type_t* data_type() {
+  static const rb_data_type_t type = {
+    "RbCV object",
+    {nullptr, [](void* p) { delete static_cast<Instance<R>*>(p); }, nullptr, nullptr, {nullptr}},
+    nullptr, nullptr, RUBY_TYPED_FREE_IMMEDIATELY};
+  return &type;
+}
+
+template <typename R>
+VALUE allocate(VALUE klass) {
+  return rb_data_typed_object_wrap(klass, new Instance<R>, data_type<R>());
+}
+
+template <typename T>
+Instance<Root<T>>& instance(VALUE v) {
+  if (!rb_typeddata_is_kind_of(v, data_type<Root<T>>()))
+    throw Rice::Exception(rb_eTypeError, "expected a %s, got %s", rb_class2name(class_of<T>), rb_obj_classname(v));
+  return *static_cast<Instance<Root<T>>*>(RTYPEDDATA_GET_DATA(v));
+}
+
+template <typename T>
+VALUE initialize(VALUE self, std::shared_ptr<T> object, std::shared_ptr<bool> busy = nullptr) {
+  Instance<Root<T>>& i = instance<T>(self);
+  if (i.object) throw Rice::Exception(rb_eTypeError, "already initialized");
+  if (!object) throw Rice::Exception(rb_eError, "OpenCV did not create the object");
+  i.object = std::move(object);
+  if (busy) i.busy = std::move(busy);
+  return self;
+}
+
+template <typename T>
+VALUE wrap(std::shared_ptr<T> object, VALUE klass = class_of<T>) {
+  return initialize<T>(protect(&allocate<Root<T>>, klass), std::move(object));
+}
+
+// An object that a call uses. No other thread can use it until the call ends.
+template <typename T>
+class Ref {
+ public:
+  Ref() = default;
+  Ref(Ref&& o) noexcept : instance_(std::exchange(o.instance_, nullptr)), object_(o.object_) {}
+  ~Ref() { if (instance_) *instance_->busy = false; }
+
+  void lock(VALUE v) {
+    Instance<Root<T>>& i = instance<T>(v);
+    if (!i.object) throw Rice::Exception(rb_eTypeError, "uninitialized %s", rb_obj_classname(v));
+    if constexpr (std::is_same_v<Root<T>, T>) object_ = i.object;
+    else object_ = std::dynamic_pointer_cast<T>(i.object);
+    if (!object_)
+      throw Rice::Exception(rb_eTypeError, "expected a %s, got %s", rb_class2name(class_of<T>), rb_obj_classname(v));
+    if (i.storage && !i.storage->isOpened()) throw Rice::Exception(rb_eError, "the file is closed");
+    if (*i.busy) throw Rice::Exception(rb_eError, "the object is in use by another thread");
+    *i.busy = true;
+    instance_ = &i;
+  }
+
+  T& operator*() const { return *object_; }
+  T* operator->() const { return object_.get(); }
+  cv::Ptr<T> pointer() const { return cv::Ptr<T>(object_); }
+  int& state() const { return instance_->state; }
+  int size() const { return instance_->size; }
+  std::shared_ptr<bool> busy() const { return instance_->busy; }
+  std::shared_ptr<cv::FileStorage> storage() const {
+    if constexpr (std::is_same_v<T, cv::FileStorage>) return object_;
+    else return instance_->storage;
+  }
+
+ private:
+  Instance<Root<T>>* instance_ = nullptr;
+  std::shared_ptr<T> object_;
+};
+
+// Copies that share their state with the originals, as std::vector cannot hold references.
+template <typename T>
+std::vector<T> objects(const std::vector<Ref<T>>& refs) {
+  std::vector<T> result;
+  for (auto& ref : refs) result.push_back(*ref);
+  return result;
+}
+
+// initialize_copy, for dup and clone
+template <typename T>
+VALUE copy(VALUE self, VALUE other) {
+  return Rice::detail::cpp_protect([&]() -> VALUE {
+    Ref<T> source;
+    source.lock(other);
+    return initialize<T>(self, std::make_shared<T>(*source));
+  });
+}
+inline VALUE no_copy(VALUE self, VALUE) {
+  rb_raise(rb_eTypeError, "can't copy %s", rb_obj_classname(self));
+}
+
 // ---- Ruby -> OpenCV: get(value, result) ----
 
 template <typename T>
@@ -102,6 +219,16 @@ inline void get(VALUE v, bool& out) {
 inline void get(VALUE v, int& out) { out = convert<int>(v); }
 inline void get(VALUE v, double& out) { out = convert<double>(v); }
 inline void get(VALUE v, float& out) { out = static_cast<float>(convert<double>(v)); }
+// Unlike the others, rejects a Float.
+inline void get(VALUE v, int64_t& out) {
+  if (!RB_INTEGER_TYPE_P(v)) throw Rice::Exception(rb_eTypeError, "expected an Integer");
+  out = convert<long long>(v);
+}
+inline void get(VALUE v, uchar& out) {
+  int n = convert<int>(v);
+  if (n < 0 || n > 255) throw std::invalid_argument("expected a number from 0 to 255");
+  out = static_cast<uchar>(n);
+}
 inline void get(VALUE v, size_t& out) {
   long long n = convert<long long>(v);
   if (n < 0) throw std::invalid_argument("expected a number that is not negative");
@@ -111,6 +238,17 @@ template <typename T, std::enable_if_t<std::is_enum_v<T>, int> = 0>
 void get(VALUE v, T& out) { out = static_cast<T>(convert<int>(v)); }
 
 inline void get(VALUE v, std::string& out) { out = Rice::String(v).str(); }
+// One character, or true or false in a mask.
+inline void get(VALUE v, char& out) {
+  if (v == Qtrue || v == Qfalse) {
+    out = v == Qtrue;
+    return;
+  }
+  std::string s;
+  get(v, s);
+  if (s.size() != 1) throw std::invalid_argument("expected one ASCII character");
+  out = s[0];
+}
 
 // Accepts String and Pathname, rejects NUL bytes.
 inline void get_path(VALUE v, std::string& out) {
@@ -184,6 +322,37 @@ inline void get(VALUE v, cv::RotatedRect& out) {
   get(o.call("center").value(), out.center);
   get(o.call("size").value(), out.size);
   get(o.call("angle").value(), out.angle);
+}
+
+inline void get(VALUE v, cv::KeyPoint& out) {
+  if (!RTEST(protect(rb_obj_is_kind_of, v, rb_cKeyPoint.value())))
+    throw Rice::Exception(rb_eTypeError, "expected a RbCV::KeyPoint");
+  Rice::Object o(v);
+  get(o.call("pt").value(), out.pt);
+  get(o.call("size").value(), out.size);
+  get(o.call("angle").value(), out.angle);
+  get(o.call("response").value(), out.response);
+  get(o.call("octave").value(), out.octave);
+  get(o.call("class_id").value(), out.class_id);
+}
+inline void get(VALUE v, cv::DMatch& out) {
+  if (!RTEST(protect(rb_obj_is_kind_of, v, rb_cDMatch.value())))
+    throw Rice::Exception(rb_eTypeError, "expected a RbCV::DMatch");
+  Rice::Object o(v);
+  get(o.call("query_idx").value(), out.queryIdx);
+  get(o.call("train_idx").value(), out.trainIdx);
+  get(o.call("img_idx").value(), out.imgIdx);
+  get(o.call("distance").value(), out.distance);
+}
+
+template <typename T>
+void get(VALUE v, Ref<T>& out) { out.lock(v); }
+// Settings such as SimpleBlobDetector::Params are copied.
+template <typename T, std::enable_if_t<is_bound<T>, int> = 0>
+void get(VALUE v, T& out) {
+  Ref<T> source;
+  source.lock(v);
+  out = *source;
 }
 
 inline void get(VALUE v, cv::Mat& out);
@@ -297,6 +466,30 @@ inline VALUE put(const cv::RotatedRect& r) {
   return rb_cRotatedRect.call("new", Rice::Object(put(r.center)), Rice::Object(put(r.size)),
                               Rice::Object(put(r.angle))).value();
 }
+inline VALUE put(const cv::KeyPoint& k) {
+  return rb_cKeyPoint.call("new", Rice::Object(put(k.pt)), Rice::Object(put(k.size)), Rice::Object(put(k.angle)),
+                           Rice::Object(put(k.response)), Rice::Object(put(k.octave)),
+                           Rice::Object(put(k.class_id))).value();
+}
+inline VALUE put(const cv::DMatch& m) {
+  return rb_cDMatch.call("new", Rice::Object(put(m.queryIdx)), Rice::Object(put(m.trainIdx)),
+                         Rice::Object(put(m.imgIdx)), Rice::Object(put(m.distance))).value();
+}
+template <typename T, std::enable_if_t<is_bound<T>, int> = 0>
+VALUE put(T&& object) { return wrap<T>(std::make_shared<T>(std::move(object))); }
+// The result of a method of a FileStorage or FileNode.
+template <typename T>
+VALUE put_node(cv::FileNode&& node, const Ref<T>& self) {
+  VALUE result = wrap<cv::FileNode>(std::make_shared<cv::FileNode>(std::move(node)));
+  instance<cv::FileNode>(result).storage = self.storage();
+  return result;
+}
+// Regions, as outlines or as all of their points.
+inline VALUE put(std::vector<std::vector<cv::Point>>&& regions) {
+  Rice::Array a;
+  for (auto& points : regions) a.push(Rice::Object(put(Contour{std::move(points)})));
+  return a.value();
+}
 template <typename T>
 VALUE put(std::vector<T>&& items) {
   Rice::Array a;
@@ -336,6 +529,10 @@ class Args {
 
   template <typename T>
   void receiver(T& out) { get(self_, out); }
+  // Before a setter.
+  void check_frozen() const {
+    if (RB_OBJ_FROZEN(self_)) protect(rb_error_frozen_object, self_);
+  }
 
   template <typename T>
   void required(const char* name, T& out) { get(need(name), out); }

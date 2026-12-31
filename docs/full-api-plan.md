@@ -46,7 +46,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 順番は提案で、ユーザーの指示があれば変える。
 
 1. **土台と関数**（完了。下の「段階 1 の結果」を参照）: 自動生成の仕組みと共通部品（型の変換、例外、GVL、GC）を作り、core、imgproc、geometry、imgcodecs の関数を Ruby から呼べるようにする
-2. **クラス**: `VideoWriter`、`CLAHE`、特徴点など
+2. **クラス**（完了。下の「段階 2 の結果」を参照）: `VideoWriter`、`CLAHE`、特徴点など
 3. **残りのモジュール**: dnn、objdetect、video、calib、stereo、photo など
 4. **特殊な型**: ここまでで生成できなかったもの
 5. **追加モジュール**: opencv_contrib
@@ -78,12 +78,28 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 - `FontFace`: `putText`、`getTextSize` の、これを受け取るオーバーロード
 - その他: `EMD`（`Ptr<float>`）、`buildMST`（`MSTEdge`）、`reduce`（`ReduceParams`）と `filter2D`（`Filter2DParams`）のオーバーロード
 
-段階 2 への引き継ぎ:
+## 段階 2 の結果
 
-- `createCLAHE`、`createLineSegmentDetector`、`createGeneralizedHoughBallard`、`createGeneralizedHoughGuil` は、クラスを返すので段階 2 で作る。
-- パーサーはクラスのメソッドも返す。`parse` で読み飛ばしているので、そこから始める。
-- 状態を持つ OpenCV のオブジェクトは、`VideoCapture` の `InUse` のように、複数のスレッドから守る必要がある。
+段階 1 の 4 モジュールに features と videoio を加え、クラス 27 個とそのメソッドを生成した。`VideoCapture` も手書きから生成に替えた。
 
-## 未決定（提案）
+- 名前（決定）: `createCLAHE` と `ORB::create` は `CLAHE.new` と `ORB.new`、`getXi` / `setXi` は `xi` / `xi=`、引数のない真偽値は `?`、`isOpened` / `release` は `open?` / `close`。引数を取る `get` は残す（`Subdiv2D#get_vertex`）。
+- `KeyPoint` と `DMatch` は `Data`（`lib/rbcv.rb`）。
+- 中身は、`cv::Algorithm` の子なら `cv::Algorithm` として、ほかはその型のまま、`Instance` に入れる。`Ref<T>` が型と使用中のスレッドを確かめる（`ext/rbcv/rbcv.hpp`）。
+- 親クラスにある同じ名前のメソッドのオーバーロードは、子クラスにも含める。C++ では隠れるが、Ruby の利用者には区別できないため。
+- `FileStorage#write` は整数を 64 ビットで受ける。`int` 用のオーバーロードは小数を切り捨てるので作らない（`SKIPPED_OVERLOADS`）。
+- `VideoCapture.new(-1)`（カメラの自動選択）は、FFmpeg の部分で落ちるので拒否する。
+- `VideoWriter` は幅 7 以下で FFmpeg がメモリを壊すので、幅 8 以上に限る。幅 4〜7 は AVX-512 のある CPU でだけ壊れる。
+- `LineSegmentDetector` の `LSD_REFINE_ADV` は、拡大率が 3 以上だと事実上終わらないので 2 までに限る。
+- `ANNIndex` は、使う順番を外すとメモリやファイルを壊すので、段階を記録して検査する。
 
-- `getXi` / `setXi` は `xi` / `xi=`、`createCLAHE` は `CLAHE.new` にする。
+後の段階に回したもの:
+
+- 段階 3（dnn が要る）: `ALIKED`、`DISK`、`XFeat`、`LightGlueMatcher`
+- 段階 4（特殊な型）: 段階 1 で回したもの、`FlannBasedMatcher.new` の引数（`IndexParams`、`SearchParams`）、`VideoCapture` の `IStreamReader`、`ocl::OpenCLExecutionContext`、`AsyncArray`、`RotatedRect` を 3 点から作るコンストラクター
+
+段階 3 への引き継ぎ:
+
+- モジュールを足す場所は `add-opencv-binding` スキルの 3 にある。`bin/build-opencv` を変えると、CI がビルド済みの OpenCV を作り直す（初回だけ 7 分以上）。
+- クラスは、`MODULES` に足せばそのまま生成される見込み。まず `bin/generate-bindings` の最後に出る「Unsupported types」を見る。
+- 長く回すと、段階 1 の関数にも落ちる引数がまだ見つかる（この段階でも 4 種を直した）。
+- fuzz は、クラスごとに絞って走らせると見つかる数が大きく増える。全体で 5 万回走らせても出なかった欠陥が、絞ると数千回で出た。

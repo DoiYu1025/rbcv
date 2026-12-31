@@ -8,7 +8,7 @@ Gem::Specification.new do |spec|
   spec.authors = ["DoiYu1025"]
 
   spec.summary = "Lightweight OpenCV bindings for Ruby"
-  spec.description = "Common OpenCV image processing (I/O, filters, contours, drawing) with a Ruby-style API."
+  spec.description = "OpenCV image processing, feature matching and video I/O with a Ruby-style API."
   spec.homepage = "https://github.com/DoiYu1025/rbcv"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3.0"

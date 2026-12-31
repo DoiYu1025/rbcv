@@ -3,6 +3,10 @@
 #pragma once
 #include "rbcv.hpp"
 #include <opencv2/core/utility.hpp>
+#include <opencv2/features.hpp>
+#include <opencv2/geometry.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/videoio.hpp>
 
 namespace rbcv {
 
@@ -34,7 +38,7 @@ inline void check_finite_range(const cv::Mat& image) {
           "the image has NaN, infinite or huge values");
 }
 
-// Filling visits every row between the points, also outside the image.
+// Filling visits every row between the points, also outside the image. Other functions overflow.
 inline void check_coordinates(const cv::Mat& points, cv::Point offset = {}) {
   constexpr double limit = 1 << 24;
   double min = 0, max = 0;
@@ -87,6 +91,56 @@ inline void check_hierarchy(const cv::Mat& hierarchy, size_t contours) {
 
 inline void check_images(const std::vector<cv::Mat>& images) {
   for (auto& image : images) require(!image.empty(), "an image is empty");
+}
+
+// drawMatches checks these itself, but not for the matches of knnMatch.
+inline void check_matches(const std::vector<cv::DMatch>&, const std::vector<char>&, size_t, size_t) {}
+inline void check_matches(const std::vector<std::vector<cv::DMatch>>& matches,
+                          const std::vector<std::vector<char>>& mask, size_t queries, size_t trains) {
+  require(mask.empty() || mask.size() == matches.size(), "matches_mask must have the shape of the matches");
+  for (size_t i = 0; i < matches.size(); ++i) {
+    require(mask.empty() || mask[i].size() == matches[i].size(), "matches_mask must have the shape of the matches");
+    for (auto& match : matches[i])
+      require(match.queryIdx >= 0 && static_cast<size_t>(match.queryIdx) < queries && match.trainIdx >= 0 &&
+                  static_cast<size_t>(match.trainIdx) < trains,
+              "there is no key point with the number of the match");
+  }
+}
+
+// CLAHE divides by the number of tiles.
+inline void check_tiles(cv::Size tiles) {
+  require(tiles.width > 0 && tiles.height > 0 && tiles.width <= 1 << 12 && tiles.height <= 1 << 12,
+          "the number of tiles is out of range");
+}
+
+// GeneralizedHough walks to these angles in steps of 360 degrees, and overflows with the others.
+inline void check_hough(const cv::GeneralizedHough& hough) {
+  require(hough.getMinDist() < 1 << 20, "min_dist is too large");
+  auto guil = dynamic_cast<const cv::GeneralizedHoughGuil*>(&hough);
+  if (!guil) return;
+  require(std::abs(guil->getXi()) <= 360 && std::abs(guil->getAngleEpsilon()) <= 360, "the angle is out of range");
+  require(!(guil->getAngleStep() < 1e-4), "angle_step is too small");
+  require(!(guil->getMaxScale() / guil->getScaleStep() > 1e7), "scale_step is too small");
+}
+
+// Subdiv2D checks its edges and vertices only in debug builds.
+struct SubdivSize : cv::Subdiv2D {
+  static size_t edges(const cv::Subdiv2D& s) { return (s.*&SubdivSize::qedges).size(); }
+  static size_t vertices(const cv::Subdiv2D& s) { return (s.*&SubdivSize::vtx).size(); }
+};
+inline void check_edge(const cv::Subdiv2D& s, int edge) {
+  require(edge >= 0 && static_cast<size_t>(edge >> 2) < SubdivSize::edges(s), "there is no such edge");
+}
+inline void check_vertex(const cv::Subdiv2D& s, int vertex) {
+  require(vertex >= 0 && static_cast<size_t>(vertex) < SubdivSize::vertices(s), "there is no such vertex");
+}
+
+// ANNIndex mixes up its memory and its files when it is not used in this order.
+enum IndexState { INDEX_NEW, INDEX_ON_DISK, INDEX_FILLED, INDEX_FILLED_ON_DISK, INDEX_BUILT, INDEX_BROKEN };
+
+inline void check_index(bool ok, int state, const char* message) {
+  if (state == INDEX_BROKEN) message = "the index cannot be used after a failure";
+  if (!ok || state == INDEX_BROKEN) throw Rice::Exception(rb_eError, "%s", message);
 }
 
 }  // namespace rbcv
