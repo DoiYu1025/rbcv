@@ -46,7 +46,7 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 �
 - 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
   - 利用者には必須にしない。gem のインストール時に見つかったモジュールの分だけを作る（`RbCV::CONTRIB_MODULES`）。
-  - 権利の争いを避ける。特許やライセンスが疑わしいものは入れず、`docs/full-api-plan.md` に理由を書く。学習済みのデータは配らない。
+  - 特許とライセンスは OpenCV の管理に従う。OpenCV が既定で組み込むものは入れる。疑わしいと感じても自分で判断して外さず、OpenCV での扱いを調べて `docs/full-api-plan.md` に書く。
   - `OPENCV_ENABLE_NONFREE` の機能は OpenCV の仕組みに従う。メソッドは常に作り、OpenCV が無効なら `RbCV::Error` になる。既定と CI のビルドは無効のまま（`RbCV::NONFREE`）。
 - 対応は OpenCV 5 だけ。4 系との互換コードは入れない。Ubuntu の `libopencv-dev` は 4 系なので使えない。
 - 雛形は `bundle gem` の標準に従う。

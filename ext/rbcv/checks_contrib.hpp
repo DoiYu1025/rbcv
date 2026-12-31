@@ -1,6 +1,7 @@
 // Like checks.hpp, for the modules of opencv_contrib. Only generated_contrib.cpp includes it.
 #pragma once
 #include <cstring>
+#include <fstream>
 #include <set>
 #include <typeinfo>
 #include "generated.hpp"
@@ -154,6 +155,225 @@ void check_contrib_flow(cv::DenseOpticalFlow& flow, const cv::Mat& a, const cv::
   check(found >= static_cast<size_t>(k), "too few points were found again for epic_k: use a smaller k or grid step, or INTERP_GEO");
 #endif
 }
+
+bool is_upgraded(cv::Tracker& tracker) {
+  return std::strstr(typeid(tracker).name(), "LegacyTrackerWrapper");
+}
+
+#ifdef RBCV_TRACKING
+// A tracker whose state another object now changes, such as a MultiTracker.
+constexpr int LEGACY_TRACKER_GIVEN = -1;
+
+inline void check_legacy_box(const cv::Mat& image, const cv::Rect2d& box) {
+  require(!image.empty() && image.dims == 2 && image.depth() == CV_8U && image.rows < 1 << 15 && image.cols < 1 << 15,
+          "the image must have 8-bit numbers, and at most 32767 rows and columns");
+  require(box.x >= 0 && box.y >= 0 && box.width >= 4 && box.height >= 4 && box.x + box.width <= image.cols &&
+              box.y + box.height <= image.rows,
+          "the box must be inside the image, and at least 4x4");
+}
+
+inline void check_legacy_tracker(cv::legacy::Tracker& tracker, int state, const cv::Mat& image, const cv::Rect2d& box) {
+  check(state != LEGACY_TRACKER_GIVEN, "the tracker belongs to another object now");
+  check(!state, "init has been called already");
+  check_legacy_box(image, box);
+}
+#endif
+
+void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv::Rect& box) {
+#ifdef RBCV_TRACKING
+  if (is_upgraded(tracker)) check_legacy_box(image, box);
+  if (!dynamic_cast<cv::tracking::TrackerKCF*>(&tracker) && !dynamic_cast<cv::tracking::TrackerCSRT*>(&tracker)) return;
+  require(box.width > 0 && box.height > 0 && box.width < 1 << 15 && box.height < 1 << 15 && box.x > -(1 << 15) && box.y > -(1 << 15) &&
+              !(box & cv::Rect({}, image.size())).empty(),
+          "the box must not be empty, and must reach into the image");
+#endif
+}
+
+#ifdef RBCV_SURFACE_MATCHING
+inline void check_point_cloud(const cv::Mat& cloud) {
+  require(cloud.type() == CV_32FC1 && cloud.dims == 2 && (cloud.cols == 3 || cloud.cols == 6) && cloud.rows > 0,
+          "the points must be a CV_32FC1 matrix with 3 or 6 columns");
+  check_all_finite(cloud);
+}
+
+inline void check_oriented_cloud(const cv::Mat& cloud) {
+  require(cloud.cols == 6, "the points need normals: 6 columns of the type CV_32FC1");
+  check_point_cloud(cloud);
+}
+
+// OpenCV sorts the points into cells by these ranges, or by their own. An axis without extent has no cells.
+inline void check_ranges(const cv::Mat& cloud, const std::vector<cv::Vec2f>& ranges) {
+  for (int axis = 0; axis < 3; ++axis) {
+    double low, high;
+    cv::minMaxLoc(cloud.col(axis), &low, &high);
+    if (!ranges.empty()) {
+      require(ranges[axis][0] <= low && ranges[axis][1] >= high && ranges[axis][1] < 1e6 && ranges[axis][0] > -1e6,
+              "the ranges must contain all points");
+      low = ranges[axis][0], high = ranges[axis][1];
+    }
+    require(high - low > 1e-6, "the points must not lie in a plane parallel to two axes");
+  }
+}
+
+inline void check_registration_clouds(const cv::Mat& from, const cv::Mat& to, int levels) {
+  check_oriented_cloud(from);
+  check_oriented_cloud(to);
+  int least = std::max(6, 1 << ((levels ? levels : 6) - 1));
+  require(from.rows >= least && to.rows >= least, "there are too few points for the number of levels");
+  // OpenCV takes every nth point of both, where n follows from the number of the first.
+  for (const auto& cloud : {from, to}) {
+    cv::Mat points = cloud.colRange(0, 3), center;
+    cv::reduce(points, center, 0, cv::REDUCE_AVG, CV_32F);
+    require(cv::norm(points, cv::repeat(center, points.rows, 1), cv::NORM_INF) > 1e-6, "the points must differ");
+  }
+}
+
+// OpenCV waits for the end of the header forever, and trusts the number of points.
+inline void check_ply(const std::string& path) {
+  std::ifstream file(path);
+  check(file.is_open(), "cannot read the points", path);
+  std::string line;
+  long long count = 0, lines = 0;
+  bool header = true;
+  while (std::getline(file, line)) {
+    if (header) {
+      if (line.compare(0, 15, "element vertex ") == 0) count = std::atoll(line.c_str() + 15);
+      header = line.compare(0, 10, "end_header") != 0;
+    } else {
+      ++lines;
+    }
+  }
+  check(!header && count > 0 && count <= lines && count < INT_MAX, "the file is no PLY file with points", path);
+}
+
+struct PPFDetector : cv::ppf_match_3d::PPF3DDetector {
+  static double step(PPF3DDetector& detector) { return detector.*(&PPFDetector::sampling_step_relative); }
+  // match counts angles in a list that has no place for the largest difference, that of pi and -pi.
+  static void fix_angles(PPF3DDetector& detector) {
+    cv::Mat angles = (detector.*(&PPFDetector::ppf)).col(4);
+    cv::min(angles, 3.141592F, angles);
+    cv::max(angles, -3.141592F, angles);
+  }
+};
+#endif
+
+#ifdef RBCV_IMG_HASH
+// The kernel has 4 * alpha ** scale pixels to each side.
+inline void check_marr_hildreth(float alpha, float scale) {
+  require(alpha > 0 && alpha <= 1000 && std::abs(scale) <= 100, "alpha must be positive, and scale a small number");
+  float side = 4 * std::pow(alpha, scale);
+  require(side >= 1 && side <= 256, "4 * alpha ** scale must be 1 to 256");
+}
+#endif
+
+#ifdef RBCV_XPHOTO
+// OpenCV trusts the numbers in the file, and silently uses its own model when it cannot open the file.
+inline void check_white_balance_model(const std::string& path) {
+  if (path.empty()) return;
+  cv::FileStorage file(path, cv::FileStorage::READ);
+  const char* message = "cannot read the model";
+  check(file.isOpened(), message, path);
+  double trees = file["num_trees"], leaves = file["num_tree_nodes"];
+  check(trees >= 1 && trees <= 1 << 16 && leaves >= 2 && leaves <= 1 << 16 && std::exp2(std::round(std::log2(leaves))) == leaves &&
+            trees == std::floor(trees),
+        message, path);
+  // Each tree is made for 4 features and 2 colors.
+  auto numbers = [&](const char* name, int type, double count) {
+    cv::Mat numbers;
+    check(file[name].isMap(), message, path);
+    file[name] >> numbers;
+    check(numbers.type() == type && numbers.isContinuous() && static_cast<double>(numbers.total()) >= 8 * trees * count, message, path);
+    return numbers;
+  };
+  cv::Mat features = numbers("feature_idx", CV_8UC1, leaves - 1);
+  numbers("thresh_vals", CV_32FC1, leaves - 1);
+  numbers("leaf_vals", CV_32FC1, leaves);
+  check(cv::countNonZero(features > 1) == 0, message, path);
+}
+
+// OpenCV shrinks images larger than 800x600 to fill the hole, and copies blocks of whole pixels back. Unless the size
+// is a multiple of the factor, the last blocks reach out of the image. So this mirrors the image to such a size.
+inline void fit_shift_map(cv::Mat& image, cv::Mat& mask) {
+  bool wide = image.cols >= image.rows;
+  int sides[] = {std::max(image.rows, image.cols), std::min(image.rows, image.cols)}, bases[] = {800, 600};
+  double ratios[] = {sides[0] / 800.0, sides[1] / 600.0};
+  int exact = ratios[0] <= ratios[1] ? 0 : 1, factor = cvCeil(ratios[exact]);
+  if (factor <= 1) return;
+  require(sides[0] < 1 << 15, "the image is too large");
+  sides[exact] = bases[exact] * factor;
+  sides[1 - exact] = std::max((sides[1 - exact] + factor - 1) / factor, bases[1 - exact]) * factor;
+  int bottom = sides[wide ? 1 : 0] - image.rows, right = sides[wide ? 0 : 1] - image.cols;
+  cv::Mat small;
+  cv::copyMakeBorder(image, image, 0, bottom, 0, right, cv::BORDER_REFLECT);
+  cv::copyMakeBorder(mask, mask, 0, bottom, 0, right, cv::BORDER_REFLECT);
+  cv::resize(mask, small, mask.size() / factor, 0, 0, cv::INTER_NEAREST);
+  check(cv::countNonZero(small) < static_cast<int>(small.total()), "the hole is too small for INPAINT_SHIFTMAP in an image of this size");
+}
+#endif
+
+#ifdef RBCV_XIMGPROC
+// OpenCV trusts the numbers in the file. Returns the size of the patches.
+inline int check_edge_model(const std::string& path) {
+  cv::FileStorage file(path, cv::FileStorage::READ);
+  const char* message = "cannot read the model";
+  check(file.isOpened(), message, path);
+  auto option = [&](const char* name) {
+    int value = file["options"][name];
+    check(value >= 0 && value <= 1024, message, path);
+    return value;
+  };
+  auto numbers = [&](const char* name) {
+    std::vector<double> all, some;
+    for (const auto& tree : file[name]) {
+      check(tree.isSeq(), message, path);
+      tree >> some;
+      all.insert(all.end(), some.begin(), some.end());
+    }
+    return all;
+  };
+  int stride = option("stride"), shrink = option("shrinkNumber"), patch = option("patchSize"), inner = option("patchInnerSize"),
+      trees = option("numberOfTrees"), used = option("numberOfTreesToEvaluate"), grid = option("selfsimilarityGridSize"),
+      bins = option("numberOfGradientOrientations");
+  for (const char* name : {"gradientSmoothingRadius", "regFeatureSmoothingRadius", "ssFeatureSmoothingRadius", "gradientNormalizationRadius"})
+    option(name);
+  check(stride && shrink && patch && inner && trees && used && grid && bins && inner <= patch && patch % shrink == 0 &&
+            stride % shrink == 0 && grid <= 16 && bins <= 64,
+        message, path);
+  auto childs = numbers("childs"), features = numbers("featureIds"), thresholds = numbers("thresholds"),
+       bounds = numbers("edgeBoundaries"), edges = numbers("edgeBins");
+  size_t nodes = childs.size() / trees;
+  check(nodes && childs.size() == nodes * trees && features.size() == childs.size() && thresholds.size() == childs.size() &&
+            bounds.size() > childs.size(),
+        message, path);
+  int channels = 2 * (bins + 1) + 3, cells = grid * grid, side = patch / shrink;
+  double all_features = (side * side + cells * (cells - 1) / 2.0) * channels;
+  for (size_t i = 0; i < childs.size(); ++i) {
+    // The children come after their parent, so that every path ends.
+    check(childs[i] == 0 || (childs[i] - 1 > static_cast<double>(i % nodes) && childs[i] < static_cast<double>(nodes)), message, path);
+    check(features[i] >= 0 && features[i] < all_features, message, path);
+  }
+  for (double bound : bounds) check(bound >= 0 && bound <= static_cast<double>(edges.size()), message, path);
+  for (double edge : edges) check(edge >= 0 && edge < static_cast<double>(inner) * inner * channels, message, path);
+  return patch;
+}
+
+inline void check_edge_boxes(cv::ximgproc::EdgeBoxes& boxes, const cv::Mat& edges, const cv::Mat& orientation) {
+  require(edges.type() == CV_32FC1 && orientation.type() == CV_32FC1 && edges.dims == 2 && edges.size() == orientation.size(),
+          "the edges and the orientation must have the type CV_32FC1 and the same size");
+  require(edges.rows >= 5 && edges.cols >= 5 && edges.rows < 10000 && edges.cols < 10000, "the size of the edges must be 5 to 9999");
+  check_all_finite(edges);
+  check_all_finite(orientation);
+  check(boxes.getAlpha() >= 0.1F && boxes.getAlpha() <= 0.95F, "alpha must be 0.1 to 0.95");
+  check(boxes.getBeta() >= 0.01F && boxes.getBeta() <= 1, "beta must be 0.01 to 1");
+  check(boxes.getEta() > 0 && boxes.getEta() <= 1, "eta must be more than 0, and at most 1");
+  check(boxes.getMaxBoxes() > 0, "max_boxes must be positive");
+  check(boxes.getMaxAspectRatio() >= 1 && boxes.getMaxAspectRatio() <= 100, "max_aspect_ratio must be 1 to 100");
+  check(boxes.getMinBoxArea() >= 1 && boxes.getMinBoxArea() < 1e8F, "min_box_area must be at least 1");
+  check(boxes.getEdgeMergeThr() <= 100, "edge_merge_thr must be at most 100");
+  for (float number : {boxes.getMinScore(), boxes.getEdgeMinMag(), boxes.getClusterMinMag(), boxes.getGamma(), boxes.getKappa()})
+    check(std::abs(number) < 1e6F, "the settings must be finite");
+}
+#endif
 
 #ifdef RBCV_BGSEGM
 // The object turns until its next step stays inside. It never does if there is too little room for a step.

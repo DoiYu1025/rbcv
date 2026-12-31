@@ -385,7 +385,7 @@ inline void get(VALUE v, cv::Point3f& out) {
 }
 template <typename T, int N>
 void get(VALUE v, cv::Vec<T, N>& out) {
-  get_numbers(v, N == 2 ? "2 numbers" : "3 numbers", out.val);
+  get_numbers(v, N == 2 ? "2 numbers" : N == 3 ? "3 numbers" : "4 numbers", out.val);
 }
 template <typename T>
 void get(VALUE v, cv::Size_<T>& out) {
@@ -578,13 +578,13 @@ inline void get(VALUE v, cv::Mat& out) {
   }
 }
 
-template <int N>
-void get(VALUE v, cv::Matx<float, N, N>& out) {
+template <typename T, int N, std::enable_if_t<(N > 1), int> = 0>
+void get(VALUE v, cv::Matx<T, N, N>& out) {
   cv::Mat m;
   get(v, m);
   if (m.dims != 2 || m.size() != cv::Size(N, N) || m.channels() != 1)
     throw std::invalid_argument("expected a " + std::to_string(N) + "x" + std::to_string(N) + " matrix");
-  m.convertTo(cv::Mat(N, N, CV_32F, out.val), CV_32F);
+  m.convertTo(cv::Mat(N, N, cv::DataType<T>::type, out.val), cv::DataType<T>::type);
 }
 
 inline void get(VALUE v, cv::UMat& out) {

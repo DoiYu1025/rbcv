@@ -195,7 +195,7 @@ class FuzzCall
 
   def mutate(value)
     case value
-    when Integer then pick([int, value + pick([-1, 1]), 0])
+    when Integer then @name == :xphoto_inpaint ? int : pick([int, value + pick([-1, 1]), 0])
     when Float then float
     when true, false then !value
     when nil then pick([mat, matrix, noise(@depth)])
@@ -351,10 +351,12 @@ class FuzzCall
     when "float", "double", "Ptr_float" then float
     when "Size", "Size2f" then [small, small]
     when "Vec2f" then [float, float]
-    when "Vec3f", "Point3f" then [float, float, float]
+    when "Vec3f", "Vec3d", "Point3f" then [float, float, float]
     when "Vec3i" then [small, small, small]
+    when "Vec4d" then Array.new(4) { float }
     when "Matx33f" then matrix
     when "Matx44f" then rand(4).zero? ? matrix : Mat.eye(4, 4, CV_32FC1)
+    when "Matx44d", "Matx33d" then rand(4).zero? ? matrix : Mat.eye(type[4].to_i, type[4].to_i, CV_64FC1)
     when "MatShape" then rand(3).zero? ? Array.new(rand(0..5)) { int } : [1, 3, 8, 8]
     when "LayerParams" then { num_output: int, kernel_size: small, blobs: Array.new(rand(0..2)) { matrix } }
     when "Rect", "Rect2d", "Rect2f" then [near, near, small, small]
@@ -410,6 +412,8 @@ class FuzzCall
   end
 
   def int
+    # INPAINT_FSR_BEST takes half a minute for many small holes. INPAINT_FSR_FAST runs the same code.
+    return pick([-1, 0, 2, 3]) if @name == :xphoto_inpaint
     return rand(-1..8) unless @hostile && rand(3).zero?
 
     pick("#{@owner}##{@name}".match?(ITERATING) ? INTS[..-2] : INTS)

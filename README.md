@@ -37,9 +37,9 @@ gem "rbcv", git: "https://github.com/DoiYu1025/rbcv"
 
 The gem looks for the modules of opencv_contrib when it is installed, and works without them. Homebrew's OpenCV and `bin/build-opencv` include them. `RbCV::CONTRIB_MODULES` lists what was found; the methods and classes of other modules do not exist. After changing OpenCV, install the gem again.
 
-`bin/build-opencv` leaves out some methods for their patents, licenses or origin, and all trained models. [docs/full-api-plan.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/full-api-plan.md) has the list (in Japanese). RbCV has no methods for these with any OpenCV.
+RbCV follows OpenCV on patents and licenses: what OpenCV builds by default is included. Being part of OpenCV does not mean that nobody has a patent on an algorithm. The module surface_matching (`PPFMatch3D`), for example, [names patents](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt). It is up to you to check that you may use what you use. [docs/full-api-plan.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/full-api-plan.md) lists the cases that we know of (in Japanese).
 
-OpenCV keeps other methods behind its option `OPENCV_ENABLE_NONFREE`, because they are known to be patented or have other restrictions. They are SURF, BM3D denoising, `TonemapDurand` and KinectFusion (`Kinfu`, `ColoredKinfu` and `LargeKinfu`). RbCV has them, but they raise `RbCV::Error` unless OpenCV was built with the option:
+OpenCV keeps some methods behind its option `OPENCV_ENABLE_NONFREE`, because they are known to be patented or have other restrictions. They are SURF, BM3D denoising, `TonemapDurand` and KinectFusion (`Kinfu`, `ColoredKinfu` and `LargeKinfu`). RbCV has them, but they raise `RbCV::Error` unless OpenCV was built with the option:
 
 ```bash
 OPENCV_ENABLE_NONFREE=ON bin/build-opencv ~/.local/opencv5-nonfree

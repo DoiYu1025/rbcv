@@ -180,6 +180,9 @@ int check_contrib_flow(cv::SparseOpticalFlow& flow, const cv::Mat& a, const cv::
 void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks,
                     const std::vector<std::vector<cv::KeyPoint>>& points = {}, bool tilted = false);
 void check_affine_backend(cv::Feature2D& backend);
+// Whether Legacy.upgrade_tracking_api made the tracker.
+bool is_upgraded(cv::Tracker& tracker);
+void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv::Rect& box);
 inline bool is_contrib(const cv::Feature2D& detector) { return std::strstr(typeid(detector).name(), "xfeatures2d"); }
 
 inline void check_dis(cv::DenseOpticalFlow& flow, const cv::Mat& image) {

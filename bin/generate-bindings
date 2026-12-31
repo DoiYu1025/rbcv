@@ -13,6 +13,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -20,20 +21,16 @@ MODULES = ["core", "flann", "imgproc", "geometry", "features", "imgcodecs", "vid
            "objdetect", "dnn", "ptcloud", "stitching", "highgui"]
 # Modules of opencv_contrib. The extension binds those that the user's OpenCV has.
 # docs/full-api-plan.md says why the others are missing.
-CONTRIB = ["ml", "bgsegm", "bioinspired", "ccalib", "dnn_superres", "face", "fuzzy", "img_hash", "intensity_transform",
+CONTRIB = ["ml", "bgsegm", "bioinspired", "ccalib", "dnn_superres", "face", "fuzzy", "hfs", "img_hash", "intensity_transform",
            "line_descriptor", "optflow", "phase_unwrapping", "plot", "quality", "rapid", "reg", "rgbd", "saliency",
-           "shape", "signal", "structured_light", "text", "tracking", "wechat_qrcode", "xfeatures2d", "ximgproc",
+           "shape", "signal", "structured_light", "surface_matching", "text", "tracking", "wechat_qrcode", "xfeatures2d", "ximgproc",
            "xobjdetect", "xphoto", "xstereo"]
 # all_layers.hpp: only constants for C++ layers. inference_engine.hpp: only for builds with OpenVINO.
 SKIPPED_HEADERS = ["/hal/", "cuda", "core/detail/", "video/detail/", "ptcloud/detail/", "_inl.hpp", "opencl", "private", "logger.hpp", "/llapi/", "all_layers.hpp",
                    "inference_engine.hpp"]
-# Patents that OpenCV does not guard: do not bind these, even if the user's OpenCV has them.
 # What OPENCV_ENABLE_NONFREE guards is bound. Without that option, OpenCV itself raises when it is called.
-SKIPPED_HEADERS += ["ximgproc/structured_edge", "ximgproc/edgeboxes", "xphoto/inpainting", "text/swt", "tracking/tracking_legacy"]
 # DynaFu draws with OpenGL from the second picture on, and gives a volume to its solver before it makes the volume.
 SKIPPED_HEADERS += ["rgbd/dynafu"]
-# Code that seems to follow programs under the GPL.
-SKIPPED_HEADERS += ["img_hash/marr_hildreth", "img_hash/radial_variance"]
 # Only for C++ programs.
 SKIPPED_HEADERS += ["tracking/feature", "tracking/kalman", "tracking/onlineB", "tracking/tld", "tracking/tracking_by",
                     "tracking/tracking_internals", "tracking/twist", "ccalib/multicalib", "ccalib/randpattern",
@@ -121,6 +118,8 @@ require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImag
     "saliency.MotionSaliencyBinWangApr2014.init": "the image size is not set",
     "structured_light.StructuredLightPattern.generate": "the patterns cannot be generated",
     "structured_light.StructuredLightPattern.decode": "the patterns cannot be decoded with these flags",
+    "legacy.Tracker.init": "the tracker cannot be initialized with this box",
+    "legacy.MultiTracker.add": "the tracker cannot be initialized with this box",
     "CascadeClassifier.load": "cannot read the classifier", "CascadeClassifier.read": "cannot read the classifier",
     "CascadeClassifier.convert": "cannot convert the classifier", "HOGDescriptor.load": "cannot read the descriptor"}
 for name in ["StaticSaliencySpectralResidual", "StaticSaliencyFineGrained", "MotionSaliencyBinWangApr2014", "ObjectnessBING"]:
@@ -131,7 +130,7 @@ NIL_ON_FALSE = """
   GraphicalCodeDetector.detect GraphicalCodeDetector.detectMulti GraphicalCodeDetector.decodeMulti
   GraphicalCodeDetector.detectAndDecodeMulti barcode.BarcodeDetector.decodeWithType
   barcode.BarcodeDetector.detectAndDecodeWithType aruco.Dictionary.identify Odometry.compute
-  AsyncArray.get overlapRoi face.Facemark.fit linemod.QuantizedPyramid.extractTemplate
+  AsyncArray.get overlapRoi face.Facemark.fit linemod.QuantizedPyramid.extractTemplate legacy.Tracker.update
 """.split()
 # Returns whether an error occurred.
 NIL_ON_TRUE = ["structured_light.GrayCodePattern.getProjPixel"]
@@ -139,7 +138,9 @@ NIL_ON_NULL = ["mcc.CCheckerDetector.getBestColorChecker"]
 # These return a status: raise RbCV::Error unless it is OK.
 RAISE_ON_STATUS = ["Stitcher.estimateTransform", "Stitcher.composePanorama", "Stitcher.stitch"]
 # These return a number. Value: when it means success, and the message if not.
-RAISE_ON_NUMBER = {"ximgproc.readGT": ("result == 0", "cannot read the disparity"),
+RAISE_ON_NUMBER = {"ppf_match_3d.ICP.registerModelToScene": ("result == 0", "the points cannot be registered"),
+                   "ppf_match_3d.computeNormalsPC3d": ("result == 1", "the normals cannot be computed"),
+                   "ximgproc.readGT": ("result == 0", "cannot read the disparity"),
                    "stereo.QuasiDenseStereo.loadParameters": ("result == 1", "cannot read the parameters"),
                    "stereo.QuasiDenseStereo.saveParameters": (
                        "FileStorage(filepath, FileStorage::READ).isOpened()", "cannot write the parameters")}  # always -1
@@ -169,7 +170,8 @@ OUTPUT |= {(function, name) for function, names in {
     "xfeatures2d.PCTSignatures.computeSignatures": "signatures", "xfeatures2d.PCTSignatures.generateInitPoints": "initPoints",
     "xfeatures2d.PCTSignaturesSQFD.computeQuadraticFormDistances": "distances",
     "structured_light.GrayCodePattern.getImagesForShadowMasks": "blackImage whiteImage",
-    "optflow.calcOpticalFlowDenseRLOF": "flow"}.items() for name in names.split()}
+    "optflow.calcOpticalFlowDenseRLOF": "flow", "xphoto.inpaint": "dst", "ximgproc.RFFeatureGetter.getFeatures": "features",
+    "ppf_match_3d.getRandomPose": "Pose"}.items() for name in names.split()}
 # The first estimator makes these, and the next ones improve them.
 OPTIONAL_INPUTS = {("detail.Estimator.operator ()", "cameras")}
 # Inputs that come back changed, often in another number: return new ones instead of modifying them.
@@ -185,7 +187,12 @@ COPIED = {(function, name) for function, names in {
 # Working memory that only C++ programs need to pass.
 IGNORED = {("filterSpeckles", "buf")}
 # Many points in one Mat are as good as a list of Mats.
-TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.EM.trainE", "covs0"): "vector_Mat"}
+TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.EM.trainE", "covs0"): "vector_Mat",
+           ("ppf_match_3d.loadPLYSimple", "withNormals"): "bool", ("ppf_match_3d.samplePCByQuantization", "weightByCenter"): "bool"}
+# Without these, the names are looked up in the namespace of the function, or unknown.
+TYPE_OF.update({("legacy.upgradeTrackingAPI", "result"): "Ptr_Tracker",
+                ("ppf_match_3d.ICP.registerModelToScene", "poses"): "vector_Ptr_ppf_match_3d_Pose3D",
+                ("ppf_match_3d.PPF3DDetector.match", "results"): "vector_Ptr_ppf_match_3d_Pose3D"})
 # The parser calls a UMat a Mat, but the C++ types differ. "result" is the return value.
 TYPE_OF.update({
     ("detail.ImageFeatures", "descriptors"): "UMat", ("detail.FeaturesMatcher.operator ()", "mask"): "UMat",
@@ -210,6 +217,8 @@ PATHS = set("""
   detector_model_path super_resolution_model_path paramFilepath oldcascade newcascade
 """.split()) | {("face.Facemark.loadModel", "model"), ("bioinspired.Retina.write", "fs"),
                 ("bioinspired.TransientAreasSegmentationModule.write", "fs")}
+C_PATHS = {(f"ppf_match_3d.{name}", "fileName") for name in ["loadPLYSimple", "writePLY", "writePLYVisibleNormals"]}
+PATHS |= {*C_PATHS, ("ximgproc.createStructuredEdgeDetection", "model")}
 # Encoded images, given as a String.
 BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecodemulti", "imdecodeanimation"]}
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
@@ -343,6 +352,7 @@ for (int i : self->component())
     "Tracker.init": """
 self.state() = 0;
 if (dynamic_cast<TrackerMIL*>(&*self)) check_box(image, boundingBox);
+check_contrib_tracker(*self, image, boundingBox);
 """,
     "TrackerMIL.create": """
 require(parameters.featureSetNumFeatures >= 50 && parameters.featureSetNumFeatures <= 10000, "feature_set_num_features must be 50 to 10000");
@@ -353,7 +363,7 @@ for (int count : {parameters.samplerInitMaxNegNum, parameters.samplerTrackMaxPos
 """,
     "Tracker.update": """
 check(self.state(), "init has not been called");
-require(!dynamic_cast<TrackerMIL*>(&*self) || self.state() == size_state(image),
+require(!(dynamic_cast<TrackerMIL*>(&*self) || is_upgraded(*self)) || self.state() == size_state(image),
         "the image must have the size of the first one");
 """,
     "BackgroundSubtractor.apply": "check_background_model(*self, image);\nif (self.state() == MODEL_CHANGED) learningRate = 1;",
@@ -892,8 +902,110 @@ require(self->numLev_ > 0 && self->numLev_ <= 16 && self->numIterPerScale_ >= 0 
         "the number of levels or iterations is out of range");
 require(std::min(img1.rows, img1.cols) >> (self->numLev_ - 1) >= 2, "the images are too small for the levels");
 """
+for name in ["samplePCByQuantization", "writePLYVisibleNormals", "transformPCPose"]:
+    CHECKS[f"ppf_match_3d.{name}"] = f"check_oriented_cloud({'PC' if 'PLY' in name else 'pc'});"
+CHECKS["ppf_match_3d.samplePCByQuantization"] += """
+require(sample_step_relative >= 0.01 && sample_step_relative <= 1, "sample_step_relative must be 0.01 to 1");
+check_ranges(pc, {xrange, yrange, zrange});
+"""
+CHECKS |= {
+    "ppf_match_3d.loadPLYSimple": "check_ply(fileName);",
+    "ppf_match_3d.writePLY": 'require(PC.type() == CV_32FC1 && PC.dims <= 2 && PC.cols >= 3, "the points must be a CV_32FC1 matrix with 3 or 6 columns");',
+    "ppf_match_3d.addNoisePC": 'require(pc.type() == CV_32FC1 && pc.dims <= 2 && !pc.empty(), "the points must be a CV_32FC1 matrix");',
+    "ppf_match_3d.computeNormalsPC3d": """
+check_point_cloud(PC);
+require(NumNeighbors > 0 && NumNeighbors <= PC.rows, "num_neighbors must be 1 to the number of points");
+""",
+    "ppf_match_3d.PPF3DDetector.PPF3DDetector(relativeSamplingStep)": """
+require(relativeSamplingStep >= 0.01 && relativeSamplingStep <= 1 && relativeDistanceStep > 0 && relativeDistanceStep <= 1,
+        "the steps must be more than 0, at most 1, and at least 0.01 for relative_sampling_step");
+require(numAngles >= 1 && numAngles <= 360, "num_angles must be 1 to 360");
+""",
+    "ppf_match_3d.PPF3DDetector.trainModel": """
+check_oriented_cloud(Model);
+check_ranges(Model, {});
+require(Model.rows <= 10000 || PPFDetector::step(*self) >= 0.047, "there are too many points for relative_sampling_step");
+""",
+    "ppf_match_3d.PPF3DDetector.match": """
+check_oriented_cloud(scene);
+check_ranges(scene, {});
+require(relativeSceneDistance >= 0.01 && relativeSceneDistance <= 1, "relative_scene_distance must be 0.01 to 1");
+require(relativeSceneSampleStep > 1e-6 && relativeSceneSampleStep <= 1, "relative_scene_sample_step must be more than 0, and at most 1");
+""",
+    "ppf_match_3d.ICP.ICP(iterations)": """
+require(iterations > 0 && iterations <= 100000, "the number of iterations must be positive");
+require(numLevels > 0 && numLevels <= 16, "num_levels must be 1 to 16");
+require(tolerence >= 0 && rejectionScale < 1e6, "tolerence must not be negative");
+""",
+    "ppf_match_3d.ICP.registerModelToScene": "check_registration_clouds(srcPC, dstPC, self.state());",
+    "legacy.Tracker.init": "check_legacy_tracker(*self, self.state(), image, boundingBox);",
+    "legacy.Tracker.update": """
+check(self.state() != LEGACY_TRACKER_GIVEN, "the tracker belongs to another object now");
+check(self.state(), "init has not been called");
+require(self.state() == size_state(image), "the image must have the size of the first one");
+""",
+    "legacy.MultiTracker.add": """
+check_legacy_tracker(*newTracker, newTracker.state(), image, boundingBox);
+require(!self.state() || self.state() == size_state(image), "the image must have the size of the first one");
+self.state() = size_state(image);
+newTracker.state() = LEGACY_TRACKER_GIVEN;
+""",
+    "legacy.MultiTracker.update": 'require(!self.state() || self.state() == size_state(image), "the image must have the size of the first one");',
+    "legacy.upgradeTrackingAPI": """
+check(!legacy_tracker.state(), "init has been called already");
+legacy_tracker.state() = LEGACY_TRACKER_GIVEN;
+""",
+    "hfs.HfsSegment.create": """
+check_picture_size({width, height});
+require(static_cast<int64_t>(width) * height <= 1 << 22, "the picture is too large");
+require(slicSpixelSize >= 8 && slicSpixelSize <= 1 << 14, "slic_spixel_size must be at least 8");
+""",
+    "hfs.HfsSegment.setSlicSpixelSize": 'require(n >= 8 && n <= 1 << 14, "slic_spixel_size must be at least 8");',
+    "hfs.HfsSegment.performSegmentCpu": 'require(src.type() == CV_8UC3, "the image must have the type CV_8UC3");',
+    "hfs.HfsSegment.performSegmentGpu": 'require(src.type() == CV_8UC3, "the image must have the type CV_8UC3");',
+    "img_hash.RadialVarianceHash.create": """
+require(sigma >= 1 && sigma <= 1000 && numOfAngleLine > 0 && numOfAngleLine <= 1 << 14, "sigma or the number of lines is out of range");
+""",
+    "img_hash.RadialVarianceHash.setNumOfAngleLine": 'require(value > 0 && value <= 1 << 14, "the number of lines must be 1 to 16384");',
+    "img_hash.RadialVarianceHash.setSigma": 'require(value >= 1 && value <= 1000, "sigma must be 1 to 1000");',
+    "img_hash.MarrHildrethHash.create": "check_marr_hildreth(alpha, scale);",
+    "img_hash.MarrHildrethHash.setKernelParam": "check_marr_hildreth(alpha, scale);",
+    "img_hash.marrHildrethHash": "check_marr_hildreth(alpha, scale);",
+    "img_hash.radialVarianceHash": """
+require(sigma >= 1 && sigma <= 1000 && numOfAngleLine > 0 && numOfAngleLine <= 1 << 14, "sigma or the number of lines is out of range");
+""",
+    "xphoto.createLearningBasedWB": "check_white_balance_model(path_to_model);",
+    "xphoto.inpaint": """
+require(!src.empty() && mask.type() == CV_8UC1 && mask.size() == src.size(), "the mask must be CV_8UC1 and as large as the image");
+require(algorithmType != xphoto::INPAINT_SHIFTMAP || src.channels() <= 4, "the image must have 1 to 4 channels");
+if (cv::countNonZero(mask) == static_cast<int>(mask.total())) return put(src.clone());  // OpenCV crashes without a hole
+auto size = src.size();
+if (algorithmType == xphoto::INPAINT_SHIFTMAP) fit_shift_map(src, mask);
+""",
+    "ximgproc.createStructuredEdgeDetection": "int patch = check_edge_model(model);",
+    "ximgproc.EdgeBoxes.getBoundingBoxes": "check_edge_boxes(*self, edge_map, orientation_map);",
+    "ximgproc.RFFeatureGetter.getFeatures": """
+require(src.type() == CV_32FC3 && src.dims == 2 && cv::checkRange(src, true, nullptr, 0, 1.001), "the image must have the type CV_32FC3, and numbers from 0 to 1");
+require(gnrmRad >= 0 && gnrmRad <= 1000 && gsmthRad >= 0 && gsmthRad <= 1000, "a radius must be 0 to 1000");
+require(shrink > 0 && shrink <= std::min(src.rows, src.cols), "shrink must be positive, and at most the size of the image");
+require(gradNum > 0 && gradNum <= 100 && outNum > 0 && outNum <= 5 + 2 * gradNum, "out_num must be 1 to 5 + 2 * grad_num");
+""",
+    "ximgproc.StructuredEdgeDetection.detectEdges": """
+require(src.dims == 2 && std::min(src.rows, src.cols) >= self.state(), "the image is smaller than the patches of the model");
+require(src.type() == CV_32FC3 && src.dims == 2 && cv::checkRange(src, true, nullptr, 0, 1.001), "the image must have the type CV_32FC3, and numbers from 0 to 1");
+""",
+    "ximgproc.StructuredEdgeDetection.edgesNms": """
+require(edge_image.size() == orientation_image.size() && edge_image.rows > 1 && edge_image.cols > 1,
+        "the edges and the orientation must have the same size, at least 2x2");
+require(r >= 0 && r <= 1000 && s >= 0, "r must be 0 to 1000, and s must not be negative");
+check_all_finite(edge_image);
+check_all_finite(orientation_image);
+""",
+}
 # (class method): the state of a new object, from the arguments.
 NEW_STATE = {
+    "ximgproc.createStructuredEdgeDetection": "patch",
+    "ppf_match_3d.ICP.ICP(iterations)": "numLevels",
     "AffineFeature.create": "is_contrib(*backend)",
     "phase_unwrapping.HistogramPhaseUnwrapping.create": "size_state(cv::Mat(parameters.height, parameters.width, CV_8U))",
     "stereo.QuasiDenseStereo.create": "size_state(cv::Mat(monoImgSize, CV_8U))",
@@ -913,6 +1025,9 @@ for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
     "Stitcher.stitch": "if (result == Stitcher::OK) self.state() = STITCHER_COMPOSED;",
     "Stitcher.composePanorama": "if (result == Stitcher::OK) self.state() = STITCHER_COMPOSED;",
     "Tracker.init": "self.state() = size_state(image);",
+    "xphoto.inpaint": "if (dst.size() != size) dst = dst(cv::Rect({}, size)).clone();",
+    "legacy.Tracker.init": "if (result) self.state() = size_state(image);",
+    "ppf_match_3d.PPF3DDetector.trainModel": "PPFDetector::fix_angles(*self);",
     "BackgroundSubtractor.apply": "self.state() = MODEL_READY;",
     "BackgroundSubtractorKNN.setNSamples": "self.state() = MODEL_CHANGED;",
     "BackgroundSubtractorMOG2.setNMixtures": "self.state() = MODEL_CHANGED;",
@@ -1058,9 +1173,9 @@ SKIPPED_CLASSES = set("""
   detail.NoExposureCompensator detail.NoSeamFinder detail.PairwiseSeamFinder detail.VoronoiSeamFinder
   detail.TimelapserCrop
   text.OCRTesseract text.BaseOCR text.OCRHMMDecoder text.OCRHMMDecoder.ClassifierCallback
-  text.OCRBeamSearchDecoder text.OCRBeamSearchDecoder.ClassifierCallback xfeatures2d.VGG xfeatures2d.BoostDesc BaseCascadeClassifier bgsegm.BackgroundSubtractorLSBPDesc
+  text.OCRBeamSearchDecoder text.OCRBeamSearchDecoder.ClassifierCallback BaseCascadeClassifier bgsegm.BackgroundSubtractorLSBPDesc
   optflow.PCAPrior optflow.OpticalFlowPCAFlow
-  bioinspired.RetinaFastToneMapping
+  bioinspired.RetinaFastToneMapping ppf_match_3d.PoseCluster3D
 """.split())  # RetinaFastToneMapping writes outside its memory in OpenCV 5.1; Retina has the same method
 # For C++ programs that define algorithms, layers or optimizers.
 SKIPPED_ENUMS = ["TestOp", "Param", "MatrixType", "VariableType", "OclVectorStrategy", "ArgKind"]
@@ -1078,6 +1193,8 @@ CLASS_NAMES = {"PyRotationWarper": "RotationWarper", "TextDetectionModel_EAST": 
 # These are opened by new and used until close.
 CLOSABLE = {"VideoCapture": "video", "VideoWriter": "video", "FileStorage": "file"}
 # Classes whose objects can move to another place while the GVL is released, or that are too fast to release it.
+# Methods that keep using their arguments, although they are no setters.
+KEEPS_ARGUMENTS = ["legacy.MultiTracker.add"]
 KEEPS_GVL = ["FileStorage", "FileNode", "TickMeter", "ocl.Device"]
 # aruco.generateImageMarker is also a method of Dictionary. In OpenCV 5.1, Octree.createWithDepth makes a cube of
 # half the size of the points and raises, or without points a tree whose radius search finds nothing.
@@ -1130,7 +1247,7 @@ NAMESPACES = {"ocl": "OCL", "ipp": "IPP", "samples": "Samples", "parallel": "Par
 # Those of opencv_contrib, and the module that has them.
 CONTRIB_NAMESPACES = {
     "ml": ("ML", "ml"), "bgsegm": ("BgSegm", "bgsegm"), "bioinspired": ("Bioinspired", "bioinspired"),
-    "omnidir": ("Omnidir", "ccalib"), "dnn_superres": ("DNNSuperRes", "dnn_superres"), "face": ("Face", "face"),
+    "omnidir": ("Omnidir", "ccalib"), "dnn_superres": ("DNNSuperRes", "dnn_superres"), "face": ("Face", "face"), "hfs": ("HFS", "hfs"),
     "ft": ("FT", "fuzzy"), "img_hash": ("ImgHash", "img_hash"),
     "intensity_transform": ("IntensityTransform", "intensity_transform"),
     "line_descriptor": ("LineDescriptor", "line_descriptor"), "optflow": ("Optflow", "optflow"),
@@ -1139,13 +1256,14 @@ CONTRIB_NAMESPACES = {
     "linemod": ("Linemod", "rgbd"), "kinfu": ("Kinfu", "rgbd"), "colored_kinfu": ("ColoredKinfu", "rgbd"),
     "large_kinfu": ("LargeKinfu", "rgbd"), "saliency": ("Saliency", "saliency"),
     "structured_light": ("StructuredLight", "structured_light"), "text": ("Text", "text"),
+    "legacy": ("Legacy", "tracking"), "ppf_match_3d": ("PPFMatch3D", "surface_matching"),
     "wechat_qrcode": ("WeChatQRCode", "wechat_qrcode"), "xfeatures2d": ("XFeatures2D", "xfeatures2d"),
     "ximgproc": ("XImgProc", "ximgproc"), "ximgproc.segmentation": ("XImgProc::Segmentation", "ximgproc"),
     "xphoto": ("XPhoto", "xphoto"), "stereo": ("Stereo", "xstereo")}
 NAMESPACES |= {name: ruby for name, (ruby, _) in CONTRIB_NAMESPACES.items()}
 # Functions that get the name of their namespace as a prefix: the rest of the name says too little, or is taken.
 PREFIXED = {"fisheye": "fisheye", "omnidir": "omnidir", "linemod.colormap": "linemod", "linemod.drawFeatures": "linemod", "ft.inpaint": "ft", "ft.filter": "ft",
-            "ximgproc.edgePreservingFilter": "ximgproc",
+            "ximgproc.edgePreservingFilter": "ximgproc", "xphoto.inpaint": "xphoto",
             "intensity_transform.gammaCorrection": "intensity_transform"}
 
 # parser's type => (C++ type, RBS type of an argument, RBS type of a result)
@@ -1173,10 +1291,11 @@ TYPES = {
     "Size2f": ("cv::Size2f", "point2f", "[Float, Float]"),
     "Rect": ("cv::Rect", "rect", "rect"),
     "Rect2f": ("cv::Rect2f", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
-    "Rect2d": ("cv::Rect2d", "[Numeric, Numeric, Numeric, Numeric]", None),
+    "Rect2d": ("cv::Rect2d", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
     "Scalar": ("cv::Scalar", "color", "[Float, Float, Float, Float]"),
     "Vec2d": ("cv::Vec2d", None, "[Float, Float]"),
-    "Vec3d": ("cv::Vec3d", None, "[Float, Float, Float]"),
+    "Vec3d": ("cv::Vec3d", "point3f", "[Float, Float, Float]"),
+    "Vec4d": ("cv::Vec4d", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
     "Vec4f": ("cv::Vec4f", None, "[Float, Float, Float, Float]"),
     "Vec4i": ("cv::Vec4i", None, "[Integer, Integer, Integer, Integer]"),
     "pair_int_and_double": ("std::pair<int, double>", None, "[Integer, Float]"),
@@ -1186,7 +1305,8 @@ TYPES = {
     "Vec3i": ("cv::Vec3i", "[Integer, Integer, Integer]", "[Integer, Integer, Integer]"),
     "Matx33f": ("cv::Matx33f", "input", "Mat"),
     "Matx44f": ("cv::Matx44f", "input", "Mat"),
-    "Matx44d": ("cv::Matx44d", None, "Mat"),
+    "Matx44d": ("cv::Matx44d", "input", "Mat"),
+    "Matx33d": ("cv::Matx33d", "input", "Mat"),
     "Range": ("cv::Range", "Range[Integer?]", None),
     "TermCriteria": ("cv::TermCriteria", "criteria", "[Integer, Integer, Float]"),
     "RotatedRect": ("cv::RotatedRect", "RotatedRect", "RotatedRect"),
@@ -1300,7 +1420,13 @@ def parse(include, parser):
             header = str(path.relative_to(include))
             if not path.exists() and module == "reg" or any(part in header for part in SKIPPED_HEADERS):
                 continue
-            declarations = parser.CppHeaderParser(preprocessor_definitions=dict(DEFINITIONS)).parse(str(path))
+            text = path.read_text()
+            with tempfile.NamedTemporaryFile("w", suffix=".hpp") as copy:
+                if "CV_WRAP enum" in text:  # which the parser cannot read
+                    copy.write(text.replace("CV_WRAP enum", "enum"))
+                    copy.flush()
+                    path = pathlib.Path(copy.name)
+                declarations = parser.CppHeaderParser(preprocessor_definitions=dict(DEFINITIONS)).parse(str(path))
             yield from ((header, declaration) for declaration in declarations)
 
 
@@ -1397,7 +1523,7 @@ def read_overload(cpp, declaration, owner=None, member=None):
             flags = [*flags, "/IO"]
         if "/IO" in flags and not is_output and (cpp, name) not in COPIED:
             type_ = {"Mat": "InOut", "vector_Mat": "InOutList"}.get(type_, type_)
-        elif type_ in ("String", "string") and ("/PATH" in flags or name in PATHS or (cpp, name) in PATHS):
+        elif type_ in ("String", "string", "c_string") and ("/PATH" in flags or name in PATHS or (cpp, name) in PATHS):
             type_ = "path"
         elif (cpp, name) in BYTES:
             type_ = "bytes"
@@ -1418,7 +1544,8 @@ def read_overload(cpp, declaration, owner=None, member=None):
             receiver = arg
         else:
             inputs.append(arg)
-        if "/IO" in flags or (cpp, name) in OPTIONAL_INPUTS:
+        # Objects that the call changes need not be returned.
+        if ("/IO" in flags or (cpp, name) in OPTIONAL_INPUTS) and not type_.startswith("vector_Ptr_"):
             outputs.append(arg)
     result = TYPE_OF.get((cpp, "result")) or resolve(declaration[1], declaration[0]) if declaration[1] != "void" else ""
     # Setters that return the object for chaining.
@@ -1540,7 +1667,7 @@ def emit(function, call_path, overload, order):
     given = {a.name for a in [overload.receiver, *overload.inputs] if a}
     for arg in overload.outputs:
         if arg.name not in given:
-            lines.append(f"  {cpp_type(arg)} {arg.name}{{}};")
+            lines.append(f"  {cpp_type(arg).replace('<Ref<', '<cv::Ptr<')} {arg.name}{{}};")
     for arg in overload.inputs:
         if cpp_type(arg) in CHECKED_ENUMS:
             lines.append(f"  require({arg.name} >= 0 && {arg.name} <= {CHECKED_ENUMS[cpp_type(arg)]}, \"invalid {arg.ruby}\");")
@@ -1555,10 +1682,12 @@ def emit(function, call_path, overload, order):
     for name in order:
         arg = everything[name]
         prefix, suffix = "&" if arg.pointer else "", {"InOut": ".m", "InOutList": ".mats"}.get(arg.type, "")
+        if (overload.cpp, name) in C_PATHS:
+            suffix = ".c_str()"
         if cpp_type(arg).startswith("Ref<"):
             holds_gvl = holds_gvl or type_of(arg.type)[1] in KEEPS_GVL
             prefix, suffix = ("", ".pointer()") if arg.type.startswith("Ptr_") else ("*", "")
-        elif "Ref<" in cpp_type(arg):
+        elif "Ref<" in cpp_type(arg) and name in given:
             name, prefix, suffix = name + "_objects", "", ""
             lines.append(f"  auto {name} = {'pointers' if 'Ptr_' in arg.type else 'objects'}({arg.name});")
         values.append(prefix + name + suffix)
@@ -1594,11 +1723,12 @@ def emit(function, call_path, overload, order):
             what = {"path": source.name, "int": f'"camera " + std::to_string({source.name})'}.get(source.type, '"the stream"')
             lines.append("  " + CLASS_CHECKS[overload.cpp].format(what))
         lines += [f"  initialize<{owner.cpp}>(args.self(), std::move(result));", *share(overload)]
-        if overload.cpp in NEW_STATE:
-            lines.append(f"  instance<{owner.cpp}>(args.self()).state = {NEW_STATE[overload.cpp]};")
+        for key in (overload.cpp, f"{overload.cpp}({names[0] if names else ''})"):
+            if key in NEW_STATE:
+                lines.append(f"  instance<{owner.cpp}>(args.self()).state = {NEW_STATE[key]};")
         lines.append("  return args.self();")
         return "\n".join([*lines, "}"])
-    if kind == "method" and overload.member.startswith("set"):
+    if kind == "method" and (overload.member.startswith("set") or overload.cpp in KEEPS_ARGUMENTS):
         lines += share(overload)
 
     results = []
@@ -1674,9 +1804,13 @@ def emit_settings(bound):
                  bound, "new", None)
 
 
+def has_settings(bound):
+    return bound.properties and (bound.simple or bound.name.endswith(".Params"))
+
+
 def is_covered(bound, arguments):
     """Whether a constructor takes nothing but the first members, as the one of emit_settings does."""
-    return bound.properties and all(
+    return has_settings(bound) and all(
         a[0] == p[0] or p[0].endswith("_" + a[0]) for a, p in zip(arguments, bound.properties, strict=False))
 
 

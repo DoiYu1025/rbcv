@@ -197,6 +197,122 @@ class TestContrib < Minitest::Test
     end
   end
 
+  def assert_near(expected, actual, delta) = expected.zip(actual).each { |e, a| assert_in_delta e, a, delta }
+
+  needs(:tracking) do
+    legacy_trackers.each do |kind|
+      tracker = kind.new
+      assert_raises(RbCV::Error) { tracker.update(moving) }
+      tracker.init(moving, TARGET)
+      left, top, width, height = 2.step(12, 2).map { |step| tracker.update(moving(step)) }.last
+      assert_near [68, 56], [left + (width / 2), top + (height / 2)], 4
+      assert_raises(ArgumentError) { tracker.update(Mat.new(20, 20, CV_8UC3)) }
+      assert_raises(RbCV::Error) { tracker.init(moving, TARGET) }
+    end
+  end
+
+  needs(:tracking) do
+    given = Legacy::TrackerMOSSE.new
+    trackers = Legacy::MultiTracker.new.add(given, moving, TARGET).add(Legacy::TrackerKCF.new, moving, [60, 50, 30, 30])
+    found, boxes = trackers.update(moving(2))
+    assert found
+    assert_near [42, 32, 62, 52], boxes.flat_map { |b| b.first(2) }, 3.0
+    assert_equal boxes, trackers.objects
+    assert_match(/belongs to another/, assert_raises(RbCV::Error) { given.update(moving) }.message)
+
+    tracker = Legacy.upgrade_tracking_api(Legacy::TrackerMedianFlow.new)
+    assert_near [42, 32], tracker.init(moving, TARGET).update(moving(2)).first(2), 3
+  end
+
+  needs(:surface_matching) do
+    scene = surface.transform_pc_pose(turn)
+    _, pose = PPFMatch3D::ICP.new(100, 0.005, 2.5, 4).register_model_to_scene(surface, scene)
+    assert_operator pose.subtract(turn).norm, :<, 0.02
+    detector = PPFMatch3D::PPF3DDetector.new(0.05)
+    assert_raises(RbCV::Error) { detector.match(scene) }
+    found = detector.train_model(surface).match(scene, 0.1, 0.05).first(3)
+    PPFMatch3D::ICP.new(100, 0.005, 2.5, 4).register_model_to_scene(surface, scene, found)
+    assert_operator found.map { |f| f.pose.subtract(turn).norm }.min, :<, 0.1
+  end
+
+  needs(:surface_matching) do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "cloud.ply")
+      surface.write_ply(path)
+      assert_operator PPFMatch3D.load_ply_simple(path, true).subtract(surface).norm(NORM_INF), :<, 1e-4
+      # OpenCV waits for the end of the header forever.
+      File.write(path, "ply\nformat ascii 1.0\n")
+      assert_raises(RbCV::Error) { PPFMatch3D.load_ply_simple(path) }
+    end
+  end
+
+  needs(:ximgproc) do
+    image = Mat.new(80, 80, CV_32FC3).rectangle([20, 20], [60, 60], [1, 1, 1], FILLED)
+    edges = edge_detector.detect_edges(image)
+    assert_operator edges[20, 40].first, :>, edges[40, 40].first
+    thin = edge_detector.edges_nms(edges, edge_detector.compute_orientation(edges))
+    assert_operator thin.count_non_zero, :<, edges.count_non_zero
+    boxes = XImgProc::EdgeBoxes.new
+    boxes.min_box_area = 100
+    outline = Mat.new(80, 80, CV_32FC1).rectangle([20, 20], [60, 60], 1)
+    found, scores = boxes.get_bounding_boxes(outline, edge_detector.compute_orientation(outline))
+    assert_equal found.size, scores.cols
+    assert_near [20, 20, 40, 40], found.first, 5
+  end
+
+  needs(:img_hash, :xfeatures2d, :hfs, :xphoto, :text) do
+    [ImgHash::MarrHildrethHash, ImgHash::RadialVarianceHash].each do |kind|
+      hash = kind.new
+      first, same, other = [1, 1, 5].map { |seed| hash.compute(texture(200, 200, seed:)) }
+      same, other = [same, other].map { |one| hash.compare(first, one) }
+      refute_in_delta same, other, 0.1, kind.name
+    end
+    points = [KeyPoint.new([80, 60], 20)]
+    { XFeatures2D::VGG.new(XFeatures2D::VGG::VGG_48) => [48, CV_32FC1],
+      XFeatures2D::BoostDesc.new => [32, CV_8UC1] }.each do |kind, expected|
+      descriptors = kind.compute(texture(160, 120), points).last
+      assert_equal expected, [descriptors.cols, descriptors.type]
+    end
+    halves = Mat.new(64, 96, CV_8UC3).rectangle([48, 0], [95, 63], [255, 255, 255], FILLED)
+    segments = HFS::HfsSegment.new(64, 96).perform_segment_cpu(halves, false)
+    refute_equal segments[20, 32], segments[80, 32]
+    mask = Mat.new(64, 96).add(255).rectangle([20, 20], [28, 28], 0, FILLED)
+    stained = halves.rectangle([20, 20], [28, 28], [0, 0, 255], FILLED)
+    assert_equal [0, 0, 0], stained.xphoto_inpaint(mask, XPhoto::INPAINT_SHIFTMAP)[24, 24]
+    refute_empty text.detect_text_swt(true).first
+  end
+
+  needs(:xphoto) do
+    whole = color.xphoto_inpaint(Mat.new(60, 80).add(255), XPhoto::INPAINT_SHIFTMAP)
+    assert_equal color.to_a, whole.to_a
+    # OpenCV wrote outside of images that it had to shrink.
+    mask = Mat.new(610, 820).add(255).rectangle([800, 590], [819, 609], 0, FILLED)
+    filled = color.resize([820, 610]).xphoto_inpaint(mask, XPhoto::INPAINT_SHIFTMAP)
+    assert_equal [820, 610], [filled.cols, filled.rows]
+  end
+
+  needs(:xphoto) do
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "model.yml")
+      write = lambda do |feature|
+        FileStorage.open(path, FileStorage::WRITE) do |file|
+          file.write("num_trees", 1)
+          file.write("num_tree_nodes", 2)
+          file.write("feature_idx", Mat.new(1, 8).add(feature))
+          file.write("thresh_vals", Mat.new(1, 8, CV_32FC1))
+          file.write("leaf_vals", Mat.new(1, 16, CV_32FC1).add(0.25))
+        end
+      end
+      write.call(1)
+      # The gains of green and red are twice that of blue.
+      gray = Mat.new(9, 9, CV_8UC3).add([40, 40, 40])
+      assert_equal [20, 40, 40], XPhoto::LearningBasedWB.new(path).balance_white(gray)[4, 4]
+      write.call(2)
+      assert_raises(RbCV::Error) { XPhoto::LearningBasedWB.new(path) }
+      assert_raises(RbCV::Error) { XPhoto::LearningBasedWB.new("#{dir}/missing.yml") }
+    end
+  end
+
   # Arguments that crash OpenCV, or that it never finishes.
   needs(*%i[bioinspired fuzzy ximgproc xfeatures2d line_descriptor]) do
     {

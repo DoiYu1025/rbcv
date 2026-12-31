@@ -25,9 +25,9 @@ libdirs.each { |dir| $LDFLAGS << " -L#{dir} -Wl,-rpath,#{dir}" }
 # Modules of opencv_contrib are optional: generated_contrib.cpp skips those that are not here.
 available = pkg_config("opencv5", "libs-only-l").to_s.scan(/-lopencv_(\S+)/).flatten
 contrib = %w[
-  ml bgsegm bioinspired ccalib dnn_superres face fuzzy img_hash intensity_transform line_descriptor optflow
-  phase_unwrapping plot quality rapid reg rgbd saliency shape signal structured_light text tracking wechat_qrcode
-  xfeatures2d ximgproc xobjdetect xphoto xstereo
+  ml bgsegm bioinspired ccalib dnn_superres face fuzzy hfs img_hash intensity_transform line_descriptor optflow
+  phase_unwrapping plot quality rapid reg rgbd saliency shape signal structured_light surface_matching text
+  tracking wechat_qrcode xfeatures2d ximgproc xobjdetect xphoto xstereo
 ].select { |mod| available.include?(mod) && incdirs.any? { |dir| Dir["#{dir}/opencv2/#{mod}{,.hpp}"].any? } }
 contrib.each { |mod| $defs << "-DRBCV_#{mod.upcase}" }
 puts "modules of opencv_contrib: #{contrib.empty? ? "none" : contrib.join(", ")}"

@@ -1852,7 +1852,9 @@ module RbCV
     def average_hash: () -> Mat
     def block_mean_hash: (?Integer pos_mode, ?mode: Integer) -> Mat
     def color_moment_hash: () -> Mat
+    def marr_hildreth_hash: (?Numeric pos_alpha, ?Numeric pos_scale, ?alpha: Numeric, ?scale: Numeric) -> Mat
     def phash: () -> Mat
+    def radial_variance_hash: (?Numeric pos_sigma, ?Integer pos_num_of_angle_line, ?sigma: Numeric, ?num_of_angle_line: Integer) -> Mat
     def log_transform: () -> Mat
     def intensity_transform_gamma_correction: (Numeric gamma) -> Mat
     def autoscaling: () -> Mat
@@ -1879,10 +1881,17 @@ module RbCV
     def linemod_colormap: () -> Mat
     def linemod_draw_features: (Array[Linemod::Template] templates, point tl, ?Integer pos_size, ?size: Integer) -> self
     def resample_signal: (Integer in_freq, Integer out_freq) -> Mat
+    def write_ply: (path file_name) -> self
+    def write_ply_visible_normals: (path file_name) -> self
+    def sample_pc_by_quantization: (point2f xrange, point2f yrange, point2f zrange, Numeric sample_step_relative, ?bool pos_weight_by_center, ?weight_by_center: bool) -> Mat
+    def transform_pc_pose: (input pose) -> Mat
+    def add_noise_pc: (Numeric scale) -> Mat
+    def compute_normals_pc3d: (Integer num_neighbors, bool flip_viewpoint, point3f viewpoint) -> Mat
     def compute_nm_channels: (?Integer pos_mode, ?mode: Integer) -> Array[Mat]
     def er_grouping: (input channel, Array[Contour] regions, ?Integer pos_method, ?path pos_filename, ?Numeric pos_min_probablity, ?method: Integer, ?filename: path, ?min_probablity: Numeric) -> Array[rect]
     def detect_regions: (Text::ERFilter er_filter1, Text::ERFilter er_filter2) -> Array[Contour]
                       | (Text::ERFilter er_filter1, Text::ERFilter er_filter2, ?Integer pos_method, ?path pos_filename, ?Numeric pos_min_probability, ?method: Integer, ?filename: path, ?min_probability: Numeric) -> Array[rect]
+    def detect_text_swt: (bool dark_on_light) -> [Array[rect], Mat, Mat]
     def ni_black_threshold: (Numeric max_value, Integer type, Integer block_size, Numeric k, ?Integer pos_binarization_method, ?Numeric pos_r, ?binarization_method: Integer, ?r: Numeric) -> Mat
     def thinning: (?Integer pos_thinning_type, ?thinning_type: Integer) -> Mat
     def anisotropic_diffusion: (Numeric alpha, Numeric k, Integer niters) -> Mat
@@ -1919,6 +1928,7 @@ module RbCV
     def bm3d_denoising: (Mat? dst_step1, ?Numeric pos_h, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?Integer pos_block_matching_step1, ?Integer pos_block_matching_step2, ?Integer pos_group_size, ?Integer pos_sliding_step, ?Numeric pos_beta, ?Integer pos_norm_type, ?Integer pos_step, ?Integer pos_transform_type, ?h: Numeric, ?template_window_size: Integer, ?search_window_size: Integer, ?block_matching_step1: Integer, ?block_matching_step2: Integer, ?group_size: Integer, ?sliding_step: Integer, ?beta: Numeric, ?norm_type: Integer, ?step: Integer, ?transform_type: Integer) -> [Mat, Mat]
                       | (?Numeric pos_h, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?Integer pos_block_matching_step1, ?Integer pos_block_matching_step2, ?Integer pos_group_size, ?Integer pos_sliding_step, ?Numeric pos_beta, ?Integer pos_norm_type, ?Integer pos_step, ?Integer pos_transform_type, ?h: Numeric, ?template_window_size: Integer, ?search_window_size: Integer, ?block_matching_step1: Integer, ?block_matching_step2: Integer, ?group_size: Integer, ?sliding_step: Integer, ?beta: Numeric, ?norm_type: Integer, ?step: Integer, ?transform_type: Integer) -> Mat
     def dct_denoising: (Numeric sigma, ?Integer pos_psize, ?psize: Integer) -> Mat
+    def xphoto_inpaint: (input mask, Integer algorithm_type) -> Mat
     def oil_painting: (Integer size, Integer dyn_ratio, Integer code) -> Mat
                     | (Integer size, Integer dyn_ratio) -> Mat
     def apply_channel_gains: (Numeric gain_b, Numeric gain_g, Numeric gain_r) -> Mat
@@ -2323,6 +2333,9 @@ module RbCV
     def self.load_face_points: (path filename, ?Numeric pos_offset, ?offset: Numeric) -> Mat
   end
 
+  module HFS
+  end
+
   module FT
     LINEAR: Integer
     SINUS: Integer
@@ -2438,6 +2451,15 @@ module RbCV
     def self.load_classifier_nm2: (path filename) -> Text::ERFilter::Callback
   end
 
+  module Legacy
+    def self.upgrade_tracking_api: (Legacy::Tracker legacy_tracker) -> Tracker
+  end
+
+  module PPFMatch3D
+    def self.load_ply_simple: (path file_name, ?bool pos_with_normals, ?with_normals: bool) -> Mat
+    def self.random_pose: () -> Mat
+  end
+
   module WeChatQRCode
   end
 
@@ -2497,6 +2519,9 @@ module RbCV
     BM3D_STEPALL: Integer
     BM3D_STEP1: Integer
     BM3D_STEP2: Integer
+    INPAINT_SHIFTMAP: Integer
+    INPAINT_FSR_BEST: Integer
+    INPAINT_FSR_FAST: Integer
   end
 
   module Stereo
@@ -3413,6 +3438,7 @@ module RbCV
     def error_cov_post: () -> Mat
     def error_cov_post=: (input error_cov_post) -> self
     def initialize: (Integer dynam_params, Integer measure_params, ?Integer pos_control_params, ?Integer pos_type, ?control_params: Integer, ?type: Integer) -> void
+                  | () -> void
     def predict: (?input pos_control, ?control: input) -> Mat
     def correct: (input measurement) -> Mat
   end
@@ -5411,6 +5437,26 @@ module RbCV
     def initialize: (?Numeric pos_threshold, ?threshold: Numeric) -> void
   end
 
+  class HFS::HfsSegment < Algorithm
+    def seg_egb_threshold_i=: (Numeric c) -> self
+    def seg_egb_threshold_i: () -> Float
+    def min_region_size_i=: (Integer n) -> self
+    def min_region_size_i: () -> Integer
+    def seg_egb_threshold_ii=: (Numeric c) -> self
+    def seg_egb_threshold_ii: () -> Float
+    def min_region_size_ii=: (Integer n) -> self
+    def min_region_size_ii: () -> Integer
+    def spatial_weight=: (Numeric w) -> self
+    def spatial_weight: () -> Float
+    def slic_spixel_size=: (Integer n) -> self
+    def slic_spixel_size: () -> Integer
+    def num_slic_iter=: (Integer n) -> self
+    def num_slic_iter: () -> Integer
+    def perform_segment_gpu: (input src, ?bool pos_if_draw, ?if_draw: bool) -> Mat
+    def perform_segment_cpu: (input src, ?bool pos_if_draw, ?if_draw: bool) -> Mat
+    def initialize: (Integer height, Integer width, ?Numeric pos_seg_egb_threshold_i, ?Integer pos_min_region_size_i, ?Numeric pos_seg_egb_threshold_ii, ?Integer pos_min_region_size_ii, ?Numeric pos_spatial_weight, ?Integer pos_slic_spixel_size, ?Integer pos_num_slic_iter, ?seg_egb_threshold_i: Numeric, ?min_region_size_i: Integer, ?seg_egb_threshold_ii: Numeric, ?min_region_size_ii: Integer, ?spatial_weight: Numeric, ?slic_spixel_size: Integer, ?num_slic_iter: Integer) -> void
+  end
+
   class ImgHash::AverageHash < ImgHash::ImgHashBase
     def initialize: () -> void
   end
@@ -5430,8 +5476,23 @@ module RbCV
     def compare: (input hash_one, input hash_two) -> Float
   end
 
+  class ImgHash::MarrHildrethHash < ImgHash::ImgHashBase
+    def alpha: () -> Float
+    def scale: () -> Float
+    def set_kernel_param: (Numeric alpha, Numeric scale) -> self
+    def initialize: (?Numeric pos_alpha, ?Numeric pos_scale, ?alpha: Numeric, ?scale: Numeric) -> void
+  end
+
   class ImgHash::PHash < ImgHash::ImgHashBase
     def initialize: () -> void
+  end
+
+  class ImgHash::RadialVarianceHash < ImgHash::ImgHashBase
+    def initialize: (?Numeric pos_sigma, ?Integer pos_num_of_angle_line, ?sigma: Numeric, ?num_of_angle_line: Integer) -> void
+    def num_of_angle_line: () -> Integer
+    def sigma: () -> Float
+    def num_of_angle_line=: (Integer value) -> self
+    def sigma=: (Numeric value) -> self
   end
 
   class LineDescriptor::KeyLine
@@ -6317,6 +6378,40 @@ module RbCV
     def decode: (Array[Array[input]] pattern_images, ?Array[input] pos_black_images, ?Array[input] pos_white_images, ?Integer pos_flags, ?black_images: Array[input], ?white_images: Array[input], ?flags: Integer) -> Mat
   end
 
+  class PPFMatch3D::ICP
+    ICP_SAMPLING_TYPE_UNIFORM: Integer
+    ICP_SAMPLING_TYPE_GELFAND: Integer
+    def initialize: (Integer iterations, ?Numeric pos_tolerence, ?Numeric pos_rejection_scale, ?Integer pos_num_levels, ?Integer pos_sample_type, ?Integer pos_num_max_corr, ?tolerence: Numeric, ?rejection_scale: Numeric, ?num_levels: Integer, ?sample_type: Integer, ?num_max_corr: Integer) -> void
+                  | () -> void
+    def register_model_to_scene: (input src_pc, input dst_pc) -> [Float, Mat]
+                               | (input src_pc, input dst_pc, Array[PPFMatch3D::Pose3D] poses) -> self
+  end
+
+  class PPFMatch3D::Pose3D
+    def alpha: () -> Float
+    def residual: () -> Float
+    def model_index: () -> Integer
+    def num_votes: () -> Integer
+    def pose: () -> Mat
+    def angle: () -> Float
+    def t: () -> [Float, Float, Float]
+    def q: () -> [Float, Float, Float, Float]
+    def initialize: (Numeric alpha, ?Integer pos_model_index, ?Integer pos_num_votes, ?model_index: Integer, ?num_votes: Integer) -> void
+                  | () -> void
+    def update_pose: (input new_pose) -> self
+                   | (input new_r, point3f new_t) -> self
+    def update_pose_quat: ([Numeric, Numeric, Numeric, Numeric] q, point3f new_t) -> self
+    def append_pose: (input incremental_pose) -> self
+    def print_pose: () -> self
+  end
+
+  class PPFMatch3D::PPF3DDetector
+    def initialize: (Numeric relative_sampling_step, ?Numeric pos_relative_distance_step, ?Numeric pos_num_angles, ?relative_distance_step: Numeric, ?num_angles: Numeric) -> void
+                  | () -> void
+    def train_model: (input model) -> self
+    def match: (input scene, ?Numeric pos_relative_scene_sample_step, ?Numeric pos_relative_scene_distance, ?relative_scene_sample_step: Numeric, ?relative_scene_distance: Numeric) -> Array[PPFMatch3D::Pose3D]
+  end
+
   class Text::ERFilter < Algorithm
   end
 
@@ -6432,6 +6527,47 @@ module RbCV
     def desc_pca=: (Integer desc_pca) -> self
     def desc_npca: () -> Integer
     def desc_npca=: (Integer desc_npca) -> self
+  end
+
+  class Legacy::Tracker < Algorithm
+    def init: (input image, [Numeric, Numeric, Numeric, Numeric] bounding_box) -> self
+    def update: (input image) -> [Float, Float, Float, Float]?
+  end
+
+  class Legacy::TrackerMIL < Legacy::Tracker
+    def initialize: () -> void
+  end
+
+  class Legacy::TrackerBoosting < Legacy::Tracker
+    def initialize: () -> void
+  end
+
+  class Legacy::TrackerMedianFlow < Legacy::Tracker
+    def initialize: () -> void
+  end
+
+  class Legacy::TrackerTLD < Legacy::Tracker
+    def initialize: () -> void
+  end
+
+  class Legacy::TrackerKCF < Legacy::Tracker
+    def initialize: () -> void
+  end
+
+  class Legacy::TrackerMOSSE < Legacy::Tracker
+    def initialize: () -> void
+  end
+
+  class Legacy::MultiTracker < Algorithm
+    def initialize: () -> void
+    def add: (Legacy::Tracker new_tracker, input image, [Numeric, Numeric, Numeric, Numeric] bounding_box) -> self
+    def update: (input image) -> [bool, Array[[Float, Float, Float, Float]]]
+    def objects: () -> Array[[Float, Float, Float, Float]]
+  end
+
+  class Legacy::TrackerCSRT < Legacy::Tracker
+    def initialize: () -> void
+    def initial_mask=: (input mask) -> self
   end
 
   class WeChatQRCode::WeChatQRCode
@@ -6562,6 +6698,41 @@ module RbCV
     def compute_orientation=: (bool compute_orientation) -> self
     def compute_orientation?: () -> bool
     def default_name: () -> String
+  end
+
+  class XFeatures2D::VGG < Feature2D
+    VGG_120: Integer
+    VGG_80: Integer
+    VGG_64: Integer
+    VGG_48: Integer
+    def initialize: (?Integer pos_desc, ?Numeric pos_isigma, ?bool pos_img_normalize, ?bool pos_use_scale_orientation, ?Numeric pos_scale_factor, ?bool pos_dsc_normalize, ?desc: Integer, ?isigma: Numeric, ?img_normalize: bool, ?use_scale_orientation: bool, ?scale_factor: Numeric, ?dsc_normalize: bool) -> void
+    def default_name: () -> String
+    def sigma=: (Numeric isigma) -> self
+    def sigma: () -> Float
+    def use_normalize_image=: (bool img_normalize) -> self
+    def use_normalize_image?: () -> bool
+    def use_scale_orientation=: (bool use_scale_orientation) -> self
+    def use_scale_orientation?: () -> bool
+    def scale_factor=: (Numeric scale_factor) -> self
+    def scale_factor: () -> Float
+    def use_normalize_descriptor=: (bool dsc_normalize) -> self
+    def use_normalize_descriptor?: () -> bool
+  end
+
+  class XFeatures2D::BoostDesc < Feature2D
+    BGM: Integer
+    BGM_HARD: Integer
+    BGM_BILINEAR: Integer
+    LBGM: Integer
+    BINBOOST_64: Integer
+    BINBOOST_128: Integer
+    BINBOOST_256: Integer
+    def initialize: (?Integer pos_desc, ?bool pos_use_scale_orientation, ?Numeric pos_scale_factor, ?desc: Integer, ?use_scale_orientation: bool, ?scale_factor: Numeric) -> void
+    def default_name: () -> String
+    def use_scale_orientation=: (bool use_scale_orientation) -> self
+    def use_scale_orientation?: () -> bool
+    def scale_factor=: (Numeric scale_factor) -> self
+    def scale_factor: () -> Float
   end
 
   class XFeatures2D::PCTSignatures < Algorithm
@@ -6871,6 +7042,35 @@ module RbCV
     def initialize: (input guide, Numeric lambda, Numeric sigma_color, ?Numeric pos_lambda_attenuation, ?Integer pos_num_iter, ?lambda_attenuation: Numeric, ?num_iter: Integer) -> void
   end
 
+  class XImgProc::EdgeBoxes < Algorithm
+    def get_bounding_boxes: (input edge_map, input orientation_map) -> [Array[rect], Mat]
+    def alpha: () -> Float
+    def alpha=: (Numeric value) -> self
+    def beta: () -> Float
+    def beta=: (Numeric value) -> self
+    def eta: () -> Float
+    def eta=: (Numeric value) -> self
+    def min_score: () -> Float
+    def min_score=: (Numeric value) -> self
+    def max_boxes: () -> Integer
+    def max_boxes=: (Integer value) -> self
+    def edge_min_mag: () -> Float
+    def edge_min_mag=: (Numeric value) -> self
+    def edge_merge_thr: () -> Float
+    def edge_merge_thr=: (Numeric value) -> self
+    def cluster_min_mag: () -> Float
+    def cluster_min_mag=: (Numeric value) -> self
+    def max_aspect_ratio: () -> Float
+    def max_aspect_ratio=: (Numeric value) -> self
+    def min_box_area: () -> Float
+    def min_box_area=: (Numeric value) -> self
+    def gamma: () -> Float
+    def gamma=: (Numeric value) -> self
+    def kappa: () -> Float
+    def kappa=: (Numeric value) -> self
+    def initialize: (?Numeric pos_alpha, ?Numeric pos_beta, ?Numeric pos_eta, ?Numeric pos_min_score, ?Integer pos_max_boxes, ?Numeric pos_edge_min_mag, ?Numeric pos_edge_merge_thr, ?Numeric pos_cluster_min_mag, ?Numeric pos_max_aspect_ratio, ?Numeric pos_min_box_area, ?Numeric pos_gamma, ?Numeric pos_kappa, ?alpha: Numeric, ?beta: Numeric, ?eta: Numeric, ?min_score: Numeric, ?max_boxes: Integer, ?edge_min_mag: Numeric, ?edge_merge_thr: Numeric, ?cluster_min_mag: Numeric, ?max_aspect_ratio: Numeric, ?min_box_area: Numeric, ?gamma: Numeric, ?kappa: Numeric) -> void
+  end
+
   class XImgProc::FastLineDetector < Algorithm
     def detect: (input image) -> Mat
     def draw_segments: (Mat? image, input lines, ?bool pos_draw_arrow, ?color pos_linecolor, ?Integer pos_linethickness, ?draw_arrow: bool, ?linecolor: color, ?linethickness: Integer) -> Mat
@@ -7030,6 +7230,18 @@ module RbCV
     def fgs_sigma=: (?Numeric pos_sigma, ?sigma: Numeric) -> self
     def fgs_sigma: () -> Float
     def initialize: () -> void
+  end
+
+  class XImgProc::RFFeatureGetter < Algorithm
+    def get_features: (input src, Integer gnrm_rad, Integer gsmth_rad, Integer shrink, Integer out_num, Integer grad_num) -> Mat
+    def initialize: () -> void
+  end
+
+  class XImgProc::StructuredEdgeDetection < Algorithm
+    def detect_edges: (input src) -> Mat
+    def compute_orientation: (input src) -> Mat
+    def edges_nms: (input edge_image, input orientation_image, ?Integer pos_r, ?Integer pos_s, ?Numeric pos_m, ?bool pos_parallel, ?r: Integer, ?s: Integer, ?m: Numeric, ?parallel: bool) -> Mat
+    def initialize: (path model, ?XImgProc::RFFeatureGetter pos_how_to_get_features, ?how_to_get_features: XImgProc::RFFeatureGetter) -> void
   end
 
   class CascadeClassifier

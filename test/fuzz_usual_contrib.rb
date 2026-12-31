@@ -449,6 +449,106 @@ module FuzzUsual
     }
   }.freeze
 
-  CONTRIB_CALLS = [LEARNING, FILTERS, PICTURES, FEATURES, MOTION, SPACE, NONFREE ? NONFREE_CALLS : {}]
+  # A dome with a bump, and its normals. No turn maps it onto itself.
+  def surface(count = 24)
+    points = (-count..count).step(2).to_a.product((-count..count).step(2).to_a).map do |a, b|
+      x, y = [a, b].map { |v| v * 1.2 / count }
+      [x, y * 1.5, Math.cos(x) + (y * 0.3) + Math.exp(-8 * (((x - 0.5)**2) + ((y - 0.3)**2)))]
+    end
+    floats(points).compute_normals_pc3d(8, true, [0, 0, 10])
+  end
+
+  def turn = floats([[0.98, -0.199, 0, 0.1], [0.199, 0.98, 0, 0.05], [0, 0, 1, 0.02], [0, 0, 0, 1]], CV_64FC1)
+
+  def moving(step = 0) = texture(120, 100, seed: 3, detail: 6).cvt_color(COLOR_GRAY2BGR).then { |i| shift(i, step) }
+
+  def shift(image, step)
+    image.warp_affine(floats([[1, 0, step], [0, 1, step]]), [120, 100], border_mode: BORDER_REFLECT)
+  end
+
+  def legacy_trackers
+    [Legacy::TrackerMIL, Legacy::TrackerBoosting, Legacy::TrackerMedianFlow, Legacy::TrackerTLD, Legacy::TrackerKCF,
+     Legacy::TrackerMOSSE, Legacy::TrackerCSRT]
+  end
+
+  TARGET = [40, 30, 32, 28].freeze
+
+  # The smallest forest that StructuredEdgeDetection reads: one decision in each of two trees.
+  EDGE_MODEL = <<~YAML
+    %YAML:1.0
+    options: { stride: 2, shrinkNumber: 2, patchSize: 16, patchInnerSize: 8, numberOfGradientOrientations: 4,
+       gradientSmoothingRadius: 0, regFeatureSmoothingRadius: 2, ssFeatureSmoothingRadius: 8,
+       gradientNormalizationRadius: 4, selfsimilarityGridSize: 5, numberOfTrees: 2, numberOfTreesToEvaluate: 1 }
+    childs: [ [ 2, 0, 0 ], [ 2, 0, 0 ] ]
+    featureIds: [ [ 227, 0, 0 ], [ 227, 0, 0 ] ]
+    thresholds: [ [ 0.1, 0., 0. ], [ 0.1, 0., 0. ] ]
+    edgeBoundaries: [ [ 0, 0, 0, 4 ], [ 4, 4, 8 ] ]
+    edgeBins: [ [ 27, 28, 35, 36 ], [ 27, 28, 35, 36 ] ]
+  YAML
+
+  def edge_detector
+    Dir.mktmpdir do |dir|
+      path = File.join(dir, "edges.yml")
+      File.write(path, EDGE_MODEL)
+      XImgProc::StructuredEdgeDetection.new(path)
+    end
+  end
+
+  def edges = edge_detector.detect_edges(color.multiply([1 / 255.0] * 3, 1, CV_32FC3))
+
+  def text
+    Mat.new(120, 300, CV_8UC3).add([255, 255, 255])
+       .put_text("Hello", [20, 80], FONT_HERSHEY_SIMPLEX, 3, [0, 0, 0], thickness: 9)
+  end
+
+  OBJECTS = {
+    init: -> { [legacy_trackers.sample.new, [moving, TARGET]] },
+    update: lambda {
+      next [Legacy::MultiTracker.new.add(Legacy::TrackerMOSSE.new, moving, TARGET), [moving(1)]] if rand(5).zero?
+
+      [legacy_trackers.sample.new.init(moving, TARGET), [moving(1)]]
+    },
+    add: -> { [Legacy::MultiTracker.new, [legacy_trackers.sample.new, moving, TARGET]] },
+    upgrade_tracking_api: -> { [Legacy, [legacy_trackers.sample.new]] },
+    compute_normals_pc3d: -> { [surface(8), [6, false, [0, 0, 0]]] },
+    sample_pc_by_quantization: -> { [surface, [[-2, 2], [-2, 2], [-2, 4], 0.1, true]] },
+    transform_pc_pose: -> { [surface, [turn]] },
+    add_noise_pc: -> { [surface, [0.1]] },
+    train_model: -> { [PPFMatch3D::PPF3DDetector.new(0.1), [surface]] },
+    match: lambda {
+      [PPFMatch3D::PPF3DDetector.new(0.1).train_model(surface), [surface.transform_pc_pose(turn), 0.2, 0.1]]
+    },
+    register_model_to_scene: lambda {
+      poses = rand(2).zero? ? [] : [[PPFMatch3D::Pose3D.new.update_pose(turn)]]
+      [PPFMatch3D::ICP.new(20, 0.05, 2.5, 3), [surface, surface.transform_pc_pose(turn), *poses]]
+    },
+    update_pose: -> { [PPFMatch3D::Pose3D.new, [turn]] },
+    update_pose_quat: -> { [PPFMatch3D::Pose3D.new, [[1, 0, 0, 0], [1, 2, 3]]] },
+    append_pose: -> { [PPFMatch3D::Pose3D.new.update_pose(turn), [turn]] },
+    perform_segment_cpu: -> { [HFS::HfsSegment.new(60, 80), [color, false]] },
+    xphoto_inpaint: lambda {
+      mask = Mat.new(60, 80).add(255).rectangle([20, 20], [30, 26], 0, FILLED)
+      [color, [mask, [XPhoto::INPAINT_SHIFTMAP, XPhoto::INPAINT_FSR_FAST].sample]]
+    },
+    detect_text_swt: -> { [text, [true]] },
+    get_features: -> { [XImgProc::RFFeatureGetter.new, [random(60, 80, CV_32FC3), 4, 0, 2, 13, 4]] },
+    detect_edges: -> { [edge_detector, [random(60, 80, CV_32FC3)]] },
+    compute_orientation: -> { [edge_detector, [random(60, 80)]] },
+    edges_nms: -> { [edge_detector, [random(60, 80), random(60, 80, CV_32FC1, 0, 3), 2, 5, 1.1, false]] },
+    get_bounding_boxes: lambda {
+      boxes = XImgProc::EdgeBoxes.new
+      boxes.min_box_area = 100
+      [boxes, [edges, edge_detector.compute_orientation(edges)]]
+    },
+    compute: lambda {
+      next [[ImgHash::MarrHildrethHash, ImgHash::RadialVarianceHash].sample.new, [color]] if rand(2).zero?
+
+      kind = [XFeatures2D::VGG, XFeatures2D::BoostDesc].sample
+      [kind.new(kind.constants(false).grep(/\A(VGG|BGM|LBGM|BIN)/).map { |name| kind.const_get(name) }.sample),
+       [texture(160, 120), ORB.new(20).detect(texture(160, 120))]]
+    }
+  }.freeze
+
+  CONTRIB_CALLS = [LEARNING, FILTERS, PICTURES, FEATURES, MOTION, SPACE, OBJECTS, NONFREE ? NONFREE_CALLS : {}]
                   .flat_map(&:to_a).freeze
 end

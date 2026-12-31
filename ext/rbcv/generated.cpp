@@ -14463,6 +14463,14 @@ VALUE set_kalman_filter_error_cov_post(Args& args) {
 }
 
 VALUE kalman_filter_kalman_filter_1073(Args& args) {
+  args.done();
+  std::shared_ptr<cv::KalmanFilter> result;
+  without_gvl([&] { result = std::make_shared<cv::KalmanFilter>(); });
+  initialize<cv::KalmanFilter>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE kalman_filter_kalman_filter_1074(Args& args) {
   int dynamParams;
   args.required("dynam_params", dynamParams);
   int measureParams;
@@ -14478,7 +14486,7 @@ VALUE kalman_filter_kalman_filter_1073(Args& args) {
   return args.self();
 }
 
-VALUE kalman_filter_predict_1074(Args& args) {
+VALUE kalman_filter_predict_1075(Args& args) {
   Ref<cv::KalmanFilter> self;
   args.receiver(self);
   cv::Mat control = cv::Mat();
@@ -14489,7 +14497,7 @@ VALUE kalman_filter_predict_1074(Args& args) {
   return put(std::move(result));
 }
 
-VALUE kalman_filter_correct_1075(Args& args) {
+VALUE kalman_filter_correct_1076(Args& args) {
   Ref<cv::KalmanFilter> self;
   args.receiver(self);
   cv::Mat measurement;
@@ -14500,7 +14508,7 @@ VALUE kalman_filter_correct_1075(Args& args) {
   return put(std::move(result));
 }
 
-VALUE read_optical_flow_1076(Args& args) {
+VALUE read_optical_flow_1077(Args& args) {
   std::string path;
   args.required_path("path", path);
   args.done();
@@ -14510,7 +14518,7 @@ VALUE read_optical_flow_1076(Args& args) {
   return put(std::move(result));
 }
 
-VALUE write_optical_flow_1077(Args& args) {
+VALUE write_optical_flow_1078(Args& args) {
   cv::Mat flow;
   args.receiver(flow);
   std::string path;
@@ -14522,7 +14530,7 @@ VALUE write_optical_flow_1077(Args& args) {
   return args.self();
 }
 
-VALUE dense_optical_flow_calc_1078(Args& args) {
+VALUE dense_optical_flow_calc_1079(Args& args) {
   Ref<cv::DenseOpticalFlow> self;
   args.receiver(self);
   cv::Mat I0;
@@ -14539,7 +14547,7 @@ VALUE dense_optical_flow_calc_1078(Args& args) {
   return put(flow);
 }
 
-VALUE dense_optical_flow_collect_garbage_1079(Args& args) {
+VALUE dense_optical_flow_collect_garbage_1080(Args& args) {
   Ref<cv::DenseOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14549,7 +14557,7 @@ VALUE dense_optical_flow_collect_garbage_1079(Args& args) {
   return args.self();
 }
 
-VALUE sparse_optical_flow_calc_1080(Args& args) {
+VALUE sparse_optical_flow_calc_1081(Args& args) {
   Ref<cv::SparseOpticalFlow> self;
   args.receiver(self);
   cv::Mat prevImg;
@@ -14569,7 +14577,7 @@ VALUE sparse_optical_flow_calc_1080(Args& args) {
   return put_list({put(nextPts), put(std::move(status)), put(std::move(err))});
 }
 
-VALUE farneback_optical_flow_get_num_levels_1081(Args& args) {
+VALUE farneback_optical_flow_get_num_levels_1082(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14578,7 +14586,7 @@ VALUE farneback_optical_flow_get_num_levels_1081(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_num_levels_1082(Args& args) {
+VALUE farneback_optical_flow_set_num_levels_1083(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14589,7 +14597,7 @@ VALUE farneback_optical_flow_set_num_levels_1082(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_pyr_scale_1083(Args& args) {
+VALUE farneback_optical_flow_get_pyr_scale_1084(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14598,7 +14606,7 @@ VALUE farneback_optical_flow_get_pyr_scale_1083(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_pyr_scale_1084(Args& args) {
+VALUE farneback_optical_flow_set_pyr_scale_1085(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14609,7 +14617,7 @@ VALUE farneback_optical_flow_set_pyr_scale_1084(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_fast_pyramids_1085(Args& args) {
+VALUE farneback_optical_flow_get_fast_pyramids_1086(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14618,7 +14626,7 @@ VALUE farneback_optical_flow_get_fast_pyramids_1085(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_fast_pyramids_1086(Args& args) {
+VALUE farneback_optical_flow_set_fast_pyramids_1087(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14629,7 +14637,7 @@ VALUE farneback_optical_flow_set_fast_pyramids_1086(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_win_size_1087(Args& args) {
+VALUE farneback_optical_flow_get_win_size_1088(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14638,7 +14646,7 @@ VALUE farneback_optical_flow_get_win_size_1087(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_win_size_1088(Args& args) {
+VALUE farneback_optical_flow_set_win_size_1089(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14650,7 +14658,7 @@ VALUE farneback_optical_flow_set_win_size_1088(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_num_iters_1089(Args& args) {
+VALUE farneback_optical_flow_get_num_iters_1090(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14659,7 +14667,7 @@ VALUE farneback_optical_flow_get_num_iters_1089(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_num_iters_1090(Args& args) {
+VALUE farneback_optical_flow_set_num_iters_1091(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14670,7 +14678,7 @@ VALUE farneback_optical_flow_set_num_iters_1090(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_poly_n_1091(Args& args) {
+VALUE farneback_optical_flow_get_poly_n_1092(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14679,7 +14687,7 @@ VALUE farneback_optical_flow_get_poly_n_1091(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_poly_n_1092(Args& args) {
+VALUE farneback_optical_flow_set_poly_n_1093(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14691,7 +14699,7 @@ VALUE farneback_optical_flow_set_poly_n_1092(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_poly_sigma_1093(Args& args) {
+VALUE farneback_optical_flow_get_poly_sigma_1094(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14700,7 +14708,7 @@ VALUE farneback_optical_flow_get_poly_sigma_1093(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_poly_sigma_1094(Args& args) {
+VALUE farneback_optical_flow_set_poly_sigma_1095(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14711,7 +14719,7 @@ VALUE farneback_optical_flow_set_poly_sigma_1094(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_get_flags_1095(Args& args) {
+VALUE farneback_optical_flow_get_flags_1096(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14720,7 +14728,7 @@ VALUE farneback_optical_flow_get_flags_1095(Args& args) {
   return put(std::move(result));
 }
 
-VALUE farneback_optical_flow_set_flags_1096(Args& args) {
+VALUE farneback_optical_flow_set_flags_1097(Args& args) {
   Ref<cv::FarnebackOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14731,7 +14739,7 @@ VALUE farneback_optical_flow_set_flags_1096(Args& args) {
   return args.self();
 }
 
-VALUE farneback_optical_flow_create_1097(Args& args) {
+VALUE farneback_optical_flow_create_1098(Args& args) {
   int numLevels = 5;
   args.optional("num_levels", numLevels);
   double pyrScale = 0.5;
@@ -14757,7 +14765,7 @@ VALUE farneback_optical_flow_create_1097(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_calc_uv_1098(Args& args) {
+VALUE variational_refinement_calc_uv_1099(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   cv::Mat I0;
@@ -14773,7 +14781,7 @@ VALUE variational_refinement_calc_uv_1098(Args& args) {
   return put_list({put(flow_u), put(flow_v)});
 }
 
-VALUE variational_refinement_get_fixed_point_iterations_1099(Args& args) {
+VALUE variational_refinement_get_fixed_point_iterations_1100(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14782,7 +14790,7 @@ VALUE variational_refinement_get_fixed_point_iterations_1099(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_fixed_point_iterations_1100(Args& args) {
+VALUE variational_refinement_set_fixed_point_iterations_1101(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14793,7 +14801,7 @@ VALUE variational_refinement_set_fixed_point_iterations_1100(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_get_sor_iterations_1101(Args& args) {
+VALUE variational_refinement_get_sor_iterations_1102(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14802,7 +14810,7 @@ VALUE variational_refinement_get_sor_iterations_1101(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_sor_iterations_1102(Args& args) {
+VALUE variational_refinement_set_sor_iterations_1103(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14813,7 +14821,7 @@ VALUE variational_refinement_set_sor_iterations_1102(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_get_omega_1103(Args& args) {
+VALUE variational_refinement_get_omega_1104(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14822,7 +14830,7 @@ VALUE variational_refinement_get_omega_1103(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_omega_1104(Args& args) {
+VALUE variational_refinement_set_omega_1105(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14833,7 +14841,7 @@ VALUE variational_refinement_set_omega_1104(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_get_alpha_1105(Args& args) {
+VALUE variational_refinement_get_alpha_1106(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14842,7 +14850,7 @@ VALUE variational_refinement_get_alpha_1105(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_alpha_1106(Args& args) {
+VALUE variational_refinement_set_alpha_1107(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14853,7 +14861,7 @@ VALUE variational_refinement_set_alpha_1106(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_get_delta_1107(Args& args) {
+VALUE variational_refinement_get_delta_1108(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14862,7 +14870,7 @@ VALUE variational_refinement_get_delta_1107(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_delta_1108(Args& args) {
+VALUE variational_refinement_set_delta_1109(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14873,7 +14881,7 @@ VALUE variational_refinement_set_delta_1108(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_get_gamma_1109(Args& args) {
+VALUE variational_refinement_get_gamma_1110(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14882,7 +14890,7 @@ VALUE variational_refinement_get_gamma_1109(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_gamma_1110(Args& args) {
+VALUE variational_refinement_set_gamma_1111(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14893,7 +14901,7 @@ VALUE variational_refinement_set_gamma_1110(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_get_epsilon_1111(Args& args) {
+VALUE variational_refinement_get_epsilon_1112(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.done();
@@ -14902,7 +14910,7 @@ VALUE variational_refinement_get_epsilon_1111(Args& args) {
   return put(std::move(result));
 }
 
-VALUE variational_refinement_set_epsilon_1112(Args& args) {
+VALUE variational_refinement_set_epsilon_1113(Args& args) {
   Ref<cv::VariationalRefinement> self;
   args.receiver(self);
   args.check_frozen();
@@ -14913,7 +14921,7 @@ VALUE variational_refinement_set_epsilon_1112(Args& args) {
   return args.self();
 }
 
-VALUE variational_refinement_create_1113(Args& args) {
+VALUE variational_refinement_create_1114(Args& args) {
   args.done();
   std::shared_ptr<cv::VariationalRefinement> result;
   without_gvl([&] { result = cv::VariationalRefinement::create(); });
@@ -14922,7 +14930,7 @@ VALUE variational_refinement_create_1113(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_finest_scale_1114(Args& args) {
+VALUE dis_optical_flow_get_finest_scale_1115(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14931,7 +14939,7 @@ VALUE dis_optical_flow_get_finest_scale_1114(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_finest_scale_1115(Args& args) {
+VALUE dis_optical_flow_set_finest_scale_1116(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14942,7 +14950,7 @@ VALUE dis_optical_flow_set_finest_scale_1115(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_set_coarsest_scale_1116(Args& args) {
+VALUE dis_optical_flow_set_coarsest_scale_1117(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14954,7 +14962,7 @@ VALUE dis_optical_flow_set_coarsest_scale_1116(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_coarsest_scale_1117(Args& args) {
+VALUE dis_optical_flow_get_coarsest_scale_1118(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14963,7 +14971,7 @@ VALUE dis_optical_flow_get_coarsest_scale_1117(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_get_patch_size_1118(Args& args) {
+VALUE dis_optical_flow_get_patch_size_1119(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14972,7 +14980,7 @@ VALUE dis_optical_flow_get_patch_size_1118(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_patch_size_1119(Args& args) {
+VALUE dis_optical_flow_set_patch_size_1120(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -14983,7 +14991,7 @@ VALUE dis_optical_flow_set_patch_size_1119(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_patch_stride_1120(Args& args) {
+VALUE dis_optical_flow_get_patch_stride_1121(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -14992,7 +15000,7 @@ VALUE dis_optical_flow_get_patch_stride_1120(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_patch_stride_1121(Args& args) {
+VALUE dis_optical_flow_set_patch_stride_1122(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15003,7 +15011,7 @@ VALUE dis_optical_flow_set_patch_stride_1121(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_gradient_descent_iterations_1122(Args& args) {
+VALUE dis_optical_flow_get_gradient_descent_iterations_1123(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15012,7 +15020,7 @@ VALUE dis_optical_flow_get_gradient_descent_iterations_1122(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_gradient_descent_iterations_1123(Args& args) {
+VALUE dis_optical_flow_set_gradient_descent_iterations_1124(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15023,7 +15031,7 @@ VALUE dis_optical_flow_set_gradient_descent_iterations_1123(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_variational_refinement_iterations_1124(Args& args) {
+VALUE dis_optical_flow_get_variational_refinement_iterations_1125(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15032,7 +15040,7 @@ VALUE dis_optical_flow_get_variational_refinement_iterations_1124(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_variational_refinement_iterations_1125(Args& args) {
+VALUE dis_optical_flow_set_variational_refinement_iterations_1126(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15043,7 +15051,7 @@ VALUE dis_optical_flow_set_variational_refinement_iterations_1125(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_variational_refinement_alpha_1126(Args& args) {
+VALUE dis_optical_flow_get_variational_refinement_alpha_1127(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15052,7 +15060,7 @@ VALUE dis_optical_flow_get_variational_refinement_alpha_1126(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_variational_refinement_alpha_1127(Args& args) {
+VALUE dis_optical_flow_set_variational_refinement_alpha_1128(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15063,7 +15071,7 @@ VALUE dis_optical_flow_set_variational_refinement_alpha_1127(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_variational_refinement_delta_1128(Args& args) {
+VALUE dis_optical_flow_get_variational_refinement_delta_1129(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15072,7 +15080,7 @@ VALUE dis_optical_flow_get_variational_refinement_delta_1128(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_variational_refinement_delta_1129(Args& args) {
+VALUE dis_optical_flow_set_variational_refinement_delta_1130(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15083,7 +15091,7 @@ VALUE dis_optical_flow_set_variational_refinement_delta_1129(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_variational_refinement_gamma_1130(Args& args) {
+VALUE dis_optical_flow_get_variational_refinement_gamma_1131(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15092,7 +15100,7 @@ VALUE dis_optical_flow_get_variational_refinement_gamma_1130(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_variational_refinement_gamma_1131(Args& args) {
+VALUE dis_optical_flow_set_variational_refinement_gamma_1132(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15103,7 +15111,7 @@ VALUE dis_optical_flow_set_variational_refinement_gamma_1131(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_variational_refinement_epsilon_1132(Args& args) {
+VALUE dis_optical_flow_get_variational_refinement_epsilon_1133(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15112,7 +15120,7 @@ VALUE dis_optical_flow_get_variational_refinement_epsilon_1132(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_variational_refinement_epsilon_1133(Args& args) {
+VALUE dis_optical_flow_set_variational_refinement_epsilon_1134(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15123,7 +15131,7 @@ VALUE dis_optical_flow_set_variational_refinement_epsilon_1133(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_use_mean_normalization_1134(Args& args) {
+VALUE dis_optical_flow_get_use_mean_normalization_1135(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15132,7 +15140,7 @@ VALUE dis_optical_flow_get_use_mean_normalization_1134(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_use_mean_normalization_1135(Args& args) {
+VALUE dis_optical_flow_set_use_mean_normalization_1136(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15143,7 +15151,7 @@ VALUE dis_optical_flow_set_use_mean_normalization_1135(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_get_use_spatial_propagation_1136(Args& args) {
+VALUE dis_optical_flow_get_use_spatial_propagation_1137(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15152,7 +15160,7 @@ VALUE dis_optical_flow_get_use_spatial_propagation_1136(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dis_optical_flow_set_use_spatial_propagation_1137(Args& args) {
+VALUE dis_optical_flow_set_use_spatial_propagation_1138(Args& args) {
   Ref<cv::DISOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15163,7 +15171,7 @@ VALUE dis_optical_flow_set_use_spatial_propagation_1137(Args& args) {
   return args.self();
 }
 
-VALUE dis_optical_flow_create_1138(Args& args) {
+VALUE dis_optical_flow_create_1139(Args& args) {
   int preset = DISOpticalFlow::PRESET_FAST;
   args.optional("preset", preset);
   args.done();
@@ -15174,7 +15182,7 @@ VALUE dis_optical_flow_create_1138(Args& args) {
   return args.self();
 }
 
-VALUE sparse_pyr_lk_optical_flow_get_win_size_1139(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_get_win_size_1140(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15183,7 +15191,7 @@ VALUE sparse_pyr_lk_optical_flow_get_win_size_1139(Args& args) {
   return put(std::move(result));
 }
 
-VALUE sparse_pyr_lk_optical_flow_set_win_size_1140(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_set_win_size_1141(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15194,7 +15202,7 @@ VALUE sparse_pyr_lk_optical_flow_set_win_size_1140(Args& args) {
   return args.self();
 }
 
-VALUE sparse_pyr_lk_optical_flow_get_max_level_1141(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_get_max_level_1142(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15203,7 +15211,7 @@ VALUE sparse_pyr_lk_optical_flow_get_max_level_1141(Args& args) {
   return put(std::move(result));
 }
 
-VALUE sparse_pyr_lk_optical_flow_set_max_level_1142(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_set_max_level_1143(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15214,7 +15222,7 @@ VALUE sparse_pyr_lk_optical_flow_set_max_level_1142(Args& args) {
   return args.self();
 }
 
-VALUE sparse_pyr_lk_optical_flow_get_term_criteria_1143(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_get_term_criteria_1144(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15223,7 +15231,7 @@ VALUE sparse_pyr_lk_optical_flow_get_term_criteria_1143(Args& args) {
   return put(std::move(result));
 }
 
-VALUE sparse_pyr_lk_optical_flow_set_term_criteria_1144(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_set_term_criteria_1145(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15234,7 +15242,7 @@ VALUE sparse_pyr_lk_optical_flow_set_term_criteria_1144(Args& args) {
   return args.self();
 }
 
-VALUE sparse_pyr_lk_optical_flow_get_flags_1145(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_get_flags_1146(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15243,7 +15251,7 @@ VALUE sparse_pyr_lk_optical_flow_get_flags_1145(Args& args) {
   return put(std::move(result));
 }
 
-VALUE sparse_pyr_lk_optical_flow_set_flags_1146(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_set_flags_1147(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15254,7 +15262,7 @@ VALUE sparse_pyr_lk_optical_flow_set_flags_1146(Args& args) {
   return args.self();
 }
 
-VALUE sparse_pyr_lk_optical_flow_get_min_eig_threshold_1147(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_get_min_eig_threshold_1148(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.done();
@@ -15263,7 +15271,7 @@ VALUE sparse_pyr_lk_optical_flow_get_min_eig_threshold_1147(Args& args) {
   return put(std::move(result));
 }
 
-VALUE sparse_pyr_lk_optical_flow_set_min_eig_threshold_1148(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_set_min_eig_threshold_1149(Args& args) {
   Ref<cv::SparsePyrLKOpticalFlow> self;
   args.receiver(self);
   args.check_frozen();
@@ -15274,7 +15282,7 @@ VALUE sparse_pyr_lk_optical_flow_set_min_eig_threshold_1148(Args& args) {
   return args.self();
 }
 
-VALUE sparse_pyr_lk_optical_flow_create_1149(Args& args) {
+VALUE sparse_pyr_lk_optical_flow_create_1150(Args& args) {
   cv::Size winSize = Size(21, 21);
   args.optional("win_size", winSize);
   int maxLevel = 3;
@@ -15293,7 +15301,7 @@ VALUE sparse_pyr_lk_optical_flow_create_1149(Args& args) {
   return args.self();
 }
 
-VALUE tracker_init_1150(Args& args) {
+VALUE tracker_init_1151(Args& args) {
   Ref<cv::Tracker> self;
   args.receiver(self);
   cv::Mat image;
@@ -15303,12 +15311,13 @@ VALUE tracker_init_1150(Args& args) {
   args.done();
   self.state() = 0;
   if (dynamic_cast<TrackerMIL*>(&*self)) check_box(image, boundingBox);
+  check_contrib_tracker(*self, image, boundingBox);
   without_gvl([&] { self->init(image, boundingBox); });
   self.state() = size_state(image);
   return args.self();
 }
 
-VALUE tracker_update_1151(Args& args) {
+VALUE tracker_update_1152(Args& args) {
   Ref<cv::Tracker> self;
   args.receiver(self);
   cv::Mat image;
@@ -15316,7 +15325,7 @@ VALUE tracker_update_1151(Args& args) {
   args.done();
   cv::Rect boundingBox{};
   check(self.state(), "init has not been called");
-  require(!dynamic_cast<TrackerMIL*>(&*self) || self.state() == size_state(image),
+  require(!(dynamic_cast<TrackerMIL*>(&*self) || is_upgraded(*self)) || self.state() == size_state(image),
           "the image must have the size of the first one");
   bool result{};
   without_gvl([&] { result = self->update(image, boundingBox); });
@@ -15324,7 +15333,7 @@ VALUE tracker_update_1151(Args& args) {
   return put(std::move(boundingBox));
 }
 
-VALUE tracker_get_tracking_score_1152(Args& args) {
+VALUE tracker_get_tracking_score_1153(Args& args) {
   Ref<cv::Tracker> self;
   args.receiver(self);
   args.done();
@@ -15479,7 +15488,7 @@ VALUE set_tracker_mil_params_feature_set_num_features(Args& args) {
   return args.self();
 }
 
-VALUE tracker_mil_create_1168(Args& args) {
+VALUE tracker_mil_create_1169(Args& args) {
   cv::TrackerMIL::Params parameters = TrackerMIL::Params();
   args.optional("parameters", parameters);
   args.done();
@@ -15601,7 +15610,7 @@ VALUE set_tracker_da_siam_rpn_params_target(Args& args) {
   return args.self();
 }
 
-VALUE tracker_da_siam_rpn_create_1180(Args& args) {
+VALUE tracker_da_siam_rpn_create_1181(Args& args) {
   cv::TrackerDaSiamRPN::Params parameters = TrackerDaSiamRPN::Params();
   args.optional("parameters", parameters);
   args.done();
@@ -15612,7 +15621,7 @@ VALUE tracker_da_siam_rpn_create_1180(Args& args) {
   return args.self();
 }
 
-VALUE tracker_da_siam_rpn_create_1181(Args& args) {
+VALUE tracker_da_siam_rpn_create_1182(Args& args) {
   Ref<cv::dnn::Net> siam_rpn;
   args.required("siam_rpn", siam_rpn);
   Ref<cv::dnn::Net> kernel_cls1;
@@ -15716,7 +15725,7 @@ VALUE set_tracker_nano_params_target(Args& args) {
   return args.self();
 }
 
-VALUE tracker_nano_create_1191(Args& args) {
+VALUE tracker_nano_create_1192(Args& args) {
   cv::TrackerNano::Params parameters = TrackerNano::Params();
   args.optional("parameters", parameters);
   args.done();
@@ -15727,7 +15736,7 @@ VALUE tracker_nano_create_1191(Args& args) {
   return args.self();
 }
 
-VALUE tracker_nano_create_1192(Args& args) {
+VALUE tracker_nano_create_1193(Args& args) {
   Ref<cv::dnn::Net> backbone;
   args.required("backbone", backbone);
   Ref<cv::dnn::Net> neckhead;
@@ -15868,7 +15877,7 @@ VALUE set_tracker_vit_params_tracking_score_threshold(Args& args) {
   return args.self();
 }
 
-VALUE tracker_vit_create_1206(Args& args) {
+VALUE tracker_vit_create_1207(Args& args) {
   cv::TrackerVit::Params parameters = TrackerVit::Params();
   args.optional("parameters", parameters);
   args.done();
@@ -15879,7 +15888,7 @@ VALUE tracker_vit_create_1206(Args& args) {
   return args.self();
 }
 
-VALUE tracker_vit_create_1207(Args& args) {
+VALUE tracker_vit_create_1208(Args& args) {
   Ref<cv::dnn::Net> model;
   args.required("model", model);
   cv::Scalar meanvalue = Scalar(0.485, 0.456, 0.406);
@@ -15897,7 +15906,7 @@ VALUE tracker_vit_create_1207(Args& args) {
   return args.self();
 }
 
-VALUE inpaint_1208(Args& args) {
+VALUE inpaint_1209(Args& args) {
   cv::Mat src;
   args.receiver(src);
   cv::Mat inpaintMask;
@@ -15912,7 +15921,7 @@ VALUE inpaint_1208(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE fast_nl_means_denoising_1209(Args& args) {
+VALUE fast_nl_means_denoising_1210(Args& args) {
   cv::Mat src;
   args.receiver(src);
   float h = 3;
@@ -15928,7 +15937,7 @@ VALUE fast_nl_means_denoising_1209(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE fast_nl_means_denoising_1210(Args& args) {
+VALUE fast_nl_means_denoising_1211(Args& args) {
   cv::Mat src;
   args.receiver(src);
   std::vector<float> h;
@@ -15946,7 +15955,7 @@ VALUE fast_nl_means_denoising_1210(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE fast_nl_means_denoising_colored_1211(Args& args) {
+VALUE fast_nl_means_denoising_colored_1212(Args& args) {
   cv::Mat src;
   args.receiver(src);
   float h = 3;
@@ -15964,7 +15973,7 @@ VALUE fast_nl_means_denoising_colored_1211(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE fast_nl_means_denoising_multi_1212(Args& args) {
+VALUE fast_nl_means_denoising_multi_1213(Args& args) {
   std::vector<cv::Mat> srcImgs;
   args.required("src_imgs", srcImgs);
   int imgToDenoiseIndex;
@@ -15986,7 +15995,7 @@ VALUE fast_nl_means_denoising_multi_1212(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE fast_nl_means_denoising_multi_1213(Args& args) {
+VALUE fast_nl_means_denoising_multi_1214(Args& args) {
   std::vector<cv::Mat> srcImgs;
   args.required("src_imgs", srcImgs);
   int imgToDenoiseIndex;
@@ -16010,7 +16019,7 @@ VALUE fast_nl_means_denoising_multi_1213(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE fast_nl_means_denoising_colored_multi_1214(Args& args) {
+VALUE fast_nl_means_denoising_colored_multi_1215(Args& args) {
   std::vector<cv::Mat> srcImgs;
   args.required("src_imgs", srcImgs);
   int imgToDenoiseIndex;
@@ -16034,7 +16043,7 @@ VALUE fast_nl_means_denoising_colored_multi_1214(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE denoise_tvl1_1215(Args& args) {
+VALUE denoise_tvl1_1216(Args& args) {
   std::vector<cv::Mat> observations;
   args.required("observations", observations);
   double lambda = 1.0;
@@ -16047,7 +16056,7 @@ VALUE denoise_tvl1_1215(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_process_1216(Args& args) {
+VALUE tonemap_process_1217(Args& args) {
   Ref<cv::Tonemap> self;
   args.receiver(self);
   cv::Mat src;
@@ -16058,7 +16067,7 @@ VALUE tonemap_process_1216(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE tonemap_get_gamma_1217(Args& args) {
+VALUE tonemap_get_gamma_1218(Args& args) {
   Ref<cv::Tonemap> self;
   args.receiver(self);
   args.done();
@@ -16067,7 +16076,7 @@ VALUE tonemap_get_gamma_1217(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_set_gamma_1218(Args& args) {
+VALUE tonemap_set_gamma_1219(Args& args) {
   Ref<cv::Tonemap> self;
   args.receiver(self);
   args.check_frozen();
@@ -16078,7 +16087,7 @@ VALUE tonemap_set_gamma_1218(Args& args) {
   return args.self();
 }
 
-VALUE create_tonemap_1219(Args& args) {
+VALUE create_tonemap_1220(Args& args) {
   float gamma = 1.0f;
   args.optional("gamma", gamma);
   args.done();
@@ -16089,7 +16098,7 @@ VALUE create_tonemap_1219(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_drago_get_saturation_1220(Args& args) {
+VALUE tonemap_drago_get_saturation_1221(Args& args) {
   Ref<cv::TonemapDrago> self;
   args.receiver(self);
   args.done();
@@ -16098,7 +16107,7 @@ VALUE tonemap_drago_get_saturation_1220(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_drago_set_saturation_1221(Args& args) {
+VALUE tonemap_drago_set_saturation_1222(Args& args) {
   Ref<cv::TonemapDrago> self;
   args.receiver(self);
   args.check_frozen();
@@ -16109,7 +16118,7 @@ VALUE tonemap_drago_set_saturation_1221(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_drago_get_bias_1222(Args& args) {
+VALUE tonemap_drago_get_bias_1223(Args& args) {
   Ref<cv::TonemapDrago> self;
   args.receiver(self);
   args.done();
@@ -16118,7 +16127,7 @@ VALUE tonemap_drago_get_bias_1222(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_drago_set_bias_1223(Args& args) {
+VALUE tonemap_drago_set_bias_1224(Args& args) {
   Ref<cv::TonemapDrago> self;
   args.receiver(self);
   args.check_frozen();
@@ -16129,7 +16138,7 @@ VALUE tonemap_drago_set_bias_1223(Args& args) {
   return args.self();
 }
 
-VALUE create_tonemap_drago_1224(Args& args) {
+VALUE create_tonemap_drago_1225(Args& args) {
   float gamma = 1.0f;
   args.optional("gamma", gamma);
   float saturation = 1.0f;
@@ -16144,7 +16153,7 @@ VALUE create_tonemap_drago_1224(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_reinhard_get_intensity_1225(Args& args) {
+VALUE tonemap_reinhard_get_intensity_1226(Args& args) {
   Ref<cv::TonemapReinhard> self;
   args.receiver(self);
   args.done();
@@ -16153,7 +16162,7 @@ VALUE tonemap_reinhard_get_intensity_1225(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_reinhard_set_intensity_1226(Args& args) {
+VALUE tonemap_reinhard_set_intensity_1227(Args& args) {
   Ref<cv::TonemapReinhard> self;
   args.receiver(self);
   args.check_frozen();
@@ -16164,7 +16173,7 @@ VALUE tonemap_reinhard_set_intensity_1226(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_reinhard_get_light_adaptation_1227(Args& args) {
+VALUE tonemap_reinhard_get_light_adaptation_1228(Args& args) {
   Ref<cv::TonemapReinhard> self;
   args.receiver(self);
   args.done();
@@ -16173,7 +16182,7 @@ VALUE tonemap_reinhard_get_light_adaptation_1227(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_reinhard_set_light_adaptation_1228(Args& args) {
+VALUE tonemap_reinhard_set_light_adaptation_1229(Args& args) {
   Ref<cv::TonemapReinhard> self;
   args.receiver(self);
   args.check_frozen();
@@ -16184,7 +16193,7 @@ VALUE tonemap_reinhard_set_light_adaptation_1228(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_reinhard_get_color_adaptation_1229(Args& args) {
+VALUE tonemap_reinhard_get_color_adaptation_1230(Args& args) {
   Ref<cv::TonemapReinhard> self;
   args.receiver(self);
   args.done();
@@ -16193,7 +16202,7 @@ VALUE tonemap_reinhard_get_color_adaptation_1229(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_reinhard_set_color_adaptation_1230(Args& args) {
+VALUE tonemap_reinhard_set_color_adaptation_1231(Args& args) {
   Ref<cv::TonemapReinhard> self;
   args.receiver(self);
   args.check_frozen();
@@ -16204,7 +16213,7 @@ VALUE tonemap_reinhard_set_color_adaptation_1230(Args& args) {
   return args.self();
 }
 
-VALUE create_tonemap_reinhard_1231(Args& args) {
+VALUE create_tonemap_reinhard_1232(Args& args) {
   float gamma = 1.0f;
   args.optional("gamma", gamma);
   float intensity = 0.0f;
@@ -16221,7 +16230,7 @@ VALUE create_tonemap_reinhard_1231(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_mantiuk_get_scale_1232(Args& args) {
+VALUE tonemap_mantiuk_get_scale_1233(Args& args) {
   Ref<cv::TonemapMantiuk> self;
   args.receiver(self);
   args.done();
@@ -16230,7 +16239,7 @@ VALUE tonemap_mantiuk_get_scale_1232(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_mantiuk_set_scale_1233(Args& args) {
+VALUE tonemap_mantiuk_set_scale_1234(Args& args) {
   Ref<cv::TonemapMantiuk> self;
   args.receiver(self);
   args.check_frozen();
@@ -16241,7 +16250,7 @@ VALUE tonemap_mantiuk_set_scale_1233(Args& args) {
   return args.self();
 }
 
-VALUE tonemap_mantiuk_get_saturation_1234(Args& args) {
+VALUE tonemap_mantiuk_get_saturation_1235(Args& args) {
   Ref<cv::TonemapMantiuk> self;
   args.receiver(self);
   args.done();
@@ -16250,7 +16259,7 @@ VALUE tonemap_mantiuk_get_saturation_1234(Args& args) {
   return put(std::move(result));
 }
 
-VALUE tonemap_mantiuk_set_saturation_1235(Args& args) {
+VALUE tonemap_mantiuk_set_saturation_1236(Args& args) {
   Ref<cv::TonemapMantiuk> self;
   args.receiver(self);
   args.check_frozen();
@@ -16261,7 +16270,7 @@ VALUE tonemap_mantiuk_set_saturation_1235(Args& args) {
   return args.self();
 }
 
-VALUE create_tonemap_mantiuk_1236(Args& args) {
+VALUE create_tonemap_mantiuk_1237(Args& args) {
   float gamma = 1.0f;
   args.optional("gamma", gamma);
   float scale = 0.7f;
@@ -16276,7 +16285,7 @@ VALUE create_tonemap_mantiuk_1236(Args& args) {
   return args.self();
 }
 
-VALUE align_exposures_process_1237(Args& args) {
+VALUE align_exposures_process_1238(Args& args) {
   Ref<cv::AlignExposures> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16291,7 +16300,7 @@ VALUE align_exposures_process_1237(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE align_mtb_process_1238(Args& args) {
+VALUE align_mtb_process_1239(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16308,7 +16317,7 @@ VALUE align_mtb_process_1238(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE align_mtb_process_1239(Args& args) {
+VALUE align_mtb_process_1240(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16321,7 +16330,7 @@ VALUE align_mtb_process_1239(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE align_mtb_calculate_shift_1240(Args& args) {
+VALUE align_mtb_calculate_shift_1241(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   cv::Mat img0;
@@ -16336,7 +16345,7 @@ VALUE align_mtb_calculate_shift_1240(Args& args) {
   return put(std::move(result));
 }
 
-VALUE align_mtb_shift_mat_1241(Args& args) {
+VALUE align_mtb_shift_mat_1242(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   cv::Mat src;
@@ -16349,7 +16358,7 @@ VALUE align_mtb_shift_mat_1241(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE align_mtb_compute_bitmaps_1242(Args& args) {
+VALUE align_mtb_compute_bitmaps_1243(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   cv::Mat img;
@@ -16361,7 +16370,7 @@ VALUE align_mtb_compute_bitmaps_1242(Args& args) {
   return put_list({put(std::move(tb)), put(std::move(eb))});
 }
 
-VALUE align_mtb_get_max_bits_1243(Args& args) {
+VALUE align_mtb_get_max_bits_1244(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   args.done();
@@ -16370,7 +16379,7 @@ VALUE align_mtb_get_max_bits_1243(Args& args) {
   return put(std::move(result));
 }
 
-VALUE align_mtb_set_max_bits_1244(Args& args) {
+VALUE align_mtb_set_max_bits_1245(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   args.check_frozen();
@@ -16381,7 +16390,7 @@ VALUE align_mtb_set_max_bits_1244(Args& args) {
   return args.self();
 }
 
-VALUE align_mtb_get_exclude_range_1245(Args& args) {
+VALUE align_mtb_get_exclude_range_1246(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   args.done();
@@ -16390,7 +16399,7 @@ VALUE align_mtb_get_exclude_range_1245(Args& args) {
   return put(std::move(result));
 }
 
-VALUE align_mtb_set_exclude_range_1246(Args& args) {
+VALUE align_mtb_set_exclude_range_1247(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   args.check_frozen();
@@ -16401,7 +16410,7 @@ VALUE align_mtb_set_exclude_range_1246(Args& args) {
   return args.self();
 }
 
-VALUE align_mtb_get_cut_1247(Args& args) {
+VALUE align_mtb_get_cut_1248(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   args.done();
@@ -16410,7 +16419,7 @@ VALUE align_mtb_get_cut_1247(Args& args) {
   return put(std::move(result));
 }
 
-VALUE align_mtb_set_cut_1248(Args& args) {
+VALUE align_mtb_set_cut_1249(Args& args) {
   Ref<cv::AlignMTB> self;
   args.receiver(self);
   args.check_frozen();
@@ -16421,7 +16430,7 @@ VALUE align_mtb_set_cut_1248(Args& args) {
   return args.self();
 }
 
-VALUE create_align_mtb_1249(Args& args) {
+VALUE create_align_mtb_1250(Args& args) {
   int max_bits = 6;
   args.optional("max_bits", max_bits);
   int exclude_range = 4;
@@ -16436,7 +16445,7 @@ VALUE create_align_mtb_1249(Args& args) {
   return args.self();
 }
 
-VALUE calibrate_crf_process_1250(Args& args) {
+VALUE calibrate_crf_process_1251(Args& args) {
   Ref<cv::CalibrateCRF> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16451,7 +16460,7 @@ VALUE calibrate_crf_process_1250(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE calibrate_debevec_get_lambda_1251(Args& args) {
+VALUE calibrate_debevec_get_lambda_1252(Args& args) {
   Ref<cv::CalibrateDebevec> self;
   args.receiver(self);
   args.done();
@@ -16460,7 +16469,7 @@ VALUE calibrate_debevec_get_lambda_1251(Args& args) {
   return put(std::move(result));
 }
 
-VALUE calibrate_debevec_set_lambda_1252(Args& args) {
+VALUE calibrate_debevec_set_lambda_1253(Args& args) {
   Ref<cv::CalibrateDebevec> self;
   args.receiver(self);
   args.check_frozen();
@@ -16471,7 +16480,7 @@ VALUE calibrate_debevec_set_lambda_1252(Args& args) {
   return args.self();
 }
 
-VALUE calibrate_debevec_get_samples_1253(Args& args) {
+VALUE calibrate_debevec_get_samples_1254(Args& args) {
   Ref<cv::CalibrateDebevec> self;
   args.receiver(self);
   args.done();
@@ -16480,7 +16489,7 @@ VALUE calibrate_debevec_get_samples_1253(Args& args) {
   return put(std::move(result));
 }
 
-VALUE calibrate_debevec_set_samples_1254(Args& args) {
+VALUE calibrate_debevec_set_samples_1255(Args& args) {
   Ref<cv::CalibrateDebevec> self;
   args.receiver(self);
   args.check_frozen();
@@ -16491,7 +16500,7 @@ VALUE calibrate_debevec_set_samples_1254(Args& args) {
   return args.self();
 }
 
-VALUE calibrate_debevec_get_random_1255(Args& args) {
+VALUE calibrate_debevec_get_random_1256(Args& args) {
   Ref<cv::CalibrateDebevec> self;
   args.receiver(self);
   args.done();
@@ -16500,7 +16509,7 @@ VALUE calibrate_debevec_get_random_1255(Args& args) {
   return put(std::move(result));
 }
 
-VALUE calibrate_debevec_set_random_1256(Args& args) {
+VALUE calibrate_debevec_set_random_1257(Args& args) {
   Ref<cv::CalibrateDebevec> self;
   args.receiver(self);
   args.check_frozen();
@@ -16511,7 +16520,7 @@ VALUE calibrate_debevec_set_random_1256(Args& args) {
   return args.self();
 }
 
-VALUE create_calibrate_debevec_1257(Args& args) {
+VALUE create_calibrate_debevec_1258(Args& args) {
   int samples = 70;
   args.optional("samples", samples);
   float lambda = 10.0f;
@@ -16526,7 +16535,7 @@ VALUE create_calibrate_debevec_1257(Args& args) {
   return args.self();
 }
 
-VALUE calibrate_robertson_get_max_iter_1258(Args& args) {
+VALUE calibrate_robertson_get_max_iter_1259(Args& args) {
   Ref<cv::CalibrateRobertson> self;
   args.receiver(self);
   args.done();
@@ -16535,7 +16544,7 @@ VALUE calibrate_robertson_get_max_iter_1258(Args& args) {
   return put(std::move(result));
 }
 
-VALUE calibrate_robertson_set_max_iter_1259(Args& args) {
+VALUE calibrate_robertson_set_max_iter_1260(Args& args) {
   Ref<cv::CalibrateRobertson> self;
   args.receiver(self);
   args.check_frozen();
@@ -16546,7 +16555,7 @@ VALUE calibrate_robertson_set_max_iter_1259(Args& args) {
   return args.self();
 }
 
-VALUE calibrate_robertson_get_threshold_1260(Args& args) {
+VALUE calibrate_robertson_get_threshold_1261(Args& args) {
   Ref<cv::CalibrateRobertson> self;
   args.receiver(self);
   args.done();
@@ -16555,7 +16564,7 @@ VALUE calibrate_robertson_get_threshold_1260(Args& args) {
   return put(std::move(result));
 }
 
-VALUE calibrate_robertson_set_threshold_1261(Args& args) {
+VALUE calibrate_robertson_set_threshold_1262(Args& args) {
   Ref<cv::CalibrateRobertson> self;
   args.receiver(self);
   args.check_frozen();
@@ -16566,7 +16575,7 @@ VALUE calibrate_robertson_set_threshold_1261(Args& args) {
   return args.self();
 }
 
-VALUE calibrate_robertson_get_radiance_1262(Args& args) {
+VALUE calibrate_robertson_get_radiance_1263(Args& args) {
   Ref<cv::CalibrateRobertson> self;
   args.receiver(self);
   args.done();
@@ -16575,7 +16584,7 @@ VALUE calibrate_robertson_get_radiance_1262(Args& args) {
   return put(std::move(result));
 }
 
-VALUE create_calibrate_robertson_1263(Args& args) {
+VALUE create_calibrate_robertson_1264(Args& args) {
   int max_iter = 30;
   args.optional("max_iter", max_iter);
   float threshold = 0.01f;
@@ -16588,23 +16597,8 @@ VALUE create_calibrate_robertson_1263(Args& args) {
   return args.self();
 }
 
-VALUE merge_exposures_process_1264(Args& args) {
+VALUE merge_exposures_process_1265(Args& args) {
   Ref<cv::MergeExposures> self;
-  args.receiver(self);
-  std::vector<cv::Mat> src;
-  args.required("src", src);
-  cv::Mat times;
-  args.required("times", times);
-  cv::Mat response;
-  args.required("response", response);
-  args.done();
-  cv::Mat dst{};
-  without_gvl([&] { self->process(src, dst, times, response); });
-  return put(std::move(dst));
-}
-
-VALUE merge_debevec_process_1265(Args& args) {
-  Ref<cv::MergeDebevec> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
   args.required("src", src);
@@ -16625,13 +16619,28 @@ VALUE merge_debevec_process_1266(Args& args) {
   args.required("src", src);
   cv::Mat times;
   args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE merge_debevec_process_1267(Args& args) {
+  Ref<cv::MergeDebevec> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
   args.done();
   cv::Mat dst{};
   without_gvl([&] { self->process(src, dst, times); });
   return put(std::move(dst));
 }
 
-VALUE create_merge_debevec_1267(Args& args) {
+VALUE create_merge_debevec_1268(Args& args) {
   args.done();
   std::shared_ptr<cv::MergeDebevec> result;
   without_gvl([&] { result = cv::createMergeDebevec(); });
@@ -16640,7 +16649,7 @@ VALUE create_merge_debevec_1267(Args& args) {
   return args.self();
 }
 
-VALUE merge_mertens_process_1268(Args& args) {
+VALUE merge_mertens_process_1269(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16655,7 +16664,7 @@ VALUE merge_mertens_process_1268(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE merge_mertens_process_1269(Args& args) {
+VALUE merge_mertens_process_1270(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16666,7 +16675,7 @@ VALUE merge_mertens_process_1269(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE merge_mertens_get_contrast_weight_1270(Args& args) {
+VALUE merge_mertens_get_contrast_weight_1271(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   args.done();
@@ -16675,7 +16684,7 @@ VALUE merge_mertens_get_contrast_weight_1270(Args& args) {
   return put(std::move(result));
 }
 
-VALUE merge_mertens_set_contrast_weight_1271(Args& args) {
+VALUE merge_mertens_set_contrast_weight_1272(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   args.check_frozen();
@@ -16686,7 +16695,7 @@ VALUE merge_mertens_set_contrast_weight_1271(Args& args) {
   return args.self();
 }
 
-VALUE merge_mertens_get_saturation_weight_1272(Args& args) {
+VALUE merge_mertens_get_saturation_weight_1273(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   args.done();
@@ -16695,7 +16704,7 @@ VALUE merge_mertens_get_saturation_weight_1272(Args& args) {
   return put(std::move(result));
 }
 
-VALUE merge_mertens_set_saturation_weight_1273(Args& args) {
+VALUE merge_mertens_set_saturation_weight_1274(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   args.check_frozen();
@@ -16706,7 +16715,7 @@ VALUE merge_mertens_set_saturation_weight_1273(Args& args) {
   return args.self();
 }
 
-VALUE merge_mertens_get_exposure_weight_1274(Args& args) {
+VALUE merge_mertens_get_exposure_weight_1275(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   args.done();
@@ -16715,7 +16724,7 @@ VALUE merge_mertens_get_exposure_weight_1274(Args& args) {
   return put(std::move(result));
 }
 
-VALUE merge_mertens_set_exposure_weight_1275(Args& args) {
+VALUE merge_mertens_set_exposure_weight_1276(Args& args) {
   Ref<cv::MergeMertens> self;
   args.receiver(self);
   args.check_frozen();
@@ -16726,7 +16735,7 @@ VALUE merge_mertens_set_exposure_weight_1275(Args& args) {
   return args.self();
 }
 
-VALUE create_merge_mertens_1276(Args& args) {
+VALUE create_merge_mertens_1277(Args& args) {
   float contrast_weight = 1.0f;
   args.optional("contrast_weight", contrast_weight);
   float saturation_weight = 1.0f;
@@ -16741,7 +16750,7 @@ VALUE create_merge_mertens_1276(Args& args) {
   return args.self();
 }
 
-VALUE merge_robertson_process_1277(Args& args) {
+VALUE merge_robertson_process_1278(Args& args) {
   Ref<cv::MergeRobertson> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16756,7 +16765,7 @@ VALUE merge_robertson_process_1277(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE merge_robertson_process_1278(Args& args) {
+VALUE merge_robertson_process_1279(Args& args) {
   Ref<cv::MergeRobertson> self;
   args.receiver(self);
   std::vector<cv::Mat> src;
@@ -16769,7 +16778,7 @@ VALUE merge_robertson_process_1278(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE create_merge_robertson_1279(Args& args) {
+VALUE create_merge_robertson_1280(Args& args) {
   args.done();
   std::shared_ptr<cv::MergeRobertson> result;
   without_gvl([&] { result = cv::createMergeRobertson(); });
@@ -16778,7 +16787,7 @@ VALUE create_merge_robertson_1279(Args& args) {
   return args.self();
 }
 
-VALUE decolor_1280(Args& args) {
+VALUE decolor_1281(Args& args) {
   cv::Mat src;
   args.receiver(src);
   args.done();
@@ -16788,7 +16797,7 @@ VALUE decolor_1280(Args& args) {
   return put_list({put(std::move(grayscale)), put(std::move(color_boost))});
 }
 
-VALUE seamless_clone_1281(Args& args) {
+VALUE seamless_clone_1282(Args& args) {
   cv::Mat src;
   args.receiver(src);
   cv::Mat dst;
@@ -16809,7 +16818,7 @@ VALUE seamless_clone_1281(Args& args) {
   return put(std::move(blend));
 }
 
-VALUE color_change_1282(Args& args) {
+VALUE color_change_1283(Args& args) {
   cv::Mat src;
   args.receiver(src);
   cv::Mat mask;
@@ -16828,7 +16837,7 @@ VALUE color_change_1282(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE illumination_change_1283(Args& args) {
+VALUE illumination_change_1284(Args& args) {
   cv::Mat src;
   args.receiver(src);
   cv::Mat mask;
@@ -16845,7 +16854,7 @@ VALUE illumination_change_1283(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE texture_flattening_1284(Args& args) {
+VALUE texture_flattening_1285(Args& args) {
   cv::Mat src;
   args.receiver(src);
   cv::Mat mask;
@@ -16864,7 +16873,7 @@ VALUE texture_flattening_1284(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE edge_preserving_filter_1285(Args& args) {
+VALUE edge_preserving_filter_1286(Args& args) {
   cv::Mat src;
   args.receiver(src);
   int flags = 1;
@@ -16880,7 +16889,7 @@ VALUE edge_preserving_filter_1285(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE detail_enhance_1286(Args& args) {
+VALUE detail_enhance_1287(Args& args) {
   cv::Mat src;
   args.receiver(src);
   float sigma_s = 10;
@@ -16894,7 +16903,7 @@ VALUE detail_enhance_1286(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE pencil_sketch_1287(Args& args) {
+VALUE pencil_sketch_1288(Args& args) {
   cv::Mat src;
   args.receiver(src);
   float sigma_s = 60;
@@ -16911,7 +16920,7 @@ VALUE pencil_sketch_1287(Args& args) {
   return put_list({put(std::move(dst1)), put(std::move(dst2))});
 }
 
-VALUE stylization_1288(Args& args) {
+VALUE stylization_1289(Args& args) {
   cv::Mat src;
   args.receiver(src);
   float sigma_s = 60;
@@ -16925,7 +16934,7 @@ VALUE stylization_1288(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE correct_chromatic_aberration_1289(Args& args) {
+VALUE correct_chromatic_aberration_1290(Args& args) {
   cv::Mat input_image;
   args.receiver(input_image);
   cv::Mat coefficients;
@@ -16942,7 +16951,7 @@ VALUE correct_chromatic_aberration_1289(Args& args) {
   return put(std::move(output_image));
 }
 
-VALUE load_chromatic_aberration_params_1290(Args& args) {
+VALUE load_chromatic_aberration_params_1291(Args& args) {
   Ref<cv::FileNode> node;
   args.required("node", node);
   args.done();
@@ -16953,7 +16962,7 @@ VALUE load_chromatic_aberration_params_1290(Args& args) {
   return put_list({put(std::move(coeffMat)), put(std::move(calib_size)), put(std::move(degree))});
 }
 
-VALUE ccm_gamma_correction_1291(Args& args) {
+VALUE ccm_gamma_correction_1292(Args& args) {
   using namespace cv::ccm;  // for default values
   cv::Mat src;
   args.receiver(src);
@@ -16965,7 +16974,7 @@ VALUE ccm_gamma_correction_1291(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE ccm_color_correction_model_color_correction_model_1292(Args& args) {
+VALUE ccm_color_correction_model_color_correction_model_1293(Args& args) {
   using namespace cv::ccm;  // for default values
   args.done();
   std::shared_ptr<cv::ccm::ColorCorrectionModel> result;
@@ -16974,7 +16983,7 @@ VALUE ccm_color_correction_model_color_correction_model_1292(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_color_correction_model_1293(Args& args) {
+VALUE ccm_color_correction_model_color_correction_model_1294(Args& args) {
   using namespace cv::ccm;  // for default values
   cv::Mat src;
   args.required("src", src);
@@ -16987,7 +16996,7 @@ VALUE ccm_color_correction_model_color_correction_model_1293(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_color_correction_model_1294(Args& args) {
+VALUE ccm_color_correction_model_color_correction_model_1295(Args& args) {
   using namespace cv::ccm;  // for default values
   cv::Mat src;
   args.required("src", src);
@@ -17003,7 +17012,7 @@ VALUE ccm_color_correction_model_color_correction_model_1294(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_color_correction_model_1295(Args& args) {
+VALUE ccm_color_correction_model_color_correction_model_1296(Args& args) {
   using namespace cv::ccm;  // for default values
   cv::Mat src;
   args.required("src", src);
@@ -17021,7 +17030,7 @@ VALUE ccm_color_correction_model_color_correction_model_1295(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_color_space_1296(Args& args) {
+VALUE ccm_color_correction_model_set_color_space_1297(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17034,7 +17043,7 @@ VALUE ccm_color_correction_model_set_color_space_1296(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_ccm_type_1297(Args& args) {
+VALUE ccm_color_correction_model_set_ccm_type_1298(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17046,7 +17055,7 @@ VALUE ccm_color_correction_model_set_ccm_type_1297(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_distance_1298(Args& args) {
+VALUE ccm_color_correction_model_set_distance_1299(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17058,7 +17067,7 @@ VALUE ccm_color_correction_model_set_distance_1298(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_linearization_1299(Args& args) {
+VALUE ccm_color_correction_model_set_linearization_1300(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17070,7 +17079,7 @@ VALUE ccm_color_correction_model_set_linearization_1299(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_linearization_gamma_1300(Args& args) {
+VALUE ccm_color_correction_model_set_linearization_gamma_1301(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17082,7 +17091,7 @@ VALUE ccm_color_correction_model_set_linearization_gamma_1300(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_linearization_degree_1301(Args& args) {
+VALUE ccm_color_correction_model_set_linearization_degree_1302(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17094,7 +17103,7 @@ VALUE ccm_color_correction_model_set_linearization_degree_1301(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_saturated_threshold_1302(Args& args) {
+VALUE ccm_color_correction_model_set_saturated_threshold_1303(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17108,7 +17117,7 @@ VALUE ccm_color_correction_model_set_saturated_threshold_1302(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_weights_list_1303(Args& args) {
+VALUE ccm_color_correction_model_set_weights_list_1304(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17120,7 +17129,7 @@ VALUE ccm_color_correction_model_set_weights_list_1303(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_weight_coeff_1304(Args& args) {
+VALUE ccm_color_correction_model_set_weight_coeff_1305(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17132,7 +17141,7 @@ VALUE ccm_color_correction_model_set_weight_coeff_1304(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_initial_method_1305(Args& args) {
+VALUE ccm_color_correction_model_set_initial_method_1306(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17144,7 +17153,7 @@ VALUE ccm_color_correction_model_set_initial_method_1305(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_max_count_1306(Args& args) {
+VALUE ccm_color_correction_model_set_max_count_1307(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17156,7 +17165,7 @@ VALUE ccm_color_correction_model_set_max_count_1306(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_epsilon_1307(Args& args) {
+VALUE ccm_color_correction_model_set_epsilon_1308(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17168,7 +17177,7 @@ VALUE ccm_color_correction_model_set_epsilon_1307(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_set_rgb_1308(Args& args) {
+VALUE ccm_color_correction_model_set_rgb_1309(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17180,7 +17189,7 @@ VALUE ccm_color_correction_model_set_rgb_1308(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_compute_1309(Args& args) {
+VALUE ccm_color_correction_model_compute_1310(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17190,7 +17199,7 @@ VALUE ccm_color_correction_model_compute_1309(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_get_color_correction_matrix_1310(Args& args) {
+VALUE ccm_color_correction_model_get_color_correction_matrix_1311(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17200,7 +17209,7 @@ VALUE ccm_color_correction_model_get_color_correction_matrix_1310(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_get_loss_1311(Args& args) {
+VALUE ccm_color_correction_model_get_loss_1312(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17210,7 +17219,7 @@ VALUE ccm_color_correction_model_get_loss_1311(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_get_src_linear_rgb_1312(Args& args) {
+VALUE ccm_color_correction_model_get_src_linear_rgb_1313(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17220,7 +17229,7 @@ VALUE ccm_color_correction_model_get_src_linear_rgb_1312(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_get_ref_linear_rgb_1313(Args& args) {
+VALUE ccm_color_correction_model_get_ref_linear_rgb_1314(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17230,7 +17239,7 @@ VALUE ccm_color_correction_model_get_ref_linear_rgb_1313(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_get_mask_1314(Args& args) {
+VALUE ccm_color_correction_model_get_mask_1315(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17240,7 +17249,7 @@ VALUE ccm_color_correction_model_get_mask_1314(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_get_weights_1315(Args& args) {
+VALUE ccm_color_correction_model_get_weights_1316(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17250,7 +17259,7 @@ VALUE ccm_color_correction_model_get_weights_1315(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ccm_color_correction_model_correct_image_1316(Args& args) {
+VALUE ccm_color_correction_model_correct_image_1317(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17264,7 +17273,7 @@ VALUE ccm_color_correction_model_correct_image_1316(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE ccm_color_correction_model_write_1317(Args& args) {
+VALUE ccm_color_correction_model_write_1318(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17275,7 +17284,7 @@ VALUE ccm_color_correction_model_write_1317(Args& args) {
   return args.self();
 }
 
-VALUE ccm_color_correction_model_read_1318(Args& args) {
+VALUE ccm_color_correction_model_read_1319(Args& args) {
   using namespace cv::ccm;  // for default values
   Ref<cv::ccm::ColorCorrectionModel> self;
   args.receiver(self);
@@ -17286,7 +17295,7 @@ VALUE ccm_color_correction_model_read_1318(Args& args) {
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1319(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1320(Args& args) {
   using namespace cv::segmentation;  // for default values
   args.done();
   std::shared_ptr<cv::segmentation::IntelligentScissorsMB> result;
@@ -17295,7 +17304,7 @@ VALUE segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1319(Args& ar
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_set_weights_1320(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_set_weights_1321(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17311,7 +17320,7 @@ VALUE segmentation_intelligent_scissors_mb_set_weights_1320(Args& args) {
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1321(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1322(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17323,7 +17332,7 @@ VALUE segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1321
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parameters_1322(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parameters_1323(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17335,7 +17344,7 @@ VALUE segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parame
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_1323(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_1324(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17353,7 +17362,7 @@ VALUE segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_132
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_apply_image_1324(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_apply_image_1325(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17365,7 +17374,7 @@ VALUE segmentation_intelligent_scissors_mb_apply_image_1324(Args& args) {
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_apply_image_features_1325(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_apply_image_features_1326(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17384,7 +17393,7 @@ VALUE segmentation_intelligent_scissors_mb_apply_image_features_1325(Args& args)
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_build_map_1326(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_build_map_1327(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17396,7 +17405,7 @@ VALUE segmentation_intelligent_scissors_mb_build_map_1326(Args& args) {
   return args.self();
 }
 
-VALUE segmentation_intelligent_scissors_mb_get_contour_1327(Args& args) {
+VALUE segmentation_intelligent_scissors_mb_get_contour_1328(Args& args) {
   using namespace cv::segmentation;  // for default values
   Ref<cv::segmentation::IntelligentScissorsMB> self;
   args.receiver(self);
@@ -17411,7 +17420,7 @@ VALUE segmentation_intelligent_scissors_mb_get_contour_1327(Args& args) {
   return put_points(std::move(contour));
 }
 
-VALUE stereo_rectify_1328(Args& args) {
+VALUE stereo_rectify_1329(Args& args) {
   cv::Mat cameraMatrix1;
   args.required("camera_matrix1", cameraMatrix1);
   cv::Mat distCoeffs1;
@@ -17447,7 +17456,7 @@ VALUE stereo_rectify_1328(Args& args) {
   return put_list({put(std::move(R1)), put(std::move(R2)), put(std::move(P1)), put(std::move(P2)), put(std::move(Q)), put(std::move(validPixROI1)), put(std::move(validPixROI2))});
 }
 
-VALUE stereo_rectify_uncalibrated_1329(Args& args) {
+VALUE stereo_rectify_uncalibrated_1330(Args& args) {
   cv::Mat points1;
   args.receiver(points1);
   cv::Mat points2;
@@ -17469,7 +17478,7 @@ VALUE stereo_rectify_uncalibrated_1329(Args& args) {
   return put_list({put(std::move(H1)), put(std::move(H2))});
 }
 
-VALUE fisheye_stereo_rectify_1330(Args& args) {
+VALUE fisheye_stereo_rectify_1331(Args& args) {
   cv::Mat K1;
   args.required("k1", K1);
   cv::Mat D1;
@@ -17504,7 +17513,7 @@ VALUE fisheye_stereo_rectify_1330(Args& args) {
   return put_list({put(std::move(R1)), put(std::move(R2)), put(std::move(P1)), put(std::move(P2)), put(std::move(Q))});
 }
 
-VALUE stereo_matcher_compute_1331(Args& args) {
+VALUE stereo_matcher_compute_1332(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   cv::Mat left;
@@ -17517,7 +17526,7 @@ VALUE stereo_matcher_compute_1331(Args& args) {
   return put(std::move(disparity));
 }
 
-VALUE stereo_matcher_get_min_disparity_1332(Args& args) {
+VALUE stereo_matcher_get_min_disparity_1333(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.done();
@@ -17526,7 +17535,7 @@ VALUE stereo_matcher_get_min_disparity_1332(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_matcher_set_min_disparity_1333(Args& args) {
+VALUE stereo_matcher_set_min_disparity_1334(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -17537,7 +17546,7 @@ VALUE stereo_matcher_set_min_disparity_1333(Args& args) {
   return args.self();
 }
 
-VALUE stereo_matcher_get_num_disparities_1334(Args& args) {
+VALUE stereo_matcher_get_num_disparities_1335(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.done();
@@ -17546,7 +17555,7 @@ VALUE stereo_matcher_get_num_disparities_1334(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_matcher_set_num_disparities_1335(Args& args) {
+VALUE stereo_matcher_set_num_disparities_1336(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -17557,7 +17566,7 @@ VALUE stereo_matcher_set_num_disparities_1335(Args& args) {
   return args.self();
 }
 
-VALUE stereo_matcher_get_block_size_1336(Args& args) {
+VALUE stereo_matcher_get_block_size_1337(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.done();
@@ -17566,7 +17575,7 @@ VALUE stereo_matcher_get_block_size_1336(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_matcher_set_block_size_1337(Args& args) {
+VALUE stereo_matcher_set_block_size_1338(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -17577,7 +17586,7 @@ VALUE stereo_matcher_set_block_size_1337(Args& args) {
   return args.self();
 }
 
-VALUE stereo_matcher_get_speckle_window_size_1338(Args& args) {
+VALUE stereo_matcher_get_speckle_window_size_1339(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.done();
@@ -17586,7 +17595,7 @@ VALUE stereo_matcher_get_speckle_window_size_1338(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_matcher_set_speckle_window_size_1339(Args& args) {
+VALUE stereo_matcher_set_speckle_window_size_1340(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -17597,7 +17606,7 @@ VALUE stereo_matcher_set_speckle_window_size_1339(Args& args) {
   return args.self();
 }
 
-VALUE stereo_matcher_get_speckle_range_1340(Args& args) {
+VALUE stereo_matcher_get_speckle_range_1341(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.done();
@@ -17606,7 +17615,7 @@ VALUE stereo_matcher_get_speckle_range_1340(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_matcher_set_speckle_range_1341(Args& args) {
+VALUE stereo_matcher_set_speckle_range_1342(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -17617,7 +17626,7 @@ VALUE stereo_matcher_set_speckle_range_1341(Args& args) {
   return args.self();
 }
 
-VALUE stereo_matcher_get_disp12_max_diff_1342(Args& args) {
+VALUE stereo_matcher_get_disp12_max_diff_1343(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.done();
@@ -17626,7 +17635,7 @@ VALUE stereo_matcher_get_disp12_max_diff_1342(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_matcher_set_disp12_max_diff_1343(Args& args) {
+VALUE stereo_matcher_set_disp12_max_diff_1344(Args& args) {
   Ref<cv::StereoMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -17637,7 +17646,7 @@ VALUE stereo_matcher_set_disp12_max_diff_1343(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_pre_filter_type_1344(Args& args) {
+VALUE stereo_bm_get_pre_filter_type_1345(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17646,7 +17655,7 @@ VALUE stereo_bm_get_pre_filter_type_1344(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_pre_filter_type_1345(Args& args) {
+VALUE stereo_bm_set_pre_filter_type_1346(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17657,7 +17666,7 @@ VALUE stereo_bm_set_pre_filter_type_1345(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_pre_filter_size_1346(Args& args) {
+VALUE stereo_bm_get_pre_filter_size_1347(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17666,7 +17675,7 @@ VALUE stereo_bm_get_pre_filter_size_1346(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_pre_filter_size_1347(Args& args) {
+VALUE stereo_bm_set_pre_filter_size_1348(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17677,7 +17686,7 @@ VALUE stereo_bm_set_pre_filter_size_1347(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_pre_filter_cap_1348(Args& args) {
+VALUE stereo_bm_get_pre_filter_cap_1349(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17686,7 +17695,7 @@ VALUE stereo_bm_get_pre_filter_cap_1348(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_pre_filter_cap_1349(Args& args) {
+VALUE stereo_bm_set_pre_filter_cap_1350(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17697,7 +17706,7 @@ VALUE stereo_bm_set_pre_filter_cap_1349(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_texture_threshold_1350(Args& args) {
+VALUE stereo_bm_get_texture_threshold_1351(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17706,7 +17715,7 @@ VALUE stereo_bm_get_texture_threshold_1350(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_texture_threshold_1351(Args& args) {
+VALUE stereo_bm_set_texture_threshold_1352(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17717,7 +17726,7 @@ VALUE stereo_bm_set_texture_threshold_1351(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_uniqueness_ratio_1352(Args& args) {
+VALUE stereo_bm_get_uniqueness_ratio_1353(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17726,7 +17735,7 @@ VALUE stereo_bm_get_uniqueness_ratio_1352(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_uniqueness_ratio_1353(Args& args) {
+VALUE stereo_bm_set_uniqueness_ratio_1354(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17737,7 +17746,7 @@ VALUE stereo_bm_set_uniqueness_ratio_1353(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_smaller_block_size_1354(Args& args) {
+VALUE stereo_bm_get_smaller_block_size_1355(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17746,7 +17755,7 @@ VALUE stereo_bm_get_smaller_block_size_1354(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_smaller_block_size_1355(Args& args) {
+VALUE stereo_bm_set_smaller_block_size_1356(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17757,7 +17766,7 @@ VALUE stereo_bm_set_smaller_block_size_1355(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_roi1_1356(Args& args) {
+VALUE stereo_bm_get_roi1_1357(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17766,7 +17775,7 @@ VALUE stereo_bm_get_roi1_1356(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_roi1_1357(Args& args) {
+VALUE stereo_bm_set_roi1_1358(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17777,7 +17786,7 @@ VALUE stereo_bm_set_roi1_1357(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_get_roi2_1358(Args& args) {
+VALUE stereo_bm_get_roi2_1359(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.done();
@@ -17786,7 +17795,7 @@ VALUE stereo_bm_get_roi2_1358(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_bm_set_roi2_1359(Args& args) {
+VALUE stereo_bm_set_roi2_1360(Args& args) {
   Ref<cv::StereoBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17797,7 +17806,7 @@ VALUE stereo_bm_set_roi2_1359(Args& args) {
   return args.self();
 }
 
-VALUE stereo_bm_create_1360(Args& args) {
+VALUE stereo_bm_create_1361(Args& args) {
   int numDisparities = 0;
   args.optional("num_disparities", numDisparities);
   int blockSize = 21;
@@ -17810,7 +17819,7 @@ VALUE stereo_bm_create_1360(Args& args) {
   return args.self();
 }
 
-VALUE stereo_sgbm_get_pre_filter_cap_1361(Args& args) {
+VALUE stereo_sgbm_get_pre_filter_cap_1362(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.done();
@@ -17819,7 +17828,7 @@ VALUE stereo_sgbm_get_pre_filter_cap_1361(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_sgbm_set_pre_filter_cap_1362(Args& args) {
+VALUE stereo_sgbm_set_pre_filter_cap_1363(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17830,7 +17839,7 @@ VALUE stereo_sgbm_set_pre_filter_cap_1362(Args& args) {
   return args.self();
 }
 
-VALUE stereo_sgbm_get_uniqueness_ratio_1363(Args& args) {
+VALUE stereo_sgbm_get_uniqueness_ratio_1364(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.done();
@@ -17839,7 +17848,7 @@ VALUE stereo_sgbm_get_uniqueness_ratio_1363(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_sgbm_set_uniqueness_ratio_1364(Args& args) {
+VALUE stereo_sgbm_set_uniqueness_ratio_1365(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17850,7 +17859,7 @@ VALUE stereo_sgbm_set_uniqueness_ratio_1364(Args& args) {
   return args.self();
 }
 
-VALUE stereo_sgbm_get_p1_1365(Args& args) {
+VALUE stereo_sgbm_get_p1_1366(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.done();
@@ -17859,7 +17868,7 @@ VALUE stereo_sgbm_get_p1_1365(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_sgbm_set_p1_1366(Args& args) {
+VALUE stereo_sgbm_set_p1_1367(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17870,7 +17879,7 @@ VALUE stereo_sgbm_set_p1_1366(Args& args) {
   return args.self();
 }
 
-VALUE stereo_sgbm_get_p2_1367(Args& args) {
+VALUE stereo_sgbm_get_p2_1368(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.done();
@@ -17879,7 +17888,7 @@ VALUE stereo_sgbm_get_p2_1367(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_sgbm_set_p2_1368(Args& args) {
+VALUE stereo_sgbm_set_p2_1369(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17890,7 +17899,7 @@ VALUE stereo_sgbm_set_p2_1368(Args& args) {
   return args.self();
 }
 
-VALUE stereo_sgbm_get_mode_1369(Args& args) {
+VALUE stereo_sgbm_get_mode_1370(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.done();
@@ -17899,7 +17908,7 @@ VALUE stereo_sgbm_get_mode_1369(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stereo_sgbm_set_mode_1370(Args& args) {
+VALUE stereo_sgbm_set_mode_1371(Args& args) {
   Ref<cv::StereoSGBM> self;
   args.receiver(self);
   args.check_frozen();
@@ -17910,7 +17919,7 @@ VALUE stereo_sgbm_set_mode_1370(Args& args) {
   return args.self();
 }
 
-VALUE stereo_sgbm_create_1371(Args& args) {
+VALUE stereo_sgbm_create_1372(Args& args) {
   int minDisparity = 0;
   args.optional("min_disparity", minDisparity);
   int numDisparities = 16;
@@ -17941,7 +17950,7 @@ VALUE stereo_sgbm_create_1371(Args& args) {
   return args.self();
 }
 
-VALUE filter_speckles_1372(Args& args) {
+VALUE filter_speckles_1373(Args& args) {
   InOut img;
   args.receiver(img);
   double newVal;
@@ -17956,7 +17965,7 @@ VALUE filter_speckles_1372(Args& args) {
   return args.self();
 }
 
-VALUE get_valid_disparity_roi_1373(Args& args) {
+VALUE get_valid_disparity_roi_1374(Args& args) {
   cv::Rect roi1;
   args.required("roi1", roi1);
   cv::Rect roi2;
@@ -17973,7 +17982,7 @@ VALUE get_valid_disparity_roi_1373(Args& args) {
   return put(std::move(result));
 }
 
-VALUE validate_disparity_1374(Args& args) {
+VALUE validate_disparity_1375(Args& args) {
   InOut disparity;
   args.receiver(disparity);
   cv::Mat cost;
@@ -17990,7 +17999,7 @@ VALUE validate_disparity_1374(Args& args) {
   return args.self();
 }
 
-VALUE reproject_image_to3d_1375(Args& args) {
+VALUE reproject_image_to3d_1376(Args& args) {
   cv::Mat disparity;
   args.receiver(disparity);
   cv::Mat Q;
@@ -18005,7 +18014,7 @@ VALUE reproject_image_to3d_1375(Args& args) {
   return put(std::move(_3dImage));
 }
 
-VALUE init_camera_matrix2d_1376(Args& args) {
+VALUE init_camera_matrix2d_1377(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
@@ -18020,7 +18029,7 @@ VALUE init_camera_matrix2d_1376(Args& args) {
   return put(std::move(result));
 }
 
-VALUE calibrate_camera_1377(Args& args) {
+VALUE calibrate_camera_1378(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
@@ -18046,7 +18055,7 @@ VALUE calibrate_camera_1377(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(stdDeviationsIntrinsics)), put(std::move(stdDeviationsExtrinsics)), put(std::move(perViewErrors))});
 }
 
-VALUE calibrate_camera_1378(Args& args) {
+VALUE calibrate_camera_1379(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
@@ -18069,7 +18078,7 @@ VALUE calibrate_camera_1378(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs))});
 }
 
-VALUE calibrate_camera_ro_1379(Args& args) {
+VALUE calibrate_camera_ro_1380(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
@@ -18099,7 +18108,7 @@ VALUE calibrate_camera_ro_1379(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(newObjPoints)), put(std::move(stdDeviationsIntrinsics)), put(std::move(stdDeviationsExtrinsics)), put(std::move(stdDeviationsObjPoints)), put(std::move(perViewErrors))});
 }
 
-VALUE calibrate_camera_ro_1380(Args& args) {
+VALUE calibrate_camera_ro_1381(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
@@ -18125,7 +18134,7 @@ VALUE calibrate_camera_ro_1380(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(newObjPoints))});
 }
 
-VALUE stereo_calibrate_1381(Args& args) {
+VALUE stereo_calibrate_1382(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints1;
@@ -18162,7 +18171,7 @@ VALUE stereo_calibrate_1381(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix1), put(distCoeffs1), put(cameraMatrix2), put(distCoeffs2), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(perViewErrors))});
 }
 
-VALUE stereo_calibrate_1382(Args& args) {
+VALUE stereo_calibrate_1383(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints1;
@@ -18194,7 +18203,7 @@ VALUE stereo_calibrate_1382(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix1), put(distCoeffs1), put(cameraMatrix2), put(distCoeffs2), put(std::move(R)), put(std::move(T)), put(std::move(E)), put(std::move(F))});
 }
 
-VALUE stereo_calibrate_1383(Args& args) {
+VALUE stereo_calibrate_1384(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints1;
@@ -18229,7 +18238,7 @@ VALUE stereo_calibrate_1383(Args& args) {
   return put_list({put(std::move(result)), put(cameraMatrix1), put(distCoeffs1), put(cameraMatrix2), put(distCoeffs2), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(perViewErrors))});
 }
 
-VALUE register_cameras_1384(Args& args) {
+VALUE register_cameras_1385(Args& args) {
   std::vector<cv::Mat> objectPoints1;
   args.required("object_points1", objectPoints1);
   std::vector<cv::Mat> objectPoints2;
@@ -18269,7 +18278,7 @@ VALUE register_cameras_1384(Args& args) {
   return put_list({put(std::move(result)), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(perViewErrors))});
 }
 
-VALUE register_cameras_1385(Args& args) {
+VALUE register_cameras_1386(Args& args) {
   std::vector<cv::Mat> objectPoints1;
   args.required("object_points1", objectPoints1);
   std::vector<cv::Mat> objectPoints2;
@@ -18307,7 +18316,7 @@ VALUE register_cameras_1385(Args& args) {
   return put_list({put(std::move(result)), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(perViewErrors))});
 }
 
-VALUE calibrate_multiview_1386(Args& args) {
+VALUE calibrate_multiview_1387(Args& args) {
   std::vector<cv::Mat> objPoints;
   args.required("obj_points", objPoints);
   std::vector<std::vector<cv::Mat>> imagePoints;
@@ -18347,7 +18356,7 @@ VALUE calibrate_multiview_1386(Args& args) {
   return put_list({put(std::move(result)), put(std::move(Ks)), put(std::move(distortions)), put(std::move(Rs)), put(std::move(Ts)), put(std::move(initializationPairs)), put(std::move(rvecs0)), put(std::move(tvecs0)), put(std::move(perFrameErrors))});
 }
 
-VALUE calibrate_multiview_1387(Args& args) {
+VALUE calibrate_multiview_1388(Args& args) {
   std::vector<cv::Mat> objPoints;
   args.required("obj_points", objPoints);
   std::vector<std::vector<cv::Mat>> imagePoints;
@@ -18383,7 +18392,7 @@ VALUE calibrate_multiview_1387(Args& args) {
   return put_list({put(std::move(result)), put(std::move(Ks)), put(std::move(distortions)), put(std::move(Rs)), put(std::move(Ts))});
 }
 
-VALUE calibrate_hand_eye_1388(Args& args) {
+VALUE calibrate_hand_eye_1389(Args& args) {
   std::vector<cv::Mat> R_gripper2base;
   args.required("r_gripper2base", R_gripper2base);
   std::vector<cv::Mat> t_gripper2base;
@@ -18401,7 +18410,7 @@ VALUE calibrate_hand_eye_1388(Args& args) {
   return put_list({put(std::move(R_cam2gripper)), put(std::move(t_cam2gripper))});
 }
 
-VALUE calibrate_robot_world_hand_eye_1389(Args& args) {
+VALUE calibrate_robot_world_hand_eye_1390(Args& args) {
   std::vector<cv::Mat> R_world2cam;
   args.required("r_world2cam", R_world2cam);
   std::vector<cv::Mat> t_world2cam;
@@ -18421,7 +18430,7 @@ VALUE calibrate_robot_world_hand_eye_1389(Args& args) {
   return put_list({put(std::move(R_base2world)), put(std::move(t_base2world)), put(std::move(R_gripper2cam)), put(std::move(t_gripper2cam))});
 }
 
-VALUE fisheye_calibrate_1390(Args& args) {
+VALUE fisheye_calibrate_1391(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
@@ -18445,7 +18454,7 @@ VALUE fisheye_calibrate_1390(Args& args) {
   return put_list({put(std::move(result)), put(K), put(D), put(std::move(rvecs)), put(std::move(tvecs))});
 }
 
-VALUE fisheye_stereo_calibrate_1391(Args& args) {
+VALUE fisheye_stereo_calibrate_1392(Args& args) {
   std::vector<cv::Mat> objectPoints;
   args.required("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints1;
@@ -18563,7 +18572,7 @@ VALUE set_qr_code_encoder_params_structure_number(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_encoder_create_1401(Args& args) {
+VALUE qr_code_encoder_create_1402(Args& args) {
   cv::QRCodeEncoder::Params parameters = QRCodeEncoder::Params();
   args.optional("parameters", parameters);
   args.done();
@@ -18577,7 +18586,7 @@ VALUE qr_code_encoder_create_1401(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_encoder_encode_1402(Args& args) {
+VALUE qr_code_encoder_encode_1403(Args& args) {
   Ref<cv::QRCodeEncoder> self;
   args.receiver(self);
   std::string encoded_info;
@@ -18588,7 +18597,7 @@ VALUE qr_code_encoder_encode_1402(Args& args) {
   return put(std::move(qrcode));
 }
 
-VALUE qr_code_encoder_encode_structured_append_1403(Args& args) {
+VALUE qr_code_encoder_encode_structured_append_1404(Args& args) {
   Ref<cv::QRCodeEncoder> self;
   args.receiver(self);
   std::string encoded_info;
@@ -18599,7 +18608,7 @@ VALUE qr_code_encoder_encode_structured_append_1403(Args& args) {
   return put(std::move(qrcodes));
 }
 
-VALUE qr_code_detector_qr_code_detector_1404(Args& args) {
+VALUE qr_code_detector_qr_code_detector_1405(Args& args) {
   args.done();
   std::shared_ptr<cv::QRCodeDetector> result;
   without_gvl([&] { result = std::make_shared<cv::QRCodeDetector>(); });
@@ -18607,7 +18616,7 @@ VALUE qr_code_detector_qr_code_detector_1404(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_set_eps_x_1405(Args& args) {
+VALUE qr_code_detector_set_eps_x_1406(Args& args) {
   Ref<cv::QRCodeDetector> self;
   args.receiver(self);
   args.check_frozen();
@@ -18618,7 +18627,7 @@ VALUE qr_code_detector_set_eps_x_1405(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_set_eps_y_1406(Args& args) {
+VALUE qr_code_detector_set_eps_y_1407(Args& args) {
   Ref<cv::QRCodeDetector> self;
   args.receiver(self);
   args.check_frozen();
@@ -18629,7 +18638,7 @@ VALUE qr_code_detector_set_eps_y_1406(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_set_use_alignment_markers_1407(Args& args) {
+VALUE qr_code_detector_set_use_alignment_markers_1408(Args& args) {
   Ref<cv::QRCodeDetector> self;
   args.receiver(self);
   args.check_frozen();
@@ -18640,7 +18649,7 @@ VALUE qr_code_detector_set_use_alignment_markers_1407(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_decode_curved_1408(Args& args) {
+VALUE qr_code_detector_decode_curved_1409(Args& args) {
   Ref<cv::QRCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -18654,7 +18663,7 @@ VALUE qr_code_detector_decode_curved_1408(Args& args) {
   return put_list({put(std::move(result)), put(std::move(straight_qrcode))});
 }
 
-VALUE qr_code_detector_detect_and_decode_curved_1409(Args& args) {
+VALUE qr_code_detector_detect_and_decode_curved_1410(Args& args) {
   Ref<cv::QRCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -18667,7 +18676,7 @@ VALUE qr_code_detector_detect_and_decode_curved_1409(Args& args) {
   return put_list({put(std::move(result)), put(std::move(points)), put(std::move(straight_qrcode))});
 }
 
-VALUE qr_code_detector_get_encoding_1410(Args& args) {
+VALUE qr_code_detector_get_encoding_1411(Args& args) {
   Ref<cv::QRCodeDetector> self;
   args.receiver(self);
   int codeIdx = 0;
@@ -18678,7 +18687,7 @@ VALUE qr_code_detector_get_encoding_1410(Args& args) {
   return put(std::move(result));
 }
 
-VALUE qr_code_detector_aruco_qr_code_detector_aruco_1411(Args& args) {
+VALUE qr_code_detector_aruco_qr_code_detector_aruco_1412(Args& args) {
   args.done();
   std::shared_ptr<cv::QRCodeDetectorAruco> result;
   without_gvl([&] { result = std::make_shared<cv::QRCodeDetectorAruco>(); });
@@ -18832,7 +18841,7 @@ VALUE set_qr_code_detector_aruco_params_scale_timing_pattern_score(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_aruco_qr_code_detector_aruco_1427(Args& args) {
+VALUE qr_code_detector_aruco_qr_code_detector_aruco_1428(Args& args) {
   cv::QRCodeDetectorAruco::Params params;
   args.required("params", params);
   args.done();
@@ -18842,7 +18851,7 @@ VALUE qr_code_detector_aruco_qr_code_detector_aruco_1427(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_aruco_get_detector_parameters_1428(Args& args) {
+VALUE qr_code_detector_aruco_get_detector_parameters_1429(Args& args) {
   Ref<cv::QRCodeDetectorAruco> self;
   args.receiver(self);
   args.done();
@@ -18851,7 +18860,7 @@ VALUE qr_code_detector_aruco_get_detector_parameters_1428(Args& args) {
   return put(std::move(result));
 }
 
-VALUE qr_code_detector_aruco_set_detector_parameters_1429(Args& args) {
+VALUE qr_code_detector_aruco_set_detector_parameters_1430(Args& args) {
   Ref<cv::QRCodeDetectorAruco> self;
   args.receiver(self);
   args.check_frozen();
@@ -18862,7 +18871,7 @@ VALUE qr_code_detector_aruco_set_detector_parameters_1429(Args& args) {
   return args.self();
 }
 
-VALUE qr_code_detector_aruco_get_aruco_parameters_1430(Args& args) {
+VALUE qr_code_detector_aruco_get_aruco_parameters_1431(Args& args) {
   Ref<cv::QRCodeDetectorAruco> self;
   args.receiver(self);
   args.done();
@@ -18871,7 +18880,7 @@ VALUE qr_code_detector_aruco_get_aruco_parameters_1430(Args& args) {
   return put(std::move(result));
 }
 
-VALUE qr_code_detector_aruco_set_aruco_parameters_1431(Args& args) {
+VALUE qr_code_detector_aruco_set_aruco_parameters_1432(Args& args) {
   Ref<cv::QRCodeDetectorAruco> self;
   args.receiver(self);
   args.check_frozen();
@@ -18882,7 +18891,7 @@ VALUE qr_code_detector_aruco_set_aruco_parameters_1431(Args& args) {
   return args.self();
 }
 
-VALUE find_chessboard_corners_1432(Args& args) {
+VALUE find_chessboard_corners_1433(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Size patternSize;
@@ -18897,7 +18906,7 @@ VALUE find_chessboard_corners_1432(Args& args) {
   return put(std::move(corners));
 }
 
-VALUE check_chessboard_1433(Args& args) {
+VALUE check_chessboard_1434(Args& args) {
   cv::Mat img;
   args.receiver(img);
   cv::Size size;
@@ -18908,7 +18917,7 @@ VALUE check_chessboard_1433(Args& args) {
   return put(std::move(result));
 }
 
-VALUE find_chessboard_corners_sb_1434(Args& args) {
+VALUE find_chessboard_corners_sb_1435(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Size patternSize;
@@ -18924,7 +18933,7 @@ VALUE find_chessboard_corners_sb_1434(Args& args) {
   return put_list({put(std::move(corners)), put(std::move(meta))});
 }
 
-VALUE find_chessboard_corners_sb_1435(Args& args) {
+VALUE find_chessboard_corners_sb_1436(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Size patternSize;
@@ -18939,7 +18948,7 @@ VALUE find_chessboard_corners_sb_1435(Args& args) {
   return put(std::move(corners));
 }
 
-VALUE estimate_chessboard_sharpness_1436(Args& args) {
+VALUE estimate_chessboard_sharpness_1437(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Size patternSize;
@@ -18957,7 +18966,7 @@ VALUE estimate_chessboard_sharpness_1436(Args& args) {
   return put_list({put(std::move(result)), put(std::move(sharpness))});
 }
 
-VALUE find4_quad_corner_subpix_1437(Args& args) {
+VALUE find4_quad_corner_subpix_1438(Args& args) {
   cv::Mat img;
   args.receiver(img);
   InOut corners;
@@ -18971,7 +18980,7 @@ VALUE find4_quad_corner_subpix_1437(Args& args) {
   return put(corners);
 }
 
-VALUE draw_chessboard_corners_1438(Args& args) {
+VALUE draw_chessboard_corners_1439(Args& args) {
   InOut image;
   args.receiver(image);
   cv::Size patternSize;
@@ -19312,7 +19321,7 @@ VALUE set_circles_grid_finder_parameters_max_rectified_distance(Args& args) {
   return args.self();
 }
 
-VALUE find_circles_grid_1472(Args& args) {
+VALUE find_circles_grid_1473(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Size patternSize;
@@ -19331,7 +19340,7 @@ VALUE find_circles_grid_1472(Args& args) {
   return put(std::move(centers));
 }
 
-VALUE find_circles_grid_1473(Args& args) {
+VALUE find_circles_grid_1474(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Size patternSize;
@@ -19348,7 +19357,7 @@ VALUE find_circles_grid_1473(Args& args) {
   return put(std::move(centers));
 }
 
-VALUE aruco_board_board_1474(Args& args) {
+VALUE aruco_board_board_1475(Args& args) {
   using namespace cv::aruco;  // for default values
   std::vector<cv::Mat> objPoints;
   args.required("obj_points", objPoints);
@@ -19364,7 +19373,7 @@ VALUE aruco_board_board_1474(Args& args) {
   return args.self();
 }
 
-VALUE aruco_board_get_dictionary_1475(Args& args) {
+VALUE aruco_board_get_dictionary_1476(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Board> self;
   args.receiver(self);
@@ -19374,7 +19383,7 @@ VALUE aruco_board_get_dictionary_1475(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_board_get_obj_points_1476(Args& args) {
+VALUE aruco_board_get_obj_points_1477(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Board> self;
   args.receiver(self);
@@ -19384,7 +19393,7 @@ VALUE aruco_board_get_obj_points_1476(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_board_get_ids_1477(Args& args) {
+VALUE aruco_board_get_ids_1478(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Board> self;
   args.receiver(self);
@@ -19394,7 +19403,7 @@ VALUE aruco_board_get_ids_1477(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_board_get_right_bottom_corner_1478(Args& args) {
+VALUE aruco_board_get_right_bottom_corner_1479(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Board> self;
   args.receiver(self);
@@ -19404,7 +19413,7 @@ VALUE aruco_board_get_right_bottom_corner_1478(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_board_match_image_points_1479(Args& args) {
+VALUE aruco_board_match_image_points_1480(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Board> self;
   args.receiver(self);
@@ -19423,7 +19432,7 @@ VALUE aruco_board_match_image_points_1479(Args& args) {
   return put_list({put(std::move(objPoints)), put(std::move(imgPoints))});
 }
 
-VALUE aruco_board_generate_image_1480(Args& args) {
+VALUE aruco_board_generate_image_1481(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Board> self;
   args.receiver(self);
@@ -19439,7 +19448,7 @@ VALUE aruco_board_generate_image_1480(Args& args) {
   return put(std::move(img));
 }
 
-VALUE aruco_grid_board_grid_board_1481(Args& args) {
+VALUE aruco_grid_board_grid_board_1482(Args& args) {
   using namespace cv::aruco;  // for default values
   cv::Size size;
   args.required("size", size);
@@ -19459,7 +19468,7 @@ VALUE aruco_grid_board_grid_board_1481(Args& args) {
   return args.self();
 }
 
-VALUE aruco_grid_board_get_grid_size_1482(Args& args) {
+VALUE aruco_grid_board_get_grid_size_1483(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::GridBoard> self;
   args.receiver(self);
@@ -19469,7 +19478,7 @@ VALUE aruco_grid_board_get_grid_size_1482(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_grid_board_get_marker_length_1483(Args& args) {
+VALUE aruco_grid_board_get_marker_length_1484(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::GridBoard> self;
   args.receiver(self);
@@ -19479,7 +19488,7 @@ VALUE aruco_grid_board_get_marker_length_1483(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_grid_board_get_marker_separation_1484(Args& args) {
+VALUE aruco_grid_board_get_marker_separation_1485(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::GridBoard> self;
   args.receiver(self);
@@ -19489,7 +19498,7 @@ VALUE aruco_grid_board_get_marker_separation_1484(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_board_charuco_board_1485(Args& args) {
+VALUE aruco_charuco_board_charuco_board_1486(Args& args) {
   using namespace cv::aruco;  // for default values
   cv::Size size;
   args.required("size", size);
@@ -19509,7 +19518,7 @@ VALUE aruco_charuco_board_charuco_board_1485(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_board_set_legacy_pattern_1486(Args& args) {
+VALUE aruco_charuco_board_set_legacy_pattern_1487(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -19521,7 +19530,7 @@ VALUE aruco_charuco_board_set_legacy_pattern_1486(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_board_get_legacy_pattern_1487(Args& args) {
+VALUE aruco_charuco_board_get_legacy_pattern_1488(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -19531,7 +19540,7 @@ VALUE aruco_charuco_board_get_legacy_pattern_1487(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_board_get_chessboard_size_1488(Args& args) {
+VALUE aruco_charuco_board_get_chessboard_size_1489(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -19541,7 +19550,7 @@ VALUE aruco_charuco_board_get_chessboard_size_1488(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_board_get_square_length_1489(Args& args) {
+VALUE aruco_charuco_board_get_square_length_1490(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -19551,7 +19560,7 @@ VALUE aruco_charuco_board_get_square_length_1489(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_board_get_marker_length_1490(Args& args) {
+VALUE aruco_charuco_board_get_marker_length_1491(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -19561,7 +19570,7 @@ VALUE aruco_charuco_board_get_marker_length_1490(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_board_get_chessboard_corners_1491(Args& args) {
+VALUE aruco_charuco_board_get_chessboard_corners_1492(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -19571,7 +19580,7 @@ VALUE aruco_charuco_board_get_chessboard_corners_1491(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_board_check_charuco_corners_collinear_1492(Args& args) {
+VALUE aruco_charuco_board_check_charuco_corners_collinear_1493(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> self;
   args.receiver(self);
@@ -20289,7 +20298,7 @@ VALUE set_aruco_detector_parameters_valid_bit_id_threshold(Args& args) {
   return args.self();
 }
 
-VALUE aruco_detector_parameters_read_detector_parameters_1564(Args& args) {
+VALUE aruco_detector_parameters_read_detector_parameters_1565(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::DetectorParameters> self;
   args.receiver(self);
@@ -20302,7 +20311,7 @@ VALUE aruco_detector_parameters_read_detector_parameters_1564(Args& args) {
   return args.self();
 }
 
-VALUE aruco_detector_parameters_write_detector_parameters_1565(Args& args) {
+VALUE aruco_detector_parameters_write_detector_parameters_1566(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::DetectorParameters> self;
   args.receiver(self);
@@ -20383,7 +20392,7 @@ VALUE set_aruco_refine_parameters_check_all_orders(Args& args) {
   return args.self();
 }
 
-VALUE aruco_refine_parameters_read_refine_parameters_1573(Args& args) {
+VALUE aruco_refine_parameters_read_refine_parameters_1574(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::RefineParameters> self;
   args.receiver(self);
@@ -20396,7 +20405,7 @@ VALUE aruco_refine_parameters_read_refine_parameters_1573(Args& args) {
   return args.self();
 }
 
-VALUE aruco_refine_parameters_write_refine_parameters_1574(Args& args) {
+VALUE aruco_refine_parameters_write_refine_parameters_1575(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::RefineParameters> self;
   args.receiver(self);
@@ -20411,7 +20420,7 @@ VALUE aruco_refine_parameters_write_refine_parameters_1574(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_aruco_detector_1575(Args& args) {
+VALUE aruco_aruco_detector_aruco_detector_1576(Args& args) {
   using namespace cv::aruco;  // for default values
   cv::aruco::Dictionary dictionary = getPredefinedDictionary(cv::aruco::DICT_4X4_50);
   args.optional("dictionary", dictionary);
@@ -20427,7 +20436,7 @@ VALUE aruco_aruco_detector_aruco_detector_1575(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_aruco_detector_1576(Args& args) {
+VALUE aruco_aruco_detector_aruco_detector_1577(Args& args) {
   using namespace cv::aruco;  // for default values
   std::vector<cv::aruco::Dictionary> dictionaries;
   args.required("dictionaries", dictionaries);
@@ -20443,7 +20452,7 @@ VALUE aruco_aruco_detector_aruco_detector_1576(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_detect_markers_1577(Args& args) {
+VALUE aruco_aruco_detector_detect_markers_1578(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20457,7 +20466,7 @@ VALUE aruco_aruco_detector_detect_markers_1577(Args& args) {
   return put_list({put(std::move(corners)), put(std::move(ids)), put(std::move(rejectedImgPoints))});
 }
 
-VALUE aruco_aruco_detector_detect_markers_with_confidence_1578(Args& args) {
+VALUE aruco_aruco_detector_detect_markers_with_confidence_1579(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20472,7 +20481,7 @@ VALUE aruco_aruco_detector_detect_markers_with_confidence_1578(Args& args) {
   return put_list({put(std::move(corners)), put(std::move(ids)), put(std::move(markersConfidence)), put(std::move(rejectedImgPoints))});
 }
 
-VALUE aruco_aruco_detector_refine_detected_markers_1579(Args& args) {
+VALUE aruco_aruco_detector_refine_detected_markers_1580(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20502,7 +20511,7 @@ VALUE aruco_aruco_detector_refine_detected_markers_1579(Args& args) {
   return put_list({put(std::move(detectedCorners)), put(std::move(detectedIds)), put(std::move(rejectedCorners)), put(std::move(recoveredIdxs))});
 }
 
-VALUE aruco_aruco_detector_detect_markers_multi_dict_1580(Args& args) {
+VALUE aruco_aruco_detector_detect_markers_multi_dict_1581(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20517,7 +20526,7 @@ VALUE aruco_aruco_detector_detect_markers_multi_dict_1580(Args& args) {
   return put_list({put(std::move(corners)), put(std::move(ids)), put(std::move(rejectedImgPoints)), put(std::move(dictIndices))});
 }
 
-VALUE aruco_aruco_detector_get_dictionary_1581(Args& args) {
+VALUE aruco_aruco_detector_get_dictionary_1582(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20527,7 +20536,7 @@ VALUE aruco_aruco_detector_get_dictionary_1581(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_aruco_detector_set_dictionary_1582(Args& args) {
+VALUE aruco_aruco_detector_set_dictionary_1583(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20540,7 +20549,7 @@ VALUE aruco_aruco_detector_set_dictionary_1582(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_get_dictionaries_1583(Args& args) {
+VALUE aruco_aruco_detector_get_dictionaries_1584(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20550,7 +20559,7 @@ VALUE aruco_aruco_detector_get_dictionaries_1583(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_aruco_detector_set_dictionaries_1584(Args& args) {
+VALUE aruco_aruco_detector_set_dictionaries_1585(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20563,7 +20572,7 @@ VALUE aruco_aruco_detector_set_dictionaries_1584(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_get_detector_parameters_1585(Args& args) {
+VALUE aruco_aruco_detector_get_detector_parameters_1586(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20573,7 +20582,7 @@ VALUE aruco_aruco_detector_get_detector_parameters_1585(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_aruco_detector_set_detector_parameters_1586(Args& args) {
+VALUE aruco_aruco_detector_set_detector_parameters_1587(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20585,7 +20594,7 @@ VALUE aruco_aruco_detector_set_detector_parameters_1586(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_get_refine_parameters_1587(Args& args) {
+VALUE aruco_aruco_detector_get_refine_parameters_1588(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20595,7 +20604,7 @@ VALUE aruco_aruco_detector_get_refine_parameters_1587(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_aruco_detector_set_refine_parameters_1588(Args& args) {
+VALUE aruco_aruco_detector_set_refine_parameters_1589(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20607,7 +20616,7 @@ VALUE aruco_aruco_detector_set_refine_parameters_1588(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_write_1589(Args& args) {
+VALUE aruco_aruco_detector_write_1590(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20620,7 +20629,7 @@ VALUE aruco_aruco_detector_write_1589(Args& args) {
   return args.self();
 }
 
-VALUE aruco_aruco_detector_read_1590(Args& args) {
+VALUE aruco_aruco_detector_read_1591(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::ArucoDetector> self;
   args.receiver(self);
@@ -20631,7 +20640,7 @@ VALUE aruco_aruco_detector_read_1590(Args& args) {
   return args.self();
 }
 
-VALUE aruco_draw_detected_markers_1591(Args& args) {
+VALUE aruco_draw_detected_markers_1592(Args& args) {
   using namespace cv::aruco;  // for default values
   InOut image;
   args.receiver(image);
@@ -20716,7 +20725,7 @@ VALUE set_aruco_dictionary_max_correction_bits(Args& args) {
   return args.self();
 }
 
-VALUE aruco_dictionary_read_dictionary_1599(Args& args) {
+VALUE aruco_dictionary_read_dictionary_1600(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20729,7 +20738,7 @@ VALUE aruco_dictionary_read_dictionary_1599(Args& args) {
   return args.self();
 }
 
-VALUE aruco_dictionary_write_dictionary_1600(Args& args) {
+VALUE aruco_dictionary_write_dictionary_1601(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20743,7 +20752,7 @@ VALUE aruco_dictionary_write_dictionary_1600(Args& args) {
   return args.self();
 }
 
-VALUE aruco_dictionary_identify_1601(Args& args) {
+VALUE aruco_dictionary_identify_1602(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20761,7 +20770,7 @@ VALUE aruco_dictionary_identify_1601(Args& args) {
   return put_list({put(std::move(idx)), put(std::move(rotation))});
 }
 
-VALUE aruco_dictionary_identify_1602(Args& args) {
+VALUE aruco_dictionary_identify_1603(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20781,7 +20790,7 @@ VALUE aruco_dictionary_identify_1602(Args& args) {
   return put_list({put(std::move(idx)), put(std::move(rotation))});
 }
 
-VALUE aruco_dictionary_get_distance_to_id_1603(Args& args) {
+VALUE aruco_dictionary_get_distance_to_id_1604(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20798,7 +20807,7 @@ VALUE aruco_dictionary_get_distance_to_id_1603(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_dictionary_get_distance_to_id_1604(Args& args) {
+VALUE aruco_dictionary_get_distance_to_id_1605(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20817,7 +20826,7 @@ VALUE aruco_dictionary_get_distance_to_id_1604(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_dictionary_generate_image_marker_1605(Args& args) {
+VALUE aruco_dictionary_generate_image_marker_1606(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20835,7 +20844,7 @@ VALUE aruco_dictionary_generate_image_marker_1605(Args& args) {
   return put(std::move(_img));
 }
 
-VALUE aruco_dictionary_get_byte_list_from_bits_1606(Args& args) {
+VALUE aruco_dictionary_get_byte_list_from_bits_1607(Args& args) {
   using namespace cv::aruco;  // for default values
   cv::Mat bits;
   args.required("bits", bits);
@@ -20845,7 +20854,7 @@ VALUE aruco_dictionary_get_byte_list_from_bits_1606(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_dictionary_get_bits_from_byte_list_1607(Args& args) {
+VALUE aruco_dictionary_get_bits_from_byte_list_1608(Args& args) {
   using namespace cv::aruco;  // for default values
   cv::Mat byteList;
   args.required("byte_list", byteList);
@@ -20859,7 +20868,7 @@ VALUE aruco_dictionary_get_bits_from_byte_list_1607(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_dictionary_get_marker_bits_1608(Args& args) {
+VALUE aruco_dictionary_get_marker_bits_1609(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::Dictionary> self;
   args.receiver(self);
@@ -20875,7 +20884,7 @@ VALUE aruco_dictionary_get_marker_bits_1608(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_get_predefined_dictionary_1609(Args& args) {
+VALUE aruco_get_predefined_dictionary_1610(Args& args) {
   using namespace cv::aruco;  // for default values
   int dict;
   args.required("dict", dict);
@@ -20885,7 +20894,7 @@ VALUE aruco_get_predefined_dictionary_1609(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_extend_dictionary_1610(Args& args) {
+VALUE aruco_extend_dictionary_1611(Args& args) {
   using namespace cv::aruco;  // for default values
   int nMarkers;
   args.required("n_markers", nMarkers);
@@ -20903,7 +20912,7 @@ VALUE aruco_extend_dictionary_1610(Args& args) {
   return put(std::move(result));
 }
 
-VALUE barcode_barcode_detector_barcode_detector_1611(Args& args) {
+VALUE barcode_barcode_detector_barcode_detector_1612(Args& args) {
   using namespace cv::barcode;  // for default values
   args.done();
   std::shared_ptr<cv::barcode::BarcodeDetector> result;
@@ -20912,7 +20921,7 @@ VALUE barcode_barcode_detector_barcode_detector_1611(Args& args) {
   return args.self();
 }
 
-VALUE barcode_barcode_detector_barcode_detector_1612(Args& args) {
+VALUE barcode_barcode_detector_barcode_detector_1613(Args& args) {
   using namespace cv::barcode;  // for default values
   std::string super_resolution_model_path;
   args.required_path("super_resolution_model_path", super_resolution_model_path);
@@ -20923,7 +20932,7 @@ VALUE barcode_barcode_detector_barcode_detector_1612(Args& args) {
   return args.self();
 }
 
-VALUE barcode_barcode_detector_decode_with_type_1613(Args& args) {
+VALUE barcode_barcode_detector_decode_with_type_1614(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -20940,7 +20949,7 @@ VALUE barcode_barcode_detector_decode_with_type_1613(Args& args) {
   return put_list({put(std::move(decoded_info)), put(std::move(decoded_type))});
 }
 
-VALUE barcode_barcode_detector_detect_and_decode_with_type_1614(Args& args) {
+VALUE barcode_barcode_detector_detect_and_decode_with_type_1615(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -20956,7 +20965,7 @@ VALUE barcode_barcode_detector_detect_and_decode_with_type_1614(Args& args) {
   return put_list({put(std::move(decoded_info)), put(std::move(decoded_type)), put(std::move(points))});
 }
 
-VALUE barcode_barcode_detector_get_downsampling_threshold_1615(Args& args) {
+VALUE barcode_barcode_detector_get_downsampling_threshold_1616(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -20966,7 +20975,7 @@ VALUE barcode_barcode_detector_get_downsampling_threshold_1615(Args& args) {
   return put(std::move(result));
 }
 
-VALUE barcode_barcode_detector_set_downsampling_threshold_1616(Args& args) {
+VALUE barcode_barcode_detector_set_downsampling_threshold_1617(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -20978,7 +20987,7 @@ VALUE barcode_barcode_detector_set_downsampling_threshold_1616(Args& args) {
   return args.self();
 }
 
-VALUE barcode_barcode_detector_get_detector_scales_1617(Args& args) {
+VALUE barcode_barcode_detector_get_detector_scales_1618(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -20988,7 +20997,7 @@ VALUE barcode_barcode_detector_get_detector_scales_1617(Args& args) {
   return put(std::move(sizes));
 }
 
-VALUE barcode_barcode_detector_set_detector_scales_1618(Args& args) {
+VALUE barcode_barcode_detector_set_detector_scales_1619(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -21000,7 +21009,7 @@ VALUE barcode_barcode_detector_set_detector_scales_1618(Args& args) {
   return args.self();
 }
 
-VALUE barcode_barcode_detector_get_gradient_threshold_1619(Args& args) {
+VALUE barcode_barcode_detector_get_gradient_threshold_1620(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -21010,7 +21019,7 @@ VALUE barcode_barcode_detector_get_gradient_threshold_1619(Args& args) {
   return put(std::move(result));
 }
 
-VALUE barcode_barcode_detector_set_gradient_threshold_1620(Args& args) {
+VALUE barcode_barcode_detector_set_gradient_threshold_1621(Args& args) {
   using namespace cv::barcode;  // for default values
   Ref<cv::barcode::BarcodeDetector> self;
   args.receiver(self);
@@ -21132,7 +21141,7 @@ VALUE set_aruco_charuco_parameters_check_markers(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_detector_charuco_detector_1632(Args& args) {
+VALUE aruco_charuco_detector_charuco_detector_1633(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoBoard> board;
   args.required("board", board);
@@ -21150,7 +21159,7 @@ VALUE aruco_charuco_detector_charuco_detector_1632(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_detector_get_board_1633(Args& args) {
+VALUE aruco_charuco_detector_get_board_1634(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21160,7 +21169,7 @@ VALUE aruco_charuco_detector_get_board_1633(Args& args) {
   return wrap<cv::aruco::CharucoBoard>(std::move(result), class_of<cv::aruco::CharucoBoard>, self.holder());
 }
 
-VALUE aruco_charuco_detector_set_board_1634(Args& args) {
+VALUE aruco_charuco_detector_set_board_1635(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21173,7 +21182,7 @@ VALUE aruco_charuco_detector_set_board_1634(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_detector_get_charuco_parameters_1635(Args& args) {
+VALUE aruco_charuco_detector_get_charuco_parameters_1636(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21183,7 +21192,7 @@ VALUE aruco_charuco_detector_get_charuco_parameters_1635(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_detector_set_charuco_parameters_1636(Args& args) {
+VALUE aruco_charuco_detector_set_charuco_parameters_1637(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21195,7 +21204,7 @@ VALUE aruco_charuco_detector_set_charuco_parameters_1636(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_detector_get_detector_parameters_1637(Args& args) {
+VALUE aruco_charuco_detector_get_detector_parameters_1638(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21205,7 +21214,7 @@ VALUE aruco_charuco_detector_get_detector_parameters_1637(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_detector_set_detector_parameters_1638(Args& args) {
+VALUE aruco_charuco_detector_set_detector_parameters_1639(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21217,7 +21226,7 @@ VALUE aruco_charuco_detector_set_detector_parameters_1638(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_detector_get_refine_parameters_1639(Args& args) {
+VALUE aruco_charuco_detector_get_refine_parameters_1640(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21227,7 +21236,7 @@ VALUE aruco_charuco_detector_get_refine_parameters_1639(Args& args) {
   return put(std::move(result));
 }
 
-VALUE aruco_charuco_detector_set_refine_parameters_1640(Args& args) {
+VALUE aruco_charuco_detector_set_refine_parameters_1641(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21239,7 +21248,7 @@ VALUE aruco_charuco_detector_set_refine_parameters_1640(Args& args) {
   return args.self();
 }
 
-VALUE aruco_charuco_detector_detect_board_1641(Args& args) {
+VALUE aruco_charuco_detector_detect_board_1642(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21260,7 +21269,7 @@ VALUE aruco_charuco_detector_detect_board_1641(Args& args) {
   return put_list({put(std::move(charucoCorners)), put(std::move(charucoIds)), put(std::move(markerCorners)), put(std::move(markerIds))});
 }
 
-VALUE aruco_charuco_detector_detect_diamonds_1642(Args& args) {
+VALUE aruco_charuco_detector_detect_diamonds_1643(Args& args) {
   using namespace cv::aruco;  // for default values
   Ref<cv::aruco::CharucoDetector> self;
   args.receiver(self);
@@ -21281,7 +21290,7 @@ VALUE aruco_charuco_detector_detect_diamonds_1642(Args& args) {
   return put_list({put(std::move(diamondCorners)), put(std::move(diamondIds)), put(std::move(markerCorners)), put(std::move(markerIds))});
 }
 
-VALUE aruco_draw_detected_corners_charuco_1643(Args& args) {
+VALUE aruco_draw_detected_corners_charuco_1644(Args& args) {
   using namespace cv::aruco;  // for default values
   InOut image;
   args.receiver(image);
@@ -21298,7 +21307,7 @@ VALUE aruco_draw_detected_corners_charuco_1643(Args& args) {
   return args.self();
 }
 
-VALUE aruco_draw_detected_diamonds_1644(Args& args) {
+VALUE aruco_draw_detected_diamonds_1645(Args& args) {
   using namespace cv::aruco;  // for default values
   InOut image;
   args.receiver(image);
@@ -21315,7 +21324,7 @@ VALUE aruco_draw_detected_diamonds_1644(Args& args) {
   return args.self();
 }
 
-VALUE face_detector_yn_set_input_size_1645(Args& args) {
+VALUE face_detector_yn_set_input_size_1646(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.check_frozen();
@@ -21326,7 +21335,7 @@ VALUE face_detector_yn_set_input_size_1645(Args& args) {
   return args.self();
 }
 
-VALUE face_detector_yn_get_input_size_1646(Args& args) {
+VALUE face_detector_yn_get_input_size_1647(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.done();
@@ -21335,7 +21344,7 @@ VALUE face_detector_yn_get_input_size_1646(Args& args) {
   return put(std::move(result));
 }
 
-VALUE face_detector_yn_set_score_threshold_1647(Args& args) {
+VALUE face_detector_yn_set_score_threshold_1648(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.check_frozen();
@@ -21346,7 +21355,7 @@ VALUE face_detector_yn_set_score_threshold_1647(Args& args) {
   return args.self();
 }
 
-VALUE face_detector_yn_get_score_threshold_1648(Args& args) {
+VALUE face_detector_yn_get_score_threshold_1649(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.done();
@@ -21355,7 +21364,7 @@ VALUE face_detector_yn_get_score_threshold_1648(Args& args) {
   return put(std::move(result));
 }
 
-VALUE face_detector_yn_set_nms_threshold_1649(Args& args) {
+VALUE face_detector_yn_set_nms_threshold_1650(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.check_frozen();
@@ -21366,7 +21375,7 @@ VALUE face_detector_yn_set_nms_threshold_1649(Args& args) {
   return args.self();
 }
 
-VALUE face_detector_yn_get_nms_threshold_1650(Args& args) {
+VALUE face_detector_yn_get_nms_threshold_1651(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.done();
@@ -21375,7 +21384,7 @@ VALUE face_detector_yn_get_nms_threshold_1650(Args& args) {
   return put(std::move(result));
 }
 
-VALUE face_detector_yn_set_top_k_1651(Args& args) {
+VALUE face_detector_yn_set_top_k_1652(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.check_frozen();
@@ -21386,7 +21395,7 @@ VALUE face_detector_yn_set_top_k_1651(Args& args) {
   return args.self();
 }
 
-VALUE face_detector_yn_get_top_k_1652(Args& args) {
+VALUE face_detector_yn_get_top_k_1653(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   args.done();
@@ -21395,7 +21404,7 @@ VALUE face_detector_yn_get_top_k_1652(Args& args) {
   return put(std::move(result));
 }
 
-VALUE face_detector_yn_detect_1653(Args& args) {
+VALUE face_detector_yn_detect_1654(Args& args) {
   Ref<cv::FaceDetectorYN> self;
   args.receiver(self);
   cv::Mat image;
@@ -21407,7 +21416,7 @@ VALUE face_detector_yn_detect_1653(Args& args) {
   return put_list({put(std::move(result)), put(std::move(faces))});
 }
 
-VALUE face_detector_yn_create_1654(Args& args) {
+VALUE face_detector_yn_create_1655(Args& args) {
   std::string model;
   args.required_path("model", model);
   std::string config;
@@ -21432,7 +21441,7 @@ VALUE face_detector_yn_create_1654(Args& args) {
   return args.self();
 }
 
-VALUE face_detector_yn_create_1655(Args& args) {
+VALUE face_detector_yn_create_1656(Args& args) {
   std::string framework;
   args.required("framework", framework);
   std::vector<uchar> bufferModel;
@@ -21459,7 +21468,7 @@ VALUE face_detector_yn_create_1655(Args& args) {
   return args.self();
 }
 
-VALUE face_recognizer_sf_align_crop_1656(Args& args) {
+VALUE face_recognizer_sf_align_crop_1657(Args& args) {
   Ref<cv::FaceRecognizerSF> self;
   args.receiver(self);
   cv::Mat src_img;
@@ -21472,7 +21481,7 @@ VALUE face_recognizer_sf_align_crop_1656(Args& args) {
   return put(std::move(aligned_img));
 }
 
-VALUE face_recognizer_sf_feature_1657(Args& args) {
+VALUE face_recognizer_sf_feature_1658(Args& args) {
   Ref<cv::FaceRecognizerSF> self;
   args.receiver(self);
   cv::Mat aligned_img;
@@ -21483,7 +21492,7 @@ VALUE face_recognizer_sf_feature_1657(Args& args) {
   return put(std::move(face_feature));
 }
 
-VALUE face_recognizer_sf_match_1658(Args& args) {
+VALUE face_recognizer_sf_match_1659(Args& args) {
   Ref<cv::FaceRecognizerSF> self;
   args.receiver(self);
   cv::Mat face_feature1;
@@ -21498,7 +21507,7 @@ VALUE face_recognizer_sf_match_1658(Args& args) {
   return put(std::move(result));
 }
 
-VALUE face_recognizer_sf_create_1659(Args& args) {
+VALUE face_recognizer_sf_create_1660(Args& args) {
   std::string model;
   args.required_path("model", model);
   std::string config;
@@ -21515,7 +21524,7 @@ VALUE face_recognizer_sf_create_1659(Args& args) {
   return args.self();
 }
 
-VALUE face_recognizer_sf_create_1660(Args& args) {
+VALUE face_recognizer_sf_create_1661(Args& args) {
   std::string framework;
   args.required("framework", framework);
   std::vector<uchar> bufferModel;
@@ -21534,7 +21543,7 @@ VALUE face_recognizer_sf_create_1660(Args& args) {
   return args.self();
 }
 
-VALUE graphical_code_detector_detect_1661(Args& args) {
+VALUE graphical_code_detector_detect_1662(Args& args) {
   Ref<cv::GraphicalCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -21547,7 +21556,7 @@ VALUE graphical_code_detector_detect_1661(Args& args) {
   return put(std::move(points));
 }
 
-VALUE graphical_code_detector_decode_1662(Args& args) {
+VALUE graphical_code_detector_decode_1663(Args& args) {
   Ref<cv::GraphicalCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -21561,7 +21570,7 @@ VALUE graphical_code_detector_decode_1662(Args& args) {
   return put_list({put(std::move(result)), put(std::move(straight_code))});
 }
 
-VALUE graphical_code_detector_detect_and_decode_1663(Args& args) {
+VALUE graphical_code_detector_detect_and_decode_1664(Args& args) {
   Ref<cv::GraphicalCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -21574,7 +21583,7 @@ VALUE graphical_code_detector_detect_and_decode_1663(Args& args) {
   return put_list({put(std::move(result)), put(std::move(points)), put(std::move(straight_code))});
 }
 
-VALUE graphical_code_detector_detect_multi_1664(Args& args) {
+VALUE graphical_code_detector_detect_multi_1665(Args& args) {
   Ref<cv::GraphicalCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -21587,7 +21596,7 @@ VALUE graphical_code_detector_detect_multi_1664(Args& args) {
   return put(std::move(points));
 }
 
-VALUE graphical_code_detector_decode_multi_1665(Args& args) {
+VALUE graphical_code_detector_decode_multi_1666(Args& args) {
   Ref<cv::GraphicalCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -21603,7 +21612,7 @@ VALUE graphical_code_detector_decode_multi_1665(Args& args) {
   return put_list({put(std::move(decoded_info)), put(std::move(straight_code))});
 }
 
-VALUE graphical_code_detector_detect_and_decode_multi_1666(Args& args) {
+VALUE graphical_code_detector_detect_and_decode_multi_1667(Args& args) {
   Ref<cv::GraphicalCodeDetector> self;
   args.receiver(self);
   cv::Mat img;
@@ -21618,7 +21627,7 @@ VALUE graphical_code_detector_detect_and_decode_multi_1666(Args& args) {
   return put_list({put(std::move(decoded_info)), put(std::move(points)), put(std::move(straight_code))});
 }
 
-VALUE mcc_c_checker_create_1667(Args& args) {
+VALUE mcc_c_checker_create_1668(Args& args) {
   using namespace cv::mcc;  // for default values
   args.done();
   std::shared_ptr<cv::mcc::CChecker> result;
@@ -21628,7 +21637,7 @@ VALUE mcc_c_checker_create_1667(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_set_target_1668(Args& args) {
+VALUE mcc_c_checker_set_target_1669(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21640,7 +21649,7 @@ VALUE mcc_c_checker_set_target_1668(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_set_box_1669(Args& args) {
+VALUE mcc_c_checker_set_box_1670(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21652,7 +21661,7 @@ VALUE mcc_c_checker_set_box_1669(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_set_charts_rgb_1670(Args& args) {
+VALUE mcc_c_checker_set_charts_rgb_1671(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21664,7 +21673,7 @@ VALUE mcc_c_checker_set_charts_rgb_1670(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_set_charts_y_cb_cr_1671(Args& args) {
+VALUE mcc_c_checker_set_charts_y_cb_cr_1672(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21676,7 +21685,7 @@ VALUE mcc_c_checker_set_charts_y_cb_cr_1671(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_set_cost_1672(Args& args) {
+VALUE mcc_c_checker_set_cost_1673(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21688,7 +21697,7 @@ VALUE mcc_c_checker_set_cost_1672(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_set_center_1673(Args& args) {
+VALUE mcc_c_checker_set_center_1674(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21700,7 +21709,7 @@ VALUE mcc_c_checker_set_center_1673(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_get_target_1674(Args& args) {
+VALUE mcc_c_checker_get_target_1675(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21710,7 +21719,7 @@ VALUE mcc_c_checker_get_target_1674(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_get_box_1675(Args& args) {
+VALUE mcc_c_checker_get_box_1676(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21720,7 +21729,7 @@ VALUE mcc_c_checker_get_box_1675(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_get_color_charts_1676(Args& args) {
+VALUE mcc_c_checker_get_color_charts_1677(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21730,7 +21739,7 @@ VALUE mcc_c_checker_get_color_charts_1676(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_get_charts_rgb_1677(Args& args) {
+VALUE mcc_c_checker_get_charts_rgb_1678(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21742,7 +21751,7 @@ VALUE mcc_c_checker_get_charts_rgb_1677(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_get_charts_y_cb_cr_1678(Args& args) {
+VALUE mcc_c_checker_get_charts_y_cb_cr_1679(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21752,7 +21761,7 @@ VALUE mcc_c_checker_get_charts_y_cb_cr_1678(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_get_cost_1679(Args& args) {
+VALUE mcc_c_checker_get_cost_1680(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -21762,7 +21771,7 @@ VALUE mcc_c_checker_get_cost_1679(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_get_center_1680(Args& args) {
+VALUE mcc_c_checker_get_center_1681(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CChecker> self;
   args.receiver(self);
@@ -22138,7 +22147,7 @@ VALUE set_mcc_detector_parameters_mcc_min_group_size(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_detector_process_1718(Args& args) {
+VALUE mcc_c_checker_detector_process_1719(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22154,7 +22163,7 @@ VALUE mcc_c_checker_detector_process_1718(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_detector_process_1719(Args& args) {
+VALUE mcc_c_checker_detector_process_1720(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22168,7 +22177,7 @@ VALUE mcc_c_checker_detector_process_1719(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_detector_get_best_color_checker_1720(Args& args) {
+VALUE mcc_c_checker_detector_get_best_color_checker_1721(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22179,7 +22188,7 @@ VALUE mcc_c_checker_detector_get_best_color_checker_1720(Args& args) {
   return wrap<cv::mcc::CChecker>(std::move(result), class_of<cv::mcc::CChecker>, self.holder());
 }
 
-VALUE mcc_c_checker_detector_get_list_color_checker_1721(Args& args) {
+VALUE mcc_c_checker_detector_get_list_color_checker_1722(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22189,7 +22198,7 @@ VALUE mcc_c_checker_detector_get_list_color_checker_1721(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_detector_create_1722(Args& args) {
+VALUE mcc_c_checker_detector_create_1723(Args& args) {
   using namespace cv::mcc;  // for default values
   args.done();
   std::shared_ptr<cv::mcc::CCheckerDetector> result;
@@ -22199,7 +22208,7 @@ VALUE mcc_c_checker_detector_create_1722(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_detector_create_1723(Args& args) {
+VALUE mcc_c_checker_detector_create_1724(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::dnn::Net> net;
   args.required("net", net);
@@ -22212,7 +22221,7 @@ VALUE mcc_c_checker_detector_create_1723(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_detector_draw_1724(Args& args) {
+VALUE mcc_c_checker_detector_draw_1725(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22230,7 +22239,7 @@ VALUE mcc_c_checker_detector_draw_1724(Args& args) {
   return put(img);
 }
 
-VALUE mcc_c_checker_detector_get_ref_colors_1725(Args& args) {
+VALUE mcc_c_checker_detector_get_ref_colors_1726(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22240,7 +22249,7 @@ VALUE mcc_c_checker_detector_get_ref_colors_1725(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_detector_set_detection_params_1726(Args& args) {
+VALUE mcc_c_checker_detector_set_detection_params_1727(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22252,7 +22261,7 @@ VALUE mcc_c_checker_detector_set_detection_params_1726(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_detector_set_color_chart_type_1727(Args& args) {
+VALUE mcc_c_checker_detector_set_color_chart_type_1728(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22264,7 +22273,7 @@ VALUE mcc_c_checker_detector_set_color_chart_type_1727(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_detector_set_use_dnn_model_1728(Args& args) {
+VALUE mcc_c_checker_detector_set_use_dnn_model_1729(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22276,7 +22285,7 @@ VALUE mcc_c_checker_detector_set_use_dnn_model_1728(Args& args) {
   return args.self();
 }
 
-VALUE mcc_c_checker_detector_get_use_dnn_model_1729(Args& args) {
+VALUE mcc_c_checker_detector_get_use_dnn_model_1730(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22286,7 +22295,7 @@ VALUE mcc_c_checker_detector_get_use_dnn_model_1729(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_detector_get_detection_params_1730(Args& args) {
+VALUE mcc_c_checker_detector_get_detection_params_1731(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22296,7 +22305,7 @@ VALUE mcc_c_checker_detector_get_detection_params_1730(Args& args) {
   return put(std::move(result));
 }
 
-VALUE mcc_c_checker_detector_get_color_chart_type_1731(Args& args) {
+VALUE mcc_c_checker_detector_get_color_chart_type_1732(Args& args) {
   using namespace cv::mcc;  // for default values
   Ref<cv::mcc::CCheckerDetector> self;
   args.receiver(self);
@@ -22306,7 +22315,7 @@ VALUE mcc_c_checker_detector_get_color_chart_type_1731(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_get_available_targets_1732(Args& args) {
+VALUE dnn_get_available_targets_1733(Args& args) {
   using namespace cv::dnn;  // for default values
   cv::dnn::Backend be;
   args.required("be", be);
@@ -22352,7 +22361,7 @@ VALUE dnn_layer_info_type(Args& args) {
   return put(std::move(value));
 }
 
-VALUE dnn_layer_info_output_name_to_index_1737(Args& args) {
+VALUE dnn_layer_info_output_name_to_index_1738(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::LayerInfo> self;
   args.receiver(self);
@@ -22372,7 +22381,7 @@ VALUE dnn_layer_preferable_target(Args& args) {
   return put(std::move(value));
 }
 
-VALUE dnn_layer_finalize_1739(Args& args) {
+VALUE dnn_layer_finalize_1740(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Layer> self;
   args.receiver(self);
@@ -22384,7 +22393,7 @@ VALUE dnn_layer_finalize_1739(Args& args) {
   return put(std::move(outputs));
 }
 
-VALUE dnn_layer_run_1740(Args& args) {
+VALUE dnn_layer_run_1741(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Layer> self;
   args.receiver(self);
@@ -22399,7 +22408,7 @@ VALUE dnn_layer_run_1740(Args& args) {
   return put_list({put(std::move(outputs)), put(std::move(internals))});
 }
 
-VALUE dnn_net_net_1741(Args& args) {
+VALUE dnn_net_net_1742(Args& args) {
   using namespace cv::dnn;  // for default values
   args.done();
   std::shared_ptr<cv::dnn::Net> result;
@@ -22408,7 +22417,7 @@ VALUE dnn_net_net_1741(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_read_from_model_optimizer_1742(Args& args) {
+VALUE dnn_net_read_from_model_optimizer_1743(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string xml;
   args.required_path("xml", xml);
@@ -22420,7 +22429,7 @@ VALUE dnn_net_read_from_model_optimizer_1742(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_net_read_from_model_optimizer_1743(Args& args) {
+VALUE dnn_net_read_from_model_optimizer_1744(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<uchar> bufferModelConfig;
   args.required("buffer_model_config", bufferModelConfig);
@@ -22432,7 +22441,7 @@ VALUE dnn_net_read_from_model_optimizer_1743(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_net_empty_1744(Args& args) {
+VALUE dnn_net_empty_1745(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22442,7 +22451,7 @@ VALUE dnn_net_empty_1744(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_dump_1745(Args& args) {
+VALUE dnn_net_dump_1746(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22452,7 +22461,7 @@ VALUE dnn_net_dump_1745(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_dump_to_file_1746(Args& args) {
+VALUE dnn_net_dump_to_file_1747(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22463,7 +22472,7 @@ VALUE dnn_net_dump_to_file_1746(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_dump_to_pbtxt_1747(Args& args) {
+VALUE dnn_net_dump_to_pbtxt_1748(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22474,7 +22483,7 @@ VALUE dnn_net_dump_to_pbtxt_1747(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_add_layer_1748(Args& args) {
+VALUE dnn_net_add_layer_1749(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22492,7 +22501,7 @@ VALUE dnn_net_add_layer_1748(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_add_layer_to_prev_1749(Args& args) {
+VALUE dnn_net_add_layer_to_prev_1750(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22510,7 +22519,7 @@ VALUE dnn_net_add_layer_to_prev_1749(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_layer_id_1750(Args& args) {
+VALUE dnn_net_get_layer_id_1751(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22522,7 +22531,7 @@ VALUE dnn_net_get_layer_id_1750(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_layer_names_1751(Args& args) {
+VALUE dnn_net_get_layer_names_1752(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22532,7 +22541,7 @@ VALUE dnn_net_get_layer_names_1751(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_layer_1752(Args& args) {
+VALUE dnn_net_get_layer_1753(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22544,7 +22553,7 @@ VALUE dnn_net_get_layer_1752(Args& args) {
   return wrap<cv::dnn::Layer>(std::move(result), class_of<cv::dnn::Layer>, self.holder());
 }
 
-VALUE dnn_net_get_layer_1753(Args& args) {
+VALUE dnn_net_get_layer_1754(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22556,7 +22565,7 @@ VALUE dnn_net_get_layer_1753(Args& args) {
   return wrap<cv::dnn::Layer>(std::move(result), class_of<cv::dnn::Layer>, self.holder());
 }
 
-VALUE dnn_net_connect_1754(Args& args) {
+VALUE dnn_net_connect_1755(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22569,7 +22578,7 @@ VALUE dnn_net_connect_1754(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_register_output_1755(Args& args) {
+VALUE dnn_net_register_output_1756(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22585,7 +22594,7 @@ VALUE dnn_net_register_output_1755(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_set_inputs_names_1756(Args& args) {
+VALUE dnn_net_set_inputs_names_1757(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22597,7 +22606,7 @@ VALUE dnn_net_set_inputs_names_1756(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_set_input_shape_1757(Args& args) {
+VALUE dnn_net_set_input_shape_1758(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22611,7 +22620,7 @@ VALUE dnn_net_set_input_shape_1757(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_forward_1758(Args& args) {
+VALUE dnn_net_forward_1759(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22623,7 +22632,7 @@ VALUE dnn_net_forward_1758(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_forward_async_1759(Args& args) {
+VALUE dnn_net_forward_async_1760(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22635,7 +22644,7 @@ VALUE dnn_net_forward_async_1759(Args& args) {
   return wrap<cv::AsyncArray>(std::move(result), class_of<cv::AsyncArray>, self.holder());
 }
 
-VALUE dnn_net_forward_1760(Args& args) {
+VALUE dnn_net_forward_1761(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22647,7 +22656,7 @@ VALUE dnn_net_forward_1760(Args& args) {
   return put(std::move(outputBlobs));
 }
 
-VALUE dnn_net_forward_1761(Args& args) {
+VALUE dnn_net_forward_1762(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22659,7 +22668,7 @@ VALUE dnn_net_forward_1761(Args& args) {
   return put(std::move(outputBlobs));
 }
 
-VALUE dnn_net_set_preferable_backend_1762(Args& args) {
+VALUE dnn_net_set_preferable_backend_1763(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22671,7 +22680,7 @@ VALUE dnn_net_set_preferable_backend_1762(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_set_preferable_target_1763(Args& args) {
+VALUE dnn_net_set_preferable_target_1764(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22683,7 +22692,7 @@ VALUE dnn_net_set_preferable_target_1763(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_finalize_net_1764(Args& args) {
+VALUE dnn_net_finalize_net_1765(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22692,7 +22701,7 @@ VALUE dnn_net_finalize_net_1764(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_set_tracing_mode_1765(Args& args) {
+VALUE dnn_net_set_tracing_mode_1766(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22704,7 +22713,7 @@ VALUE dnn_net_set_tracing_mode_1765(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_get_tracing_mode_1766(Args& args) {
+VALUE dnn_net_get_tracing_mode_1767(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22714,7 +22723,7 @@ VALUE dnn_net_get_tracing_mode_1766(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_set_profiling_mode_1767(Args& args) {
+VALUE dnn_net_set_profiling_mode_1768(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22726,7 +22735,7 @@ VALUE dnn_net_set_profiling_mode_1767(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_get_profiling_mode_1768(Args& args) {
+VALUE dnn_net_get_profiling_mode_1769(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22736,7 +22745,7 @@ VALUE dnn_net_get_profiling_mode_1768(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_model_format_1769(Args& args) {
+VALUE dnn_net_get_model_format_1770(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22746,7 +22755,7 @@ VALUE dnn_net_get_model_format_1769(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_set_input_1770(Args& args) {
+VALUE dnn_net_set_input_1771(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22764,7 +22773,7 @@ VALUE dnn_net_set_input_1770(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_set_param_1771(Args& args) {
+VALUE dnn_net_set_param_1772(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22781,7 +22790,7 @@ VALUE dnn_net_set_param_1771(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_set_param_1772(Args& args) {
+VALUE dnn_net_set_param_1773(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22798,7 +22807,7 @@ VALUE dnn_net_set_param_1772(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_get_param_1773(Args& args) {
+VALUE dnn_net_get_param_1774(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22813,7 +22822,7 @@ VALUE dnn_net_get_param_1773(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_param_1774(Args& args) {
+VALUE dnn_net_get_param_1775(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22828,7 +22837,7 @@ VALUE dnn_net_get_param_1774(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_unconnected_out_layers_1775(Args& args) {
+VALUE dnn_net_get_unconnected_out_layers_1776(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22838,7 +22847,7 @@ VALUE dnn_net_get_unconnected_out_layers_1775(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_unconnected_out_layers_names_1776(Args& args) {
+VALUE dnn_net_get_unconnected_out_layers_names_1777(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22848,7 +22857,7 @@ VALUE dnn_net_get_unconnected_out_layers_names_1776(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_layer_shapes_1777(Args& args) {
+VALUE dnn_net_get_layer_shapes_1778(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22866,7 +22875,7 @@ VALUE dnn_net_get_layer_shapes_1777(Args& args) {
   return put_list({put(std::move(inLayerShapes)), put(std::move(outLayerShapes))});
 }
 
-VALUE dnn_net_get_flops_1778(Args& args) {
+VALUE dnn_net_get_flops_1779(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22881,7 +22890,7 @@ VALUE dnn_net_get_flops_1778(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_layer_types_1779(Args& args) {
+VALUE dnn_net_get_layer_types_1780(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22891,7 +22900,7 @@ VALUE dnn_net_get_layer_types_1779(Args& args) {
   return put(std::move(layersTypes));
 }
 
-VALUE dnn_net_get_layers_count_1780(Args& args) {
+VALUE dnn_net_get_layers_count_1781(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22903,7 +22912,7 @@ VALUE dnn_net_get_layers_count_1780(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_net_get_memory_consumption_1781(Args& args) {
+VALUE dnn_net_get_memory_consumption_1782(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22919,7 +22928,7 @@ VALUE dnn_net_get_memory_consumption_1781(Args& args) {
   return put_list({put(std::move(weights)), put(std::move(blobs))});
 }
 
-VALUE dnn_net_enable_fusion_1782(Args& args) {
+VALUE dnn_net_enable_fusion_1783(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22930,7 +22939,7 @@ VALUE dnn_net_enable_fusion_1782(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_enable_winograd_1783(Args& args) {
+VALUE dnn_net_enable_winograd_1784(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22941,7 +22950,7 @@ VALUE dnn_net_enable_winograd_1783(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_enable_tf32_1784(Args& args) {
+VALUE dnn_net_enable_tf32_1785(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22952,7 +22961,7 @@ VALUE dnn_net_enable_tf32_1784(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_get_perf_profile_1785(Args& args) {
+VALUE dnn_net_get_perf_profile_1786(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22963,7 +22972,7 @@ VALUE dnn_net_get_perf_profile_1785(Args& args) {
   return put_list({put(std::move(result)), put(std::move(timings))});
 }
 
-VALUE dnn_net_enable_kv_cache_1786(Args& args) {
+VALUE dnn_net_enable_kv_cache_1787(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22972,7 +22981,7 @@ VALUE dnn_net_enable_kv_cache_1786(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_disable_kv_cache_1787(Args& args) {
+VALUE dnn_net_disable_kv_cache_1788(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22981,7 +22990,7 @@ VALUE dnn_net_disable_kv_cache_1787(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_reset_kv_cache_1788(Args& args) {
+VALUE dnn_net_reset_kv_cache_1789(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -22990,7 +22999,7 @@ VALUE dnn_net_reset_kv_cache_1788(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_reserve_kv_cache_1789(Args& args) {
+VALUE dnn_net_reserve_kv_cache_1790(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -23001,7 +23010,7 @@ VALUE dnn_net_reserve_kv_cache_1789(Args& args) {
   return args.self();
 }
 
-VALUE dnn_net_print_perf_profile_1790(Args& args) {
+VALUE dnn_net_print_perf_profile_1791(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> self;
   args.receiver(self);
@@ -23010,7 +23019,7 @@ VALUE dnn_net_print_perf_profile_1790(Args& args) {
   return args.self();
 }
 
-VALUE dnn_read_net_from_tflite_1791(Args& args) {
+VALUE dnn_read_net_from_tflite_1792(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23022,7 +23031,7 @@ VALUE dnn_read_net_from_tflite_1791(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_from_tflite_1792(Args& args) {
+VALUE dnn_read_net_from_tflite_1793(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<uchar> bufferModel;
   args.required("buffer_model", bufferModel);
@@ -23034,7 +23043,7 @@ VALUE dnn_read_net_from_tflite_1792(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_1793(Args& args) {
+VALUE dnn_read_net_1794(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23050,7 +23059,7 @@ VALUE dnn_read_net_1793(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_1794(Args& args) {
+VALUE dnn_read_net_1795(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string framework;
   args.required("framework", framework);
@@ -23066,7 +23075,7 @@ VALUE dnn_read_net_1794(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_from_model_optimizer_1795(Args& args) {
+VALUE dnn_read_net_from_model_optimizer_1796(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string xml;
   args.required_path("xml", xml);
@@ -23078,7 +23087,7 @@ VALUE dnn_read_net_from_model_optimizer_1795(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_from_model_optimizer_1796(Args& args) {
+VALUE dnn_read_net_from_model_optimizer_1797(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<uchar> bufferModelConfig;
   args.required("buffer_model_config", bufferModelConfig);
@@ -23090,7 +23099,7 @@ VALUE dnn_read_net_from_model_optimizer_1796(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_from_onnx_1797(Args& args) {
+VALUE dnn_read_net_from_onnx_1798(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string onnxFile;
   args.required_path("onnx_file", onnxFile);
@@ -23102,7 +23111,7 @@ VALUE dnn_read_net_from_onnx_1797(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_from_onnx_1798(Args& args) {
+VALUE dnn_read_net_from_onnx_1799(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string onnxFile;
   args.required_path("onnx_file", onnxFile);
@@ -23116,7 +23125,7 @@ VALUE dnn_read_net_from_onnx_1798(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_net_from_onnx_1799(Args& args) {
+VALUE dnn_read_net_from_onnx_1800(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<uchar> buffer;
   args.required("buffer", buffer);
@@ -23128,7 +23137,7 @@ VALUE dnn_read_net_from_onnx_1799(Args& args) {
   return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
 }
 
-VALUE dnn_read_tensor_from_onnx_1800(Args& args) {
+VALUE dnn_read_tensor_from_onnx_1801(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string path;
   args.required_path("path", path);
@@ -23138,7 +23147,7 @@ VALUE dnn_read_tensor_from_onnx_1800(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_blob_from_image_1801(Args& args) {
+VALUE dnn_blob_from_image_1802(Args& args) {
   using namespace cv::dnn;  // for default values
   cv::Mat image;
   args.receiver(image);
@@ -23162,7 +23171,7 @@ VALUE dnn_blob_from_image_1801(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_blob_from_images_1802(Args& args) {
+VALUE dnn_blob_from_images_1803(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<cv::Mat> images;
   args.required("images", images);
@@ -23372,7 +23381,7 @@ VALUE set_dnn_image2_blob_params_interpolation(Args& args) {
   return args.self();
 }
 
-VALUE dnn_image2_blob_params_blob_rect_to_image_rect_1822(Args& args) {
+VALUE dnn_image2_blob_params_blob_rect_to_image_rect_1823(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Image2BlobParams> self;
   args.receiver(self);
@@ -23386,7 +23395,7 @@ VALUE dnn_image2_blob_params_blob_rect_to_image_rect_1822(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_image2_blob_params_blob_rects_to_image_rects_1823(Args& args) {
+VALUE dnn_image2_blob_params_blob_rects_to_image_rects_1824(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Image2BlobParams> self;
   args.receiver(self);
@@ -23400,7 +23409,7 @@ VALUE dnn_image2_blob_params_blob_rects_to_image_rects_1823(Args& args) {
   return put(std::move(rImg));
 }
 
-VALUE dnn_blob_from_image_with_params_1824(Args& args) {
+VALUE dnn_blob_from_image_with_params_1825(Args& args) {
   using namespace cv::dnn;  // for default values
   cv::Mat image;
   args.receiver(image);
@@ -23412,7 +23421,7 @@ VALUE dnn_blob_from_image_with_params_1824(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_blob_from_images_with_params_1825(Args& args) {
+VALUE dnn_blob_from_images_with_params_1826(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<cv::Mat> images;
   args.required("images", images);
@@ -23424,7 +23433,7 @@ VALUE dnn_blob_from_images_with_params_1825(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_images_from_blob_1826(Args& args) {
+VALUE dnn_images_from_blob_1827(Args& args) {
   using namespace cv::dnn;  // for default values
   cv::Mat blob_;
   args.receiver(blob_);
@@ -23434,7 +23443,7 @@ VALUE dnn_images_from_blob_1826(Args& args) {
   return put(std::move(images_));
 }
 
-VALUE dnn_nms_boxes_1827(Args& args) {
+VALUE dnn_nms_boxes_1828(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<cv::Rect2d> bboxes;
   args.required("bboxes", bboxes);
@@ -23454,7 +23463,7 @@ VALUE dnn_nms_boxes_1827(Args& args) {
   return put(std::move(indices));
 }
 
-VALUE dnn_nms_boxes_1828(Args& args) {
+VALUE dnn_nms_boxes_1829(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<cv::RotatedRect> bboxes;
   args.required("bboxes", bboxes);
@@ -23474,7 +23483,7 @@ VALUE dnn_nms_boxes_1828(Args& args) {
   return put(std::move(indices));
 }
 
-VALUE dnn_nms_boxes_batched_1829(Args& args) {
+VALUE dnn_nms_boxes_batched_1830(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<cv::Rect2d> bboxes;
   args.required("bboxes", bboxes);
@@ -23496,7 +23505,7 @@ VALUE dnn_nms_boxes_batched_1829(Args& args) {
   return put(std::move(indices));
 }
 
-VALUE dnn_soft_nms_boxes_1830(Args& args) {
+VALUE dnn_soft_nms_boxes_1831(Args& args) {
   using namespace cv::dnn;  // for default values
   std::vector<cv::Rect> bboxes;
   args.required("bboxes", bboxes);
@@ -23519,7 +23528,7 @@ VALUE dnn_soft_nms_boxes_1830(Args& args) {
   return put_list({put(std::move(updated_scores)), put(std::move(indices))});
 }
 
-VALUE dnn_model_model_1831(Args& args) {
+VALUE dnn_model_model_1832(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23532,7 +23541,7 @@ VALUE dnn_model_model_1831(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_model_1832(Args& args) {
+VALUE dnn_model_model_1833(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -23544,7 +23553,7 @@ VALUE dnn_model_model_1832(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_size_1833(Args& args) {
+VALUE dnn_model_set_input_size_1834(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23556,7 +23565,7 @@ VALUE dnn_model_set_input_size_1833(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_size_1834(Args& args) {
+VALUE dnn_model_set_input_size_1835(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23570,7 +23579,7 @@ VALUE dnn_model_set_input_size_1834(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_mean_1835(Args& args) {
+VALUE dnn_model_set_input_mean_1836(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23582,7 +23591,7 @@ VALUE dnn_model_set_input_mean_1835(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_scale_1836(Args& args) {
+VALUE dnn_model_set_input_scale_1837(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23594,7 +23603,7 @@ VALUE dnn_model_set_input_scale_1836(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_crop_1837(Args& args) {
+VALUE dnn_model_set_input_crop_1838(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23606,7 +23615,7 @@ VALUE dnn_model_set_input_crop_1837(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_swap_rb_1838(Args& args) {
+VALUE dnn_model_set_input_swap_rb_1839(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23618,7 +23627,7 @@ VALUE dnn_model_set_input_swap_rb_1838(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_output_names_1839(Args& args) {
+VALUE dnn_model_set_output_names_1840(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23630,7 +23639,7 @@ VALUE dnn_model_set_output_names_1839(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_input_params_1840(Args& args) {
+VALUE dnn_model_set_input_params_1841(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23650,7 +23659,7 @@ VALUE dnn_model_set_input_params_1840(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_predict_1841(Args& args) {
+VALUE dnn_model_predict_1842(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23662,7 +23671,7 @@ VALUE dnn_model_predict_1841(Args& args) {
   return put(std::move(outs));
 }
 
-VALUE dnn_model_set_preferable_backend_1842(Args& args) {
+VALUE dnn_model_set_preferable_backend_1843(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23674,7 +23683,7 @@ VALUE dnn_model_set_preferable_backend_1842(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_set_preferable_target_1843(Args& args) {
+VALUE dnn_model_set_preferable_target_1844(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23686,7 +23695,7 @@ VALUE dnn_model_set_preferable_target_1843(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_enable_winograd_1844(Args& args) {
+VALUE dnn_model_enable_winograd_1845(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23697,7 +23706,7 @@ VALUE dnn_model_enable_winograd_1844(Args& args) {
   return args.self();
 }
 
-VALUE dnn_model_enable_tf32_1845(Args& args) {
+VALUE dnn_model_enable_tf32_1846(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Model> self;
   args.receiver(self);
@@ -23708,7 +23717,7 @@ VALUE dnn_model_enable_tf32_1845(Args& args) {
   return args.self();
 }
 
-VALUE dnn_classification_model_classification_model_1846(Args& args) {
+VALUE dnn_classification_model_classification_model_1847(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23721,7 +23730,7 @@ VALUE dnn_classification_model_classification_model_1846(Args& args) {
   return args.self();
 }
 
-VALUE dnn_classification_model_classification_model_1847(Args& args) {
+VALUE dnn_classification_model_classification_model_1848(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -23733,7 +23742,7 @@ VALUE dnn_classification_model_classification_model_1847(Args& args) {
   return args.self();
 }
 
-VALUE dnn_classification_model_set_enable_softmax_post_processing_1848(Args& args) {
+VALUE dnn_classification_model_set_enable_softmax_post_processing_1849(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::ClassificationModel> self;
   args.receiver(self);
@@ -23745,7 +23754,7 @@ VALUE dnn_classification_model_set_enable_softmax_post_processing_1848(Args& arg
   return args.self();
 }
 
-VALUE dnn_classification_model_get_enable_softmax_post_processing_1849(Args& args) {
+VALUE dnn_classification_model_get_enable_softmax_post_processing_1850(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::ClassificationModel> self;
   args.receiver(self);
@@ -23755,7 +23764,7 @@ VALUE dnn_classification_model_get_enable_softmax_post_processing_1849(Args& arg
   return put(std::move(result));
 }
 
-VALUE dnn_classification_model_classify_1850(Args& args) {
+VALUE dnn_classification_model_classify_1851(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::ClassificationModel> self;
   args.receiver(self);
@@ -23768,7 +23777,7 @@ VALUE dnn_classification_model_classify_1850(Args& args) {
   return put_list({put(std::move(classId)), put(std::move(conf))});
 }
 
-VALUE dnn_keypoints_model_keypoints_model_1851(Args& args) {
+VALUE dnn_keypoints_model_keypoints_model_1852(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23781,7 +23790,7 @@ VALUE dnn_keypoints_model_keypoints_model_1851(Args& args) {
   return args.self();
 }
 
-VALUE dnn_keypoints_model_keypoints_model_1852(Args& args) {
+VALUE dnn_keypoints_model_keypoints_model_1853(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -23793,7 +23802,7 @@ VALUE dnn_keypoints_model_keypoints_model_1852(Args& args) {
   return args.self();
 }
 
-VALUE dnn_keypoints_model_estimate_1853(Args& args) {
+VALUE dnn_keypoints_model_estimate_1854(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::KeypointsModel> self;
   args.receiver(self);
@@ -23807,7 +23816,7 @@ VALUE dnn_keypoints_model_estimate_1853(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_segmentation_model_segmentation_model_1854(Args& args) {
+VALUE dnn_segmentation_model_segmentation_model_1855(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23820,7 +23829,7 @@ VALUE dnn_segmentation_model_segmentation_model_1854(Args& args) {
   return args.self();
 }
 
-VALUE dnn_segmentation_model_segmentation_model_1855(Args& args) {
+VALUE dnn_segmentation_model_segmentation_model_1856(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -23832,7 +23841,7 @@ VALUE dnn_segmentation_model_segmentation_model_1855(Args& args) {
   return args.self();
 }
 
-VALUE dnn_segmentation_model_segment_1856(Args& args) {
+VALUE dnn_segmentation_model_segment_1857(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::SegmentationModel> self;
   args.receiver(self);
@@ -23844,7 +23853,7 @@ VALUE dnn_segmentation_model_segment_1856(Args& args) {
   return put(std::move(mask));
 }
 
-VALUE dnn_detection_model_detection_model_1857(Args& args) {
+VALUE dnn_detection_model_detection_model_1858(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23857,7 +23866,7 @@ VALUE dnn_detection_model_detection_model_1857(Args& args) {
   return args.self();
 }
 
-VALUE dnn_detection_model_detection_model_1858(Args& args) {
+VALUE dnn_detection_model_detection_model_1859(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -23869,7 +23878,7 @@ VALUE dnn_detection_model_detection_model_1858(Args& args) {
   return args.self();
 }
 
-VALUE dnn_detection_model_set_nms_across_classes_1859(Args& args) {
+VALUE dnn_detection_model_set_nms_across_classes_1860(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::DetectionModel> self;
   args.receiver(self);
@@ -23881,7 +23890,7 @@ VALUE dnn_detection_model_set_nms_across_classes_1859(Args& args) {
   return args.self();
 }
 
-VALUE dnn_detection_model_get_nms_across_classes_1860(Args& args) {
+VALUE dnn_detection_model_get_nms_across_classes_1861(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::DetectionModel> self;
   args.receiver(self);
@@ -23891,7 +23900,7 @@ VALUE dnn_detection_model_get_nms_across_classes_1860(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_detection_model_detect_1861(Args& args) {
+VALUE dnn_detection_model_detect_1862(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::DetectionModel> self;
   args.receiver(self);
@@ -23909,7 +23918,7 @@ VALUE dnn_detection_model_detect_1861(Args& args) {
   return put_list({put(std::move(classIds)), put(std::move(confidences)), put(std::move(boxes))});
 }
 
-VALUE dnn_text_recognition_model_text_recognition_model_1862(Args& args) {
+VALUE dnn_text_recognition_model_text_recognition_model_1863(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -23921,7 +23930,7 @@ VALUE dnn_text_recognition_model_text_recognition_model_1862(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_recognition_model_text_recognition_model_1863(Args& args) {
+VALUE dnn_text_recognition_model_text_recognition_model_1864(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -23934,7 +23943,7 @@ VALUE dnn_text_recognition_model_text_recognition_model_1863(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_recognition_model_set_decode_type_1864(Args& args) {
+VALUE dnn_text_recognition_model_set_decode_type_1865(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -23946,7 +23955,7 @@ VALUE dnn_text_recognition_model_set_decode_type_1864(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_recognition_model_get_decode_type_1865(Args& args) {
+VALUE dnn_text_recognition_model_get_decode_type_1866(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -23956,7 +23965,7 @@ VALUE dnn_text_recognition_model_get_decode_type_1865(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1866(Args& args) {
+VALUE dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1867(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -23970,7 +23979,7 @@ VALUE dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1866(Arg
   return args.self();
 }
 
-VALUE dnn_text_recognition_model_set_vocabulary_1867(Args& args) {
+VALUE dnn_text_recognition_model_set_vocabulary_1868(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -23982,7 +23991,7 @@ VALUE dnn_text_recognition_model_set_vocabulary_1867(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_recognition_model_get_vocabulary_1868(Args& args) {
+VALUE dnn_text_recognition_model_get_vocabulary_1869(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -23992,7 +24001,7 @@ VALUE dnn_text_recognition_model_get_vocabulary_1868(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_recognition_model_recognize_1869(Args& args) {
+VALUE dnn_text_recognition_model_recognize_1870(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -24004,7 +24013,7 @@ VALUE dnn_text_recognition_model_recognize_1869(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_recognition_model_recognize_1870(Args& args) {
+VALUE dnn_text_recognition_model_recognize_1871(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextRecognitionModel> self;
   args.receiver(self);
@@ -24018,7 +24027,7 @@ VALUE dnn_text_recognition_model_recognize_1870(Args& args) {
   return put(std::move(results));
 }
 
-VALUE dnn_text_detection_model_detect_1871(Args& args) {
+VALUE dnn_text_detection_model_detect_1872(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel> self;
   args.receiver(self);
@@ -24031,7 +24040,7 @@ VALUE dnn_text_detection_model_detect_1871(Args& args) {
   return put_list({put(std::move(detections)), put(std::move(confidences))});
 }
 
-VALUE dnn_text_detection_model_detect_text_rectangles_1872(Args& args) {
+VALUE dnn_text_detection_model_detect_text_rectangles_1873(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel> self;
   args.receiver(self);
@@ -24044,7 +24053,7 @@ VALUE dnn_text_detection_model_detect_text_rectangles_1872(Args& args) {
   return put_list({put(std::move(detections)), put(std::move(confidences))});
 }
 
-VALUE dnn_text_detection_model_east_text_detection_model_east_1873(Args& args) {
+VALUE dnn_text_detection_model_east_text_detection_model_east_1874(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -24056,7 +24065,7 @@ VALUE dnn_text_detection_model_east_text_detection_model_east_1873(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_east_text_detection_model_east_1874(Args& args) {
+VALUE dnn_text_detection_model_east_text_detection_model_east_1875(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -24069,7 +24078,7 @@ VALUE dnn_text_detection_model_east_text_detection_model_east_1874(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_east_set_confidence_threshold_1875(Args& args) {
+VALUE dnn_text_detection_model_east_set_confidence_threshold_1876(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_EAST> self;
   args.receiver(self);
@@ -24081,7 +24090,7 @@ VALUE dnn_text_detection_model_east_set_confidence_threshold_1875(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_east_get_confidence_threshold_1876(Args& args) {
+VALUE dnn_text_detection_model_east_get_confidence_threshold_1877(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_EAST> self;
   args.receiver(self);
@@ -24091,7 +24100,7 @@ VALUE dnn_text_detection_model_east_get_confidence_threshold_1876(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_detection_model_east_set_nms_threshold_1877(Args& args) {
+VALUE dnn_text_detection_model_east_set_nms_threshold_1878(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_EAST> self;
   args.receiver(self);
@@ -24103,7 +24112,7 @@ VALUE dnn_text_detection_model_east_set_nms_threshold_1877(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_east_get_nms_threshold_1878(Args& args) {
+VALUE dnn_text_detection_model_east_get_nms_threshold_1879(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_EAST> self;
   args.receiver(self);
@@ -24113,7 +24122,7 @@ VALUE dnn_text_detection_model_east_get_nms_threshold_1878(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_detection_model_db_text_detection_model_db_1879(Args& args) {
+VALUE dnn_text_detection_model_db_text_detection_model_db_1880(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Net> network;
   args.required("network", network);
@@ -24125,7 +24134,7 @@ VALUE dnn_text_detection_model_db_text_detection_model_db_1879(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_db_text_detection_model_db_1880(Args& args) {
+VALUE dnn_text_detection_model_db_text_detection_model_db_1881(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model;
   args.required_path("model", model);
@@ -24138,7 +24147,7 @@ VALUE dnn_text_detection_model_db_text_detection_model_db_1880(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_db_set_binary_threshold_1881(Args& args) {
+VALUE dnn_text_detection_model_db_set_binary_threshold_1882(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24150,7 +24159,7 @@ VALUE dnn_text_detection_model_db_set_binary_threshold_1881(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_db_get_binary_threshold_1882(Args& args) {
+VALUE dnn_text_detection_model_db_get_binary_threshold_1883(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24160,7 +24169,7 @@ VALUE dnn_text_detection_model_db_get_binary_threshold_1882(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_detection_model_db_set_polygon_threshold_1883(Args& args) {
+VALUE dnn_text_detection_model_db_set_polygon_threshold_1884(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24172,7 +24181,7 @@ VALUE dnn_text_detection_model_db_set_polygon_threshold_1883(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_db_get_polygon_threshold_1884(Args& args) {
+VALUE dnn_text_detection_model_db_get_polygon_threshold_1885(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24182,7 +24191,7 @@ VALUE dnn_text_detection_model_db_get_polygon_threshold_1884(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_detection_model_db_set_unclip_ratio_1885(Args& args) {
+VALUE dnn_text_detection_model_db_set_unclip_ratio_1886(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24194,7 +24203,7 @@ VALUE dnn_text_detection_model_db_set_unclip_ratio_1885(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_db_get_unclip_ratio_1886(Args& args) {
+VALUE dnn_text_detection_model_db_get_unclip_ratio_1887(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24204,7 +24213,7 @@ VALUE dnn_text_detection_model_db_get_unclip_ratio_1886(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_text_detection_model_db_set_max_candidates_1887(Args& args) {
+VALUE dnn_text_detection_model_db_set_max_candidates_1888(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24216,7 +24225,7 @@ VALUE dnn_text_detection_model_db_set_max_candidates_1887(Args& args) {
   return args.self();
 }
 
-VALUE dnn_text_detection_model_db_get_max_candidates_1888(Args& args) {
+VALUE dnn_text_detection_model_db_get_max_candidates_1889(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::TextDetectionModel_DB> self;
   args.receiver(self);
@@ -24226,7 +24235,7 @@ VALUE dnn_text_detection_model_db_get_max_candidates_1888(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_tokenizer_load_1889(Args& args) {
+VALUE dnn_tokenizer_load_1890(Args& args) {
   using namespace cv::dnn;  // for default values
   std::string model_config;
   args.required_path("model_config", model_config);
@@ -24236,7 +24245,7 @@ VALUE dnn_tokenizer_load_1889(Args& args) {
   return wrap<cv::dnn::Tokenizer>(std::move(result), class_of<cv::dnn::Tokenizer>);
 }
 
-VALUE dnn_tokenizer_encode_1890(Args& args) {
+VALUE dnn_tokenizer_encode_1891(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Tokenizer> self;
   args.receiver(self);
@@ -24248,7 +24257,7 @@ VALUE dnn_tokenizer_encode_1890(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_tokenizer_encode_1891(Args& args) {
+VALUE dnn_tokenizer_encode_1892(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Tokenizer> self;
   args.receiver(self);
@@ -24260,7 +24269,7 @@ VALUE dnn_tokenizer_encode_1891(Args& args) {
   return put(std::move(result));
 }
 
-VALUE dnn_tokenizer_decode_1892(Args& args) {
+VALUE dnn_tokenizer_decode_1893(Args& args) {
   using namespace cv::dnn;  // for default values
   Ref<cv::dnn::Tokenizer> self;
   args.receiver(self);
@@ -24272,7 +24281,7 @@ VALUE dnn_tokenizer_decode_1892(Args& args) {
   return put(std::move(result));
 }
 
-VALUE load_point_cloud_1893(Args& args) {
+VALUE load_point_cloud_1894(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
@@ -24284,7 +24293,7 @@ VALUE load_point_cloud_1893(Args& args) {
   return put_list({put(std::move(vertices)), put(std::move(normals)), put(std::move(rgb))});
 }
 
-VALUE save_point_cloud_1894(Args& args) {
+VALUE save_point_cloud_1895(Args& args) {
   cv::Mat vertices;
   args.receiver(vertices);
   std::string filename;
@@ -24299,7 +24308,7 @@ VALUE save_point_cloud_1894(Args& args) {
   return args.self();
 }
 
-VALUE remove_statistical_outliers_1895(Args& args) {
+VALUE remove_statistical_outliers_1896(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   int meanK = 20;
@@ -24316,7 +24325,7 @@ VALUE remove_statistical_outliers_1895(Args& args) {
   return put_list({put(std::move(outputCloud)), put(std::move(keptIndices))});
 }
 
-VALUE remove_radius_outliers_1896(Args& args) {
+VALUE remove_radius_outliers_1897(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   double radius;
@@ -24334,7 +24343,7 @@ VALUE remove_radius_outliers_1896(Args& args) {
   return put_list({put(std::move(outputCloud)), put(std::move(keptIndices))});
 }
 
-VALUE orient_normals_1897(Args& args) {
+VALUE orient_normals_1898(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   InOut normals;
@@ -24346,7 +24355,7 @@ VALUE orient_normals_1897(Args& args) {
   return put(normals);
 }
 
-VALUE orient_normals_consistent_1898(Args& args) {
+VALUE orient_normals_consistent_1899(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   InOut normals;
@@ -24359,7 +24368,7 @@ VALUE orient_normals_consistent_1898(Args& args) {
   return put(normals);
 }
 
-VALUE estimate_median_spacing_1899(Args& args) {
+VALUE estimate_median_spacing_1900(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   args.done();
@@ -24369,7 +24378,7 @@ VALUE estimate_median_spacing_1899(Args& args) {
   return put(std::move(result));
 }
 
-VALUE create_mesh_bpa_1900(Args& args) {
+VALUE create_mesh_bpa_1901(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   cv::Mat normals;
@@ -24384,7 +24393,7 @@ VALUE create_mesh_bpa_1900(Args& args) {
   return put_list({put(std::move(vertices)), put(std::move(triangles))});
 }
 
-VALUE bounding_box3d_1901(Args& args) {
+VALUE bounding_box3d_1902(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   args.done();
@@ -24394,7 +24403,7 @@ VALUE bounding_box3d_1901(Args& args) {
   return put_list({put(std::move(minBound)), put(std::move(maxBound))});
 }
 
-VALUE oriented_bounding_box3d_1902(Args& args) {
+VALUE oriented_bounding_box3d_1903(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   args.done();
@@ -24405,7 +24414,7 @@ VALUE oriented_bounding_box3d_1902(Args& args) {
   return put_list({put(std::move(center)), put(std::move(axes)), put(std::move(halfExtents))});
 }
 
-VALUE approx_enclosing_sphere3d_1903(Args& args) {
+VALUE approx_enclosing_sphere3d_1904(Args& args) {
   cv::Mat inputCloud;
   args.receiver(inputCloud);
   args.done();
@@ -24415,14 +24424,14 @@ VALUE approx_enclosing_sphere3d_1903(Args& args) {
   return put_list({put(std::move(result)), put(std::move(center))});
 }
 
-VALUE get_gaussian_splat_ply_prop_names_1904(Args& args) {
+VALUE get_gaussian_splat_ply_prop_names_1905(Args& args) {
   args.done();
   std::vector<std::string> result{};
   without_gvl([&] { result = cv::getGaussianSplatPlyPropNames(); });
   return put(std::move(result));
 }
 
-VALUE decode_gaussian_splats_1905(Args& args) {
+VALUE decode_gaussian_splats_1906(Args& args) {
   cv::Mat attributes;
   args.receiver(attributes);
   args.done();
@@ -24431,7 +24440,7 @@ VALUE decode_gaussian_splats_1905(Args& args) {
   return put(std::move(splats));
 }
 
-VALUE decode_gaussian_splats_packed_1906(Args& args) {
+VALUE decode_gaussian_splats_packed_1907(Args& args) {
   cv::Mat buf;
   args.receiver(buf);
   args.done();
@@ -24440,7 +24449,7 @@ VALUE decode_gaussian_splats_packed_1906(Args& args) {
   return put(std::move(splats));
 }
 
-VALUE load_gaussian_splats_1907(Args& args) {
+VALUE load_gaussian_splats_1908(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   std::vector<std::string> ply_properties = std::vector<String>();
@@ -24452,7 +24461,7 @@ VALUE load_gaussian_splats_1907(Args& args) {
   return put(std::move(splats));
 }
 
-VALUE load_mesh_1908(Args& args) {
+VALUE load_mesh_1909(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
@@ -24466,7 +24475,7 @@ VALUE load_mesh_1908(Args& args) {
   return put_list({put(std::move(vertices)), put(std::move(indices)), put(std::move(normals)), put(std::move(colors)), put(std::move(texCoords))});
 }
 
-VALUE save_mesh_1909(Args& args) {
+VALUE save_mesh_1910(Args& args) {
   cv::Mat vertices;
   args.receiver(vertices);
   std::string filename;
@@ -24485,7 +24494,7 @@ VALUE save_mesh_1909(Args& args) {
   return args.self();
 }
 
-VALUE triangle_rasterize_settings_set_shading_type_1910(Args& args) {
+VALUE triangle_rasterize_settings_set_shading_type_1911(Args& args) {
   Ref<cv::TriangleRasterizeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -24496,7 +24505,7 @@ VALUE triangle_rasterize_settings_set_shading_type_1910(Args& args) {
   return args.self();
 }
 
-VALUE triangle_rasterize_settings_set_culling_mode_1911(Args& args) {
+VALUE triangle_rasterize_settings_set_culling_mode_1912(Args& args) {
   Ref<cv::TriangleRasterizeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -24507,7 +24516,7 @@ VALUE triangle_rasterize_settings_set_culling_mode_1911(Args& args) {
   return args.self();
 }
 
-VALUE triangle_rasterize_settings_set_gl_compatible_mode_1912(Args& args) {
+VALUE triangle_rasterize_settings_set_gl_compatible_mode_1913(Args& args) {
   Ref<cv::TriangleRasterizeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -24518,7 +24527,7 @@ VALUE triangle_rasterize_settings_set_gl_compatible_mode_1912(Args& args) {
   return args.self();
 }
 
-VALUE triangle_rasterize_1913(Args& args) {
+VALUE triangle_rasterize_1914(Args& args) {
   cv::Mat vertices;
   args.receiver(vertices);
   cv::Mat indices;
@@ -24545,7 +24554,7 @@ VALUE triangle_rasterize_1913(Args& args) {
   return put_list({put(colorBuf), put(depthBuf)});
 }
 
-VALUE triangle_rasterize_depth_1914(Args& args) {
+VALUE triangle_rasterize_depth_1915(Args& args) {
   cv::Mat vertices;
   args.receiver(vertices);
   cv::Mat indices;
@@ -24568,7 +24577,7 @@ VALUE triangle_rasterize_depth_1914(Args& args) {
   return put(depthBuf);
 }
 
-VALUE triangle_rasterize_color_1915(Args& args) {
+VALUE triangle_rasterize_color_1916(Args& args) {
   cv::Mat vertices;
   args.receiver(vertices);
   cv::Mat indices;
@@ -24593,7 +24602,7 @@ VALUE triangle_rasterize_color_1915(Args& args) {
   return put(colorBuf);
 }
 
-VALUE octree_create_with_resolution_1916(Args& args) {
+VALUE octree_create_with_resolution_1917(Args& args) {
   double resolution;
   args.required("resolution", resolution);
   cv::Mat pointCloud;
@@ -24607,7 +24616,7 @@ VALUE octree_create_with_resolution_1916(Args& args) {
   return wrap<cv::Octree>(std::move(result), class_of<cv::Octree>);
 }
 
-VALUE octree_insert_point_1917(Args& args) {
+VALUE octree_insert_point_1918(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   cv::Point3f point;
@@ -24622,7 +24631,7 @@ VALUE octree_insert_point_1917(Args& args) {
   return put(std::move(result));
 }
 
-VALUE octree_is_point_in_bound_1918(Args& args) {
+VALUE octree_is_point_in_bound_1919(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   cv::Point3f point;
@@ -24634,7 +24643,7 @@ VALUE octree_is_point_in_bound_1918(Args& args) {
   return put(std::move(result));
 }
 
-VALUE octree_empty_1919(Args& args) {
+VALUE octree_empty_1920(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   args.done();
@@ -24643,7 +24652,7 @@ VALUE octree_empty_1919(Args& args) {
   return put(std::move(result));
 }
 
-VALUE octree_clear_1920(Args& args) {
+VALUE octree_clear_1921(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   args.done();
@@ -24651,7 +24660,7 @@ VALUE octree_clear_1920(Args& args) {
   return args.self();
 }
 
-VALUE octree_delete_point_1921(Args& args) {
+VALUE octree_delete_point_1922(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   cv::Point3f point;
@@ -24664,7 +24673,7 @@ VALUE octree_delete_point_1921(Args& args) {
   return put(std::move(result));
 }
 
-VALUE octree_get_point_cloud_by_octree_1922(Args& args) {
+VALUE octree_get_point_cloud_by_octree_1923(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   args.done();
@@ -24675,7 +24684,7 @@ VALUE octree_get_point_cloud_by_octree_1922(Args& args) {
   return put_list({put(std::move(restoredPointCloud)), put(std::move(restoredColor))});
 }
 
-VALUE octree_radius_nn_search_1923(Args& args) {
+VALUE octree_radius_nn_search_1924(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   cv::Point3f query;
@@ -24690,7 +24699,7 @@ VALUE octree_radius_nn_search_1923(Args& args) {
   return put_list({put(std::move(result)), put(std::move(points)), put(std::move(squareDists))});
 }
 
-VALUE octree_radius_nn_search_1924(Args& args) {
+VALUE octree_radius_nn_search_1925(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   cv::Point3f query;
@@ -24706,7 +24715,7 @@ VALUE octree_radius_nn_search_1924(Args& args) {
   return put_list({put(std::move(result)), put(std::move(points)), put(std::move(colors)), put(std::move(squareDists))});
 }
 
-VALUE octree_knn_search_1925(Args& args) {
+VALUE octree_knn_search_1926(Args& args) {
   Ref<cv::Octree> self;
   args.receiver(self);
   cv::Point3f query;
@@ -24729,7 +24738,7 @@ VALUE octree_knn_search_1925(Args& args) {
   return put_list({put(std::move(points)), put(std::move(squareDists))});
 }
 
-VALUE rgbd_normals_create_1926(Args& args) {
+VALUE rgbd_normals_create_1927(Args& args) {
   int rows = 0;
   args.optional("rows", rows);
   int cols = 0;
@@ -24752,7 +24761,7 @@ VALUE rgbd_normals_create_1926(Args& args) {
   return args.self();
 }
 
-VALUE rgbd_normals_apply_1927(Args& args) {
+VALUE rgbd_normals_apply_1928(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   cv::Mat points;
@@ -24765,7 +24774,7 @@ VALUE rgbd_normals_apply_1927(Args& args) {
   return put(std::move(normals));
 }
 
-VALUE rgbd_normals_cache_1928(Args& args) {
+VALUE rgbd_normals_cache_1929(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24773,7 +24782,7 @@ VALUE rgbd_normals_cache_1928(Args& args) {
   return args.self();
 }
 
-VALUE rgbd_normals_get_rows_1929(Args& args) {
+VALUE rgbd_normals_get_rows_1930(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24782,7 +24791,7 @@ VALUE rgbd_normals_get_rows_1929(Args& args) {
   return put(std::move(result));
 }
 
-VALUE rgbd_normals_set_rows_1930(Args& args) {
+VALUE rgbd_normals_set_rows_1931(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.check_frozen();
@@ -24793,7 +24802,7 @@ VALUE rgbd_normals_set_rows_1930(Args& args) {
   return args.self();
 }
 
-VALUE rgbd_normals_get_cols_1931(Args& args) {
+VALUE rgbd_normals_get_cols_1932(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24802,7 +24811,7 @@ VALUE rgbd_normals_get_cols_1931(Args& args) {
   return put(std::move(result));
 }
 
-VALUE rgbd_normals_set_cols_1932(Args& args) {
+VALUE rgbd_normals_set_cols_1933(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.check_frozen();
@@ -24813,7 +24822,7 @@ VALUE rgbd_normals_set_cols_1932(Args& args) {
   return args.self();
 }
 
-VALUE rgbd_normals_get_window_size_1933(Args& args) {
+VALUE rgbd_normals_get_window_size_1934(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24822,7 +24831,7 @@ VALUE rgbd_normals_get_window_size_1933(Args& args) {
   return put(std::move(result));
 }
 
-VALUE rgbd_normals_set_window_size_1934(Args& args) {
+VALUE rgbd_normals_set_window_size_1935(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.check_frozen();
@@ -24833,7 +24842,7 @@ VALUE rgbd_normals_set_window_size_1934(Args& args) {
   return args.self();
 }
 
-VALUE rgbd_normals_get_depth_1935(Args& args) {
+VALUE rgbd_normals_get_depth_1936(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24842,7 +24851,7 @@ VALUE rgbd_normals_get_depth_1935(Args& args) {
   return put(std::move(result));
 }
 
-VALUE rgbd_normals_get_k_1936(Args& args) {
+VALUE rgbd_normals_get_k_1937(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24851,7 +24860,7 @@ VALUE rgbd_normals_get_k_1936(Args& args) {
   return put(std::move(val));
 }
 
-VALUE rgbd_normals_set_k_1937(Args& args) {
+VALUE rgbd_normals_set_k_1938(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.check_frozen();
@@ -24862,7 +24871,7 @@ VALUE rgbd_normals_set_k_1937(Args& args) {
   return args.self();
 }
 
-VALUE rgbd_normals_get_method_1938(Args& args) {
+VALUE rgbd_normals_get_method_1939(Args& args) {
   Ref<cv::RgbdNormals> self;
   args.receiver(self);
   args.done();
@@ -24871,7 +24880,7 @@ VALUE rgbd_normals_get_method_1938(Args& args) {
   return put(std::move(result));
 }
 
-VALUE register_depth_1939(Args& args) {
+VALUE register_depth_1940(Args& args) {
   cv::Mat unregisteredCameraMatrix;
   args.receiver(unregisteredCameraMatrix);
   cv::Mat registeredCameraMatrix;
@@ -24894,7 +24903,7 @@ VALUE register_depth_1939(Args& args) {
   return put(std::move(registeredDepth));
 }
 
-VALUE depth_to3d_sparse_1940(Args& args) {
+VALUE depth_to3d_sparse_1941(Args& args) {
   cv::Mat depth;
   args.receiver(depth);
   cv::Mat in_K;
@@ -24908,7 +24917,7 @@ VALUE depth_to3d_sparse_1940(Args& args) {
   return put(std::move(points3d));
 }
 
-VALUE depth_to3d_1941(Args& args) {
+VALUE depth_to3d_1942(Args& args) {
   cv::Mat depth;
   args.receiver(depth);
   cv::Mat K;
@@ -24921,7 +24930,7 @@ VALUE depth_to3d_1941(Args& args) {
   return put(std::move(points3d));
 }
 
-VALUE rescale_depth_1942(Args& args) {
+VALUE rescale_depth_1943(Args& args) {
   cv::Mat in;
   args.receiver(in);
   int type;
@@ -24934,7 +24943,7 @@ VALUE rescale_depth_1942(Args& args) {
   return put(std::move(out));
 }
 
-VALUE warp_frame_1943(Args& args) {
+VALUE warp_frame_1944(Args& args) {
   cv::Mat depth;
   args.receiver(depth);
   cv::Mat image;
@@ -24956,7 +24965,7 @@ VALUE warp_frame_1943(Args& args) {
   return put_list({put(std::move(warpedDepth)), put(std::move(warpedImage)), put(std::move(warpedMask))});
 }
 
-VALUE find_planes_1944(Args& args) {
+VALUE find_planes_1945(Args& args) {
   cv::Mat points3d;
   args.receiver(points3d);
   cv::Mat normals;
@@ -24983,7 +24992,7 @@ VALUE find_planes_1944(Args& args) {
   return put_list({put(std::move(mask)), put(std::move(plane_coefficients))});
 }
 
-VALUE odometry_odometry_1945(Args& args) {
+VALUE odometry_odometry_1946(Args& args) {
   args.done();
   std::shared_ptr<cv::Odometry> result;
   without_gvl([&] { result = std::make_shared<cv::Odometry>(); });
@@ -24991,7 +25000,7 @@ VALUE odometry_odometry_1945(Args& args) {
   return args.self();
 }
 
-VALUE odometry_odometry_1946(Args& args) {
+VALUE odometry_odometry_1947(Args& args) {
   cv::OdometryType otype;
   args.required("otype", otype);
   args.done();
@@ -25001,7 +25010,7 @@ VALUE odometry_odometry_1946(Args& args) {
   return args.self();
 }
 
-VALUE odometry_odometry_1947(Args& args) {
+VALUE odometry_odometry_1948(Args& args) {
   cv::OdometryType otype;
   args.required("otype", otype);
   cv::OdometrySettings settings;
@@ -25015,7 +25024,7 @@ VALUE odometry_odometry_1947(Args& args) {
   return args.self();
 }
 
-VALUE odometry_prepare_frame_1948(Args& args) {
+VALUE odometry_prepare_frame_1949(Args& args) {
   Ref<cv::Odometry> self;
   args.receiver(self);
   Ref<cv::OdometryFrame> frame;
@@ -25025,7 +25034,7 @@ VALUE odometry_prepare_frame_1948(Args& args) {
   return args.self();
 }
 
-VALUE odometry_prepare_frames_1949(Args& args) {
+VALUE odometry_prepare_frames_1950(Args& args) {
   Ref<cv::Odometry> self;
   args.receiver(self);
   Ref<cv::OdometryFrame> srcFrame;
@@ -25037,7 +25046,7 @@ VALUE odometry_prepare_frames_1949(Args& args) {
   return args.self();
 }
 
-VALUE odometry_compute_1950(Args& args) {
+VALUE odometry_compute_1951(Args& args) {
   Ref<cv::Odometry> self;
   args.receiver(self);
   Ref<cv::OdometryFrame> srcFrame;
@@ -25052,7 +25061,7 @@ VALUE odometry_compute_1950(Args& args) {
   return put(std::move(Rt));
 }
 
-VALUE odometry_compute_1951(Args& args) {
+VALUE odometry_compute_1952(Args& args) {
   Ref<cv::Odometry> self;
   args.receiver(self);
   cv::Mat srcDepth;
@@ -25067,7 +25076,7 @@ VALUE odometry_compute_1951(Args& args) {
   return put(std::move(Rt));
 }
 
-VALUE odometry_compute_1952(Args& args) {
+VALUE odometry_compute_1953(Args& args) {
   Ref<cv::Odometry> self;
   args.receiver(self);
   cv::Mat srcDepth;
@@ -25086,7 +25095,7 @@ VALUE odometry_compute_1952(Args& args) {
   return put(std::move(Rt));
 }
 
-VALUE odometry_get_normals_computer_1953(Args& args) {
+VALUE odometry_get_normals_computer_1954(Args& args) {
   Ref<cv::Odometry> self;
   args.receiver(self);
   args.done();
@@ -25095,7 +25104,7 @@ VALUE odometry_get_normals_computer_1953(Args& args) {
   return wrap<cv::RgbdNormals>(std::move(result), class_of<cv::RgbdNormals>, self.holder());
 }
 
-VALUE odometry_frame_odometry_frame_1954(Args& args) {
+VALUE odometry_frame_odometry_frame_1955(Args& args) {
   cv::Mat depth = cv::Mat();
   args.optional("depth", depth);
   cv::Mat image = cv::Mat();
@@ -25111,7 +25120,7 @@ VALUE odometry_frame_odometry_frame_1954(Args& args) {
   return args.self();
 }
 
-VALUE odometry_frame_get_image_1955(Args& args) {
+VALUE odometry_frame_get_image_1956(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25120,7 +25129,7 @@ VALUE odometry_frame_get_image_1955(Args& args) {
   return put(std::move(image));
 }
 
-VALUE odometry_frame_get_gray_image_1956(Args& args) {
+VALUE odometry_frame_get_gray_image_1957(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25129,7 +25138,7 @@ VALUE odometry_frame_get_gray_image_1956(Args& args) {
   return put(std::move(image));
 }
 
-VALUE odometry_frame_get_depth_1957(Args& args) {
+VALUE odometry_frame_get_depth_1958(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25138,7 +25147,7 @@ VALUE odometry_frame_get_depth_1957(Args& args) {
   return put(std::move(depth));
 }
 
-VALUE odometry_frame_get_processed_depth_1958(Args& args) {
+VALUE odometry_frame_get_processed_depth_1959(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25147,7 +25156,7 @@ VALUE odometry_frame_get_processed_depth_1958(Args& args) {
   return put(std::move(depth));
 }
 
-VALUE odometry_frame_get_mask_1959(Args& args) {
+VALUE odometry_frame_get_mask_1960(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25156,7 +25165,7 @@ VALUE odometry_frame_get_mask_1959(Args& args) {
   return put(std::move(mask));
 }
 
-VALUE odometry_frame_get_normals_1960(Args& args) {
+VALUE odometry_frame_get_normals_1961(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25165,7 +25174,7 @@ VALUE odometry_frame_get_normals_1960(Args& args) {
   return put(std::move(normals));
 }
 
-VALUE odometry_frame_get_pyramid_levels_1961(Args& args) {
+VALUE odometry_frame_get_pyramid_levels_1962(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   args.done();
@@ -25174,7 +25183,7 @@ VALUE odometry_frame_get_pyramid_levels_1961(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_frame_get_pyramid_at_1962(Args& args) {
+VALUE odometry_frame_get_pyramid_at_1963(Args& args) {
   Ref<cv::OdometryFrame> self;
   args.receiver(self);
   cv::OdometryFramePyramidType pyrType;
@@ -25188,7 +25197,7 @@ VALUE odometry_frame_get_pyramid_at_1962(Args& args) {
   return put(std::move(img));
 }
 
-VALUE odometry_settings_odometry_settings_1963(Args& args) {
+VALUE odometry_settings_odometry_settings_1964(Args& args) {
   args.done();
   std::shared_ptr<cv::OdometrySettings> result;
   without_gvl([&] { result = std::make_shared<cv::OdometrySettings>(); });
@@ -25196,7 +25205,7 @@ VALUE odometry_settings_odometry_settings_1963(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_set_camera_matrix_1964(Args& args) {
+VALUE odometry_settings_set_camera_matrix_1965(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25207,7 +25216,7 @@ VALUE odometry_settings_set_camera_matrix_1964(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_camera_matrix_1965(Args& args) {
+VALUE odometry_settings_get_camera_matrix_1966(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25216,7 +25225,7 @@ VALUE odometry_settings_get_camera_matrix_1965(Args& args) {
   return put(std::move(val));
 }
 
-VALUE odometry_settings_set_iter_counts_1966(Args& args) {
+VALUE odometry_settings_set_iter_counts_1967(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25228,7 +25237,7 @@ VALUE odometry_settings_set_iter_counts_1966(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_iter_counts_1967(Args& args) {
+VALUE odometry_settings_get_iter_counts_1968(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25237,7 +25246,7 @@ VALUE odometry_settings_get_iter_counts_1967(Args& args) {
   return put(std::move(val));
 }
 
-VALUE odometry_settings_set_min_depth_1968(Args& args) {
+VALUE odometry_settings_set_min_depth_1969(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25248,7 +25257,7 @@ VALUE odometry_settings_set_min_depth_1968(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_min_depth_1969(Args& args) {
+VALUE odometry_settings_get_min_depth_1970(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25257,7 +25266,7 @@ VALUE odometry_settings_get_min_depth_1969(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_max_depth_1970(Args& args) {
+VALUE odometry_settings_set_max_depth_1971(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25268,7 +25277,7 @@ VALUE odometry_settings_set_max_depth_1970(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_max_depth_1971(Args& args) {
+VALUE odometry_settings_get_max_depth_1972(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25277,7 +25286,7 @@ VALUE odometry_settings_get_max_depth_1971(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_max_depth_diff_1972(Args& args) {
+VALUE odometry_settings_set_max_depth_diff_1973(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25288,7 +25297,7 @@ VALUE odometry_settings_set_max_depth_diff_1972(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_max_depth_diff_1973(Args& args) {
+VALUE odometry_settings_get_max_depth_diff_1974(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25297,7 +25306,7 @@ VALUE odometry_settings_get_max_depth_diff_1973(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_max_points_part_1974(Args& args) {
+VALUE odometry_settings_set_max_points_part_1975(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25308,7 +25317,7 @@ VALUE odometry_settings_set_max_points_part_1974(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_max_points_part_1975(Args& args) {
+VALUE odometry_settings_get_max_points_part_1976(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25317,7 +25326,7 @@ VALUE odometry_settings_get_max_points_part_1975(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_sobel_size_1976(Args& args) {
+VALUE odometry_settings_set_sobel_size_1977(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25328,7 +25337,7 @@ VALUE odometry_settings_set_sobel_size_1976(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_sobel_size_1977(Args& args) {
+VALUE odometry_settings_get_sobel_size_1978(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25337,7 +25346,7 @@ VALUE odometry_settings_get_sobel_size_1977(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_sobel_scale_1978(Args& args) {
+VALUE odometry_settings_set_sobel_scale_1979(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25348,7 +25357,7 @@ VALUE odometry_settings_set_sobel_scale_1978(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_sobel_scale_1979(Args& args) {
+VALUE odometry_settings_get_sobel_scale_1980(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25357,7 +25366,7 @@ VALUE odometry_settings_get_sobel_scale_1979(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_normal_win_size_1980(Args& args) {
+VALUE odometry_settings_set_normal_win_size_1981(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25368,7 +25377,7 @@ VALUE odometry_settings_set_normal_win_size_1980(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_normal_win_size_1981(Args& args) {
+VALUE odometry_settings_get_normal_win_size_1982(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25377,7 +25386,7 @@ VALUE odometry_settings_get_normal_win_size_1981(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_normal_diff_threshold_1982(Args& args) {
+VALUE odometry_settings_set_normal_diff_threshold_1983(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25388,7 +25397,7 @@ VALUE odometry_settings_set_normal_diff_threshold_1982(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_normal_diff_threshold_1983(Args& args) {
+VALUE odometry_settings_get_normal_diff_threshold_1984(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25397,7 +25406,7 @@ VALUE odometry_settings_get_normal_diff_threshold_1983(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_normal_method_1984(Args& args) {
+VALUE odometry_settings_set_normal_method_1985(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25408,7 +25417,7 @@ VALUE odometry_settings_set_normal_method_1984(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_normal_method_1985(Args& args) {
+VALUE odometry_settings_get_normal_method_1986(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25417,7 +25426,7 @@ VALUE odometry_settings_get_normal_method_1985(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_angle_threshold_1986(Args& args) {
+VALUE odometry_settings_set_angle_threshold_1987(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25428,7 +25437,7 @@ VALUE odometry_settings_set_angle_threshold_1986(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_angle_threshold_1987(Args& args) {
+VALUE odometry_settings_get_angle_threshold_1988(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25437,7 +25446,7 @@ VALUE odometry_settings_get_angle_threshold_1987(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_max_translation_1988(Args& args) {
+VALUE odometry_settings_set_max_translation_1989(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25448,7 +25457,7 @@ VALUE odometry_settings_set_max_translation_1988(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_max_translation_1989(Args& args) {
+VALUE odometry_settings_get_max_translation_1990(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25457,7 +25466,7 @@ VALUE odometry_settings_get_max_translation_1989(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_max_rotation_1990(Args& args) {
+VALUE odometry_settings_set_max_rotation_1991(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25468,7 +25477,7 @@ VALUE odometry_settings_set_max_rotation_1990(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_max_rotation_1991(Args& args) {
+VALUE odometry_settings_get_max_rotation_1992(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25477,7 +25486,7 @@ VALUE odometry_settings_get_max_rotation_1991(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_min_gradient_magnitude_1992(Args& args) {
+VALUE odometry_settings_set_min_gradient_magnitude_1993(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25488,7 +25497,7 @@ VALUE odometry_settings_set_min_gradient_magnitude_1992(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_min_gradient_magnitude_1993(Args& args) {
+VALUE odometry_settings_get_min_gradient_magnitude_1994(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -25497,7 +25506,7 @@ VALUE odometry_settings_get_min_gradient_magnitude_1993(Args& args) {
   return put(std::move(result));
 }
 
-VALUE odometry_settings_set_min_gradient_magnitudes_1994(Args& args) {
+VALUE odometry_settings_set_min_gradient_magnitudes_1995(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -25509,7 +25518,7 @@ VALUE odometry_settings_set_min_gradient_magnitudes_1994(Args& args) {
   return args.self();
 }
 
-VALUE odometry_settings_get_min_gradient_magnitudes_1995(Args& args) {
+VALUE odometry_settings_get_min_gradient_magnitudes_1996(Args& args) {
   Ref<cv::OdometrySettings> self;
   args.receiver(self);
   args.done();
@@ -26024,7 +26033,7 @@ VALUE set_slam_odometry_params_local_map_radius(Args& args) {
   return args.self();
 }
 
-VALUE slam_visual_odometry_create_2047(Args& args) {
+VALUE slam_visual_odometry_create_2048(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::Feature2D> detector;
   args.required("detector", detector);
@@ -26046,7 +26055,7 @@ VALUE slam_visual_odometry_create_2047(Args& args) {
   return args.self();
 }
 
-VALUE slam_visual_odometry_process_frame_2048(Args& args) {
+VALUE slam_visual_odometry_process_frame_2049(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26058,7 +26067,7 @@ VALUE slam_visual_odometry_process_frame_2048(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_reset_2049(Args& args) {
+VALUE slam_visual_odometry_reset_2050(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26067,7 +26076,7 @@ VALUE slam_visual_odometry_reset_2049(Args& args) {
   return args.self();
 }
 
-VALUE slam_visual_odometry_get_state_2050(Args& args) {
+VALUE slam_visual_odometry_get_state_2051(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26077,7 +26086,7 @@ VALUE slam_visual_odometry_get_state_2050(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_get_last_pose_2051(Args& args) {
+VALUE slam_visual_odometry_get_last_pose_2052(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26087,7 +26096,7 @@ VALUE slam_visual_odometry_get_last_pose_2051(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_get_num_keyframes_2052(Args& args) {
+VALUE slam_visual_odometry_get_num_keyframes_2053(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26097,7 +26106,7 @@ VALUE slam_visual_odometry_get_num_keyframes_2052(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_get_num_map_points_2053(Args& args) {
+VALUE slam_visual_odometry_get_num_map_points_2054(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26107,7 +26116,7 @@ VALUE slam_visual_odometry_get_num_map_points_2053(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_get_trajectory_2054(Args& args) {
+VALUE slam_visual_odometry_get_trajectory_2055(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26117,7 +26126,7 @@ VALUE slam_visual_odometry_get_trajectory_2054(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_get_params_2055(Args& args) {
+VALUE slam_visual_odometry_get_params_2056(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26127,7 +26136,7 @@ VALUE slam_visual_odometry_get_params_2055(Args& args) {
   return put(std::move(result));
 }
 
-VALUE slam_visual_odometry_set_params_2056(Args& args) {
+VALUE slam_visual_odometry_set_params_2057(Args& args) {
   using namespace cv::slam;  // for default values
   Ref<cv::slam::VisualOdometry> self;
   args.receiver(self);
@@ -26139,7 +26148,7 @@ VALUE slam_visual_odometry_set_params_2056(Args& args) {
   return args.self();
 }
 
-VALUE viz3d_set_perspective_2057(Args& args) {
+VALUE viz3d_set_perspective_2058(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26154,7 +26163,7 @@ VALUE viz3d_set_perspective_2057(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_set_grid_visible_2058(Args& args) {
+VALUE viz3d_set_grid_visible_2059(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26165,7 +26174,7 @@ VALUE viz3d_set_grid_visible_2058(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_set_sun_2059(Args& args) {
+VALUE viz3d_set_sun_2060(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26180,7 +26189,7 @@ VALUE viz3d_set_sun_2059(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_set_sky_2060(Args& args) {
+VALUE viz3d_set_sky_2061(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26191,7 +26200,7 @@ VALUE viz3d_set_sky_2060(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_box_2061(Args& args) {
+VALUE viz3d_show_box_2062(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26208,7 +26217,7 @@ VALUE viz3d_show_box_2061(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_plane_2062(Args& args) {
+VALUE viz3d_show_plane_2063(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26225,7 +26234,7 @@ VALUE viz3d_show_plane_2062(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_sphere_2063(Args& args) {
+VALUE viz3d_show_sphere_2064(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26244,7 +26253,7 @@ VALUE viz3d_show_sphere_2063(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_mesh_2064(Args& args) {
+VALUE viz3d_show_mesh_2065(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26257,7 +26266,7 @@ VALUE viz3d_show_mesh_2064(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_points_2065(Args& args) {
+VALUE viz3d_show_points_2066(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26270,7 +26279,7 @@ VALUE viz3d_show_points_2065(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_gaussian_splats_2066(Args& args) {
+VALUE viz3d_show_gaussian_splats_2067(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26283,7 +26292,7 @@ VALUE viz3d_show_gaussian_splats_2066(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_rgbd_2067(Args& args) {
+VALUE viz3d_show_rgbd_2068(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26300,7 +26309,7 @@ VALUE viz3d_show_rgbd_2067(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_show_lines_2068(Args& args) {
+VALUE viz3d_show_lines_2069(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26313,7 +26322,7 @@ VALUE viz3d_show_lines_2068(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_set_object_position_2069(Args& args) {
+VALUE viz3d_set_object_position_2070(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26326,7 +26335,7 @@ VALUE viz3d_set_object_position_2069(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_set_object_rotation_2070(Args& args) {
+VALUE viz3d_set_object_rotation_2071(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26339,7 +26348,7 @@ VALUE viz3d_set_object_rotation_2070(Args& args) {
   return Qnil;
 }
 
-VALUE viz3d_destroy_object_2071(Args& args) {
+VALUE viz3d_destroy_object_2072(Args& args) {
   using namespace cv::viz3d;  // for default values
   std::string win_name;
   args.required("win_name", win_name);
@@ -26350,7 +26359,7 @@ VALUE viz3d_destroy_object_2071(Args& args) {
   return Qnil;
 }
 
-VALUE volume_volume_2072(Args& args) {
+VALUE volume_volume_2073(Args& args) {
   cv::VolumeType vtype = VolumeType::TSDF;
   args.optional("vtype", vtype);
   cv::VolumeSettings settings = VolumeSettings(VolumeType::TSDF);
@@ -26362,7 +26371,7 @@ VALUE volume_volume_2072(Args& args) {
   return args.self();
 }
 
-VALUE volume_integrate_2073(Args& args) {
+VALUE volume_integrate_2074(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   Ref<cv::OdometryFrame> frame;
@@ -26374,7 +26383,7 @@ VALUE volume_integrate_2073(Args& args) {
   return args.self();
 }
 
-VALUE volume_integrate_2074(Args& args) {
+VALUE volume_integrate_2075(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat depth;
@@ -26386,7 +26395,7 @@ VALUE volume_integrate_2074(Args& args) {
   return args.self();
 }
 
-VALUE volume_integrate_2075(Args& args) {
+VALUE volume_integrate_2076(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat depth;
@@ -26400,7 +26409,7 @@ VALUE volume_integrate_2075(Args& args) {
   return args.self();
 }
 
-VALUE volume_raycast_2076(Args& args) {
+VALUE volume_raycast_2077(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat cameraPose;
@@ -26412,7 +26421,7 @@ VALUE volume_raycast_2076(Args& args) {
   return put_list({put(std::move(points)), put(std::move(normals))});
 }
 
-VALUE volume_raycast_2077(Args& args) {
+VALUE volume_raycast_2078(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat cameraPose;
@@ -26425,7 +26434,7 @@ VALUE volume_raycast_2077(Args& args) {
   return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
 }
 
-VALUE volume_raycast_2078(Args& args) {
+VALUE volume_raycast_2079(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat cameraPose;
@@ -26443,7 +26452,7 @@ VALUE volume_raycast_2078(Args& args) {
   return put_list({put(std::move(points)), put(std::move(normals))});
 }
 
-VALUE volume_raycast_2079(Args& args) {
+VALUE volume_raycast_2080(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat cameraPose;
@@ -26462,7 +26471,7 @@ VALUE volume_raycast_2079(Args& args) {
   return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
 }
 
-VALUE volume_fetch_normals_2080(Args& args) {
+VALUE volume_fetch_normals_2081(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   cv::Mat points;
@@ -26473,7 +26482,7 @@ VALUE volume_fetch_normals_2080(Args& args) {
   return put(std::move(normals));
 }
 
-VALUE volume_fetch_points_normals_2081(Args& args) {
+VALUE volume_fetch_points_normals_2082(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.done();
@@ -26483,7 +26492,7 @@ VALUE volume_fetch_points_normals_2081(Args& args) {
   return put_list({put(std::move(points)), put(std::move(normals))});
 }
 
-VALUE volume_fetch_points_normals_colors_2082(Args& args) {
+VALUE volume_fetch_points_normals_colors_2083(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.done();
@@ -26494,7 +26503,7 @@ VALUE volume_fetch_points_normals_colors_2082(Args& args) {
   return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
 }
 
-VALUE volume_reset_2083(Args& args) {
+VALUE volume_reset_2084(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.done();
@@ -26502,7 +26511,7 @@ VALUE volume_reset_2083(Args& args) {
   return args.self();
 }
 
-VALUE volume_get_visible_blocks_2084(Args& args) {
+VALUE volume_get_visible_blocks_2085(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.done();
@@ -26511,7 +26520,7 @@ VALUE volume_get_visible_blocks_2084(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_get_total_volume_units_2085(Args& args) {
+VALUE volume_get_total_volume_units_2086(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.done();
@@ -26520,7 +26529,7 @@ VALUE volume_get_total_volume_units_2085(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_get_bounding_box_2086(Args& args) {
+VALUE volume_get_bounding_box_2087(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   int precision;
@@ -26531,7 +26540,7 @@ VALUE volume_get_bounding_box_2086(Args& args) {
   return put(std::move(bb));
 }
 
-VALUE volume_set_enable_growth_2087(Args& args) {
+VALUE volume_set_enable_growth_2088(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.check_frozen();
@@ -26542,7 +26551,7 @@ VALUE volume_set_enable_growth_2087(Args& args) {
   return args.self();
 }
 
-VALUE volume_get_enable_growth_2088(Args& args) {
+VALUE volume_get_enable_growth_2089(Args& args) {
   Ref<cv::Volume> self;
   args.receiver(self);
   args.done();
@@ -26551,7 +26560,7 @@ VALUE volume_get_enable_growth_2088(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_volume_settings_2089(Args& args) {
+VALUE volume_settings_volume_settings_2090(Args& args) {
   cv::VolumeType volumeType = VolumeType::TSDF;
   args.optional("volume_type", volumeType);
   args.done();
@@ -26561,7 +26570,7 @@ VALUE volume_settings_volume_settings_2089(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_set_integrate_width_2090(Args& args) {
+VALUE volume_settings_set_integrate_width_2091(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26572,7 +26581,7 @@ VALUE volume_settings_set_integrate_width_2090(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_integrate_width_2091(Args& args) {
+VALUE volume_settings_get_integrate_width_2092(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26581,7 +26590,7 @@ VALUE volume_settings_get_integrate_width_2091(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_integrate_height_2092(Args& args) {
+VALUE volume_settings_set_integrate_height_2093(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26592,7 +26601,7 @@ VALUE volume_settings_set_integrate_height_2092(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_integrate_height_2093(Args& args) {
+VALUE volume_settings_get_integrate_height_2094(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26601,7 +26610,7 @@ VALUE volume_settings_get_integrate_height_2093(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_raycast_width_2094(Args& args) {
+VALUE volume_settings_set_raycast_width_2095(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26612,7 +26621,7 @@ VALUE volume_settings_set_raycast_width_2094(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_raycast_width_2095(Args& args) {
+VALUE volume_settings_get_raycast_width_2096(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26621,7 +26630,7 @@ VALUE volume_settings_get_raycast_width_2095(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_raycast_height_2096(Args& args) {
+VALUE volume_settings_set_raycast_height_2097(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26632,7 +26641,7 @@ VALUE volume_settings_set_raycast_height_2096(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_raycast_height_2097(Args& args) {
+VALUE volume_settings_get_raycast_height_2098(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26641,7 +26650,7 @@ VALUE volume_settings_get_raycast_height_2097(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_depth_factor_2098(Args& args) {
+VALUE volume_settings_set_depth_factor_2099(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26652,7 +26661,7 @@ VALUE volume_settings_set_depth_factor_2098(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_depth_factor_2099(Args& args) {
+VALUE volume_settings_get_depth_factor_2100(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26661,7 +26670,7 @@ VALUE volume_settings_get_depth_factor_2099(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_voxel_size_2100(Args& args) {
+VALUE volume_settings_set_voxel_size_2101(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26672,7 +26681,7 @@ VALUE volume_settings_set_voxel_size_2100(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_voxel_size_2101(Args& args) {
+VALUE volume_settings_get_voxel_size_2102(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26681,7 +26690,7 @@ VALUE volume_settings_get_voxel_size_2101(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_tsdf_truncate_distance_2102(Args& args) {
+VALUE volume_settings_set_tsdf_truncate_distance_2103(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26692,7 +26701,7 @@ VALUE volume_settings_set_tsdf_truncate_distance_2102(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_tsdf_truncate_distance_2103(Args& args) {
+VALUE volume_settings_get_tsdf_truncate_distance_2104(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26701,7 +26710,7 @@ VALUE volume_settings_get_tsdf_truncate_distance_2103(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_gradient_delta_factor_2104(Args& args) {
+VALUE volume_settings_set_gradient_delta_factor_2105(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26712,7 +26721,7 @@ VALUE volume_settings_set_gradient_delta_factor_2104(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_gradient_delta_factor_2105(Args& args) {
+VALUE volume_settings_get_gradient_delta_factor_2106(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26721,7 +26730,7 @@ VALUE volume_settings_get_gradient_delta_factor_2105(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_volume_unit_hide_threshold_2106(Args& args) {
+VALUE volume_settings_set_volume_unit_hide_threshold_2107(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26732,7 +26741,7 @@ VALUE volume_settings_set_volume_unit_hide_threshold_2106(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_volume_unit_hide_threshold_2107(Args& args) {
+VALUE volume_settings_get_volume_unit_hide_threshold_2108(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26741,7 +26750,7 @@ VALUE volume_settings_get_volume_unit_hide_threshold_2107(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_max_depth_2108(Args& args) {
+VALUE volume_settings_set_max_depth_2109(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26752,7 +26761,7 @@ VALUE volume_settings_set_max_depth_2108(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_max_depth_2109(Args& args) {
+VALUE volume_settings_get_max_depth_2110(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26761,7 +26770,7 @@ VALUE volume_settings_get_max_depth_2109(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_max_weight_2110(Args& args) {
+VALUE volume_settings_set_max_weight_2111(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26772,7 +26781,7 @@ VALUE volume_settings_set_max_weight_2110(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_max_weight_2111(Args& args) {
+VALUE volume_settings_get_max_weight_2112(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26781,7 +26790,7 @@ VALUE volume_settings_get_max_weight_2111(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_raycast_step_factor_2112(Args& args) {
+VALUE volume_settings_set_raycast_step_factor_2113(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26792,7 +26801,7 @@ VALUE volume_settings_set_raycast_step_factor_2112(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_raycast_step_factor_2113(Args& args) {
+VALUE volume_settings_get_raycast_step_factor_2114(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26801,7 +26810,7 @@ VALUE volume_settings_get_raycast_step_factor_2113(Args& args) {
   return put(std::move(result));
 }
 
-VALUE volume_settings_set_volume_pose_2114(Args& args) {
+VALUE volume_settings_set_volume_pose_2115(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26812,7 +26821,7 @@ VALUE volume_settings_set_volume_pose_2114(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_volume_pose_2115(Args& args) {
+VALUE volume_settings_get_volume_pose_2116(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26821,7 +26830,7 @@ VALUE volume_settings_get_volume_pose_2115(Args& args) {
   return put(std::move(val));
 }
 
-VALUE volume_settings_set_volume_resolution_2116(Args& args) {
+VALUE volume_settings_set_volume_resolution_2117(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26832,7 +26841,7 @@ VALUE volume_settings_set_volume_resolution_2116(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_volume_resolution_2117(Args& args) {
+VALUE volume_settings_get_volume_resolution_2118(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26841,7 +26850,7 @@ VALUE volume_settings_get_volume_resolution_2117(Args& args) {
   return put(std::move(val));
 }
 
-VALUE volume_settings_get_volume_strides_2118(Args& args) {
+VALUE volume_settings_get_volume_strides_2119(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26850,7 +26859,7 @@ VALUE volume_settings_get_volume_strides_2118(Args& args) {
   return put(std::move(val));
 }
 
-VALUE volume_settings_set_camera_integrate_intrinsics_2119(Args& args) {
+VALUE volume_settings_set_camera_integrate_intrinsics_2120(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26861,7 +26870,7 @@ VALUE volume_settings_set_camera_integrate_intrinsics_2119(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_camera_integrate_intrinsics_2120(Args& args) {
+VALUE volume_settings_get_camera_integrate_intrinsics_2121(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26870,7 +26879,7 @@ VALUE volume_settings_get_camera_integrate_intrinsics_2120(Args& args) {
   return put(std::move(val));
 }
 
-VALUE volume_settings_set_camera_raycast_intrinsics_2121(Args& args) {
+VALUE volume_settings_set_camera_raycast_intrinsics_2122(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.check_frozen();
@@ -26881,7 +26890,7 @@ VALUE volume_settings_set_camera_raycast_intrinsics_2121(Args& args) {
   return args.self();
 }
 
-VALUE volume_settings_get_camera_raycast_intrinsics_2122(Args& args) {
+VALUE volume_settings_get_camera_raycast_intrinsics_2123(Args& args) {
   Ref<cv::VolumeSettings> self;
   args.receiver(self);
   args.done();
@@ -26890,7 +26899,7 @@ VALUE volume_settings_get_camera_raycast_intrinsics_2122(Args& args) {
   return put(std::move(val));
 }
 
-VALUE stitcher_create_2123(Args& args) {
+VALUE stitcher_create_2124(Args& args) {
   cv::Stitcher::Mode mode = Stitcher::PANORAMA;
   args.optional("mode", mode);
   args.done();
@@ -26901,7 +26910,7 @@ VALUE stitcher_create_2123(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_registration_resol_2124(Args& args) {
+VALUE stitcher_registration_resol_2125(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -26910,7 +26919,7 @@ VALUE stitcher_registration_resol_2124(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_set_registration_resol_2125(Args& args) {
+VALUE stitcher_set_registration_resol_2126(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -26921,7 +26930,7 @@ VALUE stitcher_set_registration_resol_2125(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_seam_estimation_resol_2126(Args& args) {
+VALUE stitcher_seam_estimation_resol_2127(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -26930,7 +26939,7 @@ VALUE stitcher_seam_estimation_resol_2126(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_set_seam_estimation_resol_2127(Args& args) {
+VALUE stitcher_set_seam_estimation_resol_2128(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -26941,7 +26950,7 @@ VALUE stitcher_set_seam_estimation_resol_2127(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_compositing_resol_2128(Args& args) {
+VALUE stitcher_compositing_resol_2129(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -26950,7 +26959,7 @@ VALUE stitcher_compositing_resol_2128(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_set_compositing_resol_2129(Args& args) {
+VALUE stitcher_set_compositing_resol_2130(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -26961,7 +26970,7 @@ VALUE stitcher_set_compositing_resol_2129(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_pano_confidence_thresh_2130(Args& args) {
+VALUE stitcher_pano_confidence_thresh_2131(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -26970,7 +26979,7 @@ VALUE stitcher_pano_confidence_thresh_2130(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_set_pano_confidence_thresh_2131(Args& args) {
+VALUE stitcher_set_pano_confidence_thresh_2132(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -26981,7 +26990,7 @@ VALUE stitcher_set_pano_confidence_thresh_2131(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_wave_correction_2132(Args& args) {
+VALUE stitcher_wave_correction_2133(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -26990,7 +26999,7 @@ VALUE stitcher_wave_correction_2132(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_set_wave_correction_2133(Args& args) {
+VALUE stitcher_set_wave_correction_2134(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -27001,7 +27010,7 @@ VALUE stitcher_set_wave_correction_2133(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_interpolation_flags_2134(Args& args) {
+VALUE stitcher_interpolation_flags_2135(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -27010,7 +27019,7 @@ VALUE stitcher_interpolation_flags_2134(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_set_interpolation_flags_2135(Args& args) {
+VALUE stitcher_set_interpolation_flags_2136(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -27021,7 +27030,7 @@ VALUE stitcher_set_interpolation_flags_2135(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_estimate_transform_2136(Args& args) {
+VALUE stitcher_estimate_transform_2137(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   std::vector<cv::Mat> images;
@@ -27038,7 +27047,7 @@ VALUE stitcher_estimate_transform_2136(Args& args) {
   return args.self();
 }
 
-VALUE stitcher_compose_panorama_2137(Args& args) {
+VALUE stitcher_compose_panorama_2138(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -27052,7 +27061,7 @@ VALUE stitcher_compose_panorama_2137(Args& args) {
   return put(std::move(pano));
 }
 
-VALUE stitcher_compose_panorama_2138(Args& args) {
+VALUE stitcher_compose_panorama_2139(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   std::vector<cv::Mat> images;
@@ -27069,7 +27078,7 @@ VALUE stitcher_compose_panorama_2138(Args& args) {
   return put(std::move(pano));
 }
 
-VALUE stitcher_stitch_2139(Args& args) {
+VALUE stitcher_stitch_2140(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   std::vector<cv::Mat> images;
@@ -27084,7 +27093,7 @@ VALUE stitcher_stitch_2139(Args& args) {
   return put(std::move(pano));
 }
 
-VALUE stitcher_stitch_2140(Args& args) {
+VALUE stitcher_stitch_2141(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   std::vector<cv::Mat> images;
@@ -27103,7 +27112,7 @@ VALUE stitcher_stitch_2140(Args& args) {
   return put(std::move(pano));
 }
 
-VALUE stitcher_component_2141(Args& args) {
+VALUE stitcher_component_2142(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -27112,7 +27121,7 @@ VALUE stitcher_component_2141(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_cameras_2142(Args& args) {
+VALUE stitcher_cameras_2143(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -27121,7 +27130,7 @@ VALUE stitcher_cameras_2142(Args& args) {
   return put(std::move(result));
 }
 
-VALUE stitcher_work_scale_2143(Args& args) {
+VALUE stitcher_work_scale_2144(Args& args) {
   Ref<cv::Stitcher> self;
   args.receiver(self);
   args.done();
@@ -27130,7 +27139,7 @@ VALUE stitcher_work_scale_2143(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_focals_from_homography_2144(Args& args) {
+VALUE detail_focals_from_homography_2145(Args& args) {
   using namespace cv::detail;  // for default values
   cv::Mat H;
   args.receiver(H);
@@ -27143,7 +27152,7 @@ VALUE detail_focals_from_homography_2144(Args& args) {
   return put_list({put(std::move(f0)), put(std::move(f1)), put(std::move(f0_ok)), put(std::move(f1_ok))});
 }
 
-VALUE detail_calibrate_rotating_camera_2145(Args& args) {
+VALUE detail_calibrate_rotating_camera_2146(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::Mat> Hs;
   args.required("hs", Hs);
@@ -27155,7 +27164,7 @@ VALUE detail_calibrate_rotating_camera_2145(Args& args) {
   return put(std::move(K));
 }
 
-VALUE detail_blender_create_default_2146(Args& args) {
+VALUE detail_blender_create_default_2147(Args& args) {
   using namespace cv::detail;  // for default values
   int type;
   args.required("type", type);
@@ -27167,7 +27176,7 @@ VALUE detail_blender_create_default_2146(Args& args) {
   return wrap<cv::detail::Blender>(std::move(result), class_of<cv::detail::Blender>);
 }
 
-VALUE detail_blender_prepare_2147(Args& args) {
+VALUE detail_blender_prepare_2148(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Blender> self;
   args.receiver(self);
@@ -27181,7 +27190,7 @@ VALUE detail_blender_prepare_2147(Args& args) {
   return args.self();
 }
 
-VALUE detail_blender_prepare_2148(Args& args) {
+VALUE detail_blender_prepare_2149(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Blender> self;
   args.receiver(self);
@@ -27193,7 +27202,7 @@ VALUE detail_blender_prepare_2148(Args& args) {
   return args.self();
 }
 
-VALUE detail_blender_feed_2149(Args& args) {
+VALUE detail_blender_feed_2150(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Blender> self;
   args.receiver(self);
@@ -27209,7 +27218,7 @@ VALUE detail_blender_feed_2149(Args& args) {
   return args.self();
 }
 
-VALUE detail_blender_blend_2150(Args& args) {
+VALUE detail_blender_blend_2151(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Blender> self;
   args.receiver(self);
@@ -27221,7 +27230,7 @@ VALUE detail_blender_blend_2150(Args& args) {
   return put_list({put(std::move(dst)), put(std::move(dst_mask))});
 }
 
-VALUE detail_feather_blender_feather_blender_2151(Args& args) {
+VALUE detail_feather_blender_feather_blender_2152(Args& args) {
   using namespace cv::detail;  // for default values
   float sharpness = 0.02f;
   args.optional("sharpness", sharpness);
@@ -27232,7 +27241,7 @@ VALUE detail_feather_blender_feather_blender_2151(Args& args) {
   return args.self();
 }
 
-VALUE detail_feather_blender_sharpness_2152(Args& args) {
+VALUE detail_feather_blender_sharpness_2153(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeatherBlender> self;
   args.receiver(self);
@@ -27242,7 +27251,7 @@ VALUE detail_feather_blender_sharpness_2152(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_feather_blender_set_sharpness_2153(Args& args) {
+VALUE detail_feather_blender_set_sharpness_2154(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeatherBlender> self;
   args.receiver(self);
@@ -27254,7 +27263,7 @@ VALUE detail_feather_blender_set_sharpness_2153(Args& args) {
   return args.self();
 }
 
-VALUE detail_feather_blender_create_weight_maps_2154(Args& args) {
+VALUE detail_feather_blender_create_weight_maps_2155(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeatherBlender> self;
   args.receiver(self);
@@ -27270,7 +27279,7 @@ VALUE detail_feather_blender_create_weight_maps_2154(Args& args) {
   return put_list({put(std::move(result)), put(std::move(weight_maps))});
 }
 
-VALUE detail_multi_band_blender_multi_band_blender_2155(Args& args) {
+VALUE detail_multi_band_blender_multi_band_blender_2156(Args& args) {
   using namespace cv::detail;  // for default values
   int try_gpu = false;
   args.optional("try_gpu", try_gpu);
@@ -27286,7 +27295,7 @@ VALUE detail_multi_band_blender_multi_band_blender_2155(Args& args) {
   return args.self();
 }
 
-VALUE detail_multi_band_blender_num_bands_2156(Args& args) {
+VALUE detail_multi_band_blender_num_bands_2157(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::MultiBandBlender> self;
   args.receiver(self);
@@ -27296,7 +27305,7 @@ VALUE detail_multi_band_blender_num_bands_2156(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_multi_band_blender_set_num_bands_2157(Args& args) {
+VALUE detail_multi_band_blender_set_num_bands_2158(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::MultiBandBlender> self;
   args.receiver(self);
@@ -27309,7 +27318,7 @@ VALUE detail_multi_band_blender_set_num_bands_2157(Args& args) {
   return args.self();
 }
 
-VALUE detail_normalize_using_weight_map_2158(Args& args) {
+VALUE detail_normalize_using_weight_map_2159(Args& args) {
   using namespace cv::detail;  // for default values
   InOut src;
   args.receiver(src);
@@ -27322,7 +27331,7 @@ VALUE detail_normalize_using_weight_map_2158(Args& args) {
   return args.self();
 }
 
-VALUE detail_create_weight_map_2159(Args& args) {
+VALUE detail_create_weight_map_2160(Args& args) {
   using namespace cv::detail;  // for default values
   cv::Mat mask;
   args.receiver(mask);
@@ -27334,7 +27343,7 @@ VALUE detail_create_weight_map_2159(Args& args) {
   return put(std::move(weight));
 }
 
-VALUE detail_create_laplace_pyr_2160(Args& args) {
+VALUE detail_create_laplace_pyr_2161(Args& args) {
   using namespace cv::detail;  // for default values
   cv::Mat img;
   args.receiver(img);
@@ -27348,7 +27357,7 @@ VALUE detail_create_laplace_pyr_2160(Args& args) {
   return put(std::move(pyr));
 }
 
-VALUE detail_restore_image_from_laplace_pyr_2161(Args& args) {
+VALUE detail_restore_image_from_laplace_pyr_2162(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::UMat> pyr;
   args.required("pyr", pyr);
@@ -27487,7 +27496,7 @@ VALUE set_detail_camera_params_t(Args& args) {
   return args.self();
 }
 
-VALUE detail_camera_params_k_2175(Args& args) {
+VALUE detail_camera_params_k_2176(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::CameraParams> self;
   args.receiver(self);
@@ -27497,7 +27506,7 @@ VALUE detail_camera_params_k_2175(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_exposure_compensator_create_default_2176(Args& args) {
+VALUE detail_exposure_compensator_create_default_2177(Args& args) {
   using namespace cv::detail;  // for default values
   int type;
   args.required("type", type);
@@ -27507,7 +27516,7 @@ VALUE detail_exposure_compensator_create_default_2176(Args& args) {
   return wrap<cv::detail::ExposureCompensator>(std::move(result), class_of<cv::detail::ExposureCompensator>);
 }
 
-VALUE detail_exposure_compensator_feed_2177(Args& args) {
+VALUE detail_exposure_compensator_feed_2178(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ExposureCompensator> self;
   args.receiver(self);
@@ -27523,7 +27532,7 @@ VALUE detail_exposure_compensator_feed_2177(Args& args) {
   return args.self();
 }
 
-VALUE detail_exposure_compensator_apply_2178(Args& args) {
+VALUE detail_exposure_compensator_apply_2179(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ExposureCompensator> self;
   args.receiver(self);
@@ -27542,7 +27551,7 @@ VALUE detail_exposure_compensator_apply_2178(Args& args) {
   return put(std::move(image));
 }
 
-VALUE detail_exposure_compensator_get_mat_gains_2179(Args& args) {
+VALUE detail_exposure_compensator_get_mat_gains_2180(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ExposureCompensator> self;
   args.receiver(self);
@@ -27552,7 +27561,7 @@ VALUE detail_exposure_compensator_get_mat_gains_2179(Args& args) {
   return put(std::move(arg1));
 }
 
-VALUE detail_exposure_compensator_set_mat_gains_2180(Args& args) {
+VALUE detail_exposure_compensator_set_mat_gains_2181(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ExposureCompensator> self;
   args.receiver(self);
@@ -27564,7 +27573,7 @@ VALUE detail_exposure_compensator_set_mat_gains_2180(Args& args) {
   return args.self();
 }
 
-VALUE detail_exposure_compensator_set_update_gain_2181(Args& args) {
+VALUE detail_exposure_compensator_set_update_gain_2182(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ExposureCompensator> self;
   args.receiver(self);
@@ -27576,7 +27585,7 @@ VALUE detail_exposure_compensator_set_update_gain_2181(Args& args) {
   return args.self();
 }
 
-VALUE detail_exposure_compensator_get_update_gain_2182(Args& args) {
+VALUE detail_exposure_compensator_get_update_gain_2183(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ExposureCompensator> self;
   args.receiver(self);
@@ -27586,7 +27595,7 @@ VALUE detail_exposure_compensator_get_update_gain_2182(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_gain_compensator_gain_compensator_2183(Args& args) {
+VALUE detail_gain_compensator_gain_compensator_2184(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::GainCompensator> result;
@@ -27595,7 +27604,7 @@ VALUE detail_gain_compensator_gain_compensator_2183(Args& args) {
   return args.self();
 }
 
-VALUE detail_gain_compensator_gain_compensator_2184(Args& args) {
+VALUE detail_gain_compensator_gain_compensator_2185(Args& args) {
   using namespace cv::detail;  // for default values
   int nr_feeds;
   args.required("nr_feeds", nr_feeds);
@@ -27606,7 +27615,7 @@ VALUE detail_gain_compensator_gain_compensator_2184(Args& args) {
   return args.self();
 }
 
-VALUE detail_gain_compensator_set_nr_feeds_2185(Args& args) {
+VALUE detail_gain_compensator_set_nr_feeds_2186(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::GainCompensator> self;
   args.receiver(self);
@@ -27618,7 +27627,7 @@ VALUE detail_gain_compensator_set_nr_feeds_2185(Args& args) {
   return args.self();
 }
 
-VALUE detail_gain_compensator_get_nr_feeds_2186(Args& args) {
+VALUE detail_gain_compensator_get_nr_feeds_2187(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::GainCompensator> self;
   args.receiver(self);
@@ -27628,7 +27637,7 @@ VALUE detail_gain_compensator_get_nr_feeds_2186(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_gain_compensator_set_similarity_threshold_2187(Args& args) {
+VALUE detail_gain_compensator_set_similarity_threshold_2188(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::GainCompensator> self;
   args.receiver(self);
@@ -27640,7 +27649,7 @@ VALUE detail_gain_compensator_set_similarity_threshold_2187(Args& args) {
   return args.self();
 }
 
-VALUE detail_gain_compensator_get_similarity_threshold_2188(Args& args) {
+VALUE detail_gain_compensator_get_similarity_threshold_2189(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::GainCompensator> self;
   args.receiver(self);
@@ -27650,7 +27659,7 @@ VALUE detail_gain_compensator_get_similarity_threshold_2188(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_channels_compensator_channels_compensator_2189(Args& args) {
+VALUE detail_channels_compensator_channels_compensator_2190(Args& args) {
   using namespace cv::detail;  // for default values
   int nr_feeds = 1;
   args.optional("nr_feeds", nr_feeds);
@@ -27661,7 +27670,7 @@ VALUE detail_channels_compensator_channels_compensator_2189(Args& args) {
   return args.self();
 }
 
-VALUE detail_channels_compensator_set_nr_feeds_2190(Args& args) {
+VALUE detail_channels_compensator_set_nr_feeds_2191(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ChannelsCompensator> self;
   args.receiver(self);
@@ -27673,7 +27682,7 @@ VALUE detail_channels_compensator_set_nr_feeds_2190(Args& args) {
   return args.self();
 }
 
-VALUE detail_channels_compensator_get_nr_feeds_2191(Args& args) {
+VALUE detail_channels_compensator_get_nr_feeds_2192(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ChannelsCompensator> self;
   args.receiver(self);
@@ -27683,7 +27692,7 @@ VALUE detail_channels_compensator_get_nr_feeds_2191(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_channels_compensator_set_similarity_threshold_2192(Args& args) {
+VALUE detail_channels_compensator_set_similarity_threshold_2193(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ChannelsCompensator> self;
   args.receiver(self);
@@ -27695,7 +27704,7 @@ VALUE detail_channels_compensator_set_similarity_threshold_2192(Args& args) {
   return args.self();
 }
 
-VALUE detail_channels_compensator_get_similarity_threshold_2193(Args& args) {
+VALUE detail_channels_compensator_get_similarity_threshold_2194(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ChannelsCompensator> self;
   args.receiver(self);
@@ -27705,7 +27714,7 @@ VALUE detail_channels_compensator_get_similarity_threshold_2193(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_blocks_compensator_set_nr_feeds_2194(Args& args) {
+VALUE detail_blocks_compensator_set_nr_feeds_2195(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27717,7 +27726,7 @@ VALUE detail_blocks_compensator_set_nr_feeds_2194(Args& args) {
   return args.self();
 }
 
-VALUE detail_blocks_compensator_get_nr_feeds_2195(Args& args) {
+VALUE detail_blocks_compensator_get_nr_feeds_2196(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27727,7 +27736,7 @@ VALUE detail_blocks_compensator_get_nr_feeds_2195(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_blocks_compensator_set_similarity_threshold_2196(Args& args) {
+VALUE detail_blocks_compensator_set_similarity_threshold_2197(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27739,7 +27748,7 @@ VALUE detail_blocks_compensator_set_similarity_threshold_2196(Args& args) {
   return args.self();
 }
 
-VALUE detail_blocks_compensator_get_similarity_threshold_2197(Args& args) {
+VALUE detail_blocks_compensator_get_similarity_threshold_2198(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27749,7 +27758,7 @@ VALUE detail_blocks_compensator_get_similarity_threshold_2197(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_blocks_compensator_set_block_size_2198(Args& args) {
+VALUE detail_blocks_compensator_set_block_size_2199(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27764,7 +27773,7 @@ VALUE detail_blocks_compensator_set_block_size_2198(Args& args) {
   return args.self();
 }
 
-VALUE detail_blocks_compensator_set_block_size_2199(Args& args) {
+VALUE detail_blocks_compensator_set_block_size_2200(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27777,7 +27786,7 @@ VALUE detail_blocks_compensator_set_block_size_2199(Args& args) {
   return args.self();
 }
 
-VALUE detail_blocks_compensator_get_block_size_2200(Args& args) {
+VALUE detail_blocks_compensator_get_block_size_2201(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27787,7 +27796,7 @@ VALUE detail_blocks_compensator_get_block_size_2200(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_blocks_compensator_set_nr_gains_filtering_iterations_2201(Args& args) {
+VALUE detail_blocks_compensator_set_nr_gains_filtering_iterations_2202(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27799,7 +27808,7 @@ VALUE detail_blocks_compensator_set_nr_gains_filtering_iterations_2201(Args& arg
   return args.self();
 }
 
-VALUE detail_blocks_compensator_get_nr_gains_filtering_iterations_2202(Args& args) {
+VALUE detail_blocks_compensator_get_nr_gains_filtering_iterations_2203(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BlocksCompensator> self;
   args.receiver(self);
@@ -27809,7 +27818,7 @@ VALUE detail_blocks_compensator_get_nr_gains_filtering_iterations_2202(Args& arg
   return put(std::move(result));
 }
 
-VALUE detail_blocks_gain_compensator_blocks_gain_compensator_2203(Args& args) {
+VALUE detail_blocks_gain_compensator_blocks_gain_compensator_2204(Args& args) {
   using namespace cv::detail;  // for default values
   int bl_width = 32;
   args.optional("bl_width", bl_width);
@@ -27823,7 +27832,7 @@ VALUE detail_blocks_gain_compensator_blocks_gain_compensator_2203(Args& args) {
   return args.self();
 }
 
-VALUE detail_blocks_gain_compensator_blocks_gain_compensator_2204(Args& args) {
+VALUE detail_blocks_gain_compensator_blocks_gain_compensator_2205(Args& args) {
   using namespace cv::detail;  // for default values
   int bl_width;
   args.required("bl_width", bl_width);
@@ -27839,7 +27848,7 @@ VALUE detail_blocks_gain_compensator_blocks_gain_compensator_2204(Args& args) {
   return args.self();
 }
 
-VALUE detail_blocks_channels_compensator_blocks_channels_compensator_2205(Args& args) {
+VALUE detail_blocks_channels_compensator_blocks_channels_compensator_2206(Args& args) {
   using namespace cv::detail;  // for default values
   int bl_width = 32;
   args.optional("bl_width", bl_width);
@@ -27941,7 +27950,7 @@ VALUE set_detail_image_features_descriptors(Args& args) {
   return args.self();
 }
 
-VALUE detail_image_features_get_keypoints_2215(Args& args) {
+VALUE detail_image_features_get_keypoints_2216(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::ImageFeatures> self;
   args.receiver(self);
@@ -27951,7 +27960,7 @@ VALUE detail_image_features_get_keypoints_2215(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_compute_image_features_2216(Args& args) {
+VALUE detail_compute_image_features_2217(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::Feature2D> featuresFinder;
   args.required("features_finder", featuresFinder);
@@ -27966,7 +27975,7 @@ VALUE detail_compute_image_features_2216(Args& args) {
   return put(std::move(features));
 }
 
-VALUE detail_compute_image_features_2217(Args& args) {
+VALUE detail_compute_image_features_2218(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::Feature2D> featuresFinder;
   args.required("features_finder", featuresFinder);
@@ -28129,7 +28138,7 @@ VALUE set_detail_matches_info_confidence(Args& args) {
   return args.self();
 }
 
-VALUE detail_matches_info_get_matches_2233(Args& args) {
+VALUE detail_matches_info_get_matches_2234(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::MatchesInfo> self;
   args.receiver(self);
@@ -28139,7 +28148,7 @@ VALUE detail_matches_info_get_matches_2233(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_matches_info_get_inliers_2234(Args& args) {
+VALUE detail_matches_info_get_inliers_2235(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::MatchesInfo> self;
   args.receiver(self);
@@ -28149,7 +28158,7 @@ VALUE detail_matches_info_get_inliers_2234(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_features_matcher_operator__2235(Args& args) {
+VALUE detail_features_matcher_operator__2236(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeaturesMatcher> self;
   args.receiver(self);
@@ -28165,7 +28174,7 @@ VALUE detail_features_matcher_operator__2235(Args& args) {
   return put(std::move(matches_info));
 }
 
-VALUE detail_features_matcher_operator__2236(Args& args) {
+VALUE detail_features_matcher_operator__2237(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeaturesMatcher> self;
   args.receiver(self);
@@ -28182,7 +28191,7 @@ VALUE detail_features_matcher_operator__2236(Args& args) {
   return put(std::move(pairwise_matches));
 }
 
-VALUE detail_features_matcher_is_thread_safe_2237(Args& args) {
+VALUE detail_features_matcher_is_thread_safe_2238(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeaturesMatcher> self;
   args.receiver(self);
@@ -28192,7 +28201,7 @@ VALUE detail_features_matcher_is_thread_safe_2237(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_features_matcher_collect_garbage_2238(Args& args) {
+VALUE detail_features_matcher_collect_garbage_2239(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeaturesMatcher> self;
   args.receiver(self);
@@ -28201,7 +28210,7 @@ VALUE detail_features_matcher_collect_garbage_2238(Args& args) {
   return args.self();
 }
 
-VALUE detail_best_of2_nearest_matcher_best_of2_nearest_matcher_2239(Args& args) {
+VALUE detail_best_of2_nearest_matcher_best_of2_nearest_matcher_2240(Args& args) {
   using namespace cv::detail;  // for default values
   bool try_use_gpu = false;
   args.optional("try_use_gpu", try_use_gpu);
@@ -28220,7 +28229,7 @@ VALUE detail_best_of2_nearest_matcher_best_of2_nearest_matcher_2239(Args& args) 
   return args.self();
 }
 
-VALUE detail_best_of2_nearest_range_matcher_best_of2_nearest_range_matcher_2240(Args& args) {
+VALUE detail_best_of2_nearest_range_matcher_best_of2_nearest_range_matcher_2241(Args& args) {
   using namespace cv::detail;  // for default values
   int range_width = 5;
   args.optional("range_width", range_width);
@@ -28239,7 +28248,7 @@ VALUE detail_best_of2_nearest_range_matcher_best_of2_nearest_range_matcher_2240(
   return args.self();
 }
 
-VALUE detail_affine_best_of2_nearest_matcher_affine_best_of2_nearest_matcher_2241(Args& args) {
+VALUE detail_affine_best_of2_nearest_matcher_affine_best_of2_nearest_matcher_2242(Args& args) {
   using namespace cv::detail;  // for default values
   bool full_affine = false;
   args.optional("full_affine", full_affine);
@@ -28256,7 +28265,7 @@ VALUE detail_affine_best_of2_nearest_matcher_affine_best_of2_nearest_matcher_224
   return args.self();
 }
 
-VALUE detail_light_glue_features_matcher_light_glue_features_matcher_2242(Args& args) {
+VALUE detail_light_glue_features_matcher_light_glue_features_matcher_2243(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::LightGlueMatcher> lgMatcher;
   args.required("lg_matcher", lgMatcher);
@@ -28274,7 +28283,7 @@ VALUE detail_light_glue_features_matcher_light_glue_features_matcher_2242(Args& 
   return args.self();
 }
 
-VALUE detail_light_glue_features_matcher_set_score_threshold_2243(Args& args) {
+VALUE detail_light_glue_features_matcher_set_score_threshold_2244(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::LightGlueFeaturesMatcher> self;
   args.receiver(self);
@@ -28286,7 +28295,7 @@ VALUE detail_light_glue_features_matcher_set_score_threshold_2243(Args& args) {
   return args.self();
 }
 
-VALUE detail_estimator_operator__2244(Args& args) {
+VALUE detail_estimator_operator__2245(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Estimator> self;
   args.receiver(self);
@@ -28304,7 +28313,7 @@ VALUE detail_estimator_operator__2244(Args& args) {
   return put(std::move(cameras));
 }
 
-VALUE detail_homography_based_estimator_homography_based_estimator_2245(Args& args) {
+VALUE detail_homography_based_estimator_homography_based_estimator_2246(Args& args) {
   using namespace cv::detail;  // for default values
   bool is_focals_estimated = false;
   args.optional("is_focals_estimated", is_focals_estimated);
@@ -28315,7 +28324,7 @@ VALUE detail_homography_based_estimator_homography_based_estimator_2245(Args& ar
   return args.self();
 }
 
-VALUE detail_affine_based_estimator_affine_based_estimator_2246(Args& args) {
+VALUE detail_affine_based_estimator_affine_based_estimator_2247(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::AffineBasedEstimator> result;
@@ -28324,7 +28333,7 @@ VALUE detail_affine_based_estimator_affine_based_estimator_2246(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_base_refinement_mask_2247(Args& args) {
+VALUE detail_bundle_adjuster_base_refinement_mask_2248(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BundleAdjusterBase> self;
   args.receiver(self);
@@ -28334,7 +28343,7 @@ VALUE detail_bundle_adjuster_base_refinement_mask_2247(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_bundle_adjuster_base_set_refinement_mask_2248(Args& args) {
+VALUE detail_bundle_adjuster_base_set_refinement_mask_2249(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BundleAdjusterBase> self;
   args.receiver(self);
@@ -28346,7 +28355,7 @@ VALUE detail_bundle_adjuster_base_set_refinement_mask_2248(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_base_conf_thresh_2249(Args& args) {
+VALUE detail_bundle_adjuster_base_conf_thresh_2250(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BundleAdjusterBase> self;
   args.receiver(self);
@@ -28356,7 +28365,7 @@ VALUE detail_bundle_adjuster_base_conf_thresh_2249(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_bundle_adjuster_base_set_conf_thresh_2250(Args& args) {
+VALUE detail_bundle_adjuster_base_set_conf_thresh_2251(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BundleAdjusterBase> self;
   args.receiver(self);
@@ -28368,7 +28377,7 @@ VALUE detail_bundle_adjuster_base_set_conf_thresh_2250(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_base_term_criteria_2251(Args& args) {
+VALUE detail_bundle_adjuster_base_term_criteria_2252(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BundleAdjusterBase> self;
   args.receiver(self);
@@ -28378,7 +28387,7 @@ VALUE detail_bundle_adjuster_base_term_criteria_2251(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_bundle_adjuster_base_set_term_criteria_2252(Args& args) {
+VALUE detail_bundle_adjuster_base_set_term_criteria_2253(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::BundleAdjusterBase> self;
   args.receiver(self);
@@ -28390,7 +28399,7 @@ VALUE detail_bundle_adjuster_base_set_term_criteria_2252(Args& args) {
   return args.self();
 }
 
-VALUE detail_no_bundle_adjuster_no_bundle_adjuster_2253(Args& args) {
+VALUE detail_no_bundle_adjuster_no_bundle_adjuster_2254(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::NoBundleAdjuster> result;
@@ -28399,7 +28408,7 @@ VALUE detail_no_bundle_adjuster_no_bundle_adjuster_2253(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_reproj_bundle_adjuster_reproj_2254(Args& args) {
+VALUE detail_bundle_adjuster_reproj_bundle_adjuster_reproj_2255(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::BundleAdjusterReproj> result;
@@ -28408,7 +28417,7 @@ VALUE detail_bundle_adjuster_reproj_bundle_adjuster_reproj_2254(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_ray_bundle_adjuster_ray_2255(Args& args) {
+VALUE detail_bundle_adjuster_ray_bundle_adjuster_ray_2256(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::BundleAdjusterRay> result;
@@ -28417,7 +28426,7 @@ VALUE detail_bundle_adjuster_ray_bundle_adjuster_ray_2255(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_affine_bundle_adjuster_affine_2256(Args& args) {
+VALUE detail_bundle_adjuster_affine_bundle_adjuster_affine_2257(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::BundleAdjusterAffine> result;
@@ -28426,7 +28435,7 @@ VALUE detail_bundle_adjuster_affine_bundle_adjuster_affine_2256(Args& args) {
   return args.self();
 }
 
-VALUE detail_bundle_adjuster_affine_partial_bundle_adjuster_affine_partial_2257(Args& args) {
+VALUE detail_bundle_adjuster_affine_partial_bundle_adjuster_affine_partial_2258(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   std::shared_ptr<cv::detail::BundleAdjusterAffinePartial> result;
@@ -28435,7 +28444,7 @@ VALUE detail_bundle_adjuster_affine_partial_bundle_adjuster_affine_partial_2257(
   return args.self();
 }
 
-VALUE detail_wave_correct_2258(Args& args) {
+VALUE detail_wave_correct_2259(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::Mat> rmats;
   args.required("rmats", rmats);
@@ -28448,7 +28457,7 @@ VALUE detail_wave_correct_2258(Args& args) {
   return put(std::move(rmats));
 }
 
-VALUE detail_matches_graph_as_string_2259(Args& args) {
+VALUE detail_matches_graph_as_string_2260(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<std::string> paths;
   args.required("paths", paths);
@@ -28463,7 +28472,7 @@ VALUE detail_matches_graph_as_string_2259(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_leave_biggest_component_2260(Args& args) {
+VALUE detail_leave_biggest_component_2261(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::detail::ImageFeatures> features;
   args.required("features", features);
@@ -28478,7 +28487,7 @@ VALUE detail_leave_biggest_component_2260(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_seam_finder_find_2261(Args& args) {
+VALUE detail_seam_finder_find_2262(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::SeamFinder> self;
   args.receiver(self);
@@ -28494,7 +28503,7 @@ VALUE detail_seam_finder_find_2261(Args& args) {
   return put(std::move(masks));
 }
 
-VALUE detail_seam_finder_create_default_2262(Args& args) {
+VALUE detail_seam_finder_create_default_2263(Args& args) {
   using namespace cv::detail;  // for default values
   int type;
   args.required("type", type);
@@ -28504,7 +28513,7 @@ VALUE detail_seam_finder_create_default_2262(Args& args) {
   return wrap<cv::detail::SeamFinder>(std::move(result), class_of<cv::detail::SeamFinder>);
 }
 
-VALUE detail_dp_seam_finder_dp_seam_finder_2263(Args& args) {
+VALUE detail_dp_seam_finder_dp_seam_finder_2264(Args& args) {
   using namespace cv::detail;  // for default values
   std::string costFunc;
   args.required("cost_func", costFunc);
@@ -28515,7 +28524,7 @@ VALUE detail_dp_seam_finder_dp_seam_finder_2263(Args& args) {
   return args.self();
 }
 
-VALUE detail_dp_seam_finder_set_cost_function_2264(Args& args) {
+VALUE detail_dp_seam_finder_set_cost_function_2265(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::DpSeamFinder> self;
   args.receiver(self);
@@ -28527,7 +28536,7 @@ VALUE detail_dp_seam_finder_set_cost_function_2264(Args& args) {
   return args.self();
 }
 
-VALUE detail_graph_cut_seam_finder_graph_cut_seam_finder_2265(Args& args) {
+VALUE detail_graph_cut_seam_finder_graph_cut_seam_finder_2266(Args& args) {
   using namespace cv::detail;  // for default values
   std::string cost_type;
   args.required("cost_type", cost_type);
@@ -28542,7 +28551,7 @@ VALUE detail_graph_cut_seam_finder_graph_cut_seam_finder_2265(Args& args) {
   return args.self();
 }
 
-VALUE detail_timelapser_create_default_2266(Args& args) {
+VALUE detail_timelapser_create_default_2267(Args& args) {
   using namespace cv::detail;  // for default values
   int type;
   args.required("type", type);
@@ -28552,7 +28561,7 @@ VALUE detail_timelapser_create_default_2266(Args& args) {
   return wrap<cv::detail::Timelapser>(std::move(result), class_of<cv::detail::Timelapser>);
 }
 
-VALUE detail_timelapser_initialize_2267(Args& args) {
+VALUE detail_timelapser_initialize_2268(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Timelapser> self;
   args.receiver(self);
@@ -28566,7 +28575,7 @@ VALUE detail_timelapser_initialize_2267(Args& args) {
   return args.self();
 }
 
-VALUE detail_timelapser_process_2268(Args& args) {
+VALUE detail_timelapser_process_2269(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Timelapser> self;
   args.receiver(self);
@@ -28582,7 +28591,7 @@ VALUE detail_timelapser_process_2268(Args& args) {
   return args.self();
 }
 
-VALUE detail_timelapser_get_dst_2269(Args& args) {
+VALUE detail_timelapser_get_dst_2270(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Timelapser> self;
   args.receiver(self);
@@ -28592,7 +28601,7 @@ VALUE detail_timelapser_get_dst_2269(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_overlap_roi_2270(Args& args) {
+VALUE detail_overlap_roi_2271(Args& args) {
   using namespace cv::detail;  // for default values
   cv::Point tl1;
   args.required("tl1", tl1);
@@ -28610,7 +28619,7 @@ VALUE detail_overlap_roi_2270(Args& args) {
   return put(std::move(roi));
 }
 
-VALUE detail_result_roi_2271(Args& args) {
+VALUE detail_result_roi_2272(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::Point> corners;
   args.required("corners", corners);
@@ -28623,7 +28632,7 @@ VALUE detail_result_roi_2271(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_result_roi_2272(Args& args) {
+VALUE detail_result_roi_2273(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::Point> corners;
   args.required("corners", corners);
@@ -28636,7 +28645,7 @@ VALUE detail_result_roi_2272(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_result_roi_intersection_2273(Args& args) {
+VALUE detail_result_roi_intersection_2274(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::Point> corners;
   args.required("corners", corners);
@@ -28649,7 +28658,7 @@ VALUE detail_result_roi_intersection_2273(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_result_tl_2274(Args& args) {
+VALUE detail_result_tl_2275(Args& args) {
   using namespace cv::detail;  // for default values
   std::vector<cv::Point> corners;
   args.required("corners", corners);
@@ -28660,7 +28669,7 @@ VALUE detail_result_tl_2274(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_stitching_log_level_2275(Args& args) {
+VALUE detail_stitching_log_level_2276(Args& args) {
   using namespace cv::detail;  // for default values
   args.done();
   int result{};
@@ -28668,7 +28677,7 @@ VALUE detail_stitching_log_level_2275(Args& args) {
   return put(std::move(result));
 }
 
-VALUE py_rotation_warper_py_rotation_warper_2276(Args& args) {
+VALUE py_rotation_warper_py_rotation_warper_2277(Args& args) {
   std::string type;
   args.required("type", type);
   float scale;
@@ -28680,7 +28689,7 @@ VALUE py_rotation_warper_py_rotation_warper_2276(Args& args) {
   return args.self();
 }
 
-VALUE py_rotation_warper_warp_point_2277(Args& args) {
+VALUE py_rotation_warper_warp_point_2278(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   cv::Point2f pt;
@@ -28695,7 +28704,7 @@ VALUE py_rotation_warper_warp_point_2277(Args& args) {
   return put(std::move(result));
 }
 
-VALUE py_rotation_warper_warp_point_backward_2278(Args& args) {
+VALUE py_rotation_warper_warp_point_backward_2279(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   cv::Point2f pt;
@@ -28710,7 +28719,7 @@ VALUE py_rotation_warper_warp_point_backward_2278(Args& args) {
   return put(std::move(result));
 }
 
-VALUE py_rotation_warper_build_maps_2279(Args& args) {
+VALUE py_rotation_warper_build_maps_2280(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   cv::Size src_size;
@@ -28728,7 +28737,7 @@ VALUE py_rotation_warper_build_maps_2279(Args& args) {
   return put_list({put(std::move(result)), put(std::move(xmap)), put(std::move(ymap))});
 }
 
-VALUE py_rotation_warper_warp_2280(Args& args) {
+VALUE py_rotation_warper_warp_2281(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   cv::Mat src;
@@ -28749,7 +28758,7 @@ VALUE py_rotation_warper_warp_2280(Args& args) {
   return put_list({put(std::move(result)), put(std::move(dst))});
 }
 
-VALUE py_rotation_warper_warp_backward_2281(Args& args) {
+VALUE py_rotation_warper_warp_backward_2282(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   cv::Mat src;
@@ -28772,7 +28781,7 @@ VALUE py_rotation_warper_warp_backward_2281(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE py_rotation_warper_warp_roi_2282(Args& args) {
+VALUE py_rotation_warper_warp_roi_2283(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   cv::Size src_size;
@@ -28788,7 +28797,7 @@ VALUE py_rotation_warper_warp_roi_2282(Args& args) {
   return put(std::move(result));
 }
 
-VALUE py_rotation_warper_get_scale_2283(Args& args) {
+VALUE py_rotation_warper_get_scale_2284(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   args.done();
@@ -28797,7 +28806,7 @@ VALUE py_rotation_warper_get_scale_2283(Args& args) {
   return put(std::move(result));
 }
 
-VALUE py_rotation_warper_set_scale_2284(Args& args) {
+VALUE py_rotation_warper_set_scale_2285(Args& args) {
   Ref<cv::PyRotationWarper> self;
   args.receiver(self);
   args.check_frozen();
@@ -28808,7 +28817,7 @@ VALUE py_rotation_warper_set_scale_2284(Args& args) {
   return args.self();
 }
 
-VALUE named_window_2285(Args& args) {
+VALUE named_window_2286(Args& args) {
   std::string winname;
   args.required("winname", winname);
   int flags = WINDOW_AUTOSIZE;
@@ -28818,7 +28827,7 @@ VALUE named_window_2285(Args& args) {
   return Qnil;
 }
 
-VALUE destroy_window_2286(Args& args) {
+VALUE destroy_window_2287(Args& args) {
   std::string winname;
   args.required("winname", winname);
   args.done();
@@ -28826,27 +28835,27 @@ VALUE destroy_window_2286(Args& args) {
   return Qnil;
 }
 
-VALUE destroy_all_windows_2287(Args& args) {
+VALUE destroy_all_windows_2288(Args& args) {
   args.done();
   without_gvl([&] { cv::destroyAllWindows(); });
   return Qnil;
 }
 
-VALUE current_ui_framework_2288(Args& args) {
+VALUE current_ui_framework_2289(Args& args) {
   args.done();
   std::string result{};
   without_gvl([&] { result = cv::currentUIFramework(); });
   return put(std::move(result));
 }
 
-VALUE start_window_thread_2289(Args& args) {
+VALUE start_window_thread_2290(Args& args) {
   args.done();
   int result{};
   without_gvl([&] { result = cv::startWindowThread(); });
   return put(std::move(result));
 }
 
-VALUE wait_key_ex_2290(Args& args) {
+VALUE wait_key_ex_2291(Args& args) {
   int delay = 0;
   args.optional("delay", delay);
   args.done();
@@ -28855,7 +28864,7 @@ VALUE wait_key_ex_2290(Args& args) {
   return put(std::move(result));
 }
 
-VALUE wait_key_2291(Args& args) {
+VALUE wait_key_2292(Args& args) {
   int delay = 0;
   args.optional("delay", delay);
   args.done();
@@ -28864,14 +28873,14 @@ VALUE wait_key_2291(Args& args) {
   return put(std::move(result));
 }
 
-VALUE poll_key_2292(Args& args) {
+VALUE poll_key_2293(Args& args) {
   args.done();
   int result{};
   without_gvl([&] { result = cv::pollKey(); });
   return put(std::move(result));
 }
 
-VALUE imshow_2293(Args& args) {
+VALUE imshow_2294(Args& args) {
   cv::Mat mat;
   args.receiver(mat);
   std::string winname;
@@ -28881,7 +28890,7 @@ VALUE imshow_2293(Args& args) {
   return args.self();
 }
 
-VALUE resize_window_2294(Args& args) {
+VALUE resize_window_2295(Args& args) {
   std::string winname;
   args.required("winname", winname);
   int width;
@@ -28893,7 +28902,7 @@ VALUE resize_window_2294(Args& args) {
   return Qnil;
 }
 
-VALUE resize_window_2295(Args& args) {
+VALUE resize_window_2296(Args& args) {
   std::string winname;
   args.required("winname", winname);
   cv::Size size;
@@ -28903,7 +28912,7 @@ VALUE resize_window_2295(Args& args) {
   return Qnil;
 }
 
-VALUE move_window_2296(Args& args) {
+VALUE move_window_2297(Args& args) {
   std::string winname;
   args.required("winname", winname);
   int x;
@@ -28915,7 +28924,7 @@ VALUE move_window_2296(Args& args) {
   return Qnil;
 }
 
-VALUE set_window_property_2297(Args& args) {
+VALUE set_window_property_2298(Args& args) {
   std::string winname;
   args.required("winname", winname);
   int prop_id;
@@ -28927,7 +28936,7 @@ VALUE set_window_property_2297(Args& args) {
   return Qnil;
 }
 
-VALUE set_window_title_2298(Args& args) {
+VALUE set_window_title_2299(Args& args) {
   std::string winname;
   args.required("winname", winname);
   std::string title;
@@ -28937,7 +28946,7 @@ VALUE set_window_title_2298(Args& args) {
   return Qnil;
 }
 
-VALUE get_window_property_2299(Args& args) {
+VALUE get_window_property_2300(Args& args) {
   std::string winname;
   args.required("winname", winname);
   int prop_id;
@@ -28948,7 +28957,7 @@ VALUE get_window_property_2299(Args& args) {
   return put(std::move(result));
 }
 
-VALUE get_window_image_rect_2300(Args& args) {
+VALUE get_window_image_rect_2301(Args& args) {
   std::string winname;
   args.required("winname", winname);
   args.done();
@@ -28957,7 +28966,7 @@ VALUE get_window_image_rect_2300(Args& args) {
   return put(std::move(result));
 }
 
-VALUE select_roi_2301(Args& args) {
+VALUE select_roi_2302(Args& args) {
   cv::Mat img;
   args.receiver(img);
   std::string windowName;
@@ -28974,7 +28983,7 @@ VALUE select_roi_2301(Args& args) {
   return put(std::move(result));
 }
 
-VALUE select_roi_2302(Args& args) {
+VALUE select_roi_2303(Args& args) {
   cv::Mat img;
   args.receiver(img);
   bool showCrosshair = true;
@@ -28989,7 +28998,7 @@ VALUE select_roi_2302(Args& args) {
   return put(std::move(result));
 }
 
-VALUE select_rois_2303(Args& args) {
+VALUE select_rois_2304(Args& args) {
   cv::Mat img;
   args.receiver(img);
   std::string windowName;
@@ -29006,7 +29015,7 @@ VALUE select_rois_2303(Args& args) {
   return put(std::move(boundingBoxes));
 }
 
-VALUE get_trackbar_pos_2304(Args& args) {
+VALUE get_trackbar_pos_2305(Args& args) {
   std::string trackbarname;
   args.required("trackbarname", trackbarname);
   std::string winname;
@@ -29017,7 +29026,7 @@ VALUE get_trackbar_pos_2304(Args& args) {
   return put(std::move(result));
 }
 
-VALUE set_trackbar_pos_2305(Args& args) {
+VALUE set_trackbar_pos_2306(Args& args) {
   std::string trackbarname;
   args.required("trackbarname", trackbarname);
   std::string winname;
@@ -29029,7 +29038,7 @@ VALUE set_trackbar_pos_2305(Args& args) {
   return Qnil;
 }
 
-VALUE set_trackbar_max_2306(Args& args) {
+VALUE set_trackbar_max_2307(Args& args) {
   std::string trackbarname;
   args.required("trackbarname", trackbarname);
   std::string winname;
@@ -29041,7 +29050,7 @@ VALUE set_trackbar_max_2306(Args& args) {
   return Qnil;
 }
 
-VALUE set_trackbar_min_2307(Args& args) {
+VALUE set_trackbar_min_2308(Args& args) {
   std::string trackbarname;
   args.required("trackbarname", trackbarname);
   std::string winname;
@@ -29053,7 +29062,7 @@ VALUE set_trackbar_min_2307(Args& args) {
   return Qnil;
 }
 
-VALUE add_text_2308(Args& args) {
+VALUE add_text_2309(Args& args) {
   InOut img;
   args.receiver(img);
   std::string text;
@@ -29078,7 +29087,7 @@ VALUE add_text_2308(Args& args) {
   return args.self();
 }
 
-VALUE display_overlay_2309(Args& args) {
+VALUE display_overlay_2310(Args& args) {
   std::string winname;
   args.required("winname", winname);
   std::string text;
@@ -29090,7 +29099,7 @@ VALUE display_overlay_2309(Args& args) {
   return Qnil;
 }
 
-VALUE display_status_bar_2310(Args& args) {
+VALUE display_status_bar_2311(Args& args) {
   std::string winname;
   args.required("winname", winname);
   std::string text;
@@ -29102,7 +29111,7 @@ VALUE display_status_bar_2310(Args& args) {
   return Qnil;
 }
 
-VALUE save_window_parameters_2311(Args& args) {
+VALUE save_window_parameters_2312(Args& args) {
   std::string windowName;
   args.required("window_name", windowName);
   args.done();
@@ -29110,7 +29119,7 @@ VALUE save_window_parameters_2311(Args& args) {
   return Qnil;
 }
 
-VALUE load_window_parameters_2312(Args& args) {
+VALUE load_window_parameters_2313(Args& args) {
   std::string windowName;
   args.required("window_name", windowName);
   args.done();
@@ -31125,86 +31134,86 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::KalmanFilter>, "gain=", RUBY_METHOD_FUNC((method<set_kalman_filter_gain>)), -1);
   protect(rb_define_method, class_of<cv::KalmanFilter>, "error_cov_post", RUBY_METHOD_FUNC((method<kalman_filter_error_cov_post>)), -1);
   protect(rb_define_method, class_of<cv::KalmanFilter>, "error_cov_post=", RUBY_METHOD_FUNC((method<set_kalman_filter_error_cov_post>)), -1);
-  protect(rb_define_method, class_of<cv::KalmanFilter>, "initialize", RUBY_METHOD_FUNC((method<kalman_filter_kalman_filter_1073>)), -1);
-  protect(rb_define_method, class_of<cv::KalmanFilter>, "predict", RUBY_METHOD_FUNC((method<kalman_filter_predict_1074>)), -1);
-  protect(rb_define_method, class_of<cv::KalmanFilter>, "correct", RUBY_METHOD_FUNC((method<kalman_filter_correct_1075>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "read_optical_flow", RUBY_METHOD_FUNC((method<read_optical_flow_1076>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "write_optical_flow", RUBY_METHOD_FUNC((method<write_optical_flow_1077>)), -1);
-  protect(rb_define_method, class_of<cv::DenseOpticalFlow>, "calc", RUBY_METHOD_FUNC((method<dense_optical_flow_calc_1078>)), -1);
-  protect(rb_define_method, class_of<cv::DenseOpticalFlow>, "collect_garbage", RUBY_METHOD_FUNC((method<dense_optical_flow_collect_garbage_1079>)), -1);
-  protect(rb_define_method, class_of<cv::SparseOpticalFlow>, "calc", RUBY_METHOD_FUNC((method<sparse_optical_flow_calc_1080>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_levels", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_num_levels_1081>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_levels=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_num_levels_1082>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "pyr_scale", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_pyr_scale_1083>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "pyr_scale=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_pyr_scale_1084>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "fast_pyramids?", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_fast_pyramids_1085>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "fast_pyramids=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_fast_pyramids_1086>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "win_size", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_win_size_1087>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "win_size=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_win_size_1088>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_iters", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_num_iters_1089>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_iters=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_num_iters_1090>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_n", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_poly_n_1091>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_n=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_poly_n_1092>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_sigma", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_poly_sigma_1093>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_sigma=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_poly_sigma_1094>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "flags", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_flags_1095>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "flags=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_flags_1096>)), -1);
-  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<farneback_optical_flow_create_1097>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "calc_uv", RUBY_METHOD_FUNC((method<variational_refinement_calc_uv_1098>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "fixed_point_iterations", RUBY_METHOD_FUNC((method<variational_refinement_get_fixed_point_iterations_1099>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "fixed_point_iterations=", RUBY_METHOD_FUNC((method<variational_refinement_set_fixed_point_iterations_1100>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "sor_iterations", RUBY_METHOD_FUNC((method<variational_refinement_get_sor_iterations_1101>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "sor_iterations=", RUBY_METHOD_FUNC((method<variational_refinement_set_sor_iterations_1102>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "omega", RUBY_METHOD_FUNC((method<variational_refinement_get_omega_1103>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "omega=", RUBY_METHOD_FUNC((method<variational_refinement_set_omega_1104>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "alpha", RUBY_METHOD_FUNC((method<variational_refinement_get_alpha_1105>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "alpha=", RUBY_METHOD_FUNC((method<variational_refinement_set_alpha_1106>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "delta", RUBY_METHOD_FUNC((method<variational_refinement_get_delta_1107>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "delta=", RUBY_METHOD_FUNC((method<variational_refinement_set_delta_1108>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "gamma", RUBY_METHOD_FUNC((method<variational_refinement_get_gamma_1109>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "gamma=", RUBY_METHOD_FUNC((method<variational_refinement_set_gamma_1110>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "epsilon", RUBY_METHOD_FUNC((method<variational_refinement_get_epsilon_1111>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "epsilon=", RUBY_METHOD_FUNC((method<variational_refinement_set_epsilon_1112>)), -1);
-  protect(rb_define_method, class_of<cv::VariationalRefinement>, "initialize", RUBY_METHOD_FUNC((method<variational_refinement_create_1113>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "finest_scale", RUBY_METHOD_FUNC((method<dis_optical_flow_get_finest_scale_1114>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "finest_scale=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_finest_scale_1115>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "coarsest_scale=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_coarsest_scale_1116>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "coarsest_scale", RUBY_METHOD_FUNC((method<dis_optical_flow_get_coarsest_scale_1117>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_size", RUBY_METHOD_FUNC((method<dis_optical_flow_get_patch_size_1118>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_size=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_patch_size_1119>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_stride", RUBY_METHOD_FUNC((method<dis_optical_flow_get_patch_stride_1120>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_stride=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_patch_stride_1121>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "gradient_descent_iterations", RUBY_METHOD_FUNC((method<dis_optical_flow_get_gradient_descent_iterations_1122>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "gradient_descent_iterations=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_gradient_descent_iterations_1123>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_iterations", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_iterations_1124>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_iterations=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_iterations_1125>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_alpha", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_alpha_1126>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_alpha=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_alpha_1127>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_delta", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_delta_1128>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_delta=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_delta_1129>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_gamma", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_gamma_1130>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_gamma=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_gamma_1131>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_epsilon", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_epsilon_1132>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_epsilon=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_epsilon_1133>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_mean_normalization?", RUBY_METHOD_FUNC((method<dis_optical_flow_get_use_mean_normalization_1134>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_mean_normalization=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_use_mean_normalization_1135>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_spatial_propagation?", RUBY_METHOD_FUNC((method<dis_optical_flow_get_use_spatial_propagation_1136>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_spatial_propagation=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_use_spatial_propagation_1137>)), -1);
-  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<dis_optical_flow_create_1138>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "win_size", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_win_size_1139>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "win_size=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_win_size_1140>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "max_level", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_max_level_1141>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "max_level=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_max_level_1142>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "term_criteria", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_term_criteria_1143>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "term_criteria=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_term_criteria_1144>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "flags", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_flags_1145>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "flags=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_flags_1146>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "min_eig_threshold", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_min_eig_threshold_1147>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "min_eig_threshold=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_min_eig_threshold_1148>)), -1);
-  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_create_1149>)), -1);
-  protect(rb_define_method, class_of<cv::Tracker>, "init", RUBY_METHOD_FUNC((method<tracker_init_1150>)), -1);
-  protect(rb_define_method, class_of<cv::Tracker>, "update", RUBY_METHOD_FUNC((method<tracker_update_1151>)), -1);
-  protect(rb_define_method, class_of<cv::Tracker>, "tracking_score", RUBY_METHOD_FUNC((method<tracker_get_tracking_score_1152>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "initialize", RUBY_METHOD_FUNC((method<kalman_filter_kalman_filter_1074, kalman_filter_kalman_filter_1073>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "predict", RUBY_METHOD_FUNC((method<kalman_filter_predict_1075>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "correct", RUBY_METHOD_FUNC((method<kalman_filter_correct_1076>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "read_optical_flow", RUBY_METHOD_FUNC((method<read_optical_flow_1077>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "write_optical_flow", RUBY_METHOD_FUNC((method<write_optical_flow_1078>)), -1);
+  protect(rb_define_method, class_of<cv::DenseOpticalFlow>, "calc", RUBY_METHOD_FUNC((method<dense_optical_flow_calc_1079>)), -1);
+  protect(rb_define_method, class_of<cv::DenseOpticalFlow>, "collect_garbage", RUBY_METHOD_FUNC((method<dense_optical_flow_collect_garbage_1080>)), -1);
+  protect(rb_define_method, class_of<cv::SparseOpticalFlow>, "calc", RUBY_METHOD_FUNC((method<sparse_optical_flow_calc_1081>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_levels", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_num_levels_1082>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_levels=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_num_levels_1083>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "pyr_scale", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_pyr_scale_1084>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "pyr_scale=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_pyr_scale_1085>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "fast_pyramids?", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_fast_pyramids_1086>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "fast_pyramids=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_fast_pyramids_1087>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "win_size", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_win_size_1088>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "win_size=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_win_size_1089>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_iters", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_num_iters_1090>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_iters=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_num_iters_1091>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_n", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_poly_n_1092>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_n=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_poly_n_1093>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_sigma", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_poly_sigma_1094>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_sigma=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_poly_sigma_1095>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "flags", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_flags_1096>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "flags=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_flags_1097>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<farneback_optical_flow_create_1098>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "calc_uv", RUBY_METHOD_FUNC((method<variational_refinement_calc_uv_1099>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "fixed_point_iterations", RUBY_METHOD_FUNC((method<variational_refinement_get_fixed_point_iterations_1100>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "fixed_point_iterations=", RUBY_METHOD_FUNC((method<variational_refinement_set_fixed_point_iterations_1101>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "sor_iterations", RUBY_METHOD_FUNC((method<variational_refinement_get_sor_iterations_1102>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "sor_iterations=", RUBY_METHOD_FUNC((method<variational_refinement_set_sor_iterations_1103>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "omega", RUBY_METHOD_FUNC((method<variational_refinement_get_omega_1104>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "omega=", RUBY_METHOD_FUNC((method<variational_refinement_set_omega_1105>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "alpha", RUBY_METHOD_FUNC((method<variational_refinement_get_alpha_1106>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "alpha=", RUBY_METHOD_FUNC((method<variational_refinement_set_alpha_1107>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "delta", RUBY_METHOD_FUNC((method<variational_refinement_get_delta_1108>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "delta=", RUBY_METHOD_FUNC((method<variational_refinement_set_delta_1109>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "gamma", RUBY_METHOD_FUNC((method<variational_refinement_get_gamma_1110>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "gamma=", RUBY_METHOD_FUNC((method<variational_refinement_set_gamma_1111>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "epsilon", RUBY_METHOD_FUNC((method<variational_refinement_get_epsilon_1112>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "epsilon=", RUBY_METHOD_FUNC((method<variational_refinement_set_epsilon_1113>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "initialize", RUBY_METHOD_FUNC((method<variational_refinement_create_1114>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "finest_scale", RUBY_METHOD_FUNC((method<dis_optical_flow_get_finest_scale_1115>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "finest_scale=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_finest_scale_1116>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "coarsest_scale=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_coarsest_scale_1117>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "coarsest_scale", RUBY_METHOD_FUNC((method<dis_optical_flow_get_coarsest_scale_1118>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_size", RUBY_METHOD_FUNC((method<dis_optical_flow_get_patch_size_1119>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_size=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_patch_size_1120>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_stride", RUBY_METHOD_FUNC((method<dis_optical_flow_get_patch_stride_1121>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_stride=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_patch_stride_1122>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "gradient_descent_iterations", RUBY_METHOD_FUNC((method<dis_optical_flow_get_gradient_descent_iterations_1123>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "gradient_descent_iterations=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_gradient_descent_iterations_1124>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_iterations", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_iterations_1125>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_iterations=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_iterations_1126>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_alpha", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_alpha_1127>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_alpha=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_alpha_1128>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_delta", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_delta_1129>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_delta=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_delta_1130>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_gamma", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_gamma_1131>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_gamma=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_gamma_1132>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_epsilon", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_epsilon_1133>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_epsilon=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_epsilon_1134>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_mean_normalization?", RUBY_METHOD_FUNC((method<dis_optical_flow_get_use_mean_normalization_1135>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_mean_normalization=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_use_mean_normalization_1136>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_spatial_propagation?", RUBY_METHOD_FUNC((method<dis_optical_flow_get_use_spatial_propagation_1137>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_spatial_propagation=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_use_spatial_propagation_1138>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<dis_optical_flow_create_1139>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "win_size", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_win_size_1140>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "win_size=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_win_size_1141>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "max_level", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_max_level_1142>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "max_level=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_max_level_1143>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "term_criteria", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_term_criteria_1144>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "term_criteria=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_term_criteria_1145>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "flags", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_flags_1146>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "flags=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_flags_1147>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "min_eig_threshold", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_min_eig_threshold_1148>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "min_eig_threshold=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_min_eig_threshold_1149>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_create_1150>)), -1);
+  protect(rb_define_method, class_of<cv::Tracker>, "init", RUBY_METHOD_FUNC((method<tracker_init_1151>)), -1);
+  protect(rb_define_method, class_of<cv::Tracker>, "update", RUBY_METHOD_FUNC((method<tracker_update_1152>)), -1);
+  protect(rb_define_method, class_of<cv::Tracker>, "tracking_score", RUBY_METHOD_FUNC((method<tracker_get_tracking_score_1153>)), -1);
   protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_mil_params>)), -1);
   protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_init_in_radius", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_init_in_radius>)), -1);
   protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_init_in_radius=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_init_in_radius>)), -1);
@@ -31220,7 +31229,7 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_max_neg_num=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_track_max_neg_num>)), -1);
   protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "feature_set_num_features", RUBY_METHOD_FUNC((method<tracker_mil_params_feature_set_num_features>)), -1);
   protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "feature_set_num_features=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_feature_set_num_features>)), -1);
-  protect(rb_define_method, class_of<cv::TrackerMIL>, "initialize", RUBY_METHOD_FUNC((method<tracker_mil_create_1168>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL>, "initialize", RUBY_METHOD_FUNC((method<tracker_mil_create_1169>)), -1);
   protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_da_siam_rpn_params>)), -1);
   protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "model", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_model>)), -1);
   protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "model=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_model>)), -1);
@@ -31232,7 +31241,7 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "backend=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_backend>)), -1);
   protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "target", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_target>)), -1);
   protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "target=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_target>)), -1);
-  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN>, "initialize", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_create_1180, tracker_da_siam_rpn_create_1181>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN>, "initialize", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_create_1181, tracker_da_siam_rpn_create_1182>)), -1);
   protect(rb_define_method, class_of<cv::TrackerNano::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_nano_params>)), -1);
   protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backbone", RUBY_METHOD_FUNC((method<tracker_nano_params_backbone>)), -1);
   protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backbone=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_backbone>)), -1);
@@ -31242,7 +31251,7 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backend=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_backend>)), -1);
   protect(rb_define_method, class_of<cv::TrackerNano::Params>, "target", RUBY_METHOD_FUNC((method<tracker_nano_params_target>)), -1);
   protect(rb_define_method, class_of<cv::TrackerNano::Params>, "target=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_target>)), -1);
-  protect(rb_define_method, class_of<cv::TrackerNano>, "initialize", RUBY_METHOD_FUNC((method<tracker_nano_create_1191, tracker_nano_create_1192>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano>, "initialize", RUBY_METHOD_FUNC((method<tracker_nano_create_1192, tracker_nano_create_1193>)), -1);
   protect(rb_define_method, class_of<cv::TrackerVit::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_vit_params>)), -1);
   protect(rb_define_method, class_of<cv::TrackerVit::Params>, "net", RUBY_METHOD_FUNC((method<tracker_vit_params_net>)), -1);
   protect(rb_define_method, class_of<cv::TrackerVit::Params>, "net=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_net>)), -1);
@@ -31256,181 +31265,181 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::TrackerVit::Params>, "stdvalue=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_stdvalue>)), -1);
   protect(rb_define_method, class_of<cv::TrackerVit::Params>, "tracking_score_threshold", RUBY_METHOD_FUNC((method<tracker_vit_params_tracking_score_threshold>)), -1);
   protect(rb_define_method, class_of<cv::TrackerVit::Params>, "tracking_score_threshold=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_tracking_score_threshold>)), -1);
-  protect(rb_define_method, class_of<cv::TrackerVit>, "initialize", RUBY_METHOD_FUNC((method<tracker_vit_create_1206, tracker_vit_create_1207>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "inpaint", RUBY_METHOD_FUNC((method<inpaint_1208>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "fast_nl_means_denoising", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_1209, fast_nl_means_denoising_1210>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "fast_nl_means_denoising_colored", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_colored_1211>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "fast_nl_means_denoising_multi", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_multi_1212, fast_nl_means_denoising_multi_1213>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "fast_nl_means_denoising_colored_multi", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_colored_multi_1214>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "denoise_tvl1", RUBY_METHOD_FUNC((method<denoise_tvl1_1215>)), -1);
-  protect(rb_define_method, class_of<cv::Tonemap>, "process", RUBY_METHOD_FUNC((method<tonemap_process_1216>)), -1);
-  protect(rb_define_method, class_of<cv::Tonemap>, "gamma", RUBY_METHOD_FUNC((method<tonemap_get_gamma_1217>)), -1);
-  protect(rb_define_method, class_of<cv::Tonemap>, "gamma=", RUBY_METHOD_FUNC((method<tonemap_set_gamma_1218>)), -1);
-  protect(rb_define_method, class_of<cv::Tonemap>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_1219>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapDrago>, "saturation", RUBY_METHOD_FUNC((method<tonemap_drago_get_saturation_1220>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapDrago>, "saturation=", RUBY_METHOD_FUNC((method<tonemap_drago_set_saturation_1221>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapDrago>, "bias", RUBY_METHOD_FUNC((method<tonemap_drago_get_bias_1222>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapDrago>, "bias=", RUBY_METHOD_FUNC((method<tonemap_drago_set_bias_1223>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapDrago>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_drago_1224>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "intensity", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_intensity_1225>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "intensity=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_intensity_1226>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "light_adaptation", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_light_adaptation_1227>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "light_adaptation=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_light_adaptation_1228>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "color_adaptation", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_color_adaptation_1229>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "color_adaptation=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_color_adaptation_1230>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapReinhard>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_reinhard_1231>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "scale", RUBY_METHOD_FUNC((method<tonemap_mantiuk_get_scale_1232>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "scale=", RUBY_METHOD_FUNC((method<tonemap_mantiuk_set_scale_1233>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "saturation", RUBY_METHOD_FUNC((method<tonemap_mantiuk_get_saturation_1234>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "saturation=", RUBY_METHOD_FUNC((method<tonemap_mantiuk_set_saturation_1235>)), -1);
-  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_mantiuk_1236>)), -1);
-  protect(rb_define_method, class_of<cv::AlignExposures>, "process", RUBY_METHOD_FUNC((method<align_exposures_process_1237>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "process", RUBY_METHOD_FUNC((method<align_mtb_process_1238, align_mtb_process_1239>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "calculate_shift", RUBY_METHOD_FUNC((method<align_mtb_calculate_shift_1240>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "shift_mat", RUBY_METHOD_FUNC((method<align_mtb_shift_mat_1241>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "compute_bitmaps", RUBY_METHOD_FUNC((method<align_mtb_compute_bitmaps_1242>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "max_bits", RUBY_METHOD_FUNC((method<align_mtb_get_max_bits_1243>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "max_bits=", RUBY_METHOD_FUNC((method<align_mtb_set_max_bits_1244>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "exclude_range", RUBY_METHOD_FUNC((method<align_mtb_get_exclude_range_1245>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "exclude_range=", RUBY_METHOD_FUNC((method<align_mtb_set_exclude_range_1246>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "cut?", RUBY_METHOD_FUNC((method<align_mtb_get_cut_1247>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "cut=", RUBY_METHOD_FUNC((method<align_mtb_set_cut_1248>)), -1);
-  protect(rb_define_method, class_of<cv::AlignMTB>, "initialize", RUBY_METHOD_FUNC((method<create_align_mtb_1249>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateCRF>, "process", RUBY_METHOD_FUNC((method<calibrate_crf_process_1250>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "lambda", RUBY_METHOD_FUNC((method<calibrate_debevec_get_lambda_1251>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "lambda=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_lambda_1252>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "samples", RUBY_METHOD_FUNC((method<calibrate_debevec_get_samples_1253>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "samples=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_samples_1254>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "random?", RUBY_METHOD_FUNC((method<calibrate_debevec_get_random_1255>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "random=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_random_1256>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "initialize", RUBY_METHOD_FUNC((method<create_calibrate_debevec_1257>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "max_iter", RUBY_METHOD_FUNC((method<calibrate_robertson_get_max_iter_1258>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "max_iter=", RUBY_METHOD_FUNC((method<calibrate_robertson_set_max_iter_1259>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "threshold", RUBY_METHOD_FUNC((method<calibrate_robertson_get_threshold_1260>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "threshold=", RUBY_METHOD_FUNC((method<calibrate_robertson_set_threshold_1261>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "radiance", RUBY_METHOD_FUNC((method<calibrate_robertson_get_radiance_1262>)), -1);
-  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "initialize", RUBY_METHOD_FUNC((method<create_calibrate_robertson_1263>)), -1);
-  protect(rb_define_method, class_of<cv::MergeExposures>, "process", RUBY_METHOD_FUNC((method<merge_exposures_process_1264>)), -1);
-  protect(rb_define_method, class_of<cv::MergeDebevec>, "process", RUBY_METHOD_FUNC((method<merge_debevec_process_1265, merge_debevec_process_1266>)), -1);
-  protect(rb_define_method, class_of<cv::MergeDebevec>, "initialize", RUBY_METHOD_FUNC((method<create_merge_debevec_1267>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "process", RUBY_METHOD_FUNC((method<merge_mertens_process_1268, merge_mertens_process_1269>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "contrast_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_contrast_weight_1270>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "contrast_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_contrast_weight_1271>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "saturation_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_saturation_weight_1272>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "saturation_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_saturation_weight_1273>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "exposure_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_exposure_weight_1274>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "exposure_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_exposure_weight_1275>)), -1);
-  protect(rb_define_method, class_of<cv::MergeMertens>, "initialize", RUBY_METHOD_FUNC((method<create_merge_mertens_1276>)), -1);
-  protect(rb_define_method, class_of<cv::MergeRobertson>, "process", RUBY_METHOD_FUNC((method<merge_robertson_process_1277, merge_robertson_process_1278>)), -1);
-  protect(rb_define_method, class_of<cv::MergeRobertson>, "initialize", RUBY_METHOD_FUNC((method<create_merge_robertson_1279>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "decolor", RUBY_METHOD_FUNC((method<decolor_1280>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "seamless_clone", RUBY_METHOD_FUNC((method<seamless_clone_1281>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "color_change", RUBY_METHOD_FUNC((method<color_change_1282>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "illumination_change", RUBY_METHOD_FUNC((method<illumination_change_1283>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "texture_flattening", RUBY_METHOD_FUNC((method<texture_flattening_1284>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "edge_preserving_filter", RUBY_METHOD_FUNC((method<edge_preserving_filter_1285>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "detail_enhance", RUBY_METHOD_FUNC((method<detail_enhance_1286>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "pencil_sketch", RUBY_METHOD_FUNC((method<pencil_sketch_1287>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "stylization", RUBY_METHOD_FUNC((method<stylization_1288>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "correct_chromatic_aberration", RUBY_METHOD_FUNC((method<correct_chromatic_aberration_1289>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "load_chromatic_aberration_params", RUBY_METHOD_FUNC((method<load_chromatic_aberration_params_1290>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "gamma_correction", RUBY_METHOD_FUNC((method<ccm_gamma_correction_1291>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "initialize", RUBY_METHOD_FUNC((method<ccm_color_correction_model_color_correction_model_1293, ccm_color_correction_model_color_correction_model_1294, ccm_color_correction_model_color_correction_model_1295, ccm_color_correction_model_color_correction_model_1292>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "color_space=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_color_space_1296>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "ccm_type=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_ccm_type_1297>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "distance=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_distance_1298>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_1299>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization_gamma=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_gamma_1300>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization_degree=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_degree_1301>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "set_saturated_threshold", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_saturated_threshold_1302>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weights_list=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_weights_list_1303>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weight_coeff=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_weight_coeff_1304>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "initial_method=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_initial_method_1305>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "max_count=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_max_count_1306>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "epsilon=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_epsilon_1307>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "rgb=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_rgb_1308>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "compute", RUBY_METHOD_FUNC((method<ccm_color_correction_model_compute_1309>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "color_correction_matrix", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_color_correction_matrix_1310>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "loss", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_loss_1311>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "src_linear_rgb", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_src_linear_rgb_1312>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "ref_linear_rgb", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_ref_linear_rgb_1313>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "mask", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_mask_1314>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weights", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_weights_1315>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "correct_image", RUBY_METHOD_FUNC((method<ccm_color_correction_model_correct_image_1316>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "write", RUBY_METHOD_FUNC((method<ccm_color_correction_model_write_1317>)), -1);
-  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "read", RUBY_METHOD_FUNC((method<ccm_color_correction_model_read_1318>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "initialize", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1319>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "set_weights", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_weights_1320>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "gradient_magnitude_max_limit=", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1321>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "edge_feature_zero_crossing_parameters=", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parameters_1322>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "set_edge_feature_canny_parameters", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_1323>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "apply_image", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_apply_image_1324>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "apply_image_features", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_apply_image_features_1325>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "build_map", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_build_map_1326>)), -1);
-  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "get_contour", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_get_contour_1327>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "stereo_rectify", RUBY_METHOD_FUNC((method<stereo_rectify_1328>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "stereo_rectify_uncalibrated", RUBY_METHOD_FUNC((method<stereo_rectify_uncalibrated_1329>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "fisheye_stereo_rectify", RUBY_METHOD_FUNC((method<fisheye_stereo_rectify_1330>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "compute", RUBY_METHOD_FUNC((method<stereo_matcher_compute_1331>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "min_disparity", RUBY_METHOD_FUNC((method<stereo_matcher_get_min_disparity_1332>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "min_disparity=", RUBY_METHOD_FUNC((method<stereo_matcher_set_min_disparity_1333>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "num_disparities", RUBY_METHOD_FUNC((method<stereo_matcher_get_num_disparities_1334>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "num_disparities=", RUBY_METHOD_FUNC((method<stereo_matcher_set_num_disparities_1335>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "block_size", RUBY_METHOD_FUNC((method<stereo_matcher_get_block_size_1336>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "block_size=", RUBY_METHOD_FUNC((method<stereo_matcher_set_block_size_1337>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_window_size", RUBY_METHOD_FUNC((method<stereo_matcher_get_speckle_window_size_1338>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_window_size=", RUBY_METHOD_FUNC((method<stereo_matcher_set_speckle_window_size_1339>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_range", RUBY_METHOD_FUNC((method<stereo_matcher_get_speckle_range_1340>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_range=", RUBY_METHOD_FUNC((method<stereo_matcher_set_speckle_range_1341>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "disp12_max_diff", RUBY_METHOD_FUNC((method<stereo_matcher_get_disp12_max_diff_1342>)), -1);
-  protect(rb_define_method, class_of<cv::StereoMatcher>, "disp12_max_diff=", RUBY_METHOD_FUNC((method<stereo_matcher_set_disp12_max_diff_1343>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_type", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_type_1344>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_type=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_type_1345>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_size", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_size_1346>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_size=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_size_1347>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_cap", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_cap_1348>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_cap=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_cap_1349>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "texture_threshold", RUBY_METHOD_FUNC((method<stereo_bm_get_texture_threshold_1350>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "texture_threshold=", RUBY_METHOD_FUNC((method<stereo_bm_set_texture_threshold_1351>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "uniqueness_ratio", RUBY_METHOD_FUNC((method<stereo_bm_get_uniqueness_ratio_1352>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "uniqueness_ratio=", RUBY_METHOD_FUNC((method<stereo_bm_set_uniqueness_ratio_1353>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "smaller_block_size", RUBY_METHOD_FUNC((method<stereo_bm_get_smaller_block_size_1354>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "smaller_block_size=", RUBY_METHOD_FUNC((method<stereo_bm_set_smaller_block_size_1355>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "roi1", RUBY_METHOD_FUNC((method<stereo_bm_get_roi1_1356>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "roi1=", RUBY_METHOD_FUNC((method<stereo_bm_set_roi1_1357>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "roi2", RUBY_METHOD_FUNC((method<stereo_bm_get_roi2_1358>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "roi2=", RUBY_METHOD_FUNC((method<stereo_bm_set_roi2_1359>)), -1);
-  protect(rb_define_method, class_of<cv::StereoBM>, "initialize", RUBY_METHOD_FUNC((method<stereo_bm_create_1360>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "pre_filter_cap", RUBY_METHOD_FUNC((method<stereo_sgbm_get_pre_filter_cap_1361>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "pre_filter_cap=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_pre_filter_cap_1362>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "uniqueness_ratio", RUBY_METHOD_FUNC((method<stereo_sgbm_get_uniqueness_ratio_1363>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "uniqueness_ratio=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_uniqueness_ratio_1364>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "p1", RUBY_METHOD_FUNC((method<stereo_sgbm_get_p1_1365>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "p1=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_p1_1366>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "p2", RUBY_METHOD_FUNC((method<stereo_sgbm_get_p2_1367>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "p2=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_p2_1368>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "mode", RUBY_METHOD_FUNC((method<stereo_sgbm_get_mode_1369>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "mode=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_mode_1370>)), -1);
-  protect(rb_define_method, class_of<cv::StereoSGBM>, "initialize", RUBY_METHOD_FUNC((method<stereo_sgbm_create_1371>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "filter_speckles", RUBY_METHOD_FUNC((method<filter_speckles_1372>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_valid_disparity_roi", RUBY_METHOD_FUNC((method<get_valid_disparity_roi_1373>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "validate_disparity", RUBY_METHOD_FUNC((method<validate_disparity_1374>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "reproject_image_to3d", RUBY_METHOD_FUNC((method<reproject_image_to3d_1375>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "init_camera_matrix2d", RUBY_METHOD_FUNC((method<init_camera_matrix2d_1376>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_extended", RUBY_METHOD_FUNC((method<calibrate_camera_1377>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera", RUBY_METHOD_FUNC((method<calibrate_camera_1378>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_ro_extended", RUBY_METHOD_FUNC((method<calibrate_camera_ro_1379>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_ro", RUBY_METHOD_FUNC((method<calibrate_camera_ro_1380>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "stereo_calibrate_extended", RUBY_METHOD_FUNC((method<stereo_calibrate_1381>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "stereo_calibrate", RUBY_METHOD_FUNC((method<stereo_calibrate_1382, stereo_calibrate_1383>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "register_cameras_extended", RUBY_METHOD_FUNC((method<register_cameras_1384>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "register_cameras", RUBY_METHOD_FUNC((method<register_cameras_1385>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_multiview_extended", RUBY_METHOD_FUNC((method<calibrate_multiview_1386>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_multiview", RUBY_METHOD_FUNC((method<calibrate_multiview_1387>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_hand_eye", RUBY_METHOD_FUNC((method<calibrate_hand_eye_1388>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_robot_world_hand_eye", RUBY_METHOD_FUNC((method<calibrate_robot_world_hand_eye_1389>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "fisheye_calibrate", RUBY_METHOD_FUNC((method<fisheye_calibrate_1390>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "fisheye_stereo_calibrate", RUBY_METHOD_FUNC((method<fisheye_stereo_calibrate_1391>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit>, "initialize", RUBY_METHOD_FUNC((method<tracker_vit_create_1207, tracker_vit_create_1208>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "inpaint", RUBY_METHOD_FUNC((method<inpaint_1209>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "fast_nl_means_denoising", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_1210, fast_nl_means_denoising_1211>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "fast_nl_means_denoising_colored", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_colored_1212>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "fast_nl_means_denoising_multi", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_multi_1213, fast_nl_means_denoising_multi_1214>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "fast_nl_means_denoising_colored_multi", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_colored_multi_1215>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "denoise_tvl1", RUBY_METHOD_FUNC((method<denoise_tvl1_1216>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "process", RUBY_METHOD_FUNC((method<tonemap_process_1217>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "gamma", RUBY_METHOD_FUNC((method<tonemap_get_gamma_1218>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "gamma=", RUBY_METHOD_FUNC((method<tonemap_set_gamma_1219>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_1220>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "saturation", RUBY_METHOD_FUNC((method<tonemap_drago_get_saturation_1221>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "saturation=", RUBY_METHOD_FUNC((method<tonemap_drago_set_saturation_1222>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "bias", RUBY_METHOD_FUNC((method<tonemap_drago_get_bias_1223>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "bias=", RUBY_METHOD_FUNC((method<tonemap_drago_set_bias_1224>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_drago_1225>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "intensity", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_intensity_1226>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "intensity=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_intensity_1227>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "light_adaptation", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_light_adaptation_1228>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "light_adaptation=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_light_adaptation_1229>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "color_adaptation", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_color_adaptation_1230>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "color_adaptation=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_color_adaptation_1231>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_reinhard_1232>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "scale", RUBY_METHOD_FUNC((method<tonemap_mantiuk_get_scale_1233>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "scale=", RUBY_METHOD_FUNC((method<tonemap_mantiuk_set_scale_1234>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "saturation", RUBY_METHOD_FUNC((method<tonemap_mantiuk_get_saturation_1235>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "saturation=", RUBY_METHOD_FUNC((method<tonemap_mantiuk_set_saturation_1236>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_mantiuk_1237>)), -1);
+  protect(rb_define_method, class_of<cv::AlignExposures>, "process", RUBY_METHOD_FUNC((method<align_exposures_process_1238>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "process", RUBY_METHOD_FUNC((method<align_mtb_process_1239, align_mtb_process_1240>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "calculate_shift", RUBY_METHOD_FUNC((method<align_mtb_calculate_shift_1241>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "shift_mat", RUBY_METHOD_FUNC((method<align_mtb_shift_mat_1242>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "compute_bitmaps", RUBY_METHOD_FUNC((method<align_mtb_compute_bitmaps_1243>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "max_bits", RUBY_METHOD_FUNC((method<align_mtb_get_max_bits_1244>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "max_bits=", RUBY_METHOD_FUNC((method<align_mtb_set_max_bits_1245>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "exclude_range", RUBY_METHOD_FUNC((method<align_mtb_get_exclude_range_1246>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "exclude_range=", RUBY_METHOD_FUNC((method<align_mtb_set_exclude_range_1247>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "cut?", RUBY_METHOD_FUNC((method<align_mtb_get_cut_1248>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "cut=", RUBY_METHOD_FUNC((method<align_mtb_set_cut_1249>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "initialize", RUBY_METHOD_FUNC((method<create_align_mtb_1250>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateCRF>, "process", RUBY_METHOD_FUNC((method<calibrate_crf_process_1251>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "lambda", RUBY_METHOD_FUNC((method<calibrate_debevec_get_lambda_1252>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "lambda=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_lambda_1253>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "samples", RUBY_METHOD_FUNC((method<calibrate_debevec_get_samples_1254>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "samples=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_samples_1255>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "random?", RUBY_METHOD_FUNC((method<calibrate_debevec_get_random_1256>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "random=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_random_1257>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "initialize", RUBY_METHOD_FUNC((method<create_calibrate_debevec_1258>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "max_iter", RUBY_METHOD_FUNC((method<calibrate_robertson_get_max_iter_1259>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "max_iter=", RUBY_METHOD_FUNC((method<calibrate_robertson_set_max_iter_1260>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "threshold", RUBY_METHOD_FUNC((method<calibrate_robertson_get_threshold_1261>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "threshold=", RUBY_METHOD_FUNC((method<calibrate_robertson_set_threshold_1262>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "radiance", RUBY_METHOD_FUNC((method<calibrate_robertson_get_radiance_1263>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "initialize", RUBY_METHOD_FUNC((method<create_calibrate_robertson_1264>)), -1);
+  protect(rb_define_method, class_of<cv::MergeExposures>, "process", RUBY_METHOD_FUNC((method<merge_exposures_process_1265>)), -1);
+  protect(rb_define_method, class_of<cv::MergeDebevec>, "process", RUBY_METHOD_FUNC((method<merge_debevec_process_1266, merge_debevec_process_1267>)), -1);
+  protect(rb_define_method, class_of<cv::MergeDebevec>, "initialize", RUBY_METHOD_FUNC((method<create_merge_debevec_1268>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "process", RUBY_METHOD_FUNC((method<merge_mertens_process_1269, merge_mertens_process_1270>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "contrast_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_contrast_weight_1271>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "contrast_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_contrast_weight_1272>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "saturation_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_saturation_weight_1273>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "saturation_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_saturation_weight_1274>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "exposure_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_exposure_weight_1275>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "exposure_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_exposure_weight_1276>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "initialize", RUBY_METHOD_FUNC((method<create_merge_mertens_1277>)), -1);
+  protect(rb_define_method, class_of<cv::MergeRobertson>, "process", RUBY_METHOD_FUNC((method<merge_robertson_process_1278, merge_robertson_process_1279>)), -1);
+  protect(rb_define_method, class_of<cv::MergeRobertson>, "initialize", RUBY_METHOD_FUNC((method<create_merge_robertson_1280>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "decolor", RUBY_METHOD_FUNC((method<decolor_1281>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "seamless_clone", RUBY_METHOD_FUNC((method<seamless_clone_1282>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "color_change", RUBY_METHOD_FUNC((method<color_change_1283>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "illumination_change", RUBY_METHOD_FUNC((method<illumination_change_1284>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "texture_flattening", RUBY_METHOD_FUNC((method<texture_flattening_1285>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "edge_preserving_filter", RUBY_METHOD_FUNC((method<edge_preserving_filter_1286>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "detail_enhance", RUBY_METHOD_FUNC((method<detail_enhance_1287>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "pencil_sketch", RUBY_METHOD_FUNC((method<pencil_sketch_1288>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "stylization", RUBY_METHOD_FUNC((method<stylization_1289>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "correct_chromatic_aberration", RUBY_METHOD_FUNC((method<correct_chromatic_aberration_1290>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "load_chromatic_aberration_params", RUBY_METHOD_FUNC((method<load_chromatic_aberration_params_1291>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "gamma_correction", RUBY_METHOD_FUNC((method<ccm_gamma_correction_1292>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "initialize", RUBY_METHOD_FUNC((method<ccm_color_correction_model_color_correction_model_1294, ccm_color_correction_model_color_correction_model_1295, ccm_color_correction_model_color_correction_model_1296, ccm_color_correction_model_color_correction_model_1293>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "color_space=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_color_space_1297>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "ccm_type=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_ccm_type_1298>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "distance=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_distance_1299>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_1300>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization_gamma=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_gamma_1301>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization_degree=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_degree_1302>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "set_saturated_threshold", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_saturated_threshold_1303>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weights_list=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_weights_list_1304>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weight_coeff=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_weight_coeff_1305>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "initial_method=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_initial_method_1306>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "max_count=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_max_count_1307>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "epsilon=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_epsilon_1308>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "rgb=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_rgb_1309>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "compute", RUBY_METHOD_FUNC((method<ccm_color_correction_model_compute_1310>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "color_correction_matrix", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_color_correction_matrix_1311>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "loss", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_loss_1312>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "src_linear_rgb", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_src_linear_rgb_1313>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "ref_linear_rgb", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_ref_linear_rgb_1314>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "mask", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_mask_1315>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weights", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_weights_1316>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "correct_image", RUBY_METHOD_FUNC((method<ccm_color_correction_model_correct_image_1317>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "write", RUBY_METHOD_FUNC((method<ccm_color_correction_model_write_1318>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "read", RUBY_METHOD_FUNC((method<ccm_color_correction_model_read_1319>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "initialize", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1320>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "set_weights", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_weights_1321>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "gradient_magnitude_max_limit=", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1322>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "edge_feature_zero_crossing_parameters=", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parameters_1323>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "set_edge_feature_canny_parameters", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_1324>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "apply_image", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_apply_image_1325>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "apply_image_features", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_apply_image_features_1326>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "build_map", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_build_map_1327>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "get_contour", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_get_contour_1328>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "stereo_rectify", RUBY_METHOD_FUNC((method<stereo_rectify_1329>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "stereo_rectify_uncalibrated", RUBY_METHOD_FUNC((method<stereo_rectify_uncalibrated_1330>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "fisheye_stereo_rectify", RUBY_METHOD_FUNC((method<fisheye_stereo_rectify_1331>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "compute", RUBY_METHOD_FUNC((method<stereo_matcher_compute_1332>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "min_disparity", RUBY_METHOD_FUNC((method<stereo_matcher_get_min_disparity_1333>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "min_disparity=", RUBY_METHOD_FUNC((method<stereo_matcher_set_min_disparity_1334>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "num_disparities", RUBY_METHOD_FUNC((method<stereo_matcher_get_num_disparities_1335>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "num_disparities=", RUBY_METHOD_FUNC((method<stereo_matcher_set_num_disparities_1336>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "block_size", RUBY_METHOD_FUNC((method<stereo_matcher_get_block_size_1337>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "block_size=", RUBY_METHOD_FUNC((method<stereo_matcher_set_block_size_1338>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_window_size", RUBY_METHOD_FUNC((method<stereo_matcher_get_speckle_window_size_1339>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_window_size=", RUBY_METHOD_FUNC((method<stereo_matcher_set_speckle_window_size_1340>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_range", RUBY_METHOD_FUNC((method<stereo_matcher_get_speckle_range_1341>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_range=", RUBY_METHOD_FUNC((method<stereo_matcher_set_speckle_range_1342>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "disp12_max_diff", RUBY_METHOD_FUNC((method<stereo_matcher_get_disp12_max_diff_1343>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "disp12_max_diff=", RUBY_METHOD_FUNC((method<stereo_matcher_set_disp12_max_diff_1344>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_type", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_type_1345>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_type=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_type_1346>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_size", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_size_1347>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_size=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_size_1348>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_cap", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_cap_1349>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_cap=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_cap_1350>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "texture_threshold", RUBY_METHOD_FUNC((method<stereo_bm_get_texture_threshold_1351>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "texture_threshold=", RUBY_METHOD_FUNC((method<stereo_bm_set_texture_threshold_1352>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "uniqueness_ratio", RUBY_METHOD_FUNC((method<stereo_bm_get_uniqueness_ratio_1353>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "uniqueness_ratio=", RUBY_METHOD_FUNC((method<stereo_bm_set_uniqueness_ratio_1354>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "smaller_block_size", RUBY_METHOD_FUNC((method<stereo_bm_get_smaller_block_size_1355>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "smaller_block_size=", RUBY_METHOD_FUNC((method<stereo_bm_set_smaller_block_size_1356>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi1", RUBY_METHOD_FUNC((method<stereo_bm_get_roi1_1357>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi1=", RUBY_METHOD_FUNC((method<stereo_bm_set_roi1_1358>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi2", RUBY_METHOD_FUNC((method<stereo_bm_get_roi2_1359>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi2=", RUBY_METHOD_FUNC((method<stereo_bm_set_roi2_1360>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "initialize", RUBY_METHOD_FUNC((method<stereo_bm_create_1361>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "pre_filter_cap", RUBY_METHOD_FUNC((method<stereo_sgbm_get_pre_filter_cap_1362>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "pre_filter_cap=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_pre_filter_cap_1363>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "uniqueness_ratio", RUBY_METHOD_FUNC((method<stereo_sgbm_get_uniqueness_ratio_1364>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "uniqueness_ratio=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_uniqueness_ratio_1365>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p1", RUBY_METHOD_FUNC((method<stereo_sgbm_get_p1_1366>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p1=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_p1_1367>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p2", RUBY_METHOD_FUNC((method<stereo_sgbm_get_p2_1368>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p2=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_p2_1369>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "mode", RUBY_METHOD_FUNC((method<stereo_sgbm_get_mode_1370>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "mode=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_mode_1371>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "initialize", RUBY_METHOD_FUNC((method<stereo_sgbm_create_1372>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "filter_speckles", RUBY_METHOD_FUNC((method<filter_speckles_1373>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_valid_disparity_roi", RUBY_METHOD_FUNC((method<get_valid_disparity_roi_1374>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "validate_disparity", RUBY_METHOD_FUNC((method<validate_disparity_1375>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "reproject_image_to3d", RUBY_METHOD_FUNC((method<reproject_image_to3d_1376>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "init_camera_matrix2d", RUBY_METHOD_FUNC((method<init_camera_matrix2d_1377>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_extended", RUBY_METHOD_FUNC((method<calibrate_camera_1378>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera", RUBY_METHOD_FUNC((method<calibrate_camera_1379>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_ro_extended", RUBY_METHOD_FUNC((method<calibrate_camera_ro_1380>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_ro", RUBY_METHOD_FUNC((method<calibrate_camera_ro_1381>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "stereo_calibrate_extended", RUBY_METHOD_FUNC((method<stereo_calibrate_1382>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "stereo_calibrate", RUBY_METHOD_FUNC((method<stereo_calibrate_1383, stereo_calibrate_1384>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "register_cameras_extended", RUBY_METHOD_FUNC((method<register_cameras_1385>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "register_cameras", RUBY_METHOD_FUNC((method<register_cameras_1386>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_multiview_extended", RUBY_METHOD_FUNC((method<calibrate_multiview_1387>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_multiview", RUBY_METHOD_FUNC((method<calibrate_multiview_1388>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_hand_eye", RUBY_METHOD_FUNC((method<calibrate_hand_eye_1389>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_robot_world_hand_eye", RUBY_METHOD_FUNC((method<calibrate_robot_world_hand_eye_1390>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "fisheye_calibrate", RUBY_METHOD_FUNC((method<fisheye_calibrate_1391>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "fisheye_stereo_calibrate", RUBY_METHOD_FUNC((method<fisheye_stereo_calibrate_1392>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "initialize", RUBY_METHOD_FUNC((method<new_qr_code_encoder_params>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "version", RUBY_METHOD_FUNC((method<qr_code_encoder_params_version>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "version=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_version>)), -1);
@@ -31440,17 +31449,17 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "mode=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_mode>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "structure_number", RUBY_METHOD_FUNC((method<qr_code_encoder_params_structure_number>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "structure_number=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_structure_number>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "initialize", RUBY_METHOD_FUNC((method<qr_code_encoder_create_1401>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "encode", RUBY_METHOD_FUNC((method<qr_code_encoder_encode_1402>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "encode_structured_append", RUBY_METHOD_FUNC((method<qr_code_encoder_encode_structured_append_1403>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "initialize", RUBY_METHOD_FUNC((method<qr_code_detector_qr_code_detector_1404>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "eps_x=", RUBY_METHOD_FUNC((method<qr_code_detector_set_eps_x_1405>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "eps_y=", RUBY_METHOD_FUNC((method<qr_code_detector_set_eps_y_1406>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "use_alignment_markers=", RUBY_METHOD_FUNC((method<qr_code_detector_set_use_alignment_markers_1407>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "decode_curved", RUBY_METHOD_FUNC((method<qr_code_detector_decode_curved_1408>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "detect_and_decode_curved", RUBY_METHOD_FUNC((method<qr_code_detector_detect_and_decode_curved_1409>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetector>, "get_encoding", RUBY_METHOD_FUNC((method<qr_code_detector_get_encoding_1410>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "initialize", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_qr_code_detector_aruco_1427, qr_code_detector_aruco_qr_code_detector_aruco_1411>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "initialize", RUBY_METHOD_FUNC((method<qr_code_encoder_create_1402>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "encode", RUBY_METHOD_FUNC((method<qr_code_encoder_encode_1403>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "encode_structured_append", RUBY_METHOD_FUNC((method<qr_code_encoder_encode_structured_append_1404>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "initialize", RUBY_METHOD_FUNC((method<qr_code_detector_qr_code_detector_1405>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "eps_x=", RUBY_METHOD_FUNC((method<qr_code_detector_set_eps_x_1406>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "eps_y=", RUBY_METHOD_FUNC((method<qr_code_detector_set_eps_y_1407>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "use_alignment_markers=", RUBY_METHOD_FUNC((method<qr_code_detector_set_use_alignment_markers_1408>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "decode_curved", RUBY_METHOD_FUNC((method<qr_code_detector_decode_curved_1409>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "detect_and_decode_curved", RUBY_METHOD_FUNC((method<qr_code_detector_detect_and_decode_curved_1410>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "get_encoding", RUBY_METHOD_FUNC((method<qr_code_detector_get_encoding_1411>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "initialize", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_qr_code_detector_aruco_1428, qr_code_detector_aruco_qr_code_detector_aruco_1412>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "initialize", RUBY_METHOD_FUNC((method<new_qr_code_detector_aruco_params>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "min_module_size_in_pyramid", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_min_module_size_in_pyramid>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "min_module_size_in_pyramid=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_min_module_size_in_pyramid>)), -1);
@@ -31466,17 +31475,17 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_colors_mismatch=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_max_colors_mismatch>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "scale_timing_pattern_score", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_scale_timing_pattern_score>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "scale_timing_pattern_score=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_scale_timing_pattern_score>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "detector_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_detector_parameters_1428>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "detector_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_detector_parameters_1429>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_aruco_parameters_1430>)), -1);
-  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_aruco_parameters_1431>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners", RUBY_METHOD_FUNC((method<find_chessboard_corners_1432>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "check_chessboard", RUBY_METHOD_FUNC((method<check_chessboard_1433>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb_with_meta", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1434>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1435>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "estimate_chessboard_sharpness", RUBY_METHOD_FUNC((method<estimate_chessboard_sharpness_1436>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "find4_quad_corner_subpix", RUBY_METHOD_FUNC((method<find4_quad_corner_subpix_1437>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "draw_chessboard_corners", RUBY_METHOD_FUNC((method<draw_chessboard_corners_1438>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "detector_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_detector_parameters_1429>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "detector_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_detector_parameters_1430>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_aruco_parameters_1431>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_aruco_parameters_1432>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners", RUBY_METHOD_FUNC((method<find_chessboard_corners_1433>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "check_chessboard", RUBY_METHOD_FUNC((method<check_chessboard_1434>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb_with_meta", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1435>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1436>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "estimate_chessboard_sharpness", RUBY_METHOD_FUNC((method<estimate_chessboard_sharpness_1437>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find4_quad_corner_subpix", RUBY_METHOD_FUNC((method<find4_quad_corner_subpix_1438>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_chessboard_corners", RUBY_METHOD_FUNC((method<draw_chessboard_corners_1439>)), -1);
   protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "initialize", RUBY_METHOD_FUNC((method<new_circles_grid_finder_parameters>)), -1);
   protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "density_neighborhood_size", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_density_neighborhood_size>)), -1);
   protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "density_neighborhood_size=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_density_neighborhood_size>)), -1);
@@ -31510,26 +31519,26 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "square_size=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_square_size>)), -1);
   protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "max_rectified_distance", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_max_rectified_distance>)), -1);
   protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "max_rectified_distance=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_max_rectified_distance>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "find_circles_grid", RUBY_METHOD_FUNC((method<find_circles_grid_1472, find_circles_grid_1473>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "initialize", RUBY_METHOD_FUNC((method<aruco_board_board_1474>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "dictionary", RUBY_METHOD_FUNC((method<aruco_board_get_dictionary_1475>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "obj_points", RUBY_METHOD_FUNC((method<aruco_board_get_obj_points_1476>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "ids", RUBY_METHOD_FUNC((method<aruco_board_get_ids_1477>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "right_bottom_corner", RUBY_METHOD_FUNC((method<aruco_board_get_right_bottom_corner_1478>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "match_image_points", RUBY_METHOD_FUNC((method<aruco_board_match_image_points_1479>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Board>, "generate_image", RUBY_METHOD_FUNC((method<aruco_board_generate_image_1480>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "initialize", RUBY_METHOD_FUNC((method<aruco_grid_board_grid_board_1481>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "grid_size", RUBY_METHOD_FUNC((method<aruco_grid_board_get_grid_size_1482>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "marker_length", RUBY_METHOD_FUNC((method<aruco_grid_board_get_marker_length_1483>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "marker_separation", RUBY_METHOD_FUNC((method<aruco_grid_board_get_marker_separation_1484>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "initialize", RUBY_METHOD_FUNC((method<aruco_charuco_board_charuco_board_1485>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "legacy_pattern=", RUBY_METHOD_FUNC((method<aruco_charuco_board_set_legacy_pattern_1486>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "legacy_pattern?", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_legacy_pattern_1487>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "chessboard_size", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_chessboard_size_1488>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "square_length", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_square_length_1489>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "marker_length", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_marker_length_1490>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "chessboard_corners", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_chessboard_corners_1491>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "charuco_corners_collinear?", RUBY_METHOD_FUNC((method<aruco_charuco_board_check_charuco_corners_collinear_1492>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_circles_grid", RUBY_METHOD_FUNC((method<find_circles_grid_1473, find_circles_grid_1474>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "initialize", RUBY_METHOD_FUNC((method<aruco_board_board_1475>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "dictionary", RUBY_METHOD_FUNC((method<aruco_board_get_dictionary_1476>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "obj_points", RUBY_METHOD_FUNC((method<aruco_board_get_obj_points_1477>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "ids", RUBY_METHOD_FUNC((method<aruco_board_get_ids_1478>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "right_bottom_corner", RUBY_METHOD_FUNC((method<aruco_board_get_right_bottom_corner_1479>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "match_image_points", RUBY_METHOD_FUNC((method<aruco_board_match_image_points_1480>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "generate_image", RUBY_METHOD_FUNC((method<aruco_board_generate_image_1481>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "initialize", RUBY_METHOD_FUNC((method<aruco_grid_board_grid_board_1482>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "grid_size", RUBY_METHOD_FUNC((method<aruco_grid_board_get_grid_size_1483>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "marker_length", RUBY_METHOD_FUNC((method<aruco_grid_board_get_marker_length_1484>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "marker_separation", RUBY_METHOD_FUNC((method<aruco_grid_board_get_marker_separation_1485>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "initialize", RUBY_METHOD_FUNC((method<aruco_charuco_board_charuco_board_1486>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "legacy_pattern=", RUBY_METHOD_FUNC((method<aruco_charuco_board_set_legacy_pattern_1487>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "legacy_pattern?", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_legacy_pattern_1488>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "chessboard_size", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_chessboard_size_1489>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "square_length", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_square_length_1490>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "marker_length", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_marker_length_1491>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "chessboard_corners", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_chessboard_corners_1492>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "charuco_corners_collinear?", RUBY_METHOD_FUNC((method<aruco_charuco_board_check_charuco_corners_collinear_1493>)), -1);
   protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_detector_parameters>)), -1);
   protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_min", RUBY_METHOD_FUNC((method<aruco_detector_parameters_adaptive_thresh_win_size_min>)), -1);
   protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_min=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_adaptive_thresh_win_size_min>)), -1);
@@ -31601,8 +31610,8 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_length_ratio_original_img=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_marker_length_ratio_original_img>)), -1);
   protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "valid_bit_id_threshold", RUBY_METHOD_FUNC((method<aruco_detector_parameters_valid_bit_id_threshold>)), -1);
   protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "valid_bit_id_threshold=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_valid_bit_id_threshold>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "read_detector_parameters", RUBY_METHOD_FUNC((method<aruco_detector_parameters_read_detector_parameters_1564>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "write_detector_parameters", RUBY_METHOD_FUNC((method<aruco_detector_parameters_write_detector_parameters_1565>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "read_detector_parameters", RUBY_METHOD_FUNC((method<aruco_detector_parameters_read_detector_parameters_1565>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "write_detector_parameters", RUBY_METHOD_FUNC((method<aruco_detector_parameters_write_detector_parameters_1566>)), -1);
   protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_refine_parameters>)), -1);
   protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "min_rep_distance", RUBY_METHOD_FUNC((method<aruco_refine_parameters_min_rep_distance>)), -1);
   protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "min_rep_distance=", RUBY_METHOD_FUNC((method<set_aruco_refine_parameters_min_rep_distance>)), -1);
@@ -31610,24 +31619,24 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "error_correction_rate=", RUBY_METHOD_FUNC((method<set_aruco_refine_parameters_error_correction_rate>)), -1);
   protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "check_all_orders?", RUBY_METHOD_FUNC((method<aruco_refine_parameters_check_all_orders>)), -1);
   protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "check_all_orders=", RUBY_METHOD_FUNC((method<set_aruco_refine_parameters_check_all_orders>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "read_refine_parameters", RUBY_METHOD_FUNC((method<aruco_refine_parameters_read_refine_parameters_1573>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "write_refine_parameters", RUBY_METHOD_FUNC((method<aruco_refine_parameters_write_refine_parameters_1574>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "initialize", RUBY_METHOD_FUNC((method<aruco_aruco_detector_aruco_detector_1575, aruco_aruco_detector_aruco_detector_1576>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_1577>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers_with_confidence", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_with_confidence_1578>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_detected_markers", RUBY_METHOD_FUNC((method<aruco_aruco_detector_refine_detected_markers_1579>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers_multi_dict", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_multi_dict_1580>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionary", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_dictionary_1581>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionary=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_dictionary_1582>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionaries", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_dictionaries_1583>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionaries=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_dictionaries_1584>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detector_parameters", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_detector_parameters_1585>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detector_parameters=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_detector_parameters_1586>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_parameters", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_refine_parameters_1587>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_parameters=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_refine_parameters_1588>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "write", RUBY_METHOD_FUNC((method<aruco_aruco_detector_write_1589, algorithm_write_120>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "read", RUBY_METHOD_FUNC((method<aruco_aruco_detector_read_1590>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "draw_detected_markers", RUBY_METHOD_FUNC((method<aruco_draw_detected_markers_1591>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "read_refine_parameters", RUBY_METHOD_FUNC((method<aruco_refine_parameters_read_refine_parameters_1574>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "write_refine_parameters", RUBY_METHOD_FUNC((method<aruco_refine_parameters_write_refine_parameters_1575>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "initialize", RUBY_METHOD_FUNC((method<aruco_aruco_detector_aruco_detector_1576, aruco_aruco_detector_aruco_detector_1577>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_1578>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers_with_confidence", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_with_confidence_1579>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_detected_markers", RUBY_METHOD_FUNC((method<aruco_aruco_detector_refine_detected_markers_1580>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers_multi_dict", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_multi_dict_1581>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionary", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_dictionary_1582>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionary=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_dictionary_1583>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionaries", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_dictionaries_1584>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionaries=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_dictionaries_1585>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detector_parameters", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_detector_parameters_1586>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detector_parameters=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_detector_parameters_1587>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_parameters", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_refine_parameters_1588>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_parameters=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_refine_parameters_1589>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "write", RUBY_METHOD_FUNC((method<aruco_aruco_detector_write_1590, algorithm_write_120>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "read", RUBY_METHOD_FUNC((method<aruco_aruco_detector_read_1591>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_detected_markers", RUBY_METHOD_FUNC((method<aruco_draw_detected_markers_1592>)), -1);
   protect(rb_define_method, class_of<cv::aruco::Dictionary>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_dictionary>)), -1);
   protect(rb_define_method, class_of<cv::aruco::Dictionary>, "bytes_list", RUBY_METHOD_FUNC((method<aruco_dictionary_bytes_list>)), -1);
   protect(rb_define_method, class_of<cv::aruco::Dictionary>, "bytes_list=", RUBY_METHOD_FUNC((method<set_aruco_dictionary_bytes_list>)), -1);
@@ -31635,25 +31644,25 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::aruco::Dictionary>, "marker_size=", RUBY_METHOD_FUNC((method<set_aruco_dictionary_marker_size>)), -1);
   protect(rb_define_method, class_of<cv::aruco::Dictionary>, "max_correction_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_max_correction_bits>)), -1);
   protect(rb_define_method, class_of<cv::aruco::Dictionary>, "max_correction_bits=", RUBY_METHOD_FUNC((method<set_aruco_dictionary_max_correction_bits>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "read_dictionary", RUBY_METHOD_FUNC((method<aruco_dictionary_read_dictionary_1599>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "write_dictionary", RUBY_METHOD_FUNC((method<aruco_dictionary_write_dictionary_1600>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "identify", RUBY_METHOD_FUNC((method<aruco_dictionary_identify_1601, aruco_dictionary_identify_1602>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "get_distance_to_id", RUBY_METHOD_FUNC((method<aruco_dictionary_get_distance_to_id_1603, aruco_dictionary_get_distance_to_id_1604>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "generate_image_marker", RUBY_METHOD_FUNC((method<aruco_dictionary_generate_image_marker_1605>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::aruco::Dictionary>, "get_byte_list_from_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_get_byte_list_from_bits_1606>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::aruco::Dictionary>, "get_bits_from_byte_list", RUBY_METHOD_FUNC((method<aruco_dictionary_get_bits_from_byte_list_1607>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "get_marker_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_get_marker_bits_1608>)), -1);
-  protect(rb_define_singleton_method, Aruco.value(), "get_predefined_dictionary", RUBY_METHOD_FUNC((method<aruco_get_predefined_dictionary_1609>)), -1);
-  protect(rb_define_singleton_method, Aruco.value(), "extend_dictionary", RUBY_METHOD_FUNC((method<aruco_extend_dictionary_1610>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "initialize", RUBY_METHOD_FUNC((method<barcode_barcode_detector_barcode_detector_1612, barcode_barcode_detector_barcode_detector_1611>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "decode_with_type", RUBY_METHOD_FUNC((method<barcode_barcode_detector_decode_with_type_1613>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detect_and_decode_with_type", RUBY_METHOD_FUNC((method<barcode_barcode_detector_detect_and_decode_with_type_1614>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "downsampling_threshold", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_downsampling_threshold_1615>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "downsampling_threshold=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_downsampling_threshold_1616>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detector_scales", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_detector_scales_1617>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detector_scales=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_detector_scales_1618>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "gradient_threshold", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_gradient_threshold_1619>)), -1);
-  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "gradient_threshold=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_gradient_threshold_1620>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "read_dictionary", RUBY_METHOD_FUNC((method<aruco_dictionary_read_dictionary_1600>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "write_dictionary", RUBY_METHOD_FUNC((method<aruco_dictionary_write_dictionary_1601>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "identify", RUBY_METHOD_FUNC((method<aruco_dictionary_identify_1602, aruco_dictionary_identify_1603>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "get_distance_to_id", RUBY_METHOD_FUNC((method<aruco_dictionary_get_distance_to_id_1604, aruco_dictionary_get_distance_to_id_1605>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "generate_image_marker", RUBY_METHOD_FUNC((method<aruco_dictionary_generate_image_marker_1606>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::aruco::Dictionary>, "get_byte_list_from_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_get_byte_list_from_bits_1607>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::aruco::Dictionary>, "get_bits_from_byte_list", RUBY_METHOD_FUNC((method<aruco_dictionary_get_bits_from_byte_list_1608>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "get_marker_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_get_marker_bits_1609>)), -1);
+  protect(rb_define_singleton_method, Aruco.value(), "get_predefined_dictionary", RUBY_METHOD_FUNC((method<aruco_get_predefined_dictionary_1610>)), -1);
+  protect(rb_define_singleton_method, Aruco.value(), "extend_dictionary", RUBY_METHOD_FUNC((method<aruco_extend_dictionary_1611>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "initialize", RUBY_METHOD_FUNC((method<barcode_barcode_detector_barcode_detector_1613, barcode_barcode_detector_barcode_detector_1612>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "decode_with_type", RUBY_METHOD_FUNC((method<barcode_barcode_detector_decode_with_type_1614>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detect_and_decode_with_type", RUBY_METHOD_FUNC((method<barcode_barcode_detector_detect_and_decode_with_type_1615>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "downsampling_threshold", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_downsampling_threshold_1616>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "downsampling_threshold=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_downsampling_threshold_1617>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detector_scales", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_detector_scales_1618>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detector_scales=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_detector_scales_1619>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "gradient_threshold", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_gradient_threshold_1620>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "gradient_threshold=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_gradient_threshold_1621>)), -1);
   protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_charuco_parameters>)), -1);
   protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "camera_matrix", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_camera_matrix>)), -1);
   protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "camera_matrix=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_camera_matrix>)), -1);
@@ -31665,53 +31674,53 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "try_refine_markers=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_try_refine_markers>)), -1);
   protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "check_markers?", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_check_markers>)), -1);
   protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "check_markers=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_check_markers>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "initialize", RUBY_METHOD_FUNC((method<aruco_charuco_detector_charuco_detector_1632>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "board", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_board_1633>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "board=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_board_1634>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "charuco_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_charuco_parameters_1635>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "charuco_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_charuco_parameters_1636>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detector_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_detector_parameters_1637>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detector_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_detector_parameters_1638>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "refine_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_refine_parameters_1639>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "refine_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_refine_parameters_1640>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detect_board", RUBY_METHOD_FUNC((method<aruco_charuco_detector_detect_board_1641>)), -1);
-  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detect_diamonds", RUBY_METHOD_FUNC((method<aruco_charuco_detector_detect_diamonds_1642>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "draw_detected_corners_charuco", RUBY_METHOD_FUNC((method<aruco_draw_detected_corners_charuco_1643>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "draw_detected_diamonds", RUBY_METHOD_FUNC((method<aruco_draw_detected_diamonds_1644>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "input_size=", RUBY_METHOD_FUNC((method<face_detector_yn_set_input_size_1645>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "input_size", RUBY_METHOD_FUNC((method<face_detector_yn_get_input_size_1646>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "score_threshold=", RUBY_METHOD_FUNC((method<face_detector_yn_set_score_threshold_1647>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "score_threshold", RUBY_METHOD_FUNC((method<face_detector_yn_get_score_threshold_1648>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "nms_threshold=", RUBY_METHOD_FUNC((method<face_detector_yn_set_nms_threshold_1649>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "nms_threshold", RUBY_METHOD_FUNC((method<face_detector_yn_get_nms_threshold_1650>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "top_k=", RUBY_METHOD_FUNC((method<face_detector_yn_set_top_k_1651>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "top_k", RUBY_METHOD_FUNC((method<face_detector_yn_get_top_k_1652>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "detect", RUBY_METHOD_FUNC((method<face_detector_yn_detect_1653>)), -1);
-  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "initialize", RUBY_METHOD_FUNC((method<face_detector_yn_create_1654, face_detector_yn_create_1655>)), -1);
-  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "align_crop", RUBY_METHOD_FUNC((method<face_recognizer_sf_align_crop_1656>)), -1);
-  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "feature", RUBY_METHOD_FUNC((method<face_recognizer_sf_feature_1657>)), -1);
-  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "match", RUBY_METHOD_FUNC((method<face_recognizer_sf_match_1658>)), -1);
-  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "initialize", RUBY_METHOD_FUNC((method<face_recognizer_sf_create_1659, face_recognizer_sf_create_1660>)), -1);
-  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_1661>)), -1);
-  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "decode", RUBY_METHOD_FUNC((method<graphical_code_detector_decode_1662>)), -1);
-  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_and_decode", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_and_decode_1663>)), -1);
-  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_multi_1664>)), -1);
-  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "decode_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_decode_multi_1665>)), -1);
-  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_and_decode_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_and_decode_multi_1666>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "initialize", RUBY_METHOD_FUNC((method<mcc_c_checker_create_1667>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "target=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_target_1668>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "box=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_box_1669>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_rgb=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_charts_rgb_1670>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_y_cb_cr=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_charts_y_cb_cr_1671>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "cost=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_cost_1672>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "center=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_center_1673>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "target", RUBY_METHOD_FUNC((method<mcc_c_checker_get_target_1674>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "box", RUBY_METHOD_FUNC((method<mcc_c_checker_get_box_1675>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "color_charts", RUBY_METHOD_FUNC((method<mcc_c_checker_get_color_charts_1676>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "get_charts_rgb", RUBY_METHOD_FUNC((method<mcc_c_checker_get_charts_rgb_1677>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_y_cb_cr", RUBY_METHOD_FUNC((method<mcc_c_checker_get_charts_y_cb_cr_1678>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "cost", RUBY_METHOD_FUNC((method<mcc_c_checker_get_cost_1679>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CChecker>, "center", RUBY_METHOD_FUNC((method<mcc_c_checker_get_center_1680>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "initialize", RUBY_METHOD_FUNC((method<aruco_charuco_detector_charuco_detector_1633>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "board", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_board_1634>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "board=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_board_1635>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "charuco_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_charuco_parameters_1636>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "charuco_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_charuco_parameters_1637>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detector_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_detector_parameters_1638>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detector_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_detector_parameters_1639>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "refine_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_refine_parameters_1640>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "refine_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_refine_parameters_1641>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detect_board", RUBY_METHOD_FUNC((method<aruco_charuco_detector_detect_board_1642>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detect_diamonds", RUBY_METHOD_FUNC((method<aruco_charuco_detector_detect_diamonds_1643>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_detected_corners_charuco", RUBY_METHOD_FUNC((method<aruco_draw_detected_corners_charuco_1644>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_detected_diamonds", RUBY_METHOD_FUNC((method<aruco_draw_detected_diamonds_1645>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "input_size=", RUBY_METHOD_FUNC((method<face_detector_yn_set_input_size_1646>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "input_size", RUBY_METHOD_FUNC((method<face_detector_yn_get_input_size_1647>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "score_threshold=", RUBY_METHOD_FUNC((method<face_detector_yn_set_score_threshold_1648>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "score_threshold", RUBY_METHOD_FUNC((method<face_detector_yn_get_score_threshold_1649>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "nms_threshold=", RUBY_METHOD_FUNC((method<face_detector_yn_set_nms_threshold_1650>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "nms_threshold", RUBY_METHOD_FUNC((method<face_detector_yn_get_nms_threshold_1651>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "top_k=", RUBY_METHOD_FUNC((method<face_detector_yn_set_top_k_1652>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "top_k", RUBY_METHOD_FUNC((method<face_detector_yn_get_top_k_1653>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "detect", RUBY_METHOD_FUNC((method<face_detector_yn_detect_1654>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "initialize", RUBY_METHOD_FUNC((method<face_detector_yn_create_1655, face_detector_yn_create_1656>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "align_crop", RUBY_METHOD_FUNC((method<face_recognizer_sf_align_crop_1657>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "feature", RUBY_METHOD_FUNC((method<face_recognizer_sf_feature_1658>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "match", RUBY_METHOD_FUNC((method<face_recognizer_sf_match_1659>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "initialize", RUBY_METHOD_FUNC((method<face_recognizer_sf_create_1660, face_recognizer_sf_create_1661>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_1662>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "decode", RUBY_METHOD_FUNC((method<graphical_code_detector_decode_1663>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_and_decode", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_and_decode_1664>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_multi_1665>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "decode_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_decode_multi_1666>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_and_decode_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_and_decode_multi_1667>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "initialize", RUBY_METHOD_FUNC((method<mcc_c_checker_create_1668>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "target=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_target_1669>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "box=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_box_1670>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_rgb=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_charts_rgb_1671>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_y_cb_cr=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_charts_y_cb_cr_1672>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "cost=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_cost_1673>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "center=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_center_1674>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "target", RUBY_METHOD_FUNC((method<mcc_c_checker_get_target_1675>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "box", RUBY_METHOD_FUNC((method<mcc_c_checker_get_box_1676>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "color_charts", RUBY_METHOD_FUNC((method<mcc_c_checker_get_color_charts_1677>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "get_charts_rgb", RUBY_METHOD_FUNC((method<mcc_c_checker_get_charts_rgb_1678>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_y_cb_cr", RUBY_METHOD_FUNC((method<mcc_c_checker_get_charts_y_cb_cr_1679>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "cost", RUBY_METHOD_FUNC((method<mcc_c_checker_get_cost_1680>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "center", RUBY_METHOD_FUNC((method<mcc_c_checker_get_center_1681>)), -1);
   protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "initialize", RUBY_METHOD_FUNC((method<new_mcc_detector_parameters_mcc>)), -1);
   protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_min", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_adaptive_thresh_win_size_min>)), -1);
   protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_min=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_min>)), -1);
@@ -31749,84 +31758,84 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_image_size=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_image_size>)), -1);
   protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_group_size", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_group_size>)), -1);
   protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_group_size=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_group_size>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "process", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_process_1718, mcc_c_checker_detector_process_1719>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "best_color_checker", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_best_color_checker_1720>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "list_color_checker", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_list_color_checker_1721>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "initialize", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_create_1723, mcc_c_checker_detector_create_1722>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "draw", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_draw_1724>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "ref_colors", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_ref_colors_1725>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "detection_params=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_detection_params_1726>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "color_chart_type=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_color_chart_type_1727>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "use_dnn_model=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_use_dnn_model_1728>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "use_dnn_model?", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_use_dnn_model_1729>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "detection_params", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_detection_params_1730>)), -1);
-  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "color_chart_type", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_color_chart_type_1731>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "get_available_targets", RUBY_METHOD_FUNC((method<dnn_get_available_targets_1732>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "process", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_process_1719, mcc_c_checker_detector_process_1720>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "best_color_checker", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_best_color_checker_1721>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "list_color_checker", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_list_color_checker_1722>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "initialize", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_create_1724, mcc_c_checker_detector_create_1723>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "draw", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_draw_1725>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "ref_colors", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_ref_colors_1726>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "detection_params=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_detection_params_1727>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "color_chart_type=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_color_chart_type_1728>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "use_dnn_model=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_use_dnn_model_1729>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "use_dnn_model?", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_use_dnn_model_1730>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "detection_params", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_detection_params_1731>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "color_chart_type", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_color_chart_type_1732>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "get_available_targets", RUBY_METHOD_FUNC((method<dnn_get_available_targets_1733>)), -1);
   protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "blobs", RUBY_METHOD_FUNC((method<dnn_layer_info_blobs>)), -1);
   protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "blobs=", RUBY_METHOD_FUNC((method<set_dnn_layer_info_blobs>)), -1);
   protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "name", RUBY_METHOD_FUNC((method<dnn_layer_info_name>)), -1);
   protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "type", RUBY_METHOD_FUNC((method<dnn_layer_info_type>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "output_name_to_index", RUBY_METHOD_FUNC((method<dnn_layer_info_output_name_to_index_1737>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "output_name_to_index", RUBY_METHOD_FUNC((method<dnn_layer_info_output_name_to_index_1738>)), -1);
   protect(rb_define_method, class_of<cv::dnn::Layer>, "preferable_target", RUBY_METHOD_FUNC((method<dnn_layer_preferable_target>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Layer>, "finalize", RUBY_METHOD_FUNC((method<dnn_layer_finalize_1739>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Layer>, "run", RUBY_METHOD_FUNC((method<dnn_layer_run_1740>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "initialize", RUBY_METHOD_FUNC((method<dnn_net_net_1741>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::dnn::Net>, "read_from_model_optimizer", RUBY_METHOD_FUNC((method<dnn_net_read_from_model_optimizer_1742>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::dnn::Net>, "read_from_model_optimizer_buffer", RUBY_METHOD_FUNC((method<dnn_net_read_from_model_optimizer_1743>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "empty?", RUBY_METHOD_FUNC((method<dnn_net_empty_1744>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "dump", RUBY_METHOD_FUNC((method<dnn_net_dump_1745>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "dump_to_file", RUBY_METHOD_FUNC((method<dnn_net_dump_to_file_1746>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "dump_to_pbtxt", RUBY_METHOD_FUNC((method<dnn_net_dump_to_pbtxt_1747>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "add_layer", RUBY_METHOD_FUNC((method<dnn_net_add_layer_1748>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "add_layer_to_prev", RUBY_METHOD_FUNC((method<dnn_net_add_layer_to_prev_1749>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer_id", RUBY_METHOD_FUNC((method<dnn_net_get_layer_id_1750>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "layer_names", RUBY_METHOD_FUNC((method<dnn_net_get_layer_names_1751>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer", RUBY_METHOD_FUNC((method<dnn_net_get_layer_1752, dnn_net_get_layer_1753>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "connect", RUBY_METHOD_FUNC((method<dnn_net_connect_1754>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "register_output", RUBY_METHOD_FUNC((method<dnn_net_register_output_1755>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "inputs_names=", RUBY_METHOD_FUNC((method<dnn_net_set_inputs_names_1756>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "set_input_shape", RUBY_METHOD_FUNC((method<dnn_net_set_input_shape_1757>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "forward", RUBY_METHOD_FUNC((method<dnn_net_forward_1758, dnn_net_forward_1760>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "forward_async", RUBY_METHOD_FUNC((method<dnn_net_forward_async_1759>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "forward_and_retrieve", RUBY_METHOD_FUNC((method<dnn_net_forward_1761>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "preferable_backend=", RUBY_METHOD_FUNC((method<dnn_net_set_preferable_backend_1762>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "preferable_target=", RUBY_METHOD_FUNC((method<dnn_net_set_preferable_target_1763>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "finalize_net", RUBY_METHOD_FUNC((method<dnn_net_finalize_net_1764>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "tracing_mode=", RUBY_METHOD_FUNC((method<dnn_net_set_tracing_mode_1765>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "tracing_mode", RUBY_METHOD_FUNC((method<dnn_net_get_tracing_mode_1766>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "profiling_mode=", RUBY_METHOD_FUNC((method<dnn_net_set_profiling_mode_1767>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "profiling_mode", RUBY_METHOD_FUNC((method<dnn_net_get_profiling_mode_1768>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "model_format", RUBY_METHOD_FUNC((method<dnn_net_get_model_format_1769>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "set_input", RUBY_METHOD_FUNC((method<dnn_net_set_input_1770>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "set_param", RUBY_METHOD_FUNC((method<dnn_net_set_param_1771, dnn_net_set_param_1772>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_param", RUBY_METHOD_FUNC((method<dnn_net_get_param_1773, dnn_net_get_param_1774>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "unconnected_out_layers", RUBY_METHOD_FUNC((method<dnn_net_get_unconnected_out_layers_1775>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "unconnected_out_layers_names", RUBY_METHOD_FUNC((method<dnn_net_get_unconnected_out_layers_names_1776>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer_shapes", RUBY_METHOD_FUNC((method<dnn_net_get_layer_shapes_1777>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_flops", RUBY_METHOD_FUNC((method<dnn_net_get_flops_1778>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "layer_types", RUBY_METHOD_FUNC((method<dnn_net_get_layer_types_1779>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layers_count", RUBY_METHOD_FUNC((method<dnn_net_get_layers_count_1780>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "get_memory_consumption", RUBY_METHOD_FUNC((method<dnn_net_get_memory_consumption_1781>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_fusion", RUBY_METHOD_FUNC((method<dnn_net_enable_fusion_1782>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_winograd", RUBY_METHOD_FUNC((method<dnn_net_enable_winograd_1783>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_tf32", RUBY_METHOD_FUNC((method<dnn_net_enable_tf32_1784>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "perf_profile", RUBY_METHOD_FUNC((method<dnn_net_get_perf_profile_1785>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_enable_kv_cache_1786>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "disable_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_disable_kv_cache_1787>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "reset_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_reset_kv_cache_1788>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "reserve_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_reserve_kv_cache_1789>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Net>, "print_perf_profile", RUBY_METHOD_FUNC((method<dnn_net_print_perf_profile_1790>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_from_tflite", RUBY_METHOD_FUNC((method<dnn_read_net_from_tflite_1791>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_from_tflite_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_tflite_1792>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net", RUBY_METHOD_FUNC((method<dnn_read_net_1793>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_1794>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_from_model_optimizer", RUBY_METHOD_FUNC((method<dnn_read_net_from_model_optimizer_1795>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_from_model_optimizer_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_model_optimizer_1796>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_from_onnx", RUBY_METHOD_FUNC((method<dnn_read_net_from_onnx_1797, dnn_read_net_from_onnx_1798>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "read_net_from_onnx_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_onnx_1799>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "read_tensor_from_onnx", RUBY_METHOD_FUNC((method<dnn_read_tensor_from_onnx_1800>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "blob_from_image", RUBY_METHOD_FUNC((method<dnn_blob_from_image_1801>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "blob_from_images", RUBY_METHOD_FUNC((method<dnn_blob_from_images_1802>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Layer>, "finalize", RUBY_METHOD_FUNC((method<dnn_layer_finalize_1740>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Layer>, "run", RUBY_METHOD_FUNC((method<dnn_layer_run_1741>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "initialize", RUBY_METHOD_FUNC((method<dnn_net_net_1742>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::dnn::Net>, "read_from_model_optimizer", RUBY_METHOD_FUNC((method<dnn_net_read_from_model_optimizer_1743>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::dnn::Net>, "read_from_model_optimizer_buffer", RUBY_METHOD_FUNC((method<dnn_net_read_from_model_optimizer_1744>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "empty?", RUBY_METHOD_FUNC((method<dnn_net_empty_1745>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "dump", RUBY_METHOD_FUNC((method<dnn_net_dump_1746>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "dump_to_file", RUBY_METHOD_FUNC((method<dnn_net_dump_to_file_1747>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "dump_to_pbtxt", RUBY_METHOD_FUNC((method<dnn_net_dump_to_pbtxt_1748>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "add_layer", RUBY_METHOD_FUNC((method<dnn_net_add_layer_1749>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "add_layer_to_prev", RUBY_METHOD_FUNC((method<dnn_net_add_layer_to_prev_1750>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer_id", RUBY_METHOD_FUNC((method<dnn_net_get_layer_id_1751>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "layer_names", RUBY_METHOD_FUNC((method<dnn_net_get_layer_names_1752>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer", RUBY_METHOD_FUNC((method<dnn_net_get_layer_1753, dnn_net_get_layer_1754>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "connect", RUBY_METHOD_FUNC((method<dnn_net_connect_1755>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "register_output", RUBY_METHOD_FUNC((method<dnn_net_register_output_1756>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "inputs_names=", RUBY_METHOD_FUNC((method<dnn_net_set_inputs_names_1757>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "set_input_shape", RUBY_METHOD_FUNC((method<dnn_net_set_input_shape_1758>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "forward", RUBY_METHOD_FUNC((method<dnn_net_forward_1759, dnn_net_forward_1761>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "forward_async", RUBY_METHOD_FUNC((method<dnn_net_forward_async_1760>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "forward_and_retrieve", RUBY_METHOD_FUNC((method<dnn_net_forward_1762>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "preferable_backend=", RUBY_METHOD_FUNC((method<dnn_net_set_preferable_backend_1763>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "preferable_target=", RUBY_METHOD_FUNC((method<dnn_net_set_preferable_target_1764>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "finalize_net", RUBY_METHOD_FUNC((method<dnn_net_finalize_net_1765>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "tracing_mode=", RUBY_METHOD_FUNC((method<dnn_net_set_tracing_mode_1766>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "tracing_mode", RUBY_METHOD_FUNC((method<dnn_net_get_tracing_mode_1767>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "profiling_mode=", RUBY_METHOD_FUNC((method<dnn_net_set_profiling_mode_1768>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "profiling_mode", RUBY_METHOD_FUNC((method<dnn_net_get_profiling_mode_1769>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "model_format", RUBY_METHOD_FUNC((method<dnn_net_get_model_format_1770>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "set_input", RUBY_METHOD_FUNC((method<dnn_net_set_input_1771>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "set_param", RUBY_METHOD_FUNC((method<dnn_net_set_param_1772, dnn_net_set_param_1773>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_param", RUBY_METHOD_FUNC((method<dnn_net_get_param_1774, dnn_net_get_param_1775>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "unconnected_out_layers", RUBY_METHOD_FUNC((method<dnn_net_get_unconnected_out_layers_1776>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "unconnected_out_layers_names", RUBY_METHOD_FUNC((method<dnn_net_get_unconnected_out_layers_names_1777>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer_shapes", RUBY_METHOD_FUNC((method<dnn_net_get_layer_shapes_1778>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_flops", RUBY_METHOD_FUNC((method<dnn_net_get_flops_1779>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "layer_types", RUBY_METHOD_FUNC((method<dnn_net_get_layer_types_1780>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layers_count", RUBY_METHOD_FUNC((method<dnn_net_get_layers_count_1781>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_memory_consumption", RUBY_METHOD_FUNC((method<dnn_net_get_memory_consumption_1782>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_fusion", RUBY_METHOD_FUNC((method<dnn_net_enable_fusion_1783>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_winograd", RUBY_METHOD_FUNC((method<dnn_net_enable_winograd_1784>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_tf32", RUBY_METHOD_FUNC((method<dnn_net_enable_tf32_1785>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "perf_profile", RUBY_METHOD_FUNC((method<dnn_net_get_perf_profile_1786>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_enable_kv_cache_1787>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "disable_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_disable_kv_cache_1788>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "reset_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_reset_kv_cache_1789>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "reserve_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_reserve_kv_cache_1790>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "print_perf_profile", RUBY_METHOD_FUNC((method<dnn_net_print_perf_profile_1791>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_tflite", RUBY_METHOD_FUNC((method<dnn_read_net_from_tflite_1792>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_tflite_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_tflite_1793>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net", RUBY_METHOD_FUNC((method<dnn_read_net_1794>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_1795>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_model_optimizer", RUBY_METHOD_FUNC((method<dnn_read_net_from_model_optimizer_1796>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_model_optimizer_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_model_optimizer_1797>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_onnx", RUBY_METHOD_FUNC((method<dnn_read_net_from_onnx_1798, dnn_read_net_from_onnx_1799>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_onnx_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_onnx_1800>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "read_tensor_from_onnx", RUBY_METHOD_FUNC((method<dnn_read_tensor_from_onnx_1801>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "blob_from_image", RUBY_METHOD_FUNC((method<dnn_blob_from_image_1802>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "blob_from_images", RUBY_METHOD_FUNC((method<dnn_blob_from_images_1803>)), -1);
   protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "initialize", RUBY_METHOD_FUNC((method<new_dnn_image2_blob_params>)), -1);
   protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "scalefactor", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_scalefactor>)), -1);
   protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "scalefactor=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_scalefactor>)), -1);
@@ -31846,166 +31855,166 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "border_value=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_border_value>)), -1);
   protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "interpolation", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_interpolation>)), -1);
   protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "interpolation=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_interpolation>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "blob_rect_to_image_rect", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_blob_rect_to_image_rect_1822>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "blob_rects_to_image_rects", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_blob_rects_to_image_rects_1823>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "blob_from_image_with_params", RUBY_METHOD_FUNC((method<dnn_blob_from_image_with_params_1824>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "blob_from_images_with_params", RUBY_METHOD_FUNC((method<dnn_blob_from_images_with_params_1825>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "images_from_blob", RUBY_METHOD_FUNC((method<dnn_images_from_blob_1826>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "nms_boxes", RUBY_METHOD_FUNC((method<dnn_nms_boxes_1827>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "nms_boxes_rotated", RUBY_METHOD_FUNC((method<dnn_nms_boxes_1828>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "nms_boxes_batched", RUBY_METHOD_FUNC((method<dnn_nms_boxes_batched_1829>)), -1);
-  protect(rb_define_singleton_method, DNN.value(), "soft_nms_boxes", RUBY_METHOD_FUNC((method<dnn_soft_nms_boxes_1830>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "initialize", RUBY_METHOD_FUNC((method<dnn_model_model_1831, dnn_model_model_1832>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "input_size=", RUBY_METHOD_FUNC((method<dnn_model_set_input_size_1833>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "set_input_size", RUBY_METHOD_FUNC((method<dnn_model_set_input_size_1834>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "input_mean=", RUBY_METHOD_FUNC((method<dnn_model_set_input_mean_1835>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "input_scale=", RUBY_METHOD_FUNC((method<dnn_model_set_input_scale_1836>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "input_crop=", RUBY_METHOD_FUNC((method<dnn_model_set_input_crop_1837>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "input_swap_rb=", RUBY_METHOD_FUNC((method<dnn_model_set_input_swap_rb_1838>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "output_names=", RUBY_METHOD_FUNC((method<dnn_model_set_output_names_1839>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "set_input_params", RUBY_METHOD_FUNC((method<dnn_model_set_input_params_1840>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "predict", RUBY_METHOD_FUNC((method<dnn_model_predict_1841>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "preferable_backend=", RUBY_METHOD_FUNC((method<dnn_model_set_preferable_backend_1842>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "preferable_target=", RUBY_METHOD_FUNC((method<dnn_model_set_preferable_target_1843>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "enable_winograd", RUBY_METHOD_FUNC((method<dnn_model_enable_winograd_1844>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Model>, "enable_tf32", RUBY_METHOD_FUNC((method<dnn_model_enable_tf32_1845>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_classification_model_classification_model_1846, dnn_classification_model_classification_model_1847>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "enable_softmax_post_processing=", RUBY_METHOD_FUNC((method<dnn_classification_model_set_enable_softmax_post_processing_1848>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "enable_softmax_post_processing?", RUBY_METHOD_FUNC((method<dnn_classification_model_get_enable_softmax_post_processing_1849>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "classify", RUBY_METHOD_FUNC((method<dnn_classification_model_classify_1850>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::KeypointsModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_keypoints_model_keypoints_model_1851, dnn_keypoints_model_keypoints_model_1852>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::KeypointsModel>, "estimate", RUBY_METHOD_FUNC((method<dnn_keypoints_model_estimate_1853>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::SegmentationModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_segmentation_model_segmentation_model_1854, dnn_segmentation_model_segmentation_model_1855>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::SegmentationModel>, "segment", RUBY_METHOD_FUNC((method<dnn_segmentation_model_segment_1856>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_detection_model_detection_model_1857, dnn_detection_model_detection_model_1858>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "nms_across_classes=", RUBY_METHOD_FUNC((method<dnn_detection_model_set_nms_across_classes_1859>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "nms_across_classes?", RUBY_METHOD_FUNC((method<dnn_detection_model_get_nms_across_classes_1860>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "detect", RUBY_METHOD_FUNC((method<dnn_detection_model_detect_1861>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_text_recognition_model_1862, dnn_text_recognition_model_text_recognition_model_1863>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "decode_type=", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_decode_type_1864>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "decode_type", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_get_decode_type_1865>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "set_decode_opts_ctc_prefix_beam_search", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1866>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "vocabulary=", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_vocabulary_1867>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "vocabulary", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_get_vocabulary_1868>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "recognize", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_recognize_1869, dnn_text_recognition_model_recognize_1870>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel>, "detect", RUBY_METHOD_FUNC((method<dnn_text_detection_model_detect_1871>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel>, "detect_text_rectangles", RUBY_METHOD_FUNC((method<dnn_text_detection_model_detect_text_rectangles_1872>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_text_detection_model_east_1873, dnn_text_detection_model_east_text_detection_model_east_1874>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "confidence_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_set_confidence_threshold_1875>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "confidence_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_get_confidence_threshold_1876>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "nms_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_set_nms_threshold_1877>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "nms_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_get_nms_threshold_1878>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_text_detection_model_db_1879, dnn_text_detection_model_db_text_detection_model_db_1880>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "binary_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_binary_threshold_1881>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "binary_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_binary_threshold_1882>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "polygon_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_polygon_threshold_1883>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "polygon_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_polygon_threshold_1884>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "unclip_ratio=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_unclip_ratio_1885>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "unclip_ratio", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_unclip_ratio_1886>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "max_candidates=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_max_candidates_1887>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "max_candidates", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_max_candidates_1888>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::dnn::Tokenizer>, "load", RUBY_METHOD_FUNC((method<dnn_tokenizer_load_1889>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Tokenizer>, "encode", RUBY_METHOD_FUNC((method<dnn_tokenizer_encode_1890, dnn_tokenizer_encode_1891>)), -1);
-  protect(rb_define_method, class_of<cv::dnn::Tokenizer>, "decode", RUBY_METHOD_FUNC((method<dnn_tokenizer_decode_1892>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "load_point_cloud", RUBY_METHOD_FUNC((method<load_point_cloud_1893>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "save_point_cloud", RUBY_METHOD_FUNC((method<save_point_cloud_1894>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "remove_statistical_outliers", RUBY_METHOD_FUNC((method<remove_statistical_outliers_1895>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "remove_radius_outliers", RUBY_METHOD_FUNC((method<remove_radius_outliers_1896>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "orient_normals", RUBY_METHOD_FUNC((method<orient_normals_1897>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "orient_normals_consistent", RUBY_METHOD_FUNC((method<orient_normals_consistent_1898>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "estimate_median_spacing", RUBY_METHOD_FUNC((method<estimate_median_spacing_1899>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "create_mesh_bpa", RUBY_METHOD_FUNC((method<create_mesh_bpa_1900>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "bounding_box3d", RUBY_METHOD_FUNC((method<bounding_box3d_1901>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "oriented_bounding_box3d", RUBY_METHOD_FUNC((method<oriented_bounding_box3d_1902>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "approx_enclosing_sphere3d", RUBY_METHOD_FUNC((method<approx_enclosing_sphere3d_1903>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "gaussian_splat_ply_prop_names", RUBY_METHOD_FUNC((method<get_gaussian_splat_ply_prop_names_1904>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "decode_gaussian_splats", RUBY_METHOD_FUNC((method<decode_gaussian_splats_1905>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "decode_gaussian_splats_packed", RUBY_METHOD_FUNC((method<decode_gaussian_splats_packed_1906>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "load_gaussian_splats", RUBY_METHOD_FUNC((method<load_gaussian_splats_1907>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "load_mesh", RUBY_METHOD_FUNC((method<load_mesh_1908>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "save_mesh", RUBY_METHOD_FUNC((method<save_mesh_1909>)), -1);
-  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "shading_type=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_shading_type_1910>)), -1);
-  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "culling_mode=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_culling_mode_1911>)), -1);
-  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "gl_compatible_mode=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_gl_compatible_mode_1912>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize", RUBY_METHOD_FUNC((method<triangle_rasterize_1913>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize_depth", RUBY_METHOD_FUNC((method<triangle_rasterize_depth_1914>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize_color", RUBY_METHOD_FUNC((method<triangle_rasterize_color_1915>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::Octree>, "create_with_resolution", RUBY_METHOD_FUNC((method<octree_create_with_resolution_1916>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "insert_point", RUBY_METHOD_FUNC((method<octree_insert_point_1917>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "point_in_bound?", RUBY_METHOD_FUNC((method<octree_is_point_in_bound_1918>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "empty?", RUBY_METHOD_FUNC((method<octree_empty_1919>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "clear", RUBY_METHOD_FUNC((method<octree_clear_1920>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "delete_point", RUBY_METHOD_FUNC((method<octree_delete_point_1921>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "point_cloud_by_octree", RUBY_METHOD_FUNC((method<octree_get_point_cloud_by_octree_1922>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "radius_nn_search", RUBY_METHOD_FUNC((method<octree_radius_nn_search_1923>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "radius_nn_search_with_colors", RUBY_METHOD_FUNC((method<octree_radius_nn_search_1924>)), -1);
-  protect(rb_define_method, class_of<cv::Octree>, "knn_search", RUBY_METHOD_FUNC((method<octree_knn_search_1925>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "initialize", RUBY_METHOD_FUNC((method<rgbd_normals_create_1926>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "apply", RUBY_METHOD_FUNC((method<rgbd_normals_apply_1927>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "cache", RUBY_METHOD_FUNC((method<rgbd_normals_cache_1928>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "rows", RUBY_METHOD_FUNC((method<rgbd_normals_get_rows_1929>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "rows=", RUBY_METHOD_FUNC((method<rgbd_normals_set_rows_1930>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "cols", RUBY_METHOD_FUNC((method<rgbd_normals_get_cols_1931>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "cols=", RUBY_METHOD_FUNC((method<rgbd_normals_set_cols_1932>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "window_size", RUBY_METHOD_FUNC((method<rgbd_normals_get_window_size_1933>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "window_size=", RUBY_METHOD_FUNC((method<rgbd_normals_set_window_size_1934>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "depth", RUBY_METHOD_FUNC((method<rgbd_normals_get_depth_1935>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "k", RUBY_METHOD_FUNC((method<rgbd_normals_get_k_1936>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "k=", RUBY_METHOD_FUNC((method<rgbd_normals_set_k_1937>)), -1);
-  protect(rb_define_method, class_of<cv::RgbdNormals>, "method", RUBY_METHOD_FUNC((method<rgbd_normals_get_method_1938>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "register_depth", RUBY_METHOD_FUNC((method<register_depth_1939>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "depth_to3d_sparse", RUBY_METHOD_FUNC((method<depth_to3d_sparse_1940>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "depth_to3d", RUBY_METHOD_FUNC((method<depth_to3d_1941>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "rescale_depth", RUBY_METHOD_FUNC((method<rescale_depth_1942>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "warp_frame", RUBY_METHOD_FUNC((method<warp_frame_1943>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "find_planes", RUBY_METHOD_FUNC((method<find_planes_1944>)), -1);
-  protect(rb_define_method, class_of<cv::Odometry>, "initialize", RUBY_METHOD_FUNC((method<odometry_odometry_1946, odometry_odometry_1947, odometry_odometry_1945>)), -1);
-  protect(rb_define_method, class_of<cv::Odometry>, "prepare_frame", RUBY_METHOD_FUNC((method<odometry_prepare_frame_1948>)), -1);
-  protect(rb_define_method, class_of<cv::Odometry>, "prepare_frames", RUBY_METHOD_FUNC((method<odometry_prepare_frames_1949>)), -1);
-  protect(rb_define_method, class_of<cv::Odometry>, "compute", RUBY_METHOD_FUNC((method<odometry_compute_1950, odometry_compute_1951, odometry_compute_1952>)), -1);
-  protect(rb_define_method, class_of<cv::Odometry>, "normals_computer", RUBY_METHOD_FUNC((method<odometry_get_normals_computer_1953>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "initialize", RUBY_METHOD_FUNC((method<odometry_frame_odometry_frame_1954>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "image", RUBY_METHOD_FUNC((method<odometry_frame_get_image_1955>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "gray_image", RUBY_METHOD_FUNC((method<odometry_frame_get_gray_image_1956>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "depth", RUBY_METHOD_FUNC((method<odometry_frame_get_depth_1957>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "processed_depth", RUBY_METHOD_FUNC((method<odometry_frame_get_processed_depth_1958>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "mask", RUBY_METHOD_FUNC((method<odometry_frame_get_mask_1959>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "normals", RUBY_METHOD_FUNC((method<odometry_frame_get_normals_1960>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "pyramid_levels", RUBY_METHOD_FUNC((method<odometry_frame_get_pyramid_levels_1961>)), -1);
-  protect(rb_define_method, class_of<cv::OdometryFrame>, "get_pyramid_at", RUBY_METHOD_FUNC((method<odometry_frame_get_pyramid_at_1962>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "initialize", RUBY_METHOD_FUNC((method<odometry_settings_odometry_settings_1963>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "camera_matrix=", RUBY_METHOD_FUNC((method<odometry_settings_set_camera_matrix_1964>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "camera_matrix", RUBY_METHOD_FUNC((method<odometry_settings_get_camera_matrix_1965>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "iter_counts=", RUBY_METHOD_FUNC((method<odometry_settings_set_iter_counts_1966>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "iter_counts", RUBY_METHOD_FUNC((method<odometry_settings_get_iter_counts_1967>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_depth=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_depth_1968>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_depth", RUBY_METHOD_FUNC((method<odometry_settings_get_min_depth_1969>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_depth_1970>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth", RUBY_METHOD_FUNC((method<odometry_settings_get_max_depth_1971>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth_diff=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_depth_diff_1972>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth_diff", RUBY_METHOD_FUNC((method<odometry_settings_get_max_depth_diff_1973>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_points_part=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_points_part_1974>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_points_part", RUBY_METHOD_FUNC((method<odometry_settings_get_max_points_part_1975>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_size=", RUBY_METHOD_FUNC((method<odometry_settings_set_sobel_size_1976>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_size", RUBY_METHOD_FUNC((method<odometry_settings_get_sobel_size_1977>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_scale=", RUBY_METHOD_FUNC((method<odometry_settings_set_sobel_scale_1978>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_scale", RUBY_METHOD_FUNC((method<odometry_settings_get_sobel_scale_1979>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_win_size=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_win_size_1980>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_win_size", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_win_size_1981>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_diff_threshold=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_diff_threshold_1982>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_diff_threshold", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_diff_threshold_1983>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_method=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_method_1984>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_method", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_method_1985>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "angle_threshold=", RUBY_METHOD_FUNC((method<odometry_settings_set_angle_threshold_1986>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "angle_threshold", RUBY_METHOD_FUNC((method<odometry_settings_get_angle_threshold_1987>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_translation=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_translation_1988>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_translation", RUBY_METHOD_FUNC((method<odometry_settings_get_max_translation_1989>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_rotation=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_rotation_1990>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_rotation", RUBY_METHOD_FUNC((method<odometry_settings_get_max_rotation_1991>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitude=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_gradient_magnitude_1992>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitude", RUBY_METHOD_FUNC((method<odometry_settings_get_min_gradient_magnitude_1993>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitudes=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_gradient_magnitudes_1994>)), -1);
-  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitudes", RUBY_METHOD_FUNC((method<odometry_settings_get_min_gradient_magnitudes_1995>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "blob_rect_to_image_rect", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_blob_rect_to_image_rect_1823>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "blob_rects_to_image_rects", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_blob_rects_to_image_rects_1824>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "blob_from_image_with_params", RUBY_METHOD_FUNC((method<dnn_blob_from_image_with_params_1825>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "blob_from_images_with_params", RUBY_METHOD_FUNC((method<dnn_blob_from_images_with_params_1826>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "images_from_blob", RUBY_METHOD_FUNC((method<dnn_images_from_blob_1827>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "nms_boxes", RUBY_METHOD_FUNC((method<dnn_nms_boxes_1828>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "nms_boxes_rotated", RUBY_METHOD_FUNC((method<dnn_nms_boxes_1829>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "nms_boxes_batched", RUBY_METHOD_FUNC((method<dnn_nms_boxes_batched_1830>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "soft_nms_boxes", RUBY_METHOD_FUNC((method<dnn_soft_nms_boxes_1831>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "initialize", RUBY_METHOD_FUNC((method<dnn_model_model_1832, dnn_model_model_1833>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_size=", RUBY_METHOD_FUNC((method<dnn_model_set_input_size_1834>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "set_input_size", RUBY_METHOD_FUNC((method<dnn_model_set_input_size_1835>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_mean=", RUBY_METHOD_FUNC((method<dnn_model_set_input_mean_1836>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_scale=", RUBY_METHOD_FUNC((method<dnn_model_set_input_scale_1837>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_crop=", RUBY_METHOD_FUNC((method<dnn_model_set_input_crop_1838>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_swap_rb=", RUBY_METHOD_FUNC((method<dnn_model_set_input_swap_rb_1839>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "output_names=", RUBY_METHOD_FUNC((method<dnn_model_set_output_names_1840>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "set_input_params", RUBY_METHOD_FUNC((method<dnn_model_set_input_params_1841>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "predict", RUBY_METHOD_FUNC((method<dnn_model_predict_1842>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "preferable_backend=", RUBY_METHOD_FUNC((method<dnn_model_set_preferable_backend_1843>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "preferable_target=", RUBY_METHOD_FUNC((method<dnn_model_set_preferable_target_1844>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "enable_winograd", RUBY_METHOD_FUNC((method<dnn_model_enable_winograd_1845>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "enable_tf32", RUBY_METHOD_FUNC((method<dnn_model_enable_tf32_1846>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_classification_model_classification_model_1847, dnn_classification_model_classification_model_1848>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "enable_softmax_post_processing=", RUBY_METHOD_FUNC((method<dnn_classification_model_set_enable_softmax_post_processing_1849>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "enable_softmax_post_processing?", RUBY_METHOD_FUNC((method<dnn_classification_model_get_enable_softmax_post_processing_1850>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "classify", RUBY_METHOD_FUNC((method<dnn_classification_model_classify_1851>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::KeypointsModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_keypoints_model_keypoints_model_1852, dnn_keypoints_model_keypoints_model_1853>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::KeypointsModel>, "estimate", RUBY_METHOD_FUNC((method<dnn_keypoints_model_estimate_1854>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::SegmentationModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_segmentation_model_segmentation_model_1855, dnn_segmentation_model_segmentation_model_1856>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::SegmentationModel>, "segment", RUBY_METHOD_FUNC((method<dnn_segmentation_model_segment_1857>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_detection_model_detection_model_1858, dnn_detection_model_detection_model_1859>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "nms_across_classes=", RUBY_METHOD_FUNC((method<dnn_detection_model_set_nms_across_classes_1860>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "nms_across_classes?", RUBY_METHOD_FUNC((method<dnn_detection_model_get_nms_across_classes_1861>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "detect", RUBY_METHOD_FUNC((method<dnn_detection_model_detect_1862>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_text_recognition_model_1863, dnn_text_recognition_model_text_recognition_model_1864>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "decode_type=", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_decode_type_1865>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "decode_type", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_get_decode_type_1866>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "set_decode_opts_ctc_prefix_beam_search", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1867>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "vocabulary=", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_vocabulary_1868>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "vocabulary", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_get_vocabulary_1869>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "recognize", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_recognize_1870, dnn_text_recognition_model_recognize_1871>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel>, "detect", RUBY_METHOD_FUNC((method<dnn_text_detection_model_detect_1872>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel>, "detect_text_rectangles", RUBY_METHOD_FUNC((method<dnn_text_detection_model_detect_text_rectangles_1873>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_text_detection_model_east_1874, dnn_text_detection_model_east_text_detection_model_east_1875>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "confidence_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_set_confidence_threshold_1876>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "confidence_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_get_confidence_threshold_1877>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "nms_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_set_nms_threshold_1878>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "nms_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_get_nms_threshold_1879>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_text_detection_model_db_1880, dnn_text_detection_model_db_text_detection_model_db_1881>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "binary_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_binary_threshold_1882>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "binary_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_binary_threshold_1883>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "polygon_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_polygon_threshold_1884>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "polygon_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_polygon_threshold_1885>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "unclip_ratio=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_unclip_ratio_1886>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "unclip_ratio", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_unclip_ratio_1887>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "max_candidates=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_max_candidates_1888>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "max_candidates", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_max_candidates_1889>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::dnn::Tokenizer>, "load", RUBY_METHOD_FUNC((method<dnn_tokenizer_load_1890>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Tokenizer>, "encode", RUBY_METHOD_FUNC((method<dnn_tokenizer_encode_1891, dnn_tokenizer_encode_1892>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Tokenizer>, "decode", RUBY_METHOD_FUNC((method<dnn_tokenizer_decode_1893>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "load_point_cloud", RUBY_METHOD_FUNC((method<load_point_cloud_1894>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "save_point_cloud", RUBY_METHOD_FUNC((method<save_point_cloud_1895>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "remove_statistical_outliers", RUBY_METHOD_FUNC((method<remove_statistical_outliers_1896>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "remove_radius_outliers", RUBY_METHOD_FUNC((method<remove_radius_outliers_1897>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "orient_normals", RUBY_METHOD_FUNC((method<orient_normals_1898>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "orient_normals_consistent", RUBY_METHOD_FUNC((method<orient_normals_consistent_1899>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "estimate_median_spacing", RUBY_METHOD_FUNC((method<estimate_median_spacing_1900>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "create_mesh_bpa", RUBY_METHOD_FUNC((method<create_mesh_bpa_1901>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "bounding_box3d", RUBY_METHOD_FUNC((method<bounding_box3d_1902>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "oriented_bounding_box3d", RUBY_METHOD_FUNC((method<oriented_bounding_box3d_1903>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "approx_enclosing_sphere3d", RUBY_METHOD_FUNC((method<approx_enclosing_sphere3d_1904>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "gaussian_splat_ply_prop_names", RUBY_METHOD_FUNC((method<get_gaussian_splat_ply_prop_names_1905>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "decode_gaussian_splats", RUBY_METHOD_FUNC((method<decode_gaussian_splats_1906>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "decode_gaussian_splats_packed", RUBY_METHOD_FUNC((method<decode_gaussian_splats_packed_1907>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "load_gaussian_splats", RUBY_METHOD_FUNC((method<load_gaussian_splats_1908>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "load_mesh", RUBY_METHOD_FUNC((method<load_mesh_1909>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "save_mesh", RUBY_METHOD_FUNC((method<save_mesh_1910>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "shading_type=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_shading_type_1911>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "culling_mode=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_culling_mode_1912>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "gl_compatible_mode=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_gl_compatible_mode_1913>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize", RUBY_METHOD_FUNC((method<triangle_rasterize_1914>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize_depth", RUBY_METHOD_FUNC((method<triangle_rasterize_depth_1915>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize_color", RUBY_METHOD_FUNC((method<triangle_rasterize_color_1916>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::Octree>, "create_with_resolution", RUBY_METHOD_FUNC((method<octree_create_with_resolution_1917>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "insert_point", RUBY_METHOD_FUNC((method<octree_insert_point_1918>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "point_in_bound?", RUBY_METHOD_FUNC((method<octree_is_point_in_bound_1919>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "empty?", RUBY_METHOD_FUNC((method<octree_empty_1920>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "clear", RUBY_METHOD_FUNC((method<octree_clear_1921>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "delete_point", RUBY_METHOD_FUNC((method<octree_delete_point_1922>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "point_cloud_by_octree", RUBY_METHOD_FUNC((method<octree_get_point_cloud_by_octree_1923>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "radius_nn_search", RUBY_METHOD_FUNC((method<octree_radius_nn_search_1924>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "radius_nn_search_with_colors", RUBY_METHOD_FUNC((method<octree_radius_nn_search_1925>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "knn_search", RUBY_METHOD_FUNC((method<octree_knn_search_1926>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "initialize", RUBY_METHOD_FUNC((method<rgbd_normals_create_1927>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "apply", RUBY_METHOD_FUNC((method<rgbd_normals_apply_1928>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "cache", RUBY_METHOD_FUNC((method<rgbd_normals_cache_1929>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "rows", RUBY_METHOD_FUNC((method<rgbd_normals_get_rows_1930>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "rows=", RUBY_METHOD_FUNC((method<rgbd_normals_set_rows_1931>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "cols", RUBY_METHOD_FUNC((method<rgbd_normals_get_cols_1932>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "cols=", RUBY_METHOD_FUNC((method<rgbd_normals_set_cols_1933>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "window_size", RUBY_METHOD_FUNC((method<rgbd_normals_get_window_size_1934>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "window_size=", RUBY_METHOD_FUNC((method<rgbd_normals_set_window_size_1935>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "depth", RUBY_METHOD_FUNC((method<rgbd_normals_get_depth_1936>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "k", RUBY_METHOD_FUNC((method<rgbd_normals_get_k_1937>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "k=", RUBY_METHOD_FUNC((method<rgbd_normals_set_k_1938>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "method", RUBY_METHOD_FUNC((method<rgbd_normals_get_method_1939>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "register_depth", RUBY_METHOD_FUNC((method<register_depth_1940>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "depth_to3d_sparse", RUBY_METHOD_FUNC((method<depth_to3d_sparse_1941>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "depth_to3d", RUBY_METHOD_FUNC((method<depth_to3d_1942>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "rescale_depth", RUBY_METHOD_FUNC((method<rescale_depth_1943>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "warp_frame", RUBY_METHOD_FUNC((method<warp_frame_1944>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_planes", RUBY_METHOD_FUNC((method<find_planes_1945>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "initialize", RUBY_METHOD_FUNC((method<odometry_odometry_1947, odometry_odometry_1948, odometry_odometry_1946>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "prepare_frame", RUBY_METHOD_FUNC((method<odometry_prepare_frame_1949>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "prepare_frames", RUBY_METHOD_FUNC((method<odometry_prepare_frames_1950>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "compute", RUBY_METHOD_FUNC((method<odometry_compute_1951, odometry_compute_1952, odometry_compute_1953>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "normals_computer", RUBY_METHOD_FUNC((method<odometry_get_normals_computer_1954>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "initialize", RUBY_METHOD_FUNC((method<odometry_frame_odometry_frame_1955>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "image", RUBY_METHOD_FUNC((method<odometry_frame_get_image_1956>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "gray_image", RUBY_METHOD_FUNC((method<odometry_frame_get_gray_image_1957>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "depth", RUBY_METHOD_FUNC((method<odometry_frame_get_depth_1958>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "processed_depth", RUBY_METHOD_FUNC((method<odometry_frame_get_processed_depth_1959>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "mask", RUBY_METHOD_FUNC((method<odometry_frame_get_mask_1960>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "normals", RUBY_METHOD_FUNC((method<odometry_frame_get_normals_1961>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "pyramid_levels", RUBY_METHOD_FUNC((method<odometry_frame_get_pyramid_levels_1962>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "get_pyramid_at", RUBY_METHOD_FUNC((method<odometry_frame_get_pyramid_at_1963>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "initialize", RUBY_METHOD_FUNC((method<odometry_settings_odometry_settings_1964>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "camera_matrix=", RUBY_METHOD_FUNC((method<odometry_settings_set_camera_matrix_1965>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "camera_matrix", RUBY_METHOD_FUNC((method<odometry_settings_get_camera_matrix_1966>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "iter_counts=", RUBY_METHOD_FUNC((method<odometry_settings_set_iter_counts_1967>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "iter_counts", RUBY_METHOD_FUNC((method<odometry_settings_get_iter_counts_1968>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_depth=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_depth_1969>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_depth", RUBY_METHOD_FUNC((method<odometry_settings_get_min_depth_1970>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_depth_1971>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth", RUBY_METHOD_FUNC((method<odometry_settings_get_max_depth_1972>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth_diff=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_depth_diff_1973>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth_diff", RUBY_METHOD_FUNC((method<odometry_settings_get_max_depth_diff_1974>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_points_part=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_points_part_1975>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_points_part", RUBY_METHOD_FUNC((method<odometry_settings_get_max_points_part_1976>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_size=", RUBY_METHOD_FUNC((method<odometry_settings_set_sobel_size_1977>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_size", RUBY_METHOD_FUNC((method<odometry_settings_get_sobel_size_1978>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_scale=", RUBY_METHOD_FUNC((method<odometry_settings_set_sobel_scale_1979>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_scale", RUBY_METHOD_FUNC((method<odometry_settings_get_sobel_scale_1980>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_win_size=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_win_size_1981>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_win_size", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_win_size_1982>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_diff_threshold=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_diff_threshold_1983>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_diff_threshold", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_diff_threshold_1984>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_method=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_method_1985>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_method", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_method_1986>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "angle_threshold=", RUBY_METHOD_FUNC((method<odometry_settings_set_angle_threshold_1987>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "angle_threshold", RUBY_METHOD_FUNC((method<odometry_settings_get_angle_threshold_1988>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_translation=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_translation_1989>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_translation", RUBY_METHOD_FUNC((method<odometry_settings_get_max_translation_1990>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_rotation=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_rotation_1991>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_rotation", RUBY_METHOD_FUNC((method<odometry_settings_get_max_rotation_1992>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitude=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_gradient_magnitude_1993>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitude", RUBY_METHOD_FUNC((method<odometry_settings_get_min_gradient_magnitude_1994>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitudes=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_gradient_magnitudes_1995>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitudes", RUBY_METHOD_FUNC((method<odometry_settings_get_min_gradient_magnitudes_1996>)), -1);
   protect(rb_define_method, class_of<cv::slam::OdometryParams>, "initialize", RUBY_METHOD_FUNC((method<new_slam_odometry_params>)), -1);
   protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_inliers", RUBY_METHOD_FUNC((method<slam_odometry_params_min_init_inliers>)), -1);
   protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_inliers=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_min_init_inliers>)), -1);
@@ -32057,115 +32066,115 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_neighbor_k=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_local_map_neighbor_k>)), -1);
   protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_radius", RUBY_METHOD_FUNC((method<slam_odometry_params_local_map_radius>)), -1);
   protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_radius=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_local_map_radius>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "initialize", RUBY_METHOD_FUNC((method<slam_visual_odometry_create_2047>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "process_frame", RUBY_METHOD_FUNC((method<slam_visual_odometry_process_frame_2048>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "reset", RUBY_METHOD_FUNC((method<slam_visual_odometry_reset_2049>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "state", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_state_2050>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "last_pose", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_last_pose_2051>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "num_keyframes", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_num_keyframes_2052>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "num_map_points", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_num_map_points_2053>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "trajectory", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_trajectory_2054>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "params", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_params_2055>)), -1);
-  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "params=", RUBY_METHOD_FUNC((method<slam_visual_odometry_set_params_2056>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "set_perspective", RUBY_METHOD_FUNC((method<viz3d_set_perspective_2057>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "set_grid_visible", RUBY_METHOD_FUNC((method<viz3d_set_grid_visible_2058>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "set_sun", RUBY_METHOD_FUNC((method<viz3d_set_sun_2059>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "set_sky", RUBY_METHOD_FUNC((method<viz3d_set_sky_2060>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_box", RUBY_METHOD_FUNC((method<viz3d_show_box_2061>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_plane", RUBY_METHOD_FUNC((method<viz3d_show_plane_2062>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_sphere", RUBY_METHOD_FUNC((method<viz3d_show_sphere_2063>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_mesh2", RUBY_METHOD_FUNC((method<viz3d_show_mesh_2064>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_points", RUBY_METHOD_FUNC((method<viz3d_show_points_2065>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_gaussian_splats", RUBY_METHOD_FUNC((method<viz3d_show_gaussian_splats_2066>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_rgbd", RUBY_METHOD_FUNC((method<viz3d_show_rgbd_2067>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "show_lines", RUBY_METHOD_FUNC((method<viz3d_show_lines_2068>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "set_object_position", RUBY_METHOD_FUNC((method<viz3d_set_object_position_2069>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "set_object_rotation", RUBY_METHOD_FUNC((method<viz3d_set_object_rotation_2070>)), -1);
-  protect(rb_define_singleton_method, Viz3D.value(), "destroy_object", RUBY_METHOD_FUNC((method<viz3d_destroy_object_2071>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "initialize", RUBY_METHOD_FUNC((method<volume_volume_2072>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "integrate", RUBY_METHOD_FUNC((method<volume_integrate_2073, volume_integrate_2074, volume_integrate_2075>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "raycast", RUBY_METHOD_FUNC((method<volume_raycast_2076, volume_raycast_2078>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "raycast_color", RUBY_METHOD_FUNC((method<volume_raycast_2077>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "raycast_ex_color", RUBY_METHOD_FUNC((method<volume_raycast_2079>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "fetch_normals", RUBY_METHOD_FUNC((method<volume_fetch_normals_2080>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "fetch_points_normals", RUBY_METHOD_FUNC((method<volume_fetch_points_normals_2081>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "fetch_points_normals_colors", RUBY_METHOD_FUNC((method<volume_fetch_points_normals_colors_2082>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "reset", RUBY_METHOD_FUNC((method<volume_reset_2083>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "visible_blocks", RUBY_METHOD_FUNC((method<volume_get_visible_blocks_2084>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "total_volume_units", RUBY_METHOD_FUNC((method<volume_get_total_volume_units_2085>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "get_bounding_box", RUBY_METHOD_FUNC((method<volume_get_bounding_box_2086>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "enable_growth=", RUBY_METHOD_FUNC((method<volume_set_enable_growth_2087>)), -1);
-  protect(rb_define_method, class_of<cv::Volume>, "enable_growth?", RUBY_METHOD_FUNC((method<volume_get_enable_growth_2088>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "initialize", RUBY_METHOD_FUNC((method<volume_settings_volume_settings_2089>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_width=", RUBY_METHOD_FUNC((method<volume_settings_set_integrate_width_2090>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_width", RUBY_METHOD_FUNC((method<volume_settings_get_integrate_width_2091>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_height=", RUBY_METHOD_FUNC((method<volume_settings_set_integrate_height_2092>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_height", RUBY_METHOD_FUNC((method<volume_settings_get_integrate_height_2093>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_width=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_width_2094>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_width", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_width_2095>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_height=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_height_2096>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_height", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_height_2097>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "depth_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_depth_factor_2098>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "depth_factor", RUBY_METHOD_FUNC((method<volume_settings_get_depth_factor_2099>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "voxel_size=", RUBY_METHOD_FUNC((method<volume_settings_set_voxel_size_2100>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "voxel_size", RUBY_METHOD_FUNC((method<volume_settings_get_voxel_size_2101>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "tsdf_truncate_distance=", RUBY_METHOD_FUNC((method<volume_settings_set_tsdf_truncate_distance_2102>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "tsdf_truncate_distance", RUBY_METHOD_FUNC((method<volume_settings_get_tsdf_truncate_distance_2103>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "gradient_delta_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_gradient_delta_factor_2104>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "gradient_delta_factor", RUBY_METHOD_FUNC((method<volume_settings_get_gradient_delta_factor_2105>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_unit_hide_threshold=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_unit_hide_threshold_2106>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_unit_hide_threshold", RUBY_METHOD_FUNC((method<volume_settings_get_volume_unit_hide_threshold_2107>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_depth=", RUBY_METHOD_FUNC((method<volume_settings_set_max_depth_2108>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_depth", RUBY_METHOD_FUNC((method<volume_settings_get_max_depth_2109>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_weight=", RUBY_METHOD_FUNC((method<volume_settings_set_max_weight_2110>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_weight", RUBY_METHOD_FUNC((method<volume_settings_get_max_weight_2111>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_step_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_step_factor_2112>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_step_factor", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_step_factor_2113>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_pose=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_pose_2114>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_pose", RUBY_METHOD_FUNC((method<volume_settings_get_volume_pose_2115>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_resolution=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_resolution_2116>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_resolution", RUBY_METHOD_FUNC((method<volume_settings_get_volume_resolution_2117>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_strides", RUBY_METHOD_FUNC((method<volume_settings_get_volume_strides_2118>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_integrate_intrinsics=", RUBY_METHOD_FUNC((method<volume_settings_set_camera_integrate_intrinsics_2119>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_integrate_intrinsics", RUBY_METHOD_FUNC((method<volume_settings_get_camera_integrate_intrinsics_2120>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_raycast_intrinsics=", RUBY_METHOD_FUNC((method<volume_settings_set_camera_raycast_intrinsics_2121>)), -1);
-  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_raycast_intrinsics", RUBY_METHOD_FUNC((method<volume_settings_get_camera_raycast_intrinsics_2122>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "initialize", RUBY_METHOD_FUNC((method<stitcher_create_2123>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "registration_resol", RUBY_METHOD_FUNC((method<stitcher_registration_resol_2124>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "registration_resol=", RUBY_METHOD_FUNC((method<stitcher_set_registration_resol_2125>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "seam_estimation_resol", RUBY_METHOD_FUNC((method<stitcher_seam_estimation_resol_2126>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "seam_estimation_resol=", RUBY_METHOD_FUNC((method<stitcher_set_seam_estimation_resol_2127>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "compositing_resol", RUBY_METHOD_FUNC((method<stitcher_compositing_resol_2128>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "compositing_resol=", RUBY_METHOD_FUNC((method<stitcher_set_compositing_resol_2129>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "pano_confidence_thresh", RUBY_METHOD_FUNC((method<stitcher_pano_confidence_thresh_2130>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "pano_confidence_thresh=", RUBY_METHOD_FUNC((method<stitcher_set_pano_confidence_thresh_2131>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "wave_correction?", RUBY_METHOD_FUNC((method<stitcher_wave_correction_2132>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "wave_correction=", RUBY_METHOD_FUNC((method<stitcher_set_wave_correction_2133>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "interpolation_flags", RUBY_METHOD_FUNC((method<stitcher_interpolation_flags_2134>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "interpolation_flags=", RUBY_METHOD_FUNC((method<stitcher_set_interpolation_flags_2135>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "estimate_transform", RUBY_METHOD_FUNC((method<stitcher_estimate_transform_2136>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "compose_panorama", RUBY_METHOD_FUNC((method<stitcher_compose_panorama_2137, stitcher_compose_panorama_2138>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "stitch", RUBY_METHOD_FUNC((method<stitcher_stitch_2139, stitcher_stitch_2140>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "component", RUBY_METHOD_FUNC((method<stitcher_component_2141>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "cameras", RUBY_METHOD_FUNC((method<stitcher_cameras_2142>)), -1);
-  protect(rb_define_method, class_of<cv::Stitcher>, "work_scale", RUBY_METHOD_FUNC((method<stitcher_work_scale_2143>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "focals_from_homography", RUBY_METHOD_FUNC((method<detail_focals_from_homography_2144>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "calibrate_rotating_camera", RUBY_METHOD_FUNC((method<detail_calibrate_rotating_camera_2145>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::detail::Blender>, "create_default", RUBY_METHOD_FUNC((method<detail_blender_create_default_2146>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Blender>, "prepare", RUBY_METHOD_FUNC((method<detail_blender_prepare_2147, detail_blender_prepare_2148>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Blender>, "feed", RUBY_METHOD_FUNC((method<detail_blender_feed_2149>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Blender>, "blend", RUBY_METHOD_FUNC((method<detail_blender_blend_2150>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "initialize", RUBY_METHOD_FUNC((method<detail_feather_blender_feather_blender_2151>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "sharpness", RUBY_METHOD_FUNC((method<detail_feather_blender_sharpness_2152>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "sharpness=", RUBY_METHOD_FUNC((method<detail_feather_blender_set_sharpness_2153>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "create_weight_maps", RUBY_METHOD_FUNC((method<detail_feather_blender_create_weight_maps_2154>)), -1);
-  protect(rb_define_method, class_of<cv::detail::MultiBandBlender>, "initialize", RUBY_METHOD_FUNC((method<detail_multi_band_blender_multi_band_blender_2155>)), -1);
-  protect(rb_define_method, class_of<cv::detail::MultiBandBlender>, "num_bands", RUBY_METHOD_FUNC((method<detail_multi_band_blender_num_bands_2156>)), -1);
-  protect(rb_define_method, class_of<cv::detail::MultiBandBlender>, "num_bands=", RUBY_METHOD_FUNC((method<detail_multi_band_blender_set_num_bands_2157>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "normalize_using_weight_map", RUBY_METHOD_FUNC((method<detail_normalize_using_weight_map_2158>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "create_weight_map", RUBY_METHOD_FUNC((method<detail_create_weight_map_2159>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "create_laplace_pyr", RUBY_METHOD_FUNC((method<detail_create_laplace_pyr_2160>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "restore_image_from_laplace_pyr", RUBY_METHOD_FUNC((method<detail_restore_image_from_laplace_pyr_2161>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "initialize", RUBY_METHOD_FUNC((method<slam_visual_odometry_create_2048>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "process_frame", RUBY_METHOD_FUNC((method<slam_visual_odometry_process_frame_2049>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "reset", RUBY_METHOD_FUNC((method<slam_visual_odometry_reset_2050>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "state", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_state_2051>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "last_pose", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_last_pose_2052>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "num_keyframes", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_num_keyframes_2053>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "num_map_points", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_num_map_points_2054>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "trajectory", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_trajectory_2055>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "params", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_params_2056>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "params=", RUBY_METHOD_FUNC((method<slam_visual_odometry_set_params_2057>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_perspective", RUBY_METHOD_FUNC((method<viz3d_set_perspective_2058>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_grid_visible", RUBY_METHOD_FUNC((method<viz3d_set_grid_visible_2059>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_sun", RUBY_METHOD_FUNC((method<viz3d_set_sun_2060>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_sky", RUBY_METHOD_FUNC((method<viz3d_set_sky_2061>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_box", RUBY_METHOD_FUNC((method<viz3d_show_box_2062>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_plane", RUBY_METHOD_FUNC((method<viz3d_show_plane_2063>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_sphere", RUBY_METHOD_FUNC((method<viz3d_show_sphere_2064>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_mesh2", RUBY_METHOD_FUNC((method<viz3d_show_mesh_2065>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_points", RUBY_METHOD_FUNC((method<viz3d_show_points_2066>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_gaussian_splats", RUBY_METHOD_FUNC((method<viz3d_show_gaussian_splats_2067>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_rgbd", RUBY_METHOD_FUNC((method<viz3d_show_rgbd_2068>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_lines", RUBY_METHOD_FUNC((method<viz3d_show_lines_2069>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_object_position", RUBY_METHOD_FUNC((method<viz3d_set_object_position_2070>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_object_rotation", RUBY_METHOD_FUNC((method<viz3d_set_object_rotation_2071>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "destroy_object", RUBY_METHOD_FUNC((method<viz3d_destroy_object_2072>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "initialize", RUBY_METHOD_FUNC((method<volume_volume_2073>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "integrate", RUBY_METHOD_FUNC((method<volume_integrate_2074, volume_integrate_2075, volume_integrate_2076>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "raycast", RUBY_METHOD_FUNC((method<volume_raycast_2077, volume_raycast_2079>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "raycast_color", RUBY_METHOD_FUNC((method<volume_raycast_2078>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "raycast_ex_color", RUBY_METHOD_FUNC((method<volume_raycast_2080>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "fetch_normals", RUBY_METHOD_FUNC((method<volume_fetch_normals_2081>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "fetch_points_normals", RUBY_METHOD_FUNC((method<volume_fetch_points_normals_2082>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "fetch_points_normals_colors", RUBY_METHOD_FUNC((method<volume_fetch_points_normals_colors_2083>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "reset", RUBY_METHOD_FUNC((method<volume_reset_2084>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "visible_blocks", RUBY_METHOD_FUNC((method<volume_get_visible_blocks_2085>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "total_volume_units", RUBY_METHOD_FUNC((method<volume_get_total_volume_units_2086>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "get_bounding_box", RUBY_METHOD_FUNC((method<volume_get_bounding_box_2087>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "enable_growth=", RUBY_METHOD_FUNC((method<volume_set_enable_growth_2088>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "enable_growth?", RUBY_METHOD_FUNC((method<volume_get_enable_growth_2089>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "initialize", RUBY_METHOD_FUNC((method<volume_settings_volume_settings_2090>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_width=", RUBY_METHOD_FUNC((method<volume_settings_set_integrate_width_2091>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_width", RUBY_METHOD_FUNC((method<volume_settings_get_integrate_width_2092>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_height=", RUBY_METHOD_FUNC((method<volume_settings_set_integrate_height_2093>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_height", RUBY_METHOD_FUNC((method<volume_settings_get_integrate_height_2094>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_width=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_width_2095>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_width", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_width_2096>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_height=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_height_2097>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_height", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_height_2098>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "depth_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_depth_factor_2099>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "depth_factor", RUBY_METHOD_FUNC((method<volume_settings_get_depth_factor_2100>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "voxel_size=", RUBY_METHOD_FUNC((method<volume_settings_set_voxel_size_2101>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "voxel_size", RUBY_METHOD_FUNC((method<volume_settings_get_voxel_size_2102>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "tsdf_truncate_distance=", RUBY_METHOD_FUNC((method<volume_settings_set_tsdf_truncate_distance_2103>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "tsdf_truncate_distance", RUBY_METHOD_FUNC((method<volume_settings_get_tsdf_truncate_distance_2104>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "gradient_delta_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_gradient_delta_factor_2105>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "gradient_delta_factor", RUBY_METHOD_FUNC((method<volume_settings_get_gradient_delta_factor_2106>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_unit_hide_threshold=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_unit_hide_threshold_2107>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_unit_hide_threshold", RUBY_METHOD_FUNC((method<volume_settings_get_volume_unit_hide_threshold_2108>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_depth=", RUBY_METHOD_FUNC((method<volume_settings_set_max_depth_2109>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_depth", RUBY_METHOD_FUNC((method<volume_settings_get_max_depth_2110>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_weight=", RUBY_METHOD_FUNC((method<volume_settings_set_max_weight_2111>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_weight", RUBY_METHOD_FUNC((method<volume_settings_get_max_weight_2112>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_step_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_step_factor_2113>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_step_factor", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_step_factor_2114>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_pose=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_pose_2115>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_pose", RUBY_METHOD_FUNC((method<volume_settings_get_volume_pose_2116>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_resolution=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_resolution_2117>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_resolution", RUBY_METHOD_FUNC((method<volume_settings_get_volume_resolution_2118>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_strides", RUBY_METHOD_FUNC((method<volume_settings_get_volume_strides_2119>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_integrate_intrinsics=", RUBY_METHOD_FUNC((method<volume_settings_set_camera_integrate_intrinsics_2120>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_integrate_intrinsics", RUBY_METHOD_FUNC((method<volume_settings_get_camera_integrate_intrinsics_2121>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_raycast_intrinsics=", RUBY_METHOD_FUNC((method<volume_settings_set_camera_raycast_intrinsics_2122>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_raycast_intrinsics", RUBY_METHOD_FUNC((method<volume_settings_get_camera_raycast_intrinsics_2123>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "initialize", RUBY_METHOD_FUNC((method<stitcher_create_2124>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "registration_resol", RUBY_METHOD_FUNC((method<stitcher_registration_resol_2125>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "registration_resol=", RUBY_METHOD_FUNC((method<stitcher_set_registration_resol_2126>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "seam_estimation_resol", RUBY_METHOD_FUNC((method<stitcher_seam_estimation_resol_2127>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "seam_estimation_resol=", RUBY_METHOD_FUNC((method<stitcher_set_seam_estimation_resol_2128>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "compositing_resol", RUBY_METHOD_FUNC((method<stitcher_compositing_resol_2129>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "compositing_resol=", RUBY_METHOD_FUNC((method<stitcher_set_compositing_resol_2130>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "pano_confidence_thresh", RUBY_METHOD_FUNC((method<stitcher_pano_confidence_thresh_2131>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "pano_confidence_thresh=", RUBY_METHOD_FUNC((method<stitcher_set_pano_confidence_thresh_2132>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "wave_correction?", RUBY_METHOD_FUNC((method<stitcher_wave_correction_2133>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "wave_correction=", RUBY_METHOD_FUNC((method<stitcher_set_wave_correction_2134>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "interpolation_flags", RUBY_METHOD_FUNC((method<stitcher_interpolation_flags_2135>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "interpolation_flags=", RUBY_METHOD_FUNC((method<stitcher_set_interpolation_flags_2136>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "estimate_transform", RUBY_METHOD_FUNC((method<stitcher_estimate_transform_2137>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "compose_panorama", RUBY_METHOD_FUNC((method<stitcher_compose_panorama_2138, stitcher_compose_panorama_2139>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "stitch", RUBY_METHOD_FUNC((method<stitcher_stitch_2140, stitcher_stitch_2141>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "component", RUBY_METHOD_FUNC((method<stitcher_component_2142>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "cameras", RUBY_METHOD_FUNC((method<stitcher_cameras_2143>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "work_scale", RUBY_METHOD_FUNC((method<stitcher_work_scale_2144>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "focals_from_homography", RUBY_METHOD_FUNC((method<detail_focals_from_homography_2145>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "calibrate_rotating_camera", RUBY_METHOD_FUNC((method<detail_calibrate_rotating_camera_2146>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::detail::Blender>, "create_default", RUBY_METHOD_FUNC((method<detail_blender_create_default_2147>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Blender>, "prepare", RUBY_METHOD_FUNC((method<detail_blender_prepare_2148, detail_blender_prepare_2149>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Blender>, "feed", RUBY_METHOD_FUNC((method<detail_blender_feed_2150>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Blender>, "blend", RUBY_METHOD_FUNC((method<detail_blender_blend_2151>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "initialize", RUBY_METHOD_FUNC((method<detail_feather_blender_feather_blender_2152>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "sharpness", RUBY_METHOD_FUNC((method<detail_feather_blender_sharpness_2153>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "sharpness=", RUBY_METHOD_FUNC((method<detail_feather_blender_set_sharpness_2154>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeatherBlender>, "create_weight_maps", RUBY_METHOD_FUNC((method<detail_feather_blender_create_weight_maps_2155>)), -1);
+  protect(rb_define_method, class_of<cv::detail::MultiBandBlender>, "initialize", RUBY_METHOD_FUNC((method<detail_multi_band_blender_multi_band_blender_2156>)), -1);
+  protect(rb_define_method, class_of<cv::detail::MultiBandBlender>, "num_bands", RUBY_METHOD_FUNC((method<detail_multi_band_blender_num_bands_2157>)), -1);
+  protect(rb_define_method, class_of<cv::detail::MultiBandBlender>, "num_bands=", RUBY_METHOD_FUNC((method<detail_multi_band_blender_set_num_bands_2158>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "normalize_using_weight_map", RUBY_METHOD_FUNC((method<detail_normalize_using_weight_map_2159>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "create_weight_map", RUBY_METHOD_FUNC((method<detail_create_weight_map_2160>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "create_laplace_pyr", RUBY_METHOD_FUNC((method<detail_create_laplace_pyr_2161>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "restore_image_from_laplace_pyr", RUBY_METHOD_FUNC((method<detail_restore_image_from_laplace_pyr_2162>)), -1);
   protect(rb_define_method, class_of<cv::detail::CameraParams>, "initialize", RUBY_METHOD_FUNC((method<new_detail_camera_params>)), -1);
   protect(rb_define_method, class_of<cv::detail::CameraParams>, "focal", RUBY_METHOD_FUNC((method<detail_camera_params_focal>)), -1);
   protect(rb_define_method, class_of<cv::detail::CameraParams>, "focal=", RUBY_METHOD_FUNC((method<set_detail_camera_params_focal>)), -1);
@@ -32179,51 +32188,51 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::detail::CameraParams>, "r=", RUBY_METHOD_FUNC((method<set_detail_camera_params_r>)), -1);
   protect(rb_define_method, class_of<cv::detail::CameraParams>, "t", RUBY_METHOD_FUNC((method<detail_camera_params_t>)), -1);
   protect(rb_define_method, class_of<cv::detail::CameraParams>, "t=", RUBY_METHOD_FUNC((method<set_detail_camera_params_t>)), -1);
-  protect(rb_define_method, class_of<cv::detail::CameraParams>, "k", RUBY_METHOD_FUNC((method<detail_camera_params_k_2175>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::detail::ExposureCompensator>, "create_default", RUBY_METHOD_FUNC((method<detail_exposure_compensator_create_default_2176>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "feed", RUBY_METHOD_FUNC((method<detail_exposure_compensator_feed_2177>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "apply", RUBY_METHOD_FUNC((method<detail_exposure_compensator_apply_2178>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "mat_gains", RUBY_METHOD_FUNC((method<detail_exposure_compensator_get_mat_gains_2179>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "mat_gains=", RUBY_METHOD_FUNC((method<detail_exposure_compensator_set_mat_gains_2180>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "update_gain=", RUBY_METHOD_FUNC((method<detail_exposure_compensator_set_update_gain_2181>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "update_gain?", RUBY_METHOD_FUNC((method<detail_exposure_compensator_get_update_gain_2182>)), -1);
-  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_gain_compensator_gain_compensator_2184, detail_gain_compensator_gain_compensator_2183>)), -1);
-  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "nr_feeds=", RUBY_METHOD_FUNC((method<detail_gain_compensator_set_nr_feeds_2185>)), -1);
-  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "nr_feeds", RUBY_METHOD_FUNC((method<detail_gain_compensator_get_nr_feeds_2186>)), -1);
-  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "similarity_threshold=", RUBY_METHOD_FUNC((method<detail_gain_compensator_set_similarity_threshold_2187>)), -1);
-  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "similarity_threshold", RUBY_METHOD_FUNC((method<detail_gain_compensator_get_similarity_threshold_2188>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_channels_compensator_channels_compensator_2189>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "nr_feeds=", RUBY_METHOD_FUNC((method<detail_channels_compensator_set_nr_feeds_2190>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "nr_feeds", RUBY_METHOD_FUNC((method<detail_channels_compensator_get_nr_feeds_2191>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "similarity_threshold=", RUBY_METHOD_FUNC((method<detail_channels_compensator_set_similarity_threshold_2192>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "similarity_threshold", RUBY_METHOD_FUNC((method<detail_channels_compensator_get_similarity_threshold_2193>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_feeds=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_nr_feeds_2194>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_feeds", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_nr_feeds_2195>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "similarity_threshold=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_similarity_threshold_2196>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "similarity_threshold", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_similarity_threshold_2197>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "set_block_size", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_block_size_2198>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "block_size=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_block_size_2199>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "block_size", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_block_size_2200>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_gains_filtering_iterations=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_nr_gains_filtering_iterations_2201>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_gains_filtering_iterations", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_nr_gains_filtering_iterations_2202>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksGainCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_blocks_gain_compensator_blocks_gain_compensator_2203, detail_blocks_gain_compensator_blocks_gain_compensator_2204>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BlocksChannelsCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_blocks_channels_compensator_blocks_channels_compensator_2205>)), -1);
+  protect(rb_define_method, class_of<cv::detail::CameraParams>, "k", RUBY_METHOD_FUNC((method<detail_camera_params_k_2176>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::detail::ExposureCompensator>, "create_default", RUBY_METHOD_FUNC((method<detail_exposure_compensator_create_default_2177>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "feed", RUBY_METHOD_FUNC((method<detail_exposure_compensator_feed_2178>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "apply", RUBY_METHOD_FUNC((method<detail_exposure_compensator_apply_2179>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "mat_gains", RUBY_METHOD_FUNC((method<detail_exposure_compensator_get_mat_gains_2180>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "mat_gains=", RUBY_METHOD_FUNC((method<detail_exposure_compensator_set_mat_gains_2181>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "update_gain=", RUBY_METHOD_FUNC((method<detail_exposure_compensator_set_update_gain_2182>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ExposureCompensator>, "update_gain?", RUBY_METHOD_FUNC((method<detail_exposure_compensator_get_update_gain_2183>)), -1);
+  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_gain_compensator_gain_compensator_2185, detail_gain_compensator_gain_compensator_2184>)), -1);
+  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "nr_feeds=", RUBY_METHOD_FUNC((method<detail_gain_compensator_set_nr_feeds_2186>)), -1);
+  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "nr_feeds", RUBY_METHOD_FUNC((method<detail_gain_compensator_get_nr_feeds_2187>)), -1);
+  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "similarity_threshold=", RUBY_METHOD_FUNC((method<detail_gain_compensator_set_similarity_threshold_2188>)), -1);
+  protect(rb_define_method, class_of<cv::detail::GainCompensator>, "similarity_threshold", RUBY_METHOD_FUNC((method<detail_gain_compensator_get_similarity_threshold_2189>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_channels_compensator_channels_compensator_2190>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "nr_feeds=", RUBY_METHOD_FUNC((method<detail_channels_compensator_set_nr_feeds_2191>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "nr_feeds", RUBY_METHOD_FUNC((method<detail_channels_compensator_get_nr_feeds_2192>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "similarity_threshold=", RUBY_METHOD_FUNC((method<detail_channels_compensator_set_similarity_threshold_2193>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ChannelsCompensator>, "similarity_threshold", RUBY_METHOD_FUNC((method<detail_channels_compensator_get_similarity_threshold_2194>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_feeds=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_nr_feeds_2195>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_feeds", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_nr_feeds_2196>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "similarity_threshold=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_similarity_threshold_2197>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "similarity_threshold", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_similarity_threshold_2198>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "set_block_size", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_block_size_2199>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "block_size=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_block_size_2200>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "block_size", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_block_size_2201>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_gains_filtering_iterations=", RUBY_METHOD_FUNC((method<detail_blocks_compensator_set_nr_gains_filtering_iterations_2202>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksCompensator>, "nr_gains_filtering_iterations", RUBY_METHOD_FUNC((method<detail_blocks_compensator_get_nr_gains_filtering_iterations_2203>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksGainCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_blocks_gain_compensator_blocks_gain_compensator_2204, detail_blocks_gain_compensator_blocks_gain_compensator_2205>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BlocksChannelsCompensator>, "initialize", RUBY_METHOD_FUNC((method<detail_blocks_channels_compensator_blocks_channels_compensator_2206>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "initialize", RUBY_METHOD_FUNC((method<new_detail_image_features>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "img_idx", RUBY_METHOD_FUNC((method<detail_image_features_img_idx>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "img_idx=", RUBY_METHOD_FUNC((method<set_detail_image_features_img_idx>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "img_size", RUBY_METHOD_FUNC((method<detail_image_features_img_size>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "img_size=", RUBY_METHOD_FUNC((method<set_detail_image_features_img_size>)), -1);
-  protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "keypoints", RUBY_METHOD_FUNC((method<detail_image_features_keypoints, detail_image_features_get_keypoints_2215>)), -1);
+  protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "keypoints", RUBY_METHOD_FUNC((method<detail_image_features_keypoints, detail_image_features_get_keypoints_2216>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "keypoints=", RUBY_METHOD_FUNC((method<set_detail_image_features_keypoints>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "descriptors", RUBY_METHOD_FUNC((method<detail_image_features_descriptors>)), -1);
   protect(rb_define_method, class_of<cv::detail::ImageFeatures>, "descriptors=", RUBY_METHOD_FUNC((method<set_detail_image_features_descriptors>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "compute_image_features", RUBY_METHOD_FUNC((method<detail_compute_image_features_2216, detail_compute_image_features_2217>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "compute_image_features", RUBY_METHOD_FUNC((method<detail_compute_image_features_2217, detail_compute_image_features_2218>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "initialize", RUBY_METHOD_FUNC((method<new_detail_matches_info>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "src_img_idx", RUBY_METHOD_FUNC((method<detail_matches_info_src_img_idx>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "src_img_idx=", RUBY_METHOD_FUNC((method<set_detail_matches_info_src_img_idx>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "dst_img_idx", RUBY_METHOD_FUNC((method<detail_matches_info_dst_img_idx>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "dst_img_idx=", RUBY_METHOD_FUNC((method<set_detail_matches_info_dst_img_idx>)), -1);
-  protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "matches", RUBY_METHOD_FUNC((method<detail_matches_info_matches, detail_matches_info_get_matches_2233>)), -1);
+  protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "matches", RUBY_METHOD_FUNC((method<detail_matches_info_matches, detail_matches_info_get_matches_2234>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "matches=", RUBY_METHOD_FUNC((method<set_detail_matches_info_matches>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "inliers_mask", RUBY_METHOD_FUNC((method<detail_matches_info_inliers_mask>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "inliers_mask=", RUBY_METHOD_FUNC((method<set_detail_matches_info_inliers_mask>)), -1);
@@ -32233,81 +32242,81 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "h=", RUBY_METHOD_FUNC((method<set_detail_matches_info_h>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "confidence", RUBY_METHOD_FUNC((method<detail_matches_info_confidence>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "confidence=", RUBY_METHOD_FUNC((method<set_detail_matches_info_confidence>)), -1);
-  protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "inliers", RUBY_METHOD_FUNC((method<detail_matches_info_get_inliers_2234>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "apply", RUBY_METHOD_FUNC((method<detail_features_matcher_operator__2235, detail_features_matcher_operator__2236>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "thread_safe?", RUBY_METHOD_FUNC((method<detail_features_matcher_is_thread_safe_2237>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "collect_garbage", RUBY_METHOD_FUNC((method<detail_features_matcher_collect_garbage_2238>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BestOf2NearestMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_best_of2_nearest_matcher_best_of2_nearest_matcher_2239>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BestOf2NearestRangeMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_best_of2_nearest_range_matcher_best_of2_nearest_range_matcher_2240>)), -1);
-  protect(rb_define_method, class_of<cv::detail::AffineBestOf2NearestMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_affine_best_of2_nearest_matcher_affine_best_of2_nearest_matcher_2241>)), -1);
-  protect(rb_define_method, class_of<cv::detail::LightGlueFeaturesMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_light_glue_features_matcher_light_glue_features_matcher_2242>)), -1);
-  protect(rb_define_method, class_of<cv::detail::LightGlueFeaturesMatcher>, "score_threshold=", RUBY_METHOD_FUNC((method<detail_light_glue_features_matcher_set_score_threshold_2243>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Estimator>, "apply", RUBY_METHOD_FUNC((method<detail_estimator_operator__2244>)), -1);
-  protect(rb_define_method, class_of<cv::detail::HomographyBasedEstimator>, "initialize", RUBY_METHOD_FUNC((method<detail_homography_based_estimator_homography_based_estimator_2245>)), -1);
-  protect(rb_define_method, class_of<cv::detail::AffineBasedEstimator>, "initialize", RUBY_METHOD_FUNC((method<detail_affine_based_estimator_affine_based_estimator_2246>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "refinement_mask", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_refinement_mask_2247>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "refinement_mask=", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_set_refinement_mask_2248>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "conf_thresh", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_conf_thresh_2249>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "conf_thresh=", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_set_conf_thresh_2250>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "term_criteria", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_term_criteria_2251>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "term_criteria=", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_set_term_criteria_2252>)), -1);
-  protect(rb_define_method, class_of<cv::detail::NoBundleAdjuster>, "initialize", RUBY_METHOD_FUNC((method<detail_no_bundle_adjuster_no_bundle_adjuster_2253>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterReproj>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_reproj_bundle_adjuster_reproj_2254>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterRay>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_ray_bundle_adjuster_ray_2255>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterAffine>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_affine_bundle_adjuster_affine_2256>)), -1);
-  protect(rb_define_method, class_of<cv::detail::BundleAdjusterAffinePartial>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_affine_partial_bundle_adjuster_affine_partial_2257>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "wave_correct", RUBY_METHOD_FUNC((method<detail_wave_correct_2258>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "matches_graph_as_string", RUBY_METHOD_FUNC((method<detail_matches_graph_as_string_2259>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "leave_biggest_component", RUBY_METHOD_FUNC((method<detail_leave_biggest_component_2260>)), -1);
-  protect(rb_define_method, class_of<cv::detail::SeamFinder>, "find", RUBY_METHOD_FUNC((method<detail_seam_finder_find_2261>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::detail::SeamFinder>, "create_default", RUBY_METHOD_FUNC((method<detail_seam_finder_create_default_2262>)), -1);
-  protect(rb_define_method, class_of<cv::detail::DpSeamFinder>, "initialize", RUBY_METHOD_FUNC((method<detail_dp_seam_finder_dp_seam_finder_2263>)), -1);
-  protect(rb_define_method, class_of<cv::detail::DpSeamFinder>, "cost_function=", RUBY_METHOD_FUNC((method<detail_dp_seam_finder_set_cost_function_2264>)), -1);
-  protect(rb_define_method, class_of<cv::detail::GraphCutSeamFinder>, "initialize", RUBY_METHOD_FUNC((method<detail_graph_cut_seam_finder_graph_cut_seam_finder_2265>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::detail::Timelapser>, "create_default", RUBY_METHOD_FUNC((method<detail_timelapser_create_default_2266>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Timelapser>, "prepare", RUBY_METHOD_FUNC((method<detail_timelapser_initialize_2267>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Timelapser>, "process", RUBY_METHOD_FUNC((method<detail_timelapser_process_2268>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Timelapser>, "dst", RUBY_METHOD_FUNC((method<detail_timelapser_get_dst_2269>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "overlap_roi", RUBY_METHOD_FUNC((method<detail_overlap_roi_2270>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "result_roi", RUBY_METHOD_FUNC((method<detail_result_roi_2272, detail_result_roi_2271>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "result_roi_intersection", RUBY_METHOD_FUNC((method<detail_result_roi_intersection_2273>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "result_tl", RUBY_METHOD_FUNC((method<detail_result_tl_2274>)), -1);
-  protect(rb_define_singleton_method, Detail.value(), "stitching_log_level", RUBY_METHOD_FUNC((method<detail_stitching_log_level_2275>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "initialize", RUBY_METHOD_FUNC((method<py_rotation_warper_py_rotation_warper_2276>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_point", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_point_2277>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_point_backward", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_point_backward_2278>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "build_maps", RUBY_METHOD_FUNC((method<py_rotation_warper_build_maps_2279>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_2280>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_backward", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_backward_2281>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_roi", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_roi_2282>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "scale", RUBY_METHOD_FUNC((method<py_rotation_warper_get_scale_2283>)), -1);
-  protect(rb_define_method, class_of<cv::PyRotationWarper>, "scale=", RUBY_METHOD_FUNC((method<py_rotation_warper_set_scale_2284>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "named_window", RUBY_METHOD_FUNC((method<named_window_2285>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "destroy_window", RUBY_METHOD_FUNC((method<destroy_window_2286>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "destroy_all_windows", RUBY_METHOD_FUNC((method<destroy_all_windows_2287>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "current_ui_framework", RUBY_METHOD_FUNC((method<current_ui_framework_2288>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "start_window_thread", RUBY_METHOD_FUNC((method<start_window_thread_2289>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "wait_key_ex", RUBY_METHOD_FUNC((method<wait_key_ex_2290>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "wait_key", RUBY_METHOD_FUNC((method<wait_key_2291>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "poll_key", RUBY_METHOD_FUNC((method<poll_key_2292>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "imshow", RUBY_METHOD_FUNC((method<imshow_2293>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "resize_window", RUBY_METHOD_FUNC((method<resize_window_2294, resize_window_2295>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "move_window", RUBY_METHOD_FUNC((method<move_window_2296>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_window_property", RUBY_METHOD_FUNC((method<set_window_property_2297>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_window_title", RUBY_METHOD_FUNC((method<set_window_title_2298>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_window_property", RUBY_METHOD_FUNC((method<get_window_property_2299>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_window_image_rect", RUBY_METHOD_FUNC((method<get_window_image_rect_2300>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "select_roi", RUBY_METHOD_FUNC((method<select_roi_2301, select_roi_2302>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "select_rois", RUBY_METHOD_FUNC((method<select_rois_2303>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_trackbar_pos", RUBY_METHOD_FUNC((method<get_trackbar_pos_2304>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_pos", RUBY_METHOD_FUNC((method<set_trackbar_pos_2305>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_max", RUBY_METHOD_FUNC((method<set_trackbar_max_2306>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_min", RUBY_METHOD_FUNC((method<set_trackbar_min_2307>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "add_text", RUBY_METHOD_FUNC((method<add_text_2308>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "display_overlay", RUBY_METHOD_FUNC((method<display_overlay_2309>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "display_status_bar", RUBY_METHOD_FUNC((method<display_status_bar_2310>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "save_window_parameters", RUBY_METHOD_FUNC((method<save_window_parameters_2311>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "load_window_parameters", RUBY_METHOD_FUNC((method<load_window_parameters_2312>)), -1);
+  protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "inliers", RUBY_METHOD_FUNC((method<detail_matches_info_get_inliers_2235>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "apply", RUBY_METHOD_FUNC((method<detail_features_matcher_operator__2236, detail_features_matcher_operator__2237>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "thread_safe?", RUBY_METHOD_FUNC((method<detail_features_matcher_is_thread_safe_2238>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "collect_garbage", RUBY_METHOD_FUNC((method<detail_features_matcher_collect_garbage_2239>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BestOf2NearestMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_best_of2_nearest_matcher_best_of2_nearest_matcher_2240>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BestOf2NearestRangeMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_best_of2_nearest_range_matcher_best_of2_nearest_range_matcher_2241>)), -1);
+  protect(rb_define_method, class_of<cv::detail::AffineBestOf2NearestMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_affine_best_of2_nearest_matcher_affine_best_of2_nearest_matcher_2242>)), -1);
+  protect(rb_define_method, class_of<cv::detail::LightGlueFeaturesMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_light_glue_features_matcher_light_glue_features_matcher_2243>)), -1);
+  protect(rb_define_method, class_of<cv::detail::LightGlueFeaturesMatcher>, "score_threshold=", RUBY_METHOD_FUNC((method<detail_light_glue_features_matcher_set_score_threshold_2244>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Estimator>, "apply", RUBY_METHOD_FUNC((method<detail_estimator_operator__2245>)), -1);
+  protect(rb_define_method, class_of<cv::detail::HomographyBasedEstimator>, "initialize", RUBY_METHOD_FUNC((method<detail_homography_based_estimator_homography_based_estimator_2246>)), -1);
+  protect(rb_define_method, class_of<cv::detail::AffineBasedEstimator>, "initialize", RUBY_METHOD_FUNC((method<detail_affine_based_estimator_affine_based_estimator_2247>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "refinement_mask", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_refinement_mask_2248>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "refinement_mask=", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_set_refinement_mask_2249>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "conf_thresh", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_conf_thresh_2250>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "conf_thresh=", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_set_conf_thresh_2251>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "term_criteria", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_term_criteria_2252>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "term_criteria=", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_set_term_criteria_2253>)), -1);
+  protect(rb_define_method, class_of<cv::detail::NoBundleAdjuster>, "initialize", RUBY_METHOD_FUNC((method<detail_no_bundle_adjuster_no_bundle_adjuster_2254>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterReproj>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_reproj_bundle_adjuster_reproj_2255>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterRay>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_ray_bundle_adjuster_ray_2256>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterAffine>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_affine_bundle_adjuster_affine_2257>)), -1);
+  protect(rb_define_method, class_of<cv::detail::BundleAdjusterAffinePartial>, "initialize", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_affine_partial_bundle_adjuster_affine_partial_2258>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "wave_correct", RUBY_METHOD_FUNC((method<detail_wave_correct_2259>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "matches_graph_as_string", RUBY_METHOD_FUNC((method<detail_matches_graph_as_string_2260>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "leave_biggest_component", RUBY_METHOD_FUNC((method<detail_leave_biggest_component_2261>)), -1);
+  protect(rb_define_method, class_of<cv::detail::SeamFinder>, "find", RUBY_METHOD_FUNC((method<detail_seam_finder_find_2262>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::detail::SeamFinder>, "create_default", RUBY_METHOD_FUNC((method<detail_seam_finder_create_default_2263>)), -1);
+  protect(rb_define_method, class_of<cv::detail::DpSeamFinder>, "initialize", RUBY_METHOD_FUNC((method<detail_dp_seam_finder_dp_seam_finder_2264>)), -1);
+  protect(rb_define_method, class_of<cv::detail::DpSeamFinder>, "cost_function=", RUBY_METHOD_FUNC((method<detail_dp_seam_finder_set_cost_function_2265>)), -1);
+  protect(rb_define_method, class_of<cv::detail::GraphCutSeamFinder>, "initialize", RUBY_METHOD_FUNC((method<detail_graph_cut_seam_finder_graph_cut_seam_finder_2266>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::detail::Timelapser>, "create_default", RUBY_METHOD_FUNC((method<detail_timelapser_create_default_2267>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Timelapser>, "prepare", RUBY_METHOD_FUNC((method<detail_timelapser_initialize_2268>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Timelapser>, "process", RUBY_METHOD_FUNC((method<detail_timelapser_process_2269>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Timelapser>, "dst", RUBY_METHOD_FUNC((method<detail_timelapser_get_dst_2270>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "overlap_roi", RUBY_METHOD_FUNC((method<detail_overlap_roi_2271>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "result_roi", RUBY_METHOD_FUNC((method<detail_result_roi_2273, detail_result_roi_2272>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "result_roi_intersection", RUBY_METHOD_FUNC((method<detail_result_roi_intersection_2274>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "result_tl", RUBY_METHOD_FUNC((method<detail_result_tl_2275>)), -1);
+  protect(rb_define_singleton_method, Detail.value(), "stitching_log_level", RUBY_METHOD_FUNC((method<detail_stitching_log_level_2276>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "initialize", RUBY_METHOD_FUNC((method<py_rotation_warper_py_rotation_warper_2277>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_point", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_point_2278>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_point_backward", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_point_backward_2279>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "build_maps", RUBY_METHOD_FUNC((method<py_rotation_warper_build_maps_2280>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_2281>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_backward", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_backward_2282>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_roi", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_roi_2283>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "scale", RUBY_METHOD_FUNC((method<py_rotation_warper_get_scale_2284>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "scale=", RUBY_METHOD_FUNC((method<py_rotation_warper_set_scale_2285>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "named_window", RUBY_METHOD_FUNC((method<named_window_2286>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "destroy_window", RUBY_METHOD_FUNC((method<destroy_window_2287>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "destroy_all_windows", RUBY_METHOD_FUNC((method<destroy_all_windows_2288>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "current_ui_framework", RUBY_METHOD_FUNC((method<current_ui_framework_2289>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "start_window_thread", RUBY_METHOD_FUNC((method<start_window_thread_2290>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "wait_key_ex", RUBY_METHOD_FUNC((method<wait_key_ex_2291>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "wait_key", RUBY_METHOD_FUNC((method<wait_key_2292>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "poll_key", RUBY_METHOD_FUNC((method<poll_key_2293>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "imshow", RUBY_METHOD_FUNC((method<imshow_2294>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "resize_window", RUBY_METHOD_FUNC((method<resize_window_2295, resize_window_2296>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "move_window", RUBY_METHOD_FUNC((method<move_window_2297>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_window_property", RUBY_METHOD_FUNC((method<set_window_property_2298>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_window_title", RUBY_METHOD_FUNC((method<set_window_title_2299>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_window_property", RUBY_METHOD_FUNC((method<get_window_property_2300>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_window_image_rect", RUBY_METHOD_FUNC((method<get_window_image_rect_2301>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "select_roi", RUBY_METHOD_FUNC((method<select_roi_2302, select_roi_2303>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "select_rois", RUBY_METHOD_FUNC((method<select_rois_2304>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_trackbar_pos", RUBY_METHOD_FUNC((method<get_trackbar_pos_2305>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_pos", RUBY_METHOD_FUNC((method<set_trackbar_pos_2306>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_max", RUBY_METHOD_FUNC((method<set_trackbar_max_2307>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_min", RUBY_METHOD_FUNC((method<set_trackbar_min_2308>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "add_text", RUBY_METHOD_FUNC((method<add_text_2309>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "display_overlay", RUBY_METHOD_FUNC((method<display_overlay_2310>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "display_status_bar", RUBY_METHOD_FUNC((method<display_status_bar_2311>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "save_window_parameters", RUBY_METHOD_FUNC((method<save_window_parameters_2312>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "load_window_parameters", RUBY_METHOD_FUNC((method<load_window_parameters_2313>)), -1);
   protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "initialize", RUBY_METHOD_FUNC((method<new_triangle_rasterize_settings>)), -1);
   init_contrib();
 }

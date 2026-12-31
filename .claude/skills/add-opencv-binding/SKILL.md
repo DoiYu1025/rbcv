@@ -13,7 +13,7 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
    - `bin/build-opencv` の `BUILD_LIST`
    - `ext/rbcv/extconf.rb` の `modules`
    - `bin/generate-bindings` の `MODULES`
-   - 追加モジュールなら、`bin/build-opencv` と `extconf.rb` の `contrib`、`bin/generate-bindings` の `CONTRIB`。先に、ソースのライセンスと特許を確かめる。疑わしいものは入れず、`docs/full-api-plan.md` に理由を書く
+   - 追加モジュールなら、`bin/build-opencv` と `extconf.rb` の `contrib`、`bin/generate-bindings` の `CONTRIB`。特許とライセンスは OpenCV の管理に従う。既定で組み込むものは入れ、`OPENCV_ENABLE_NONFREE` で守るものは同じオプションに従う。気になる点は、OpenCV での扱いと一緒に `docs/full-api-plan.md` に書く
    - 外部ライブラリーが要るなら、README と `bin/install-opencv` の apt パッケージ
 
 4. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。

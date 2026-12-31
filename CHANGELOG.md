@@ -14,5 +14,5 @@
 - `RbCV::Detail`: the parts of `Stitcher`, such as warpers, seam finders and blenders
 - `RbCV.create_trackbar`, `RbCV.set_mouse_callback` and `RbCV.create_button` with blocks
 - `VideoCapture` from an `IO`
-- The modules of opencv_contrib that OpenCV was built with, such as `ML`, `Face`, `XImgProc`, `XFeatures2D`, `Optflow` and `TrackerCSRT`; `RbCV::CONTRIB_MODULES` lists them
+- The modules of opencv_contrib that OpenCV was built with, such as `ML`, `Face`, `XImgProc`, `XFeatures2D`, `Optflow`, `Legacy` and `TrackerCSRT`; `RbCV::CONTRIB_MODULES` lists them
 - What OpenCV keeps behind `OPENCV_ENABLE_NONFREE`, such as `XFeatures2D::SURF`. It raises `RbCV::Error` unless OpenCV was built with that option, and `RbCV::NONFREE` tells whether it was

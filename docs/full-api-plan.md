@@ -173,29 +173,44 @@ OpenCV 5.1.0 の欠陥で、利用者にも関わるもの:
 
 ## 段階 5 の結果
 
-opencv_contrib の 29 モジュールを加えた。本体と合わせて関数 4,081 個（オーバーロード込み）、クラス 341 個、Ruby のメソッド 3,930 個、定数 1,901 個。
+opencv_contrib の 31 モジュールを加えた。本体と合わせて関数 4,208 個（オーバーロード込み）、クラス 361 個、Ruby のメソッド 4,051 個、定数 1,917 個。
 
 決めたこと:
 
 - **必須にしない。** `extconf.rb` が OpenCV にあるモジュールを探し、その分だけを作る。`generated_contrib.cpp` は、モジュールごとに `#if defined(RBCV_XXX)` で囲んである。あるものは `RbCV::CONTRIB_MODULES` で分かる。
-- **疑わしいものは入れない。** 下の表のとおり。`bin/build-opencv` は、該当するソースと学習済みのデータを取り除き、残りのライセンスを `share/licenses/opencv_contrib` に置く。
-- **`OPENCV_ENABLE_NONFREE` は OpenCV の仕組みに従う。** SURF、`bm3d_denoising`、`TonemapDurand`、`KinFu`、`ColoredKinFu`、`LargeKinfu` のメソッドは常に作る。オプションが無効なら OpenCV が失敗し、`RbCV::Error` になる。有効にするには `OPENCV_ENABLE_NONFREE=ON bin/build-opencv PREFIX`。`RbCV::NONFREE` で分かる。CI が配るビルドは無効。Homebrew の OpenCV は有効。
+- **特許とライセンスは OpenCV の管理に従う。** OpenCV が既定で組み込むものは普通の機能として入れ、`OPENCV_ENABLE_NONFREE` で守るものは同じオプションに従う。RbCV の判断で外すことはしない。詳しくは下の「特許とライセンスの管理」。
+- **`OPENCV_ENABLE_NONFREE`:** SURF、`bm3d_denoising`、`TonemapDurand`、`KinFu`、`ColoredKinFu`、`LargeKinfu` のメソッドは常に作る。オプションが無効なら OpenCV が失敗し、`RbCV::Error` になる。有効にするには `OPENCV_ENABLE_NONFREE=ON bin/build-opencv PREFIX`。`RbCV::NONFREE` で分かる。CI が配るビルドは無効。Homebrew の OpenCV は有効。
 
-これで権利の問題がないと保証できるわけではない。特許の調査は網羅的ではなく、法律の専門家の確認も受けていない。
+### 特許とライセンスの管理
 
-入れなかったもの:
+OpenCV 5.1.0 の管理は次のとおり。
+
+- **ライセンス**: 投稿者は、コードを Apache 2.0 で提供することに同意する（[How_to_contribute](https://github.com/opencv/opencv/wiki/How_to_contribute)）。別の由来のコードは、ファイルの先頭に元のライセンス（BSD など）を残す。Apache 2.0 の特許の許諾は投稿者が持つ特許だけに及び、第三者の特許には及ばない。
+- **特許**: 投稿の前に、特許があるかを調べるよう求めている（同じページ）。使用を止めるべきと判断したものは `OPENCV_ENABLE_NONFREE` で守り、既定では無効にする。対象は SURF、BM3D、`TonemapDurand`、KinectFusion の仲間だけ。
+- **それ以外**: 既定で組み込む。公式の Python のパッケージ（`opencv-contrib-python-headless` 5.1.0.95、「Non-free algorithms: NO」）にも、下の機能が全て入っていて動くことを確かめた。SURF はこのパッケージでは失敗する（[配布できないため](https://github.com/opencv/opencv-python)）。
+
+段階 5 の初めには、次のものを「疑わしい」として外していた。どれも OpenCV では `OPENCV_ENABLE_NONFREE` の対象ではないので、普通の機能として入れた。
+
+| 対象 | 気になる点 | OpenCV での扱い |
+|---|---|---|
+| `surface_matching`（`PPFMatch3D`） | MVTec の特許（EP 2385483、US 8830229） | 既定で組み込む。[PATENTS.txt](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt) で特許を知らせ、使えるかは利用者が確かめるよう求めている |
+| `StructuredEdgeDetection`、`RFFeatureGetter`、`EdgeBoxes` | Microsoft の特許 [US9934577B2](https://patents.google.com/patent/US9934577B2) | 既定で組み込む。ファイルは OpenCV か BSD のライセンス |
+| `Mat#detect_text_swt` | Microsoft の特許 [US8917935](https://patents.google.com/patent/US8917935) | 同上 |
+| `Legacy`（MOSSE、TLD などの古い追跡） | MOSSE の特許（US 8520956） | 同上 |
+| `Mat#xphoto_inpaint` | shift-map の特許 [US8249394](https://patents.google.com/patent/US8249394) | 同上 |
+| `VGG`、`BoostDesc` | 学習済みのデータに、個別のライセンスの文書がない | ソースは元の作者の BSD。データは既定で、ビルド中に OpenCV の `opencv_3rdparty` から取得して組み込む |
+| `RadialVarianceHash`、`MarrHildrethHash` | GPL の pHash を参照している | [issue 2183](https://github.com/opencv/opencv_contrib/issues/2183) で問われ、管理者は、論文の手法の再実装は GPL の対象ではないと答えた。質問者は納得していない。ファイルは OpenCV のライセンス |
+| `HFS` | 元になった研究のコードの条件 | 既定で組み込む。元の作者自身の投稿で、OpenCV のライセンス |
+| カスケードのファイル | ファイルごとに条件が書いてある | OpenCV の一部としてインストールされる。gem には含めない |
+
+`bin/build-opencv` は、OpenCV のソースを削らずにビルドし、ライセンスと `PATENTS.txt` を `share/licenses/opencv_contrib` に置く。
+
+OpenCV に入っていることは、第三者の特許を使う許可にはならない。使えるかを確かめるのは利用者で、README にもそう書いた。
+
+### 技術的な理由で入れていないもの
 
 | 対象 | 理由 |
 |---|---|
-| `surface_matching` | 同梱の `PATENTS.txt` が MVTec の特許（EP 2385483、US 8830229）を挙げている |
-| `ximgproc` の `StructuredEdgeDetection`、`RFFeatureGetter`、`EdgeBoxes` | Microsoft の特許 [US9934577B2](https://patents.google.com/patent/US9934577B2)。`EdgeBoxes` はこの結果を使う |
-| `text` の `detectTextSWT` | Microsoft の特許 [US8917935](https://patents.google.com/patent/US8917935)、[US9235759](https://patents.justia.com/patent/9235759)。今も有効かは未確認 |
-| `tracking` の古い API（MOSSE、TLD など） | MOSSE に特許（US 8520956）。他も個別に確かめていない。`TrackerCSRT` と `TrackerKCF` は入れた |
-| `xphoto` の `inpaint` | shift-map の特許 [US8249394](https://patents.google.com/patent/US8249394)。FSR は未確認 |
-| `xfeatures2d` の `VGG`、`BoostDesc` | ビルド中に取得する学習済みデータの条件が分からない |
-| `img_hash` の `RadialVarianceHash`、`MarrHildrethHash` | コメントが GPL の pHash を参照している |
-| `hfs` | 由来と見られるコード（ORUtils、gSLICr）の条件を確かめられない |
-| 学習済みのデータ（カスケードなど） | 独自の条件が付くものがある |
 | `text` の `OCRHMMDecoder`、`OCRBeamSearchDecoder` | 文字のない画像で落ち、後者は 2 枚目の画像でも落ちる。dnn の `TextRecognitionModel` で代わりになる |
 | `dynafu` | 2 枚目から OpenGL が要り、作る前の領域を使って落ちる |
 | `RetinaFastToneMapping` | メモリの外に書く。`Retina#apply_fast_tone_mapping` で同じことができる |
@@ -203,12 +218,16 @@ opencv_contrib の 29 モジュールを加えた。本体と合わせて関数 
 | `dpm`、`superres`、`videostab`、`datasets`、`dnn_objdetect` | バインディング用の宣言がない |
 | `cudaXxx`、`cvv`、`hdf`、`freetype`、`sfm`、`ovis`、`viz`、`cannops`、`fastcv`、`alphamat`、`julia`、`matlab`、`cnn_3dobj`、`OCRTesseract` | 外部のライブラリーか専用の機器が要る |
 
-表の特許は OpenCV のオプションの対象ではなく、`OPENCV_ENABLE_NONFREE=ON` でも入らない。
-
-大きさ: OpenCV の `.so` は合計約 100MB（NONFREE の有無ではほぼ変わらない）、拡張の `.so` は 15.9MB（追加モジュールがなければ 10.5MB）。
+大きさ: OpenCV の `.so` は合計約 105MB（NONFREE の有無ではほぼ変わらない）、拡張の `.so` は 16.5MB（追加モジュールがなければ 10.5MB）。
 
 利用者にも関わる制約:
 
+- `Legacy` の追跡は、初めの画像と同じ大きさの画像だけを受け付ける。`MultiTracker#add` と `upgrade_tracking_api` に渡したものは、そちらからだけ使える。`MultiTracker#update` は、1 つでも見失うと `false` と全ての枠を返す。
+- `xphoto_inpaint` のマスクは、`inpaint` と逆で、0 の画素を埋める。
+- `PPFMatch3D` の点群は、法線付きの 6 列。軸の 1 つで幅がない点群（座標軸に平行な平面）は、OpenCV が 0 で割るので `ArgumentError`。
+- `HFS::HfsSegment#perform_segment_gpu` は、CUDA のない OpenCV では失敗する。
+- `StructuredEdgeDetection` は学習済みのモデルが要る。テストでは、手で作った小さなモデルで動くことだけを確かめた。
+- `Mat#xphoto_inpaint` の `INPAINT_SHIFTMAP` は、800x600 より大きい画像を縮めて計算し、端のブロックがはみ出すとメモリの外に書く。端を鏡映しで足して呼び、結果を元の大きさに切る。穴のないマスクでは落ちるので、画像の複製を返す。`INPAINT_FSR_BEST` は、小さい穴が多いと 80x60 でも 30 秒ほどかかる。
 - `bimef` と `fast_bilateral_solver_filter` は Eigen が要る。`bin/build-opencv` の OpenCV にはないので `RbCV::Error` になる。
 - `Kinfu::KinFu#render` は、`update` を 2 回した後は、カメラの姿勢を渡さないと失敗する（OpenCV の欠陥）。`ColoredKinFu` の色の画像は、深度と同じ大きさにする。
 - `calc_optical_flow_dense_rlof` は、点が足りないと OpenCV が落ちるので、先に疎な計算をして確かめる。時間は約 2 倍かかる。
