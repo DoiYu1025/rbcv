@@ -115,7 +115,7 @@ dnn、objdetect、video、calib、stereo、photo、ptcloud、stitching、highgui
 - 見つからないことが普通に起こる検出は、`nil`（`Mat#find_chessboard_corners`、`QRCodeDetector#detect`、`CCheckerDetector#best_color_checker`）か、OpenCV と同じ空の結果（`detect_and_decode`、`detect_markers`）を返す。ファイルの読み書きの失敗は `RbCV::Error`。
 - 他のオブジェクトを抱えるもの（`DNN::Model` と `DNN::Net`、`CharucoDetector` と `Board`）は、使用中フラグを共有する。
 - `bin/build-opencv` の OpenCV には GUI がないので、`imshow` などと `Viz3D` は `RbCV::Error` になる。表示そのものは試していない。
-- 学習済みのモデルが要るもの（`FaceDetectorYN`、`TrackerNano`、`TrackerVit`、`ALIKED`、`DISK`、`XFeat`、`LightGlueMatcher`、`DNN::Tokenizer`）は、読み込みの失敗だけを試した。推論の結果は確かめていない。dnn の本体は `test/onnx.rb` で作る小さな ONNX で確かめた。
+- 学習済みのモデルが要るもの（`FaceDetectorYN`、`TrackerNano`、`TrackerVit`、`ALIKED`、`DISK`、`XFeat`、`LightGlueMatcher`、`DNN::Tokenizer`）は、この段階では読み込みの失敗だけを試した（後で「実物のモデルでの確認」で確かめた）。dnn の本体は `test/onnx.rb` で作る小さな ONNX で確かめた。
 - `test/fuzz_usual.rb` に正しい呼び出しを約 110 個置き、fuzz がその引数を崩す。段階 1 の「一度も成功していないメソッド」の問題に効き、見つかる欠陥が大きく増えた。
 - fuzz は、読むだけのはずの引数が書き換わっていないかも調べるようになった。
 
@@ -227,7 +227,7 @@ OpenCV に入っていることは、第三者の特許を使う許可にはな�
 - `xphoto_inpaint` のマスクは、`inpaint` と逆で、0 の画素を埋める。
 - `PPFMatch3D` の点群は、法線付きの 6 列。軸の 1 つで幅がない点群（座標軸に平行な平面）は、OpenCV が 0 で割るので `ArgumentError`。
 - `HFS::HfsSegment#perform_segment_gpu` は、CUDA のない OpenCV では失敗する。
-- `StructuredEdgeDetection` は学習済みのモデルが要る。テストでは、手で作った小さなモデルで動くことだけを確かめた。
+- `StructuredEdgeDetection` は学習済みのモデルが要る。テストでは、手で作った小さなモデルで動くことだけを確かめる。
 - `Mat#xphoto_inpaint` の `INPAINT_SHIFTMAP` は、800x600 より大きい画像を縮めて計算し、端のブロックがはみ出すとメモリの外に書く。端を鏡映しで足して呼び、結果を元の大きさに切る。穴のないマスクでは落ちるので、画像の複製を返す。`INPAINT_FSR_BEST` は、小さい穴が多いと 80x60 でも 30 秒ほどかかる。
 - `bimef` と `fast_bilateral_solver_filter` は Eigen が要る。`bin/build-opencv` の OpenCV にはないので `RbCV::Error` になる。
 - `Kinfu::KinFu#render` は、`update` を 2 回した後は、カメラの姿勢を渡さないと失敗する（OpenCV の欠陥）。`ColoredKinFu` の色の画像は、深度と同じ大きさにする。
@@ -238,7 +238,6 @@ OpenCV に入っていることは、第三者の特許を使う許可にはな�
 - `TBMR` は、幅と高さが 4 の倍数の画像だけを受け付ける。余りがあると OpenCV がメモリの外に書く。このため `AffineFeature` とも組み合わせられない（`MSDDetector` も同じ）。
 - `anisotropic_diffusion` は、白（255, 255, 255）を（254, 255, 255）として扱う。白と黒が隣り合うと、OpenCV が表の外の値を使うため。
 - `RICInterpolator` は、`superpixel_nn_cnt`（既定は 150）以上の対応点が要る。
-- 学習済みのモデルが要るもの（`DNNSuperRes`、`Text` の検出、`Face` の `Facemark` など）は、推論の結果を確かめていない。
 
 確かめ方:
 
@@ -331,3 +330,48 @@ macOS で `test/fuzz.rb` を約 55 万回走らせ、落ちるもの、終わら
 fuzz は CI では走らせない。引数どおりに何十 GB も計算する呼び出し（`KalmanFilter.new(7, 2147483647)` など）が、メモリーを制限できない macOS では時間切れになり、本物の失敗と区別できない。
 
 ウィンドウとトラックバーは、macOS の CI で一時的なスクリプトを走らせて確かめた。Intel の Mac とカメラは確かめていない。
+
+## 実物のモデルでの確認
+
+学習済みのモデルが要る機能に、公開されているモデルと画像を渡し、公式の Python 版（`opencv-contrib-python-headless` 5.1.0.95）と結果を比べた。モデルは opencv_zoo、opencv_extra とその `download_models.py` の配布元、opencv_contrib の `samples` から取得した。大きいのでリポジトリには含めず、CI でも使わない。
+
+同じ入力なら、結果はすべて完全に一致した（Linux の x86_64）。大きい行列は約 4,000 個を抜き出した値と合計で比べた。
+
+| 機能 | 使ったモデル |
+|---|---|
+| `FaceDetectorYN`、`FaceRecognizerSF` | YuNet（2023mar、int8 版、2026may）、SFace |
+| `TrackerVit`、`TrackerNano` | vittrack、NanoTrack V2（動画 25 フレーム） |
+| `ALIKED`、`DISK`、`XFeat`、`LightGlueMatcher` | 同名のモデル。`DISK` と `LightGlueMatcher` の組み合わせは、OpenCV のテストの正解 184 組とも一致 |
+| `DNN::Tokenizer` | GPT-2、GPT-4、BERT、ALBERT、T5、Gemma 2 と 3、Qwen 2.5、Granite、PaddleOCR-VL（英語、日本語、絵文字、コード） |
+| `DNN::ClassificationModel`、`SegmentationModel`、`TextDetectionModelDB`、`TextRecognitionModel` | MobileNetV2、PP-HumanSeg、PP-OCRv3、CRNN |
+| `DNN::Net` | YOLOX、NanoDet、MediaPipe の姿勢、DexiNed、RAFT |
+| `DNNSuperRes`、`Face::FacemarkLBF`、`Face::FacemarkKazemi`、`WeChatQRCode` | ESPCN、FSRCNN、lbfmodel、face_landmark_model、WeChat の検出と超解像 |
+| `StructuredEdgeDetection`、`EdgeBoxes`、`ObjectnessBING`、`QualityBRISQUE`、`Text::ERFilter`、`CascadeClassifier` | OpenCV に付属するもの |
+
+見つかって直したもの:
+
+| 見つかったもの | 直し方 |
+|---|---|
+| `TextRecognitionModel#recognize` に範囲を渡すと必ず失敗する（Python 版も同じ） | 四角形の配列として渡す |
+| `Facemark#fit` に、`detect_multi_scale` が返す四角形の配列を渡せない | 四角形の配列を受け取る |
+| 画素の型を変える方法がなく、小数の画像が要る `StructuredEdgeDetection` に渡しにくい | `Mat#convert_to`（C++ の `convertTo`）を加えた |
+| `TrackerVit` と `TrackerNano` は、画像の外や巨大な枠で落ちるか、メモリーを使い尽くす | `ArgumentError`。同じ作りの `TrackerDaSiamRPN` も同じ検査をする |
+| `FacemarkLBF#fit` は、画像と重ならない顔で落ちる | `ArgumentError` |
+| `detect_regions` と `DnnSuperResImpl#upsample` は、空の画像で落ちる | `ArgumentError` |
+
+落ちるものは、本物のモデルを読み込んだ状態で、崩した画像と引数を渡して見つけた。モデルごとの短い時間の確認なので、`test/fuzz.rb` ほど長くは回していない。
+
+利用者にも関わること:
+
+- `LightGlueMatcher` は、既定では `ALIKED` 用。`DISK` には `type: RbCV::LG_DISK` を渡す。渡さないと、失敗せずに空の結果になる。
+- `er_grouping` の `ERGROUPING_ORIENTATION_ANY` は、OpenCV がライセンスの問題で計算を取り除いたので、必ず `RbCV::Error` になる。
+- `er_grouping` の枠は、Python 版と 1〜2 画素違うことがある。OpenCV の `detectRegions` は画像を書き換え、Python 版ではその画像が次に使われる。RbCV は複製を渡すので、元の画像のまま。
+
+確かめていないもの:
+
+| 対象 | 理由 |
+|---|---|
+| `TrackerDaSiamRPN`、`TextDetectionModelEAST` | モデルの配布元（Dropbox、Hugging Face）に、この環境からつながらない |
+| `FacemarkAAM` | 学習済みのモデルが配布されていない。学習は C++ からしかできない |
+| `KeypointsModel`、`DetectionModel`、`TextDetectorCNN`、`XPhoto::LearningBasedWB` のモデルの指定、`BarcodeDetector` の超解像、`MCC` の検出のモデル | 合うモデルで結果を比べていない。前の 2 つは `test/fuzz_usual.rb` の小さな ONNX で動くことだけを確かめた |
+| macOS | モデルを使った比較は Linux だけ |

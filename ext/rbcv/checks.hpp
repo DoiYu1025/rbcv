@@ -252,6 +252,19 @@ inline void check_box(const cv::Mat& image, const cv::Rect& box) {
   require(std::max(w * (h / 2), w / 2 * h) * 2 >= 9, "the box is too small");
 }
 
+// These cut out up to four times the box, and add what is outside the image. So a wrong box takes all the memory, or
+// overflows and is copied from outside the image.
+inline void check_dnn_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv::Rect& box) {
+  if (!dynamic_cast<cv::TrackerVit*>(&tracker) && !dynamic_cast<cv::TrackerNano*>(&tracker) &&
+      !dynamic_cast<cv::TrackerDaSiamRPN*>(&tracker))
+    return;
+  require(image.rows < 1 << 15 && image.cols < 1 << 15, "the image is too large");
+  require(box.width > 0 && box.height > 0 && box.width <= 2 * image.cols && box.height <= 2 * image.rows,
+          "the box must not be empty, and at most twice as large as the image");
+  require(box.x < image.cols && box.y < image.rows && box.x > -box.width && box.y > -box.height,
+          "the box must reach into the image");
+}
+
 inline void check_photo(const cv::Mat& image, float sigma_s, float sigma_r) {
   require(image.type() == CV_8UC3, "the image must have the type CV_8UC3");
   require(image.rows > 1 && image.cols > 1, "the image is too small");

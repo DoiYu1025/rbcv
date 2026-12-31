@@ -79,6 +79,7 @@ class FuzzCall
   FLOATS = [0, 0.5, 1.5, -1, 3, 255, 1e308, Float::NAN, Float::INFINITY].freeze
   HANDWRITTEN = [
     ["Mat", :crop, false, ["int int int int"]], ["Mat", :[], false, ["int int"]],
+    ["Mat", :convert_to, false, ["int double? double?"]],
     ["RbCV", :create_trackbar, true, ["String String int int"]], ["RbCV", :set_mouse_callback, true, ["String"]],
     ["RbCV", :create_button, true, ["String int? bool?"]], ["Mat", :to_a, false, [""]],
     ["Mat", :to_binary, false, [""]],

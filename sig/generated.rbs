@@ -4380,7 +4380,7 @@ module RbCV
     def vocabulary=: (Array[String] vocabulary) -> self
     def vocabulary: () -> Array[String]
     def recognize: (input frame) -> String
-                 | (input frame, Array[input] roi_rects) -> Array[String]
+                 | (input frame, Array[rect] roi_rects) -> Array[String]
   end
 
   class DNN::TextDetectionModel < DNN::Model
@@ -5369,7 +5369,7 @@ module RbCV
 
   class Face::Facemark < Algorithm
     def load_model: (path model) -> self
-    def fit: (input image, input faces) -> Array[Mat]?
+    def fit: (input image, Array[rect] faces) -> Array[Mat]?
   end
 
   class Face::FacemarkAAM < Face::FacemarkTrain

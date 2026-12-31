@@ -149,6 +149,9 @@ module RbCV
     def []: (Integer x, Integer y) -> Array[Numeric]
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
             | (x: Integer, y: Integer, width: Integer, height: Integer) -> Mat
+    # A copy whose elements have the type rtype and the values value * alpha + beta. The channels stay as they are.
+    def convert_to: (Integer rtype, ?Numeric pos_alpha, ?Numeric pos_beta, ?alpha: Numeric, ?beta: Numeric) -> Mat
+                  | (rtype: Integer, ?alpha: Numeric, ?beta: Numeric) -> Mat
   end
 
   class KeyPoint < Data

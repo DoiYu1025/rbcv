@@ -185,6 +185,8 @@ IGNORED = {("filterSpeckles", "buf")}
 # Many points in one Mat are as good as a list of Mats.
 TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.EM.trainE", "covs0"): "vector_Mat",
            ("ppf_match_3d.loadPLYSimple", "withNormals"): "bool", ("ppf_match_3d.samplePCByQuantization", "weightByCenter"): "bool"}
+# Declared as arrays of any type, but only rectangles work.
+TYPE_OF.update({("face.Facemark.fit", "faces"): "vector_Rect", ("dnn.TextRecognitionModel.recognize", "roiRects"): "vector_Rect"})
 # Without these, the names are looked up in the namespace of the function, or unknown.
 TYPE_OF.update({("legacy.upgradeTrackingAPI", "result"): "Ptr_Tracker",
                 ("ppf_match_3d.ICP.registerModelToScene", "poses"): "vector_Ptr_ppf_match_3d_Pose3D",
@@ -378,6 +380,7 @@ for (int i : self->component())
 self.state() = 0;
 if (dynamic_cast<TrackerMIL*>(&*self)) check_box(image, boundingBox);
 check_contrib_tracker(*self, image, boundingBox);
+check_dnn_tracker(*self, image, boundingBox);
 """,
     "TrackerMIL.create": """
 require(parameters.featureSetNumFeatures >= 50 && parameters.featureSetNumFeatures <= 10000, "feature_set_num_features must be 50 to 10000");
@@ -635,6 +638,10 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
     "face.FaceRecognizer.update": "check_lbph(*self, src);",
     "face.MACE.load": "check_matrix_file(filename);",
     "face.Facemark.loadModel": "check_matrix_file(model);\ncheck_facemark_file(*self, model);",
+    "face.Facemark.fit": "check_facemark_faces(*self, image, faces);",
+    "text.detectRegions": 'require(!image.empty(), "the image is empty");',
+    "dnn_superres.DnnSuperResImpl.upsample": 'require(!img.empty(), "the image is empty");',
+    "dnn_superres.DnnSuperResImpl.upsampleMultioutput": 'require(!img.empty(), "the image is empty");',
     "face.getFacesHAAR": "check_cascade_file(face_cascade_name);",
     "quality.QualityBRISQUE.create(model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
     "quality.QualityBRISQUE.compute(img, model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",

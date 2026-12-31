@@ -15329,6 +15329,7 @@ VALUE tracker_init_1151(Args& args) {
   self.state() = 0;
   if (dynamic_cast<TrackerMIL*>(&*self)) check_box(image, boundingBox);
   check_contrib_tracker(*self, image, boundingBox);
+  check_dnn_tracker(*self, image, boundingBox);
   without_gvl([&] { self->init(image, boundingBox); });
   self.state() = size_state(image);
   return args.self();
@@ -24045,7 +24046,7 @@ VALUE dnn_text_recognition_model_recognize_1871(Args& args) {
   args.receiver(self);
   cv::Mat frame;
   args.required("frame", frame);
-  std::vector<cv::Mat> roiRects;
+  std::vector<cv::Rect> roiRects;
   args.required("roi_rects", roiRects);
   args.done();
   std::vector<std::string> results{};
