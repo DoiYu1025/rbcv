@@ -15,4 +15,7 @@
 - `RbCV.create_trackbar`, `RbCV.set_mouse_callback` and `RbCV.create_button` with blocks
 - `VideoCapture` from an `IO`
 - The modules of opencv_contrib that OpenCV was built with, such as `ML`, `Face`, `XImgProc`, `XFeatures2D`, `Optflow`, `Legacy` and `TrackerCSRT`; `RbCV::CONTRIB_MODULES` lists them
+- `Mat#==` compares the content, and `Mat#inspect` shows the size and type
+- `FileNode#value`, `FileNode#children` and `FileNode#each` read lists and maps in a `FileStorage`
+- Damaged models, cascades, point clouds and matrices in files raise `RbCV::Error` instead of crashing
 - What OpenCV keeps behind `OPENCV_ENABLE_NONFREE`, such as `XFeatures2D::SURF`. It raises `RbCV::Error` unless OpenCV was built with that option, and `RbCV::NONFREE` tells whether it was

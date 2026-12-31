@@ -184,6 +184,15 @@ puts text unless text.empty?
 - Other objects, such as `ORB` and `VideoCapture`, raise `RbCV::Error` when two threads use one at the same time. Make one for each thread.
 - `Mat#to_binary` and `Mat.from_binary` exchange raw pixels, for example with Numo::NArray.
 
+### Security
+
+RbCV passes data to OpenCV, which is written in C++. RbCV rejects arguments and files that are known to make OpenCV crash, but it cannot find everything.
+
+- **Take models and indexes only from sources you trust.** Files for `DNN`, `FLANN::Index#load`, `ANNIndex#load`, `Face::Facemark` and `XImgProc::StructuredEdgeDetection` contain numbers that OpenCV uses as positions in memory. RbCV checks the models of `ML`, `Face::FaceRecognizer` and `CascadeClassifier`, and matrices in `FileStorage`, but not those.
+- **Do not pass strings from users to `VideoCapture.new`.** It takes more than paths: FFmpeg also opens URLs and playlists, and GStreamer runs pipelines. Pass an `IO`, or check the path first. A video itself can also name other files; set the environment variable `OPENCV_FFMPEG_CAPTURE_OPTIONS` to `protocol_whitelist;file` to allow only local ones.
+- **Limit the size of images from users.** A small file can become a very large image. OpenCV stops at 2^30 pixels, which is 3 GB; lower that with the environment variable `OPENCV_IO_MAX_IMAGE_PIXELS`.
+- Update OpenCV and the libraries it reads images and videos with, such as libpng and FFmpeg. If you need to process files from strangers, do it in a process with few permissions.
+
 See [sig/generated.rbs](sig/generated.rbs) and [sig/rbcv.rbs](sig/rbcv.rbs) for every method and constant.
 
 ## Development

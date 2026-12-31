@@ -302,6 +302,8 @@ inline Mat& writable(VALUE v) {
   return mat;
 }
 
+inline void get(VALUE v, Rice::Object& out) { out = Rice::Object(v); }
+
 inline bool is_number(VALUE v) { return RB_INTEGER_TYPE_P(v) || RB_FLOAT_TYPE_P(v); }
 
 inline void get(VALUE v, bool& out) {

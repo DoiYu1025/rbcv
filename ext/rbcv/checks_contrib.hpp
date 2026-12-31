@@ -3,6 +3,7 @@
 #include <cstring>
 #include <fstream>
 #include <set>
+#include <sstream>
 #include <typeinfo>
 #include "generated.hpp"
 
@@ -233,17 +234,23 @@ inline void check_ply(const std::string& path) {
   std::ifstream file(path);
   check(file.is_open(), "cannot read the points", path);
   std::string line;
-  long long count = 0, lines = 0;
+  // OpenCV may take another line than the last one.
+  long long lines = 0, most = 0, least = INT_MAX;
   bool header = true;
   while (std::getline(file, line)) {
     if (header) {
-      if (line.compare(0, 15, "element vertex ") == 0) count = std::atoll(line.c_str() + 15);
+      std::istringstream words(line);
+      std::string element, name, count;
+      if (words >> element >> name >> count && element == "element" && name == "vertex") {
+        most = std::max(most, std::atoll(count.c_str()));
+        least = std::min(least, std::atoll(count.c_str()));
+      }
       header = line.compare(0, 10, "end_header") != 0;
     } else {
       ++lines;
     }
   }
-  check(!header && count > 0 && count <= lines && count < INT_MAX, "the file is no PLY file with points", path);
+  check(!header && least > 0 && most > 0 && most <= lines && most < INT_MAX, "the file is no PLY file with points", path);
 }
 
 struct PPFDetector : cv::ppf_match_3d::PPF3DDetector {
@@ -270,6 +277,7 @@ inline void check_marr_hildreth(float alpha, float scale) {
 // OpenCV trusts the numbers in the file, and silently uses its own model when it cannot open the file.
 inline void check_white_balance_model(const std::string& path) {
   if (path.empty()) return;
+  check_matrix_file(path);
   cv::FileStorage file(path, cv::FileStorage::READ);
   const char* message = "cannot read the model";
   check(file.isOpened(), message, path);
@@ -839,3 +847,5 @@ inline void check_hog_call(const cv::HOGDescriptor& hog, const cv::Mat& image, c
 #endif
 
 }  // namespace rbcv
+
+#include "checks_models.hpp"

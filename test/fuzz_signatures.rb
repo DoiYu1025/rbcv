@@ -1371,7 +1371,7 @@ FUZZ_SIGNATURES = [
   ["QRCodeDetectorAruco", :aruco_parameters, false, [""]],
   ["QRCodeDetectorAruco", :"aruco_parameters=", false, ["Aruco::DetectorParameters"]],
   ["Mat", :find_chessboard_corners, false, ["Size int?"]],
-  ["Mat", :check_chessboard, false, ["Size"]],
+  ["Mat", :"chessboard?", false, ["Size"]],
   ["Mat", :find_chessboard_corners_sb_with_meta, false, ["Size int"]],
   ["Mat", :find_chessboard_corners_sb, false, ["Size int?"]],
   ["Mat", :estimate_chessboard_sharpness, false, ["Size Mat float? bool?"]],
