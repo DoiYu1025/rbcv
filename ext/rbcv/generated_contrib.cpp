@@ -784,6 +784,7 @@ VALUE ml_stat_model_predict_2365(Args& args) {
   auto* network = dynamic_cast<ml::ANN_MLP*>(&*self);
   check(!network || !network->getLayerSizes().empty(), "the network has no layers");
   if (auto* em = dynamic_cast<ml::EM*>(&*self)) check_em(*em);
+  if (auto* trees = dynamic_cast<ml::DTrees*>(&*self)) check_tree_flags(*trees, flags);
   float result{};
   without_gvl([&] { result = self->predict(samples, results, flags); });
   return put_list({put(std::move(result)), put(std::move(results))});
@@ -822,6 +823,7 @@ VALUE ml_normal_bayes_classifier_load_2368(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::NormalBayesClassifier::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::NormalBayesClassifier> result;
   without_gvl([&] { result = cv::ml::NormalBayesClassifier::load(filepath, nodeName); });
   return wrap<cv::ml::NormalBayesClassifier>(std::move(result), class_of<cv::ml::NormalBayesClassifier>);
@@ -947,6 +949,7 @@ VALUE ml_k_nearest_load_2379(Args& args) {
   std::string filepath;
   args.required_path("filepath", filepath);
   args.done();
+  check_model_file(*ml::KNearest::create(), filepath);
   std::shared_ptr<cv::ml::KNearest> result;
   without_gvl([&] { result = cv::ml::KNearest::load(filepath); });
   return wrap<cv::ml::KNearest>(std::move(result), class_of<cv::ml::KNearest>);
@@ -1270,6 +1273,7 @@ VALUE ml_svm_load_2406(Args& args) {
   std::string filepath;
   args.required_path("filepath", filepath);
   args.done();
+  check_model_file(*ml::SVM::create(), filepath);
   std::shared_ptr<cv::ml::SVM> result;
   without_gvl([&] { result = cv::ml::SVM::load(filepath); });
   return wrap<cv::ml::SVM>(std::move(result), class_of<cv::ml::SVM>);
@@ -1474,6 +1478,7 @@ VALUE ml_em_load_2422(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::EM::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::EM> result;
   without_gvl([&] { result = cv::ml::EM::load(filepath, nodeName); });
   return wrap<cv::ml::EM>(std::move(result), class_of<cv::ml::EM>);
@@ -1694,6 +1699,7 @@ VALUE ml_d_trees_load_2442(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::DTrees::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::DTrees> result;
   without_gvl([&] { result = cv::ml::DTrees::load(filepath, nodeName); });
   return wrap<cv::ml::DTrees>(std::move(result), class_of<cv::ml::DTrees>);
@@ -1785,6 +1791,8 @@ VALUE ml_r_trees_get_votes_2450(Args& args) {
   args.required("flags", flags);
   args.done();
   cv::Mat results{};
+  require(samples.type() == CV_32FC1 && samples.cols == self->getVarCount(), "the samples must be CV_32FC1 with one column for each variable");
+  check_tree_flags(*self, flags);
   without_gvl([&] { self->getVotes(samples, results, flags); });
   return put(std::move(results));
 }
@@ -1806,6 +1814,7 @@ VALUE ml_r_trees_load_2452(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::RTrees::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::RTrees> result;
   without_gvl([&] { result = cv::ml::RTrees::load(filepath, nodeName); });
   return wrap<cv::ml::RTrees>(std::move(result), class_of<cv::ml::RTrees>);
@@ -1894,6 +1903,7 @@ VALUE ml_boost_load_2460(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::Boost::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::Boost> result;
   without_gvl([&] { result = cv::ml::Boost::load(filepath, nodeName); });
   return wrap<cv::ml::Boost>(std::move(result), class_of<cv::ml::Boost>);
@@ -2254,6 +2264,7 @@ VALUE ml_ann_mlp_load_2492(Args& args) {
   std::string filepath;
   args.required_path("filepath", filepath);
   args.done();
+  check_model_file(*ml::ANN_MLP::create(), filepath);
   std::shared_ptr<cv::ml::ANN_MLP> result;
   without_gvl([&] { result = cv::ml::ANN_MLP::load(filepath); });
   return wrap<cv::ml::ANN_MLP>(std::move(result), class_of<cv::ml::ANN_MLP>);
@@ -2433,6 +2444,7 @@ VALUE ml_logistic_regression_load_2508(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::LogisticRegression::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::LogisticRegression> result;
   without_gvl([&] { result = cv::ml::LogisticRegression::load(filepath, nodeName); });
   return wrap<cv::ml::LogisticRegression>(std::move(result), class_of<cv::ml::LogisticRegression>);
@@ -2475,6 +2487,7 @@ VALUE ml_svmsgd_load_2512(Args& args) {
   std::string nodeName = String();
   args.optional("node_name", nodeName);
   args.done();
+  check_model_file(*ml::SVMSGD::create(), filepath, nodeName);
   std::shared_ptr<cv::ml::SVMSGD> result;
   without_gvl([&] { result = cv::ml::SVMSGD::load(filepath, nodeName); });
   return wrap<cv::ml::SVMSGD>(std::move(result), class_of<cv::ml::SVMSGD>);
@@ -4747,6 +4760,7 @@ VALUE algorithm_read_122(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_contrib_model(*self, *fn);
   self->read(*fn);
   self.state() = MODEL_CHANGED;
   return args.self();
@@ -4839,6 +4853,7 @@ VALUE face_face_recognizer_read_2634(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
+  check_model_file(*self, filename);
   without_gvl([&] { self->read(filename); });
   return args.self();
 }
@@ -4934,6 +4949,7 @@ VALUE face_facemark_load_model_2642(Args& args) {
   std::string model;
   args.required_path("model", model);
   args.done();
+  check_matrix_file(model);
   without_gvl([&] { self->loadModel(model); });
   return args.self();
 }
@@ -4992,6 +5008,7 @@ VALUE face_get_faces_haar_2647(Args& args) {
   args.required_path("face_cascade_name", face_cascade_name);
   args.done();
   cv::Mat faces{};
+  check_cascade_file(face_cascade_name);
   bool result{};
   without_gvl([&] { result = cv::face::getFacesHAAR(image, faces, face_cascade_name); });
   check(result, "the faces cannot be detected", face_cascade_name);
@@ -5359,6 +5376,7 @@ VALUE face_mace_load_2678(Args& args) {
   std::string objname = String();
   args.optional("objname", objname);
   args.done();
+  check_matrix_file(filename);
   std::shared_ptr<cv::face::MACE> result;
   without_gvl([&] { result = cv::face::MACE::load(filename, objname); });
   return wrap<cv::face::MACE>(std::move(result), class_of<cv::face::MACE>);
@@ -9475,6 +9493,7 @@ VALUE quality_quality_brisque_create_2958(Args& args) {
   std::string range_file_path;
   args.required_path("range_file_path", range_file_path);
   args.done();
+  check_brisque_files(model_file_path, range_file_path);
   std::shared_ptr<cv::quality::QualityBRISQUE> result;
   without_gvl([&] { result = cv::quality::QualityBRISQUE::create(model_file_path, range_file_path); });
   check(result != nullptr, "OpenCV made no object");
@@ -9506,6 +9525,7 @@ VALUE quality_quality_brisque_compute_2960(Args& args) {
   std::string range_file_path;
   args.required_path("range_file_path", range_file_path);
   args.done();
+  check_brisque_files(model_file_path, range_file_path);
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityBRISQUE::compute(img, model_file_path, range_file_path); });
   return put(std::move(result));
@@ -13185,6 +13205,7 @@ VALUE linemod_modality_read_3273(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   self->read(*fn);
   return args.self();
 }
@@ -13206,6 +13227,7 @@ VALUE linemod_modality_create_3275(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   std::string type = (*fn)["type"].isString() ? (*fn)["type"].string() : "";
   require(type == "ColorGradient" || type == "DepthNormal", "the type must be ColorGradient or DepthNormal");
   std::shared_ptr<cv::linemod::Modality> result;
@@ -13616,6 +13638,7 @@ VALUE linemod_detector_read_3311(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   self->read(*fn);
   return args.self();
 }
@@ -14086,6 +14109,7 @@ VALUE saliency_static_saliency_spectral_residual_read_3320(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   self->read(*fn);
   return args.self();
 }
@@ -16221,6 +16245,7 @@ VALUE text_create_er_filter_nm1_3466(Args& args) {
   float minProbabilityDiff = (float)0.1;
   args.optional("min_probability_diff", minProbabilityDiff);
   args.done();
+  check_text_model(filename);
   std::shared_ptr<cv::text::ERFilter> result;
   without_gvl([&] { result = cv::text::createERFilterNM1(filename, thresholdDelta, minArea, maxArea, minProbability, nonMaxSuppression, minProbabilityDiff); });
   return wrap<cv::text::ERFilter>(std::move(result), class_of<cv::text::ERFilter>);
@@ -16233,6 +16258,7 @@ VALUE text_create_er_filter_nm2_3467(Args& args) {
   float minProbability = (float)0.3;
   args.optional("min_probability", minProbability);
   args.done();
+  check_text_model(filename);
   std::shared_ptr<cv::text::ERFilter> result;
   without_gvl([&] { result = cv::text::createERFilterNM2(filename, minProbability); });
   return wrap<cv::text::ERFilter>(std::move(result), class_of<cv::text::ERFilter>);
@@ -16243,6 +16269,7 @@ VALUE text_load_classifier_nm1_3468(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
+  check_text_model(filename);
   std::shared_ptr<cv::text::ERFilter::Callback> result;
   without_gvl([&] { result = cv::text::loadClassifierNM1(filename); });
   return wrap<cv::text::ERFilter::Callback>(std::move(result), class_of<cv::text::ERFilter::Callback>);
@@ -16253,6 +16280,7 @@ VALUE text_load_classifier_nm2_3469(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
+  check_text_model(filename);
   std::shared_ptr<cv::text::ERFilter::Callback> result;
   without_gvl([&] { result = cv::text::loadClassifierNM2(filename); });
   return wrap<cv::text::ERFilter::Callback>(std::move(result), class_of<cv::text::ERFilter::Callback>);
@@ -16286,6 +16314,7 @@ VALUE text_er_grouping_3471(Args& args) {
   args.optional("min_probablity", minProbablity);
   args.done();
   std::vector<cv::Rect> groups_rects{};
+  check_text_model(filename);
   without_gvl([&] { cv::text::erGrouping(image, channel, regions, groups_rects, method, filename, minProbablity); });
   return put(std::move(groups_rects));
 }
@@ -16322,6 +16351,7 @@ VALUE text_detect_regions_3473(Args& args) {
   args.done();
   detach(image);
   std::vector<cv::Rect> groups_rects{};
+  check_text_model(filename);
   without_gvl([&] { cv::text::detectRegions(image, er_filter1.pointer(), er_filter2.pointer(), groups_rects, method, filename, minProbability); });
   return put(std::move(groups_rects));
 }
@@ -21973,6 +22003,7 @@ VALUE ximgproc_edge_drawing_params_read_3897(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   self->read(*fn);
   return args.self();
 }
@@ -24816,6 +24847,7 @@ VALUE cascade_classifier_cascade_classifier_4081(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
+  check_cascade_file(filename);
   std::shared_ptr<cv::CascadeClassifier> result;
   without_gvl([&] { result = std::make_shared<cv::CascadeClassifier>(filename); });
   check(!result->empty(), "cannot read the classifier", filename);
@@ -24838,6 +24870,7 @@ VALUE cascade_classifier_load_4083(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
+  check_cascade_file(filename);
   bool result{};
   without_gvl([&] { result = self->load(filename); });
   check(result, "cannot read the classifier", filename);
@@ -24850,6 +24883,8 @@ VALUE cascade_classifier_read_4084(Args& args) {
   Ref<cv::FileNode> node;
   args.required("node", node);
   args.done();
+  check_matrices(*node);
+  check_cascade(*node);
   bool result{};
   result = self->read(*node);
   check(result, "cannot read the classifier");
@@ -24957,6 +24992,7 @@ VALUE cascade_classifier_convert_4091(Args& args) {
   std::string newcascade;
   args.required_path("newcascade", newcascade);
   args.done();
+  check_cascade_file(oldcascade);
   bool result{};
   without_gvl([&] { result = cv::CascadeClassifier::convert(oldcascade, newcascade); });
   check(result, "cannot convert the classifier", oldcascade);

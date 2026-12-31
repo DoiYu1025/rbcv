@@ -23,7 +23,7 @@ class TestObjdetect < Minitest::Test
   end
 
   def test_qr_version_out_of_range
-    assert_raises(ArgumentError) { QRCodeEncoder.new(QRCodeEncoder::Params.new(version: 2**31 - 1)) }
+    assert_raises(ArgumentError) { QRCodeEncoder.new(QRCodeEncoder::Params.new(version: (2**31) - 1)) }
   end
 
   def test_aruco_marker

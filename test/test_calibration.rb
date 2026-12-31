@@ -44,7 +44,7 @@ class TestCalibration < Minitest::Test
     corners = chessboard.find_chessboard_corners([5, 4])
 
     assert_equal 40, corners.to_a.flatten.size
-    assert chessboard.check_chessboard([5, 4])
+    assert chessboard.chessboard?([5, 4])
     assert_nil Mat.new(100, 100).find_chessboard_corners([5, 4])
     drawing = color
     assert_same drawing, drawing.draw_chessboard_corners([5, 4], corners, true)

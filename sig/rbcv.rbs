@@ -94,12 +94,18 @@ module RbCV
     include Enumerable[point]
 
     def self.new: (Array[point] points) -> Contour
+                | (points: Array[point]) -> Contour
 
     def to_a: () -> Array[point]
     def size: () -> Integer
     def each: () { (point) -> void } -> self
             | () -> Enumerator[point, self]
+    def clone: (?freeze: bool?) -> Contour
+    def dup: () -> Contour
     def ==: (untyped other) -> bool
+    def eql?: (untyped other) -> bool
+    def hash: () -> Integer
+    def inspect: () -> String
   end
 
   class RotatedRect < Data
@@ -112,12 +118,15 @@ module RbCV
     attr_reader angle: Numeric
   end
 
-  # Functions of OpenCV are in generated.rbs. Optional arguments can also be passed as keywords.
+  # Functions of OpenCV are in generated.rbs. All arguments can also be passed as keywords.
   class Mat
-    def self.new: (Integer rows, Integer cols, ?Integer type) -> Mat
-    def self.from_binary: (String data, Integer rows, Integer cols, ?Integer type) -> Mat
+    def self.new: (Integer rows, Integer cols, ?Integer pos_type, ?type: Integer) -> Mat
+                | (rows: Integer, cols: Integer, ?type: Integer) -> Mat
+    def self.from_binary: (String data, Integer rows, Integer cols, ?Integer pos_type, ?type: Integer) -> Mat
+                        | (data: String, rows: Integer, cols: Integer, ?type: Integer) -> Mat
     # Rows of numbers, or of one Array per element if type has several channels.
     def self.from_array: (Array[Array[Numeric | Array[Numeric]]] rows, Integer type) -> Mat
+                       | (Array[Array[Numeric | Array[Numeric]]] rows, type: Integer) -> Mat
 
     # -1 if there are more than two dimensions; see shape.
     def rows: () -> Integer
@@ -127,14 +136,19 @@ module RbCV
     def channels: () -> Integer
     def type: () -> Integer
     def empty?: () -> bool
-    def clone: () -> Mat
+    def clone: (?freeze: bool?) -> Mat
     def dup: () -> Mat
+    # Whether other is a Mat of the same shape and type with the same bytes. See compare for each element.
+    def ==: (untyped other) -> bool
+    # Such as #<RbCV::Mat 60x80 CV_8UC3>
+    def inspect: () -> String
     def to_binary: () -> String
     # The reverse of from_array.
     def to_a: () -> Array[untyped]
     # One number per channel.
     def []: (Integer x, Integer y) -> Array[Numeric]
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
+            | (x: Integer, y: Integer, width: Integer, height: Integer) -> Mat
   end
 
   class KeyPoint < Data
@@ -187,5 +201,16 @@ module RbCV
   class FileStorage
     def self.open: (*untyped, **untyped) -> FileStorage
                  | [T] (*untyped, **untyped) { (FileStorage) -> T } -> T
+  end
+
+  class FileNode
+    include Enumerable[FileNode]
+
+    # The nodes of a list or a map.
+    def children: () -> Array[FileNode]
+    def each: () { (FileNode) -> void } -> self
+            | () -> Enumerator[FileNode, self]
+    # Raises for a list, a map or nothing.
+    def value: () -> (Integer | Float | String)
   end
 end

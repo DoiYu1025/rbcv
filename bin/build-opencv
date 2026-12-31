@@ -7,7 +7,9 @@
 # without that check.
 set -euo pipefail
 
-version=5.1.0
+# The commits of the tag 5.1.0. Unlike a tag, they cannot change.
+opencv=e4f78fbcf1a773fbed69e14500e8b734963eb585
+opencv_contrib=b67a855188a3d683813731010f6d39ac614733a4
 prefix=${1:?Usage: bin/build-opencv PREFIX}
 nonfree=${OPENCV_ENABLE_NONFREE:-OFF}
 mkdir -p "$prefix"
@@ -21,9 +23,9 @@ contrib+=,phase_unwrapping,plot,quality,rapid,reg,rgbd,saliency,shape,signal,str
 contrib+=,xfeatures2d,ximgproc,xobjdetect,xphoto,xstereo
 
 mkdir "$work/src" "$work/contrib"
-curl -fsSL "https://github.com/opencv/opencv/archive/refs/tags/$version.tar.gz" |
+curl -fsSL "https://github.com/opencv/opencv/archive/$opencv.tar.gz" |
   tar xz -C "$work/src" --strip-components=1
-curl -fsSL "https://github.com/opencv/opencv_contrib/archive/refs/tags/$version.tar.gz" |
+curl -fsSL "https://github.com/opencv/opencv_contrib/archive/$opencv_contrib.tar.gz" |
   tar xz -C "$work/contrib" --strip-components=1
 cmake -S "$work/src" -B "$work/build" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \

@@ -47,8 +47,47 @@ class TestMat < Minitest::Test
     assert_raises(ArgumentError) { m.crop(0, 0, 1, 1) }
   end
 
+  def test_equality_and_inspect
+    m = Mat.from_array([[1, 2], [3, 4]], RbCV::CV_8UC1)
+    assert_equal m, m.dup
+    assert_equal m, Mat.from_array([[0, 1, 2], [0, 3, 4]], RbCV::CV_8UC1).crop(1, 0, 2, 2)
+    [m.add(1), Mat.from_array(m.to_a, RbCV::CV_32FC1), m.reshape([1, 4]), Mat.new(0, 0), m.to_a, nil].each do |other|
+      refute_equal m, other
+    end
+    assert_equal "#<RbCV::Mat 2x2 CV_8UC1>", m.inspect
+    assert_equal "#<RbCV::Mat 60x80 CV_32FC3>", Mat.new(60, 80, RbCV::CV_32FC3).inspect
+  end
+
+  def test_clone_keeps_frozen
+    m = Mat.new(2, 2).freeze
+    assert_equal [true, false, false, true],
+                 [m.clone, m.clone(freeze: false), m.dup, m.dup.clone(freeze: true)].map(&:frozen?)
+    assert_raises(FrozenError) { m.clone.rectangle([0, 0], [1, 1], 1) }
+  end
+
+  def test_keywords
+    m = Mat.new(rows: 2, cols: 3, type: RbCV::CV_32FC1)
+    assert_equal [2, 3, RbCV::CV_32FC1], [m.rows, m.cols, m.type]
+    assert_equal [1, 3], Mat.new(4, 4).crop(x: 1, y: 2, width: 3, height: 1).shape
+    assert_raises(ArgumentError) { Mat.new(2, 3, depth: 1) }
+  end
+
+  # Moving the classes and the constants used to break the methods.
+  def test_compaction
+    skip "GC.compact is not supported" unless GC.respond_to?(:verify_compaction_references)
+    code = <<~RUBY
+      m = RbCV::Mat.new(8, 8).add(3)
+      GC.verify_compaction_references(toward: :empty, expand_heap: true)
+      print [RbCV::Mat.new(2, 2).to_a, m.crop(0, 0, 1, 1)[0, 0], m.blur([3, 3]) == m, RbCV::Contour.new([[1, 2]]).to_a,
+             RbCV::Contour.new([[0, 0], [2, 0], [2, 2]]).min_area_rect.class]
+    RUBY
+    output = IO.popen([RbConfig.ruby, "-I#{File.expand_path("../lib", __dir__)}", "-rrbcv", "-e", code], &:read)
+    assert_equal "[[[0, 0], [0, 0]], [3], true, [[1, 2]], RbCV::RotatedRect]", output
+  end
+
   def test_bad_arguments_raise
-    [[-1, 1], [1, -1], [1, 1, -1], [1, 1, 1 << 20], [1, 1, 13], [2**31 - 1, 2**31 - 1, RbCV::CV_64FC4]].each do |args|
+    [[-1, 1], [1, -1], [1, 1, -1], [1, 1, 1 << 20], [1, 1, 13],
+     [(2**31) - 1, (2**31) - 1, RbCV::CV_64FC4]].each do |args|
       assert_raises(ArgumentError, args.inspect) { Mat.new(*args) }
     end
     assert_raises(ArgumentError) { Mat.from_binary("abc", 2, 2) }

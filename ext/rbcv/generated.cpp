@@ -2846,6 +2846,7 @@ VALUE algorithm_read_122(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_contrib_model(*self, *fn);
   self->read(*fn);
   self.state() = MODEL_CHANGED;
   return args.self();
@@ -4183,6 +4184,7 @@ VALUE file_node_real_255(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   args.done();
+  check(self->isInt() || self->isReal(), "the node is no number");
   double result{};
   result = self->real();
   return put(std::move(result));
@@ -4192,6 +4194,7 @@ VALUE file_node_string_256(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   args.done();
+  check(self->isString(), "the node is no string");
   std::string result{};
   result = self->string();
   return put(std::move(result));
@@ -4201,6 +4204,8 @@ VALUE file_node_mat_257(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   args.done();
+  check(self->isMap(), "the node is no matrix");
+  check_matrix(*self);
   cv::Mat result{};
   result = self->mat();
   return put(std::move(result));
@@ -10085,6 +10090,7 @@ VALUE feature2d_read_697(Args& args) {
   std::string fileName;
   args.required_path("file_name", fileName);
   args.done();
+  check_matrix_file(fileName);
   without_gvl([&] { self->read(fileName); });
   return args.self();
 }
@@ -10095,6 +10101,7 @@ VALUE feature2d_read_698(Args& args) {
   Ref<cv::FileNode> arg1;
   args.required("arg1", arg1);
   args.done();
+  check_matrices(*arg1);
   self->read(*arg1);
   return args.self();
 }
@@ -12066,6 +12073,7 @@ VALUE descriptor_matcher_read_877(Args& args) {
   std::string fileName;
   args.required_path("file_name", fileName);
   args.done();
+  check_matrix_file(fileName);
   without_gvl([&] { self->read(fileName); });
   return args.self();
 }
@@ -12076,6 +12084,7 @@ VALUE descriptor_matcher_read_878(Args& args) {
   Ref<cv::FileNode> arg1;
   args.required("arg1", arg1);
   args.done();
+  check_matrices(*arg1);
   self->read(*arg1);
   return args.self();
 }
@@ -16958,6 +16967,7 @@ VALUE load_chromatic_aberration_params_1291(Args& args) {
   cv::Mat coeffMat{};
   cv::Size calib_size{};
   int degree{};
+  check_matrices(*node);
   cv::loadChromaticAberrationParams(*node, coeffMat, calib_size, degree);
   return put_list({put(std::move(coeffMat)), put(std::move(calib_size)), put(std::move(degree))});
 }
@@ -17291,6 +17301,7 @@ VALUE ccm_color_correction_model_read_1319(Args& args) {
   Ref<cv::FileNode> node;
   args.required("node", node);
   args.done();
+  check_matrices(*node);
   self->read(*node);
   return args.self();
 }
@@ -20305,6 +20316,7 @@ VALUE aruco_detector_parameters_read_detector_parameters_1565(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   bool result{};
   result = self->readDetectorParameters(*fn);
   check(result, "cannot read the parameters");
@@ -20399,6 +20411,7 @@ VALUE aruco_refine_parameters_read_refine_parameters_1574(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   bool result{};
   result = self->readRefineParameters(*fn);
   check(result, "cannot read the parameters");
@@ -20636,6 +20649,7 @@ VALUE aruco_aruco_detector_read_1591(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   self->read(*fn);
   return args.self();
 }
@@ -20732,6 +20746,7 @@ VALUE aruco_dictionary_read_dictionary_1600(Args& args) {
   Ref<cv::FileNode> fn;
   args.required("fn", fn);
   args.done();
+  check_matrices(*fn);
   bool result{};
   result = self->readDictionary(*fn);
   check(result, "cannot read the dictionary");
@@ -24288,6 +24303,7 @@ VALUE load_point_cloud_1894(Args& args) {
   cv::Mat vertices{};
   cv::Mat normals{};
   cv::Mat rgb{};
+  check_ply_header(filename);
   without_gvl([&] { cv::loadPointCloud(filename, vertices, normals, rgb); });
   check(!vertices.empty(), "cannot read the points", filename);
   return put_list({put(std::move(vertices)), put(std::move(normals)), put(std::move(rgb))});
@@ -24456,6 +24472,7 @@ VALUE load_gaussian_splats_1908(Args& args) {
   args.optional("ply_properties", ply_properties);
   args.done();
   cv::Mat splats{};
+  check_ply_header(filename);
   without_gvl([&] { cv::loadGaussianSplats(filename, splats, ply_properties); });
   check(!splats.empty(), "cannot read the splats", filename);
   return put(std::move(splats));
@@ -24470,6 +24487,7 @@ VALUE load_mesh_1909(Args& args) {
   cv::Mat normals{};
   cv::Mat colors{};
   cv::Mat texCoords{};
+  check_ply_header(filename);
   without_gvl([&] { cv::loadMesh(filename, vertices, indices, normals, colors, texCoords); });
   check(!vertices.empty(), "cannot read the mesh", filename);
   return put_list({put(std::move(vertices)), put(std::move(indices)), put(std::move(normals)), put(std::move(colors)), put(std::move(texCoords))});
@@ -31480,7 +31498,7 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_aruco_parameters_1431>)), -1);
   protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_aruco_parameters_1432>)), -1);
   protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners", RUBY_METHOD_FUNC((method<find_chessboard_corners_1433>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "check_chessboard", RUBY_METHOD_FUNC((method<check_chessboard_1434>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "chessboard?", RUBY_METHOD_FUNC((method<check_chessboard_1434>)), -1);
   protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb_with_meta", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1435>)), -1);
   protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1436>)), -1);
   protect(rb_define_method, rb_cMat.value(), "estimate_chessboard_sharpness", RUBY_METHOD_FUNC((method<estimate_chessboard_sharpness_1437>)), -1);

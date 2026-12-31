@@ -79,6 +79,9 @@ class TestOperations < Minitest::Test
     assert_equal 3, contour.each.size
     assert_equal contour, Contour.new(points)
     refute_equal contour, Contour.new(points.first(2))
+    assert_equal 1, [contour, Contour.new(points), contour.dup].uniq.size
+    assert_equal [true, false], [contour.freeze.clone, contour.dup].map(&:frozen?)
+    assert_match(/\A#<RbCV::Contour/, contour.inspect)
     drawn = [contour, points].map { |c| Mat.new(9, 9).draw_contours([c], -1, 255).to_binary }
     assert_equal(*drawn)
     assert_raises(TypeError) { Contour.new([1]) }

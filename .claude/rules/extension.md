@@ -14,6 +14,8 @@ paths:
 - 状態に順番があるクラスは、順番を外すと落ちるか、別のファイルを壊す（`ANNIndex`、`FLANN::Index`、`FileStorage`、`Tracker`、`BackgroundSubtractor`、`Stitcher`）。`Ref` の `state()` に段階を記録して検査する。
 - 追加モジュールは、本体よりも検査が少ない。`CHECKS` のキーは名前空間から書く（`ximgproc.dtFilter`）。本体のクラスに追加モジュールの検査を付けるときは、`checks.hpp` で宣言し、`checks_contrib.hpp` で定義する（`check_features`）。
 - `read` や `params=` は、後の呼び出しを壊す値も設定できる。設定を使うメソッドの前でも検査する。
+- ファイルの中の数も引数と同じく信用しない。OpenCV は、モデルの番号や行列の大きさ（負の値も）を確かめずに使う。読むメソッドには `checks_models.hpp` の検査を付ける。`FileNode` の引数には `check_matrices` が自動で付く。
+- ファイルの検査を足したら、壊れたファイルを拒否することと、正しいファイルを読めることの両方を確かめる（`test/test_damaged_files.rb`）。
 - 範囲は足し算ではなく引き算で比べる（`width > cols - x`）。
 - `CHECKS` のキーがどの関数にも合わないと、`bin/generate-bindings` が失敗する。検査は宣言したクラスの名前で付く。派生クラスで宣言し直されたメソッド（`BackgroundSubtractorMOG2.apply`）には、別に付ける。
 - OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。
@@ -39,6 +41,7 @@ paths:
 
 - 失敗しうる Ruby の API は `detail::protect` 経由で呼ぶ。直接呼ぶと longjmp が C++ のデストラクターを飛ばす。
 - `convert<Mat&>` は型を確認せず、数値やシンボルを渡すと segfault する。`to_mat` を使う。
+- `define_method` と `define_singleton_method` を使わない。クラスのアドレスで関数を探すので、`GC.compact` でクラスが動くと呼べなくなる。`rbcv.cpp` の `method<fn>` で登録する。
 - 文字列の引数は `std::string` ではなく `Rice::String`、パスは `Object` で受けて `get_path` を通す（`Pathname` に対応し、NUL を拒否する）。
 - 自身を書き換えるメソッドは `writable(self)` で取り出す（`frozen` の確認を兼ねる）。
 - 例外は `std::invalid_argument` が `ArgumentError`、`std::out_of_range` が `IndexError`、`cv::Exception` が `RbCV::Error` になる。

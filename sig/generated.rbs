@@ -1778,7 +1778,7 @@ module RbCV
     def validate_disparity: (input cost, Integer min_disparity, Integer number_of_disparities, ?Integer pos_disp12_max_disp, ?disp12_max_disp: Integer) -> self
     def reproject_image_to3d: (input q, ?bool pos_handle_missing_values, ?Integer pos_ddepth, ?handle_missing_values: bool, ?ddepth: Integer) -> Mat
     def find_chessboard_corners: (size pattern_size, ?Integer pos_flags, ?flags: Integer) -> Mat?
-    def check_chessboard: (size size) -> bool
+    def chessboard?: (size size) -> bool
     def find_chessboard_corners_sb_with_meta: (size pattern_size, Integer flags) -> [Mat, Mat]?
     def find_chessboard_corners_sb: (size pattern_size, ?Integer pos_flags, ?flags: Integer) -> Mat?
     def estimate_chessboard_sharpness: (size pattern_size, input corners, ?Numeric pos_rise_distance, ?bool pos_vertical, ?rise_distance: Numeric, ?vertical: bool) -> [[Float, Float, Float, Float], Mat]
