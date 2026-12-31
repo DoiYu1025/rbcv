@@ -5,10 +5,12 @@
 #include <opencv2/core/utility.hpp>
 #include <opencv2/features.hpp>
 #include <opencv2/geometry.hpp>
+#include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/objdetect.hpp>
 #include <opencv2/video.hpp>
 #include <opencv2/stitching.hpp>
+#include <opencv2/stitching/detail/timelapsers.hpp>
 #include <opencv2/videoio.hpp>
 #include <fstream>
 
@@ -174,13 +176,39 @@ inline void check_dis(cv::DenseOpticalFlow& flow, const cv::Mat& image) {
   auto* dis = dynamic_cast<cv::DISOpticalFlow*>(&flow);
   if (!dis || image.empty() || image.dims != 2) return;
   int patch = dis->getPatchSize(), finest = dis->getFinestScale();
-  require(patch > 0 && dis->getPatchStride() > 0 && finest >= 0, "the patch size and the scales must be positive");
+  int stride = dis->getPatchStride();
+  require(patch > 0 && stride > 0 && finest >= 0, "the patch size and the scales must be positive");
+  // OpenCV reserves width / stride patches, but uses 1 + (width - patch) / stride.
+  require(stride <= patch, "the patch stride must not be larger than the patch size");
   int shorter = std::min(image.cols, image.rows), longer = std::max(image.cols, image.rows);
   double possible = std::min(std::log2(longer / (4.0 * patch)) + 0.5, std::log2(std::max(shorter / patch, 1)));
-  if (possible >= finest && dis->getCoarsestScale() >= finest) return;
+  int coarsest_wanted = dis->getCoarsestScale();  // -1 is automatic
+  if (possible >= finest && (coarsest_wanted == -1 || coarsest_wanted >= finest)) return;
   int chosen = finest == 3 || finest == 4 ? 12 : 8;
   int coarsest = std::max(0, static_cast<int>(std::floor(std::log2(2.0 * image.cols / (5 * chosen)))));
   require(shorter >> coarsest >= chosen, "the image is too small");
+  require(stride <= chosen, "the patch stride is too large for this image");
+}
+// DISOpticalFlow::collectGarbage also removes objects that calc needs, so use a new one with the same settings.
+inline bool renew_dis(const Ref<cv::DenseOpticalFlow>& flow) {
+  auto* dis = dynamic_cast<cv::DISOpticalFlow*>(&*flow);
+  if (!dis) return false;
+  auto fresh = cv::DISOpticalFlow::create();
+  fresh->setFinestScale(dis->getFinestScale());
+  fresh->setCoarsestScale(dis->getCoarsestScale());
+  fresh->setPatchSize(dis->getPatchSize());
+  fresh->setPatchStride(dis->getPatchStride());
+  fresh->setGradientDescentIterations(dis->getGradientDescentIterations());
+  fresh->setVariationalRefinementIterations(dis->getVariationalRefinementIterations());
+  fresh->setVariationalRefinementAlpha(dis->getVariationalRefinementAlpha());
+  fresh->setVariationalRefinementDelta(dis->getVariationalRefinementDelta());
+  fresh->setVariationalRefinementGamma(dis->getVariationalRefinementGamma());
+  fresh->setVariationalRefinementEpsilon(dis->getVariationalRefinementEpsilon());
+  fresh->setUseMeanNormalization(dis->getUseMeanNormalization());
+  fresh->setUseSpatialPropagation(dis->getUseSpatialPropagation());
+  flow.holder()->object = fresh;
+  flow.state() = MODEL_NEW;
+  return true;
 }
 
 inline void check_farneback(int poly_n, int window) {
@@ -376,6 +404,157 @@ inline void check_status(cv::Stitcher::Status status) {
                         : status == cv::Stitcher::ERR_HOMOGRAPHY_EST_FAIL ? "cannot find how the images fit together"
                                                                           : "cannot adjust the cameras";
   check(status == cv::Stitcher::OK, message);
+}
+
+// OpenCV uses an index that has not been built without a check. The member is protected.
+struct FlannIndex : cv::flann::Index {
+  using cv::flann::Index::index;
+};
+inline void check_flann(const cv::flann::Index& index) {
+  check(static_cast<const FlannIndex&>(index).index, "the index has not been built");
+}
+// LSH reads 8 bytes at once, also behind the end of shorter rows, and takes up to 30 different bits of a row.
+inline void check_flann_columns(const cv::Mat& features) {
+  require(features.empty() || features.depth() != CV_8U || features.cols >= 8, "FLANN needs at least 8 columns of CV_8UC1");
+}
+inline void check_flann_columns(const cv::DescriptorMatcher& matcher, const cv::Mat& descriptors) {
+  if (dynamic_cast<const cv::FlannBasedMatcher*>(&matcher)) check_flann_columns(descriptors);
+}
+inline void check_flann_data(cv::Mat& features) {
+  require(!features.empty() && features.dims == 2, "there are no features");
+  check_flann_columns(features);
+  if (!features.isContinuous()) features = features.clone();
+}
+
+inline void check_animation(const cv::Animation& animation) {
+  auto& frames = animation.frames;
+  require(!frames.empty() && frames.size() == animation.durations.size(), "every frame needs a duration");
+  for (auto& frame : frames)
+    require(!frame.empty() && frame.size() == frames[0].size() && frame.type() == frames[0].type(),
+            "the frames must have the same size and type");
+}
+
+// ---- Stitching ----
+
+// Images on a canvas. Their sizes and positions are added as int.
+inline void check_placed(const std::vector<cv::Point>& corners, const std::vector<cv::Size>& sizes) {
+  require(!corners.empty() && corners.size() == sizes.size(), "every image needs one corner");
+  constexpr int limit = 1 << 24;
+  for (size_t i = 0; i < corners.size(); ++i) {
+    require(std::abs(static_cast<double>(corners[i].x)) <= limit && std::abs(static_cast<double>(corners[i].y)) <= limit,
+            "the corners are too far away");
+    require(!sizes[i].empty() && sizes[i].width <= limit && sizes[i].height <= limit, "invalid size of an image");
+  }
+}
+inline std::vector<cv::Size> sizes_of(const std::vector<cv::UMat>& images) {
+  std::vector<cv::Size> sizes;
+  for (auto& image : images) sizes.push_back(image.size());
+  return sizes;
+}
+inline void check_placed(const std::vector<cv::Point>& corners, const std::vector<cv::UMat>& images,
+                         const std::vector<cv::UMat>& masks) {
+  check_placed(corners, sizes_of(images));
+  require(images.size() == masks.size(), "every image needs a mask");
+  for (size_t i = 0; i < images.size(); ++i)
+    require(masks[i].type() == CV_8UC1 && masks[i].size() == images[i].size(),
+            "a mask must be CV_8UC1 and as large as its image");
+}
+
+inline void check_features(const cv::detail::ImageFeatures& features) {
+  cv::Mat descriptors;
+  features.descriptors.copyTo(descriptors);
+  require(descriptors.rows == static_cast<int>(features.keypoints.size()), "every keypoint needs one row of descriptors");
+  check_flann_columns(descriptors);
+}
+
+// The match of every image with every image, in rows.
+inline void check_pairs(size_t images, const std::vector<cv::detail::MatchesInfo>& matches) {
+  require(images > 0 && matches.size() == images * images, "every pair of images needs one MatchesInfo");
+}
+inline void check_estimator(cv::detail::Estimator& estimator, const std::vector<cv::detail::ImageFeatures>& features,
+                            const std::vector<cv::detail::MatchesInfo>& matches,
+                            const std::vector<cv::detail::CameraParams>& cameras) {
+  check_pairs(features.size(), matches);
+  for (auto& m : matches)
+    require(m.H.empty() || (m.H.rows == 3 && m.H.cols == 3 && m.H.type() == CV_64FC1), "h must be a 3x3 CV_64FC1 matrix");
+  require(cameras.empty() || cameras.size() == features.size(), "every image needs one camera");
+  require(features.size() > 1 || !dynamic_cast<cv::detail::HomographyBasedEstimator*>(&estimator),
+          "at least two images are necessary");
+  auto* adjuster = dynamic_cast<cv::detail::BundleAdjusterBase*>(&estimator);
+  if (!adjuster || dynamic_cast<cv::detail::NoBundleAdjuster*>(adjuster)) return;
+  require(!cameras.empty(), "every image needs one camera");
+  for (auto& camera : cameras)
+    require(camera.R.rows == 3 && camera.R.cols == 3 && camera.R.type() == CV_32FC1, "r must be a 3x3 CV_32FC1 matrix");
+  int used = 0;
+  for (size_t i = 0; i < features.size(); ++i)
+    for (size_t j = i + 1; j < features.size(); ++j) {
+      auto& m = matches[i * features.size() + j];
+      if (!(m.confidence > adjuster->confThresh())) continue;
+      require(m.inliers_mask.size() == m.matches.size() &&
+                  m.num_inliers == static_cast<int>(m.matches.size() - std::count(m.inliers_mask.begin(),
+                                                                                  m.inliers_mask.end(), 0)),
+              "inliers_mask and num_inliers must fit the matches");
+      for (auto& match : m.matches)
+        require(match.queryIdx >= 0 && match.trainIdx >= 0 && match.queryIdx < static_cast<int>(features[i].keypoints.size()) &&
+                    match.trainIdx < static_cast<int>(features[j].keypoints.size()),
+                "a match has the index of no keypoint");
+      used += m.num_inliers;
+    }
+  check(used > 0, "no matches are reliable enough");
+}
+
+inline void check_exposures(cv::detail::ExposureCompensator& compensator, const std::vector<cv::Point>& corners,
+                            const std::vector<cv::UMat>& images, const std::vector<cv::UMat>& masks) {
+  check_placed(corners, images, masks);
+  bool grey = dynamic_cast<cv::detail::GainCompensator*>(&compensator) ||
+              dynamic_cast<cv::detail::NoExposureCompensator*>(&compensator);
+  for (auto& image : images)
+    require(image.type() == CV_8UC3 || (grey && image.type() == CV_8UC1), "invalid type of an image");
+}
+inline void check_gain(cv::detail::ExposureCompensator& compensator, int index) {
+  if (dynamic_cast<cv::detail::NoExposureCompensator*>(&compensator)) return;
+  std::vector<cv::Mat> gains;
+  compensator.getMatGains(gains);
+  require(index >= 0 && index < static_cast<int>(gains.size()), "there is no gain for this image");
+}
+
+// The members are protected.
+struct BlenderCanvas : cv::detail::Blender {
+  using cv::detail::Blender::dst_;
+  using cv::detail::Blender::dst_roi_;
+};
+struct TimelapserCanvas : cv::detail::Timelapser {
+  using cv::detail::Timelapser::dst_;
+  using cv::detail::Timelapser::dst_roi_;
+};
+inline void check_blender(const cv::detail::Blender& blender, const cv::Mat* image = nullptr,
+                          const cv::Mat* mask = nullptr, cv::Point corner = {}) {
+  auto& canvas = static_cast<const BlenderCanvas&>(blender);
+  check(!canvas.dst_.empty() && canvas.dst_.size() == canvas.dst_roi_.size(), "call prepare first");
+  if (!image) return;
+  require(!image->empty() && mask->type() == CV_8UC1 && mask->size() == image->size(),
+          "the mask must be CV_8UC1 and as large as the image");
+  check_placed({corner}, {image->size()});
+  cv::Rect place(corner, image->size());
+  require((canvas.dst_roi_ & place) == place, "the image is outside the area given to prepare");
+}
+inline void check_timelapser(const cv::detail::Timelapser& timelapser) {
+  auto& canvas = static_cast<const TimelapserCanvas&>(timelapser);
+  check(!canvas.dst_.empty() && canvas.dst_.size() == canvas.dst_roi_.size(), "call prepare first");
+}
+
+inline void check_seams(cv::detail::SeamFinder& finder, const std::vector<cv::UMat>& images,
+                        const std::vector<cv::Point>& corners, const std::vector<cv::UMat>& masks) {
+  if (images.empty() && corners.empty() && masks.empty()) return;
+  check_placed(corners, images, masks);
+  bool floats = dynamic_cast<cv::detail::GraphCutSeamFinder*>(&finder);
+  if (!floats && !dynamic_cast<cv::detail::DpSeamFinder*>(&finder)) return;
+  for (auto& image : images) {
+    require(image.type() == CV_32FC3 || (!floats && image.type() == CV_8UC3), "invalid type of an image");
+    cv::Mat pixels;
+    image.copyTo(pixels);
+    check_finite_range(pixels);
+  }
 }
 
 }  // namespace rbcv

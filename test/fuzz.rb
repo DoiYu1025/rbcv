@@ -8,6 +8,7 @@
 require "rbcv"
 require "tmpdir"
 require "fileutils"
+require "stringio"
 require "timeout"
 require_relative "fuzz_signatures"
 require_relative "fuzz_usual"
@@ -55,6 +56,8 @@ FuzzObject = Struct.new(:owner, :arguments, :steps) do
     when "DNN::Net" then FuzzUsual.net
     when "DNN::Layer" then FuzzUsual.prepared_net.get_layer("Flatten")
     when "Octree" then RbCV::Octree.create_with_resolution(*given)
+    when "Detail::Blender", "Detail::SeamFinder", "Detail::ExposureCompensator", "Detail::Timelapser"
+      RbCV.const_get(owner).create_default(*given)
     else
       FuzzObject.before.call(RbCV.const_get(owner), :new)
       RbCV.const_get(owner).new(*given)
@@ -70,7 +73,10 @@ class FuzzCall
   FLOATS = [0, 0.5, 1.5, -1, 3, 255, 1e308, Float::NAN, Float::INFINITY].freeze
   HANDWRITTEN = [
     ["Mat", :crop, false, ["int int int int"]], ["Mat", :[], false, ["int int"]],
-    ["Mat", :to_a, false, [""]], ["Mat", :to_binary, false, [""]], ["Mat", :clone, false, [""]]
+    ["RbCV", :create_trackbar, true, ["String String int int"]], ["RbCV", :set_mouse_callback, true, ["String"]],
+    ["RbCV", :create_button, true, ["String int? bool?"]], ["Mat", :to_a, false, [""]],
+    ["Mat", :to_binary, false, [""]],
+    ["Mat", :clone, false, [""]]
   ].freeze
   FILES = File.join(Dir.tmpdir, "rbcv-fuzz")
   FIXTURES = File.expand_path("fixtures", __dir__)
@@ -82,11 +88,12 @@ class FuzzCall
   # Finding many markers that differ enough takes minutes.
   SLOW = %i[extend_dictionary].freeze
   # They wait for a window, or open one.
-  WINDOWS = /window|trackbar|wait_key|poll_key|imshow|select_roi|display_|current_ui|add_text\z/
+  WINDOWS = /window|trackbar|mouse_callback|wait_key|poll_key|imshow|select_roi|display_|current_ui|add_text\z/
   # They run as many iterations as they are told to.
-  ITERATING = /\A(Mat#(kmeans|solve_poly|denoise_tvl1)|ANNIndex#build|\w+(OpticalFlow|Refinement|Robertson)#)/
+  ITERATING = Regexp.union(/\AMat#(kmeans|solve_poly|denoise_tvl1|calc_optical_flow_farneback)/, /\AANNIndex#build/,
+                           /\A\w+(OpticalFlow|Refinement|Robertson)#/).freeze
   FUZZ_CLASSES = [*FUZZ_PARENTS.flatten, *FUZZ_SIGNATURES.filter_map { |owner, name| owner if name == :new },
-                  "FileNode", "Octree", "DNN::Layer"].uniq.freeze
+                  "FileNode", "Octree", "DNN::Layer", "Detail::Timelapser", "FontFace"].uniq.freeze
   ALL = (FUZZ_SIGNATURES + HANDWRITTEN).reject do |owner, name|
     SKIPPED.include?(name) || SLOW.include?(name) || owner == "Viz3D" || owner == "DNN::Tokenizer" ||
       (%w[RbCV Mat].include?(owner) && name.match?(WINDOWS) && name != :create_hanning_window)
@@ -99,6 +106,7 @@ class FuzzCall
 
   def initialize(seed)
     @random = Random.new(seed)
+    srand(seed) # for FuzzUsual
     @usual = USUAL.empty? || rand(4).positive? ? nil : pick(USUAL)
     @owner, @name, @class_method, overloads = @usual ? ["Mat", @usual.first, false, [""]] : pick(SIGNATURES)
     @types = pick(overloads).split
@@ -124,8 +132,8 @@ class FuzzCall
       result = target
     end
     after = pixels(target, arguments)
-    # Methods that draw return self.
-    before == after || (result.equal?(target) && before.drop(1) == after.drop(1))
+    # Methods that draw return self, or where the text ends.
+    before == after || ((result.equal?(target) || @name == :put_text) && before.drop(1) == after.drop(1))
   rescue StandardError, NoMemoryError
     true
   ensure
@@ -252,11 +260,13 @@ class FuzzCall
     case owner
     when "ANNIndex" then [[:add_items, [noise(CV_32FC1)]], [:build, [3]]]
     when /GeneralizedHough/ then [[:set_template, [noise(CV_8UC1)]]]
-    when /Matcher/ then [[:add, [[noise(CV_32FC1)]]], [:train, []]]
+    when /\A[A-Za-z]*Matcher/ then [[:add, [[noise(CV_32FC1)]]], [:train, []]]
     when "DNN::Net" then [[:set_input, [FuzzUsual.image.blob_from_image]]]
     when /DNN.*Model/ then [[:input_size=, [[8, 8]]]]
     when "KalmanFilter" then [[:predict, []]]
     when "Tracker", "TrackerMIL" then [[:init, [noise(CV_8UC1), [1, 1, 5, 5]]]]
+    when /Blender|Timelapser/ then [[:prepare, [FuzzUsual::PARTS, FuzzUsual::PART_SIZES]]]
+    when "FLANN::Index" then [[:build, [FuzzUsual.descriptors, { algorithm: rand(7) }]]]
     when "Volume" then [[:integrate, [FuzzUsual.depth, FuzzUsual.identity(4)]]]
     else []
     end
@@ -277,6 +287,7 @@ class FuzzCall
     when "ANNIndex" then [@size.last, pick([0, 0, 0, 1, 2, 3, 4])]
     when "Subdiv2D" then [[0, 0, 100, 100]]
     when "DNN::Net", "DNN::Layer" then []
+    when "Detail::Blender", "Detail::SeamFinder", "Detail::ExposureCompensator", "Detail::Timelapser" then [rand(0..4)]
     when "Octree" then pick([[0.1, FuzzUsual.cloud], [0.1, FuzzUsual.cloud, FuzzUsual.cloud]])
     when /\ADNN::.*Model/ then [object("DNN::Net")]
     when "Volume" then volume_arguments
@@ -307,7 +318,7 @@ class FuzzCall
     case type
     when "vector_uchar" then pick([Onnx.channel_means, Random.new(rand(99)).bytes(rand(0..200))])
     when /\Avector_(.*)/ then Array.new(rand(0..4)) { argument(Regexp.last_match(1)) }
-    when "Mat" then plain_input || (rand(8).zero? ? nil : any_input(type))
+    when "Mat", "UMat" then plain_input || (rand(8).zero? ? nil : any_input(type))
     when "MatRows" then rand(2).zero? ? mat : Array.new(rand(0..4)) { mat }
     when "InOutList" then Array.new(rand(0..4)) { mat }
     when "InOut" then rand(8).zero? ? nil : any_input(type)
@@ -315,7 +326,10 @@ class FuzzCall
     when "int", "size_t", "int64", "int64_t" then int
     when "uchar" then rand(0..255)
     when "char" then pick([*"a".."z"])
-    when "float", "double" then float
+    when "cvflann_flann_distance_t" then rand(0..10)
+    when "Ptr_flann_IndexParams", "Ptr_flann_SearchParams", "IndexParams", "SearchParams" then flann_params
+    when "Ptr_IStreamReader" then stream
+    when "float", "double", "Ptr_float" then float
     when "Size", "Size2f" then [small, small]
     when "Vec2f" then [float, float]
     when "Vec3f", "Point3f" then [float, float, float]
@@ -355,6 +369,21 @@ class FuzzCall
     return mat if type == "InOut" || rand(6).positive?
 
     pick([-> { contour }, -> { Array.new(rand(1..5)) { float } }, -> { float }]).call
+  end
+
+  def flann_params
+    { algorithm: pick([0, 1, 2, 3, 4, 5, 6, 255]), trees: int, branching: int, iterations: int, leaf_size: int,
+      eps: float, centers_init: rand(-1..4), cb_index: float, target_precision: float, sample_fraction: float,
+      checks: int, table_number: rand(0..20), key_size: rand(0..30), multi_probe_level: rand(-1..3),
+      sorted: pick([true, false]), filename: file("index", "") }.select do
+      rand(3).zero?
+    end
+  end
+
+  # A video, or a part of one.
+  def stream
+    data = File.binread(File.join(FIXTURES, pick(%w[gray.avi gray.mp4])))
+    StringIO.new(rand(2).zero? ? data : data[0, rand(data.size)])
   end
 
   def int
@@ -466,7 +495,7 @@ class FuzzWorker
       File.write("#{@log}.seed", "#{seed} #{method}")
     end
     while now < finish
-      seed = Random.rand(2**40)
+      seed = Random.new_seed % (2**40)
       File.write("#{@log}.seed", "#{seed} prepare")
       exit!(CHANGED) unless FuzzCall.new(seed).run
       calls += 1
@@ -493,7 +522,8 @@ class FuzzWorker
 
   def stack
     lines = File.foreach("#{@log}.err", encoding: "BINARY")
-    lines.filter_map { |line| line[/libopencv\S*\((_Z\w+)/, 1] }.first(2).join(" < ")
+    functions = lines.filter_map { |line| line[/libopencv\S*\((_Z\w+)/, 1] }.first(2)
+    functions.empty? ? lines.grep(/Error|BUG/).first.to_s.strip : functions.join(" < ")
   end
 end
 

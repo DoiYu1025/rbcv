@@ -22,6 +22,7 @@ class TestPhoto < Minitest::Test
 
     assert_operator noisy.fast_nl_means_denoising(30)[20, 20].first, :<, 140
     assert_equal [60, 80], Mat.fast_nl_means_denoising_multi([noisy] * 3, 1, 3).shape
+    assert_raises(ArgumentError) { Mat.fast_nl_means_denoising_multi([noisy] * 3, (2**31) - 1, 3) }
     assert_equal [60, 80], Mat.denoise_tvl1([noisy, noisy]).shape
   end
 

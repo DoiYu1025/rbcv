@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-- `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers. Not yet: functions that use `Moments`, `UsacParams`, `Animation`, `FontFace` and a few other types
+- `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers
 - `Mat.from_array`, `Mat#to_a`, `Mat#shape`, crop and pixel access
 - `RbCV::Contour`, `RbCV::RotatedRect`, `RbCV::KeyPoint` and `RbCV::DMatch`
 - `RbCV::VideoCapture` for files, URLs and cameras, and `RbCV::VideoWriter`
@@ -9,3 +9,8 @@
 - Detection: `QRCodeDetector`, `QRCodeEncoder`, `Barcode::BarcodeDetector`, `Aruco`, `FaceDetectorYN` and `MCC`
 - Video analysis: optical flow, `KalmanFilter`, trackers and background subtraction
 - Calibration, stereo, photo (denoising, HDR, inpainting), point clouds, `Stitcher` and windows
+- `Moments`, `UsacParams`, `FontFace`, `Animation` (animated GIF, PNG and WebP) and the other classes for the settings of single functions
+- `RbCV::FLANN::Index`, with its settings as a Hash, also for `FlannBasedMatcher`
+- `RbCV::Detail`: the parts of `Stitcher`, such as warpers, seam finders and blenders
+- `RbCV.create_trackbar`, `RbCV.set_mouse_callback` and `RbCV.create_button` with blocks
+- `VideoCapture` from an `IO`

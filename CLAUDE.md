@@ -54,8 +54,11 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 
 今のコードがこうなっているという説明で、変更できない決定ではない。
 
-- 加工は新しい `Mat` を返す。描画は自身を書き換えて `self` を返す。
+- 加工は新しい `Mat` を返す。描画は自身を書き換えて `self` を返す（`FontFace` を使う `put_text` だけは、次の文字の位置を返す）。
 - 戻り値と出力が複数あれば、配列で返す（`threshold` は `[値, Mat]`）。
+- イベント（トラックバーなど）はブロックで受け取る。ブロックの例外は、`wait_key` など、ブロックを呼び出したメソッドから送出する。
+- FLANN の設定は Hash（`{ algorithm: RbCV::FLANN::FLANN_INDEX_KDTREE, trees: 4 }`）。知らない名前は `ArgumentError`。
+- C++ の `operator()` は `apply`。OpenCV の `detail` 名前空間は `RbCV::Detail`。
 - 座標は常に x, y の順。点は `[x, y]`、大きさは `[幅, 高さ]`、色は BGR 順の数値の配列か、数値 1 つ。
 - 整数の点の集まりは `Contour`、それ以外は `Mat`。
 - OpenCV の失敗は `RbCV::Error`。`nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。

@@ -1,5 +1,7 @@
 #include "rbcv.hpp"
+#include <opencv2/highgui.hpp>
 #include <cstring>
+#include <map>
 
 using namespace Rice;
 
@@ -25,6 +27,47 @@ VALUE dispatch(int argc, const VALUE* argv, VALUE self, const Function* overload
     }
     std::rethrow_exception(first_error);
   });
+}
+
+void set_flann_param(cvflann::IndexParams& params, const std::string& name, VALUE value) {
+  static const std::map<std::string, std::pair<int, int>> integers = {
+    {"trees", {1, 256}}, {"branching", {2, 1024}}, {"iterations", {-1, 100000}}, {"leaf_size", {1, INT_MAX}},
+    {"leaf_max_size", {1, INT_MAX}}, {"dim", {-1, INT_MAX}}, {"table_number", {1, 256}}, {"key_size", {1, 30}},
+    {"multi_probe_level", {0, 4}}, {"checks", {-2, INT_MAX}}};
+  static const std::map<std::string, double> floats = {  // the largest value
+    {"eps", 1e10}, {"cb_index", 1e10}, {"target_precision", 1}, {"build_weight", 1e10}, {"memory_weight", 1e10},
+    {"sample_fraction", 1}};
+  if (auto found = integers.find(name); found != integers.end()) {
+    int n;
+    get(value, n);
+    if (n < found->second.first || n > found->second.second)
+      throw std::invalid_argument(name + " must be between " + std::to_string(found->second.first) + " and " +
+                                  std::to_string(found->second.second));
+    params[name] = n;
+  } else if (auto found = floats.find(name); found != floats.end()) {
+    float n;
+    get(value, n);
+    if (!(n >= 0 && n <= found->second)) throw std::invalid_argument(name + " is out of range");
+    params[name] = n;
+  } else if (name == "algorithm") {
+    cvflann::flann_algorithm_t algorithm;
+    get(value, algorithm);
+    params[name] = algorithm;
+  } else if (name == "centers_init") {
+    cvflann::flann_centers_init_t centers;
+    get(value, centers);
+    params[name] = centers;
+  } else if (name == "sorted" || name == "explore_all_trees" || name == "reorder") {
+    bool on;
+    get(value, on);
+    params[name] = on;
+  } else if (name == "filename") {
+    std::string path;
+    get_path(value, path);
+    params[name] = path;
+  } else {
+    throw std::invalid_argument("FLANN has no setting named " + name);
+  }
 }
 
 namespace {
@@ -174,6 +217,81 @@ Contour contour_new(Array points) {
 
 Object contour_to_a(const Contour& self) { return Object(put(std::vector<cv::Point>(self.points))); }
 
+// ---- Windows ----
+
+// A block that OpenCV calls. OpenCV keeps a pointer to it, so it stays until the program ends,
+// but a new one for the same control takes its place.
+struct Block {
+  VALUE proc = Qnil;
+};
+
+Block* keep_block(const std::string& control) {
+  static std::map<std::string, Block*> blocks;
+  Block*& block = blocks[control];
+  if (!block) {
+    block = new Block;
+    rb_gc_register_address(&block->proc);
+  }
+  block->proc = rb_block_given_p() ? protect(rb_block_proc) : Qnil;
+  return block;
+}
+
+void call_block(void* block, std::initializer_list<int> values) {
+  with_gvl([&] {
+    VALUE proc = static_cast<Block*>(block)->proc;
+    if (NIL_P(proc)) return;
+    VALUE arguments = protect(rb_ary_new);
+    for (int v : values) protect(rb_ary_push, arguments, INT2NUM(v));
+    protect(rb_proc_call, proc, arguments);
+  });
+}
+
+VALUE set_mouse_callback(Args& args) {
+  std::string window;
+  args.required("window_name", window);
+  args.done();
+  Block* block = keep_block("mouse/" + window);
+  auto call = [](int event, int x, int y, int flags, void* b) { call_block(b, {event, x, y, flags}); };
+  without_gvl([&] { cv::setMouseCallback(window, call, block); });
+  return Qnil;
+}
+
+VALUE create_trackbar(Args& args) {
+  std::string trackbar, window;
+  int value, count;
+  args.required("trackbar_name", trackbar);
+  args.required("window_name", window);
+  args.required("value", value);
+  args.required("count", count);
+  args.done();
+  if (count < 0 || value < 0 || value > count) throw std::invalid_argument("value must be between 0 and count");
+  Block* block = keep_block("trackbar/" + window + "/" + trackbar);
+  VALUE proc = std::exchange(block->proc, Qnil);  // only for changes from now on
+  auto call = [](int position, void* b) { call_block(b, {position}); };
+  bool created = false;
+  without_gvl([&] {
+    created = cv::createTrackbar(trackbar, window, nullptr, count, call, block);
+    if (created) cv::setTrackbarPos(trackbar, window, value);
+  });
+  check(created, "cannot create the trackbar; there is no such window");
+  block->proc = proc;
+  return Qnil;
+}
+
+VALUE create_button(Args& args) {
+  std::string name;
+  int type = cv::QT_PUSH_BUTTON;
+  bool pressed = false;
+  args.required("bar_name", name);
+  args.optional("type", type);
+  args.optional("initial_button_state", pressed);
+  args.done();
+  Block* block = keep_block("button/" + name);
+  auto call = [](int state, void* b) { call_block(b, {state}); };
+  without_gvl([&] { cv::createButton(name, call, block, type, pressed); });
+  return Qnil;
+}
+
 void handle_exception() {
   try {
     throw;
@@ -228,6 +346,12 @@ void init() {
   rb_cKeyPoint = Class(rb_mRbCV.const_get("KeyPoint"));
   rb_cDMatch = Class(rb_mRbCV.const_get("DMatch"));
   init_generated();
+
+  const std::pair<const char*, VALUE (*)(int, VALUE*, VALUE)> windows[] = {
+    {"set_mouse_callback", method<set_mouse_callback>}, {"create_trackbar", method<create_trackbar>},
+    {"create_button", method<create_button>}};
+  for (auto& [name, function] : windows)
+    detail::protect(rb_define_singleton_method, rb_mRbCV.value(), name, RUBY_METHOD_FUNC(function), -1);
 }
 
 }  // namespace rbcv

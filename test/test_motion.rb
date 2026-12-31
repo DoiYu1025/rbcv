@@ -40,6 +40,25 @@ class TestMotion < Minitest::Test
 
     assert_raises(ArgumentError) { flow.calc(flat, flat, nil) }
     assert_equal [60, 80], flow.calc(texture, texture, nil).shape
+    assert_equal [100, 1000], flow.calc(texture(1000, 100), texture(1000, 100), nil).shape
+  end
+
+  def test_patches_of_optical_flow
+    flow = DISOpticalFlow.new
+    flow.patch_stride = flow.patch_size + 1
+
+    assert_raises(ArgumentError) { flow.calc(texture, texture, nil) }
+  end
+
+  # OpenCV crashes here: it frees objects that calc needs.
+  def test_optical_flow_after_collect_garbage
+    flow = DISOpticalFlow.new
+    flow.variational_refinement_alpha = 3
+    expected = flow.calc(still, moved, nil).to_a
+
+    assert_same flow, flow.collect_garbage
+    assert_equal 3, flow.variational_refinement_alpha
+    assert_equal expected, flow.calc(still, moved, nil).to_a
   end
 
   def test_ecc
