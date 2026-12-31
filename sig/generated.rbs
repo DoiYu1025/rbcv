@@ -605,6 +605,14 @@ module RbCV
   SAC_METHOD_RANSAC: Integer
   SAC_MODEL_PLANE: Integer
   SAC_MODEL_SPHERE: Integer
+  LG_ALIKED: Integer
+  LG_DISK: Integer
+  LG_NORM_MODEL: Integer
+  LG_NORM_MAX_SIDE: Integer
+  DRAW_MATCHES_FLAGS_DEFAULT: Integer
+  DRAW_MATCHES_FLAGS_DRAW_OVER_OUTIMG: Integer
+  DRAW_MATCHES_FLAGS_NOT_DRAW_SINGLE_POINTS: Integer
+  DRAW_MATCHES_FLAGS_DRAW_RICH_KEYPOINTS: Integer
   IMREAD_UNCHANGED: Integer
   IMREAD_GRAYSCALE: Integer
   IMREAD_COLOR_BGR: Integer
@@ -758,6 +766,428 @@ module RbCV
   IMAGE_METADATA_ICCP: Integer
   IMAGE_METADATA_CICP: Integer
   IMAGE_METADATA_MAX: Integer
+  CAP_ANY: Integer
+  CAP_V4L: Integer
+  CAP_V4L2: Integer
+  CAP_FIREWIRE: Integer
+  CAP_FIREWARE: Integer
+  CAP_IEEE1394: Integer
+  CAP_DC1394: Integer
+  CAP_CMU1394: Integer
+  CAP_DSHOW: Integer
+  CAP_PVAPI: Integer
+  CAP_ANDROID: Integer
+  CAP_XIAPI: Integer
+  CAP_AVFOUNDATION: Integer
+  CAP_MSMF: Integer
+  CAP_WINRT: Integer
+  CAP_INTELPERC: Integer
+  CAP_REALSENSE: Integer
+  CAP_OPENNI2: Integer
+  CAP_OPENNI2_ASUS: Integer
+  CAP_OPENNI2_ASTRA: Integer
+  CAP_GPHOTO2: Integer
+  CAP_GSTREAMER: Integer
+  CAP_FFMPEG: Integer
+  CAP_IMAGES: Integer
+  CAP_ARAVIS: Integer
+  CAP_OPENCV_MJPEG: Integer
+  CAP_INTEL_MFX: Integer
+  CAP_XINE: Integer
+  CAP_UEYE: Integer
+  CAP_OBSENSOR: Integer
+  CAP_PROP_UNKNOWN: Integer
+  CAP_PROP_POS_MSEC: Integer
+  CAP_PROP_POS_FRAMES: Integer
+  CAP_PROP_POS_AVI_RATIO: Integer
+  CAP_PROP_FRAME_WIDTH: Integer
+  CAP_PROP_FRAME_HEIGHT: Integer
+  CAP_PROP_FPS: Integer
+  CAP_PROP_FOURCC: Integer
+  CAP_PROP_FRAME_COUNT: Integer
+  CAP_PROP_FORMAT: Integer
+  CAP_PROP_MODE: Integer
+  CAP_PROP_BRIGHTNESS: Integer
+  CAP_PROP_CONTRAST: Integer
+  CAP_PROP_SATURATION: Integer
+  CAP_PROP_HUE: Integer
+  CAP_PROP_GAIN: Integer
+  CAP_PROP_EXPOSURE: Integer
+  CAP_PROP_CONVERT_RGB: Integer
+  CAP_PROP_WHITE_BALANCE_BLUE_U: Integer
+  CAP_PROP_RECTIFICATION: Integer
+  CAP_PROP_MONOCHROME: Integer
+  CAP_PROP_SHARPNESS: Integer
+  CAP_PROP_AUTO_EXPOSURE: Integer
+  CAP_PROP_GAMMA: Integer
+  CAP_PROP_TEMPERATURE: Integer
+  CAP_PROP_TRIGGER: Integer
+  CAP_PROP_TRIGGER_DELAY: Integer
+  CAP_PROP_WHITE_BALANCE_RED_V: Integer
+  CAP_PROP_ZOOM: Integer
+  CAP_PROP_FOCUS: Integer
+  CAP_PROP_GUID: Integer
+  CAP_PROP_ISO_SPEED: Integer
+  CAP_PROP_BACKLIGHT: Integer
+  CAP_PROP_PAN: Integer
+  CAP_PROP_TILT: Integer
+  CAP_PROP_ROLL: Integer
+  CAP_PROP_IRIS: Integer
+  CAP_PROP_SETTINGS: Integer
+  CAP_PROP_BUFFERSIZE: Integer
+  CAP_PROP_AUTOFOCUS: Integer
+  CAP_PROP_SAR_NUM: Integer
+  CAP_PROP_SAR_DEN: Integer
+  CAP_PROP_BACKEND: Integer
+  CAP_PROP_CHANNEL: Integer
+  CAP_PROP_AUTO_WB: Integer
+  CAP_PROP_WB_TEMPERATURE: Integer
+  CAP_PROP_CODEC_PIXEL_FORMAT: Integer
+  CAP_PROP_BITRATE: Integer
+  CAP_PROP_ORIENTATION_META: Integer
+  CAP_PROP_ORIENTATION_AUTO: Integer
+  CAP_PROP_HW_ACCELERATION: Integer
+  CAP_PROP_HW_DEVICE: Integer
+  CAP_PROP_HW_ACCELERATION_USE_OPENCL: Integer
+  CAP_PROP_OPEN_TIMEOUT_MSEC: Integer
+  CAP_PROP_READ_TIMEOUT_MSEC: Integer
+  CAP_PROP_STREAM_OPEN_TIME_USEC: Integer
+  CAP_PROP_VIDEO_TOTAL_CHANNELS: Integer
+  CAP_PROP_VIDEO_STREAM: Integer
+  CAP_PROP_AUDIO_STREAM: Integer
+  CAP_PROP_AUDIO_POS: Integer
+  CAP_PROP_AUDIO_SHIFT_NSEC: Integer
+  CAP_PROP_AUDIO_DATA_DEPTH: Integer
+  CAP_PROP_AUDIO_SAMPLES_PER_SECOND: Integer
+  CAP_PROP_AUDIO_BASE_INDEX: Integer
+  CAP_PROP_AUDIO_TOTAL_CHANNELS: Integer
+  CAP_PROP_AUDIO_TOTAL_STREAMS: Integer
+  CAP_PROP_AUDIO_SYNCHRONIZE: Integer
+  CAP_PROP_LRF_HAS_KEY_FRAME: Integer
+  CAP_PROP_CODEC_EXTRADATA_INDEX: Integer
+  CAP_PROP_FRAME_TYPE: Integer
+  CAP_PROP_N_THREADS: Integer
+  CAP_PROP_PTS: Integer
+  CAP_PROP_DTS_DELAY: Integer
+  CAP_PROP_IMAGE_SEQ_START: Integer
+  VIDEOWRITER_PROP_UNKNOWN: Integer
+  VIDEOWRITER_PROP_QUALITY: Integer
+  VIDEOWRITER_PROP_FRAMEBYTES: Integer
+  VIDEOWRITER_PROP_NSTRIPES: Integer
+  VIDEOWRITER_PROP_IS_COLOR: Integer
+  VIDEOWRITER_PROP_DEPTH: Integer
+  VIDEOWRITER_PROP_HW_ACCELERATION: Integer
+  VIDEOWRITER_PROP_HW_DEVICE: Integer
+  VIDEOWRITER_PROP_HW_ACCELERATION_USE_OPENCL: Integer
+  VIDEOWRITER_PROP_RAW_VIDEO: Integer
+  VIDEOWRITER_PROP_KEY_INTERVAL: Integer
+  VIDEOWRITER_PROP_KEY_FLAG: Integer
+  VIDEOWRITER_PROP_PTS: Integer
+  VIDEOWRITER_PROP_DTS_DELAY: Integer
+  VIDEOWRITER_PROP_COLOR_SPACE: Integer
+  VIDEOWRITER_PROP_ENABLE_ALPHA: Integer
+  VIDEOWRITER_PROP_BITRATE: Integer
+  VIDEOWRITER_PROP_CRF: Integer
+  VIDEOWRITER_PROP_PRESET: Integer
+  VIDEOWRITER_PROP_GOP_SIZE: Integer
+  VIDEOWRITER_PRESET_ULTRAFAST: Integer
+  VIDEOWRITER_PRESET_SUPERFAST: Integer
+  VIDEOWRITER_PRESET_VERYFAST: Integer
+  VIDEOWRITER_PRESET_FASTER: Integer
+  VIDEOWRITER_PRESET_FAST: Integer
+  VIDEOWRITER_PRESET_MEDIUM: Integer
+  VIDEOWRITER_PRESET_SLOW: Integer
+  VIDEOWRITER_PRESET_SLOWER: Integer
+  VIDEOWRITER_PRESET_VERYSLOW: Integer
+  VIDEOWRITER_PRESET_PLACEBO: Integer
+  VIDEO_ACCELERATION_NONE: Integer
+  VIDEO_ACCELERATION_ANY: Integer
+  VIDEO_ACCELERATION_D3D11: Integer
+  VIDEO_ACCELERATION_VAAPI: Integer
+  VIDEO_ACCELERATION_MFX: Integer
+  VIDEO_ACCELERATION_DRM: Integer
+  CAP_PROP_DC1394_OFF: Integer
+  CAP_PROP_DC1394_MODE_MANUAL: Integer
+  CAP_PROP_DC1394_MODE_AUTO: Integer
+  CAP_PROP_DC1394_MODE_ONE_PUSH_AUTO: Integer
+  CAP_PROP_DC1394_MAX: Integer
+  CAP_OPENNI_DEPTH_GENERATOR: Integer
+  CAP_OPENNI_IMAGE_GENERATOR: Integer
+  CAP_OPENNI_IR_GENERATOR: Integer
+  CAP_OPENNI_GENERATORS_MASK: Integer
+  CAP_PROP_OPENNI_OUTPUT_MODE: Integer
+  CAP_PROP_OPENNI_FRAME_MAX_DEPTH: Integer
+  CAP_PROP_OPENNI_BASELINE: Integer
+  CAP_PROP_OPENNI_FOCAL_LENGTH: Integer
+  CAP_PROP_OPENNI_REGISTRATION: Integer
+  CAP_PROP_OPENNI_REGISTRATION_ON: Integer
+  CAP_PROP_OPENNI_APPROX_FRAME_SYNC: Integer
+  CAP_PROP_OPENNI_MAX_BUFFER_SIZE: Integer
+  CAP_PROP_OPENNI_CIRCLE_BUFFER: Integer
+  CAP_PROP_OPENNI_MAX_TIME_DURATION: Integer
+  CAP_PROP_OPENNI_GENERATOR_PRESENT: Integer
+  CAP_PROP_OPENNI2_SYNC: Integer
+  CAP_PROP_OPENNI2_MIRROR: Integer
+  CAP_OPENNI_IMAGE_GENERATOR_PRESENT: Integer
+  CAP_OPENNI_IMAGE_GENERATOR_OUTPUT_MODE: Integer
+  CAP_OPENNI_DEPTH_GENERATOR_PRESENT: Integer
+  CAP_OPENNI_DEPTH_GENERATOR_BASELINE: Integer
+  CAP_OPENNI_DEPTH_GENERATOR_FOCAL_LENGTH: Integer
+  CAP_OPENNI_DEPTH_GENERATOR_REGISTRATION: Integer
+  CAP_OPENNI_DEPTH_GENERATOR_REGISTRATION_ON: Integer
+  CAP_OPENNI_IR_GENERATOR_PRESENT: Integer
+  CAP_OPENNI_DEPTH_MAP: Integer
+  CAP_OPENNI_POINT_CLOUD_MAP: Integer
+  CAP_OPENNI_DISPARITY_MAP: Integer
+  CAP_OPENNI_DISPARITY_MAP_32F: Integer
+  CAP_OPENNI_VALID_DEPTH_MASK: Integer
+  CAP_OPENNI_BGR_IMAGE: Integer
+  CAP_OPENNI_GRAY_IMAGE: Integer
+  CAP_OPENNI_IR_IMAGE: Integer
+  CAP_OPENNI_VGA_30HZ: Integer
+  CAP_OPENNI_SXGA_15HZ: Integer
+  CAP_OPENNI_SXGA_30HZ: Integer
+  CAP_OPENNI_QVGA_30HZ: Integer
+  CAP_OPENNI_QVGA_60HZ: Integer
+  CAP_PROP_GSTREAMER_QUEUE_LENGTH: Integer
+  CAP_PROP_PVAPI_MULTICASTIP: Integer
+  CAP_PROP_PVAPI_FRAMESTARTTRIGGERMODE: Integer
+  CAP_PROP_PVAPI_DECIMATIONHORIZONTAL: Integer
+  CAP_PROP_PVAPI_DECIMATIONVERTICAL: Integer
+  CAP_PROP_PVAPI_BINNINGX: Integer
+  CAP_PROP_PVAPI_BINNINGY: Integer
+  CAP_PROP_PVAPI_PIXELFORMAT: Integer
+  CAP_PVAPI_FSTRIGMODE_FREERUN: Integer
+  CAP_PVAPI_FSTRIGMODE_SYNCIN1: Integer
+  CAP_PVAPI_FSTRIGMODE_SYNCIN2: Integer
+  CAP_PVAPI_FSTRIGMODE_FIXEDRATE: Integer
+  CAP_PVAPI_FSTRIGMODE_SOFTWARE: Integer
+  CAP_PVAPI_DECIMATION_OFF: Integer
+  CAP_PVAPI_DECIMATION_2OUTOF4: Integer
+  CAP_PVAPI_DECIMATION_2OUTOF8: Integer
+  CAP_PVAPI_DECIMATION_2OUTOF16: Integer
+  CAP_PVAPI_PIXELFORMAT_MONO8: Integer
+  CAP_PVAPI_PIXELFORMAT_MONO16: Integer
+  CAP_PVAPI_PIXELFORMAT_BAYER8: Integer
+  CAP_PVAPI_PIXELFORMAT_BAYER16: Integer
+  CAP_PVAPI_PIXELFORMAT_RGB24: Integer
+  CAP_PVAPI_PIXELFORMAT_BGR24: Integer
+  CAP_PVAPI_PIXELFORMAT_RGBA32: Integer
+  CAP_PVAPI_PIXELFORMAT_BGRA32: Integer
+  CAP_PROP_XI_DOWNSAMPLING: Integer
+  CAP_PROP_XI_DATA_FORMAT: Integer
+  CAP_PROP_XI_OFFSET_X: Integer
+  CAP_PROP_XI_OFFSET_Y: Integer
+  CAP_PROP_XI_TRG_SOURCE: Integer
+  CAP_PROP_XI_TRG_SOFTWARE: Integer
+  CAP_PROP_XI_GPI_SELECTOR: Integer
+  CAP_PROP_XI_GPI_MODE: Integer
+  CAP_PROP_XI_GPI_LEVEL: Integer
+  CAP_PROP_XI_GPO_SELECTOR: Integer
+  CAP_PROP_XI_GPO_MODE: Integer
+  CAP_PROP_XI_LED_SELECTOR: Integer
+  CAP_PROP_XI_LED_MODE: Integer
+  CAP_PROP_XI_MANUAL_WB: Integer
+  CAP_PROP_XI_AUTO_WB: Integer
+  CAP_PROP_XI_AEAG: Integer
+  CAP_PROP_XI_EXP_PRIORITY: Integer
+  CAP_PROP_XI_AE_MAX_LIMIT: Integer
+  CAP_PROP_XI_AG_MAX_LIMIT: Integer
+  CAP_PROP_XI_AEAG_LEVEL: Integer
+  CAP_PROP_XI_TIMEOUT: Integer
+  CAP_PROP_XI_EXPOSURE: Integer
+  CAP_PROP_XI_EXPOSURE_BURST_COUNT: Integer
+  CAP_PROP_XI_GAIN_SELECTOR: Integer
+  CAP_PROP_XI_GAIN: Integer
+  CAP_PROP_XI_DOWNSAMPLING_TYPE: Integer
+  CAP_PROP_XI_BINNING_SELECTOR: Integer
+  CAP_PROP_XI_BINNING_VERTICAL: Integer
+  CAP_PROP_XI_BINNING_HORIZONTAL: Integer
+  CAP_PROP_XI_BINNING_PATTERN: Integer
+  CAP_PROP_XI_DECIMATION_SELECTOR: Integer
+  CAP_PROP_XI_DECIMATION_VERTICAL: Integer
+  CAP_PROP_XI_DECIMATION_HORIZONTAL: Integer
+  CAP_PROP_XI_DECIMATION_PATTERN: Integer
+  CAP_PROP_XI_TEST_PATTERN_GENERATOR_SELECTOR: Integer
+  CAP_PROP_XI_TEST_PATTERN: Integer
+  CAP_PROP_XI_IMAGE_DATA_FORMAT: Integer
+  CAP_PROP_XI_SHUTTER_TYPE: Integer
+  CAP_PROP_XI_SENSOR_TAPS: Integer
+  CAP_PROP_XI_AEAG_ROI_OFFSET_X: Integer
+  CAP_PROP_XI_AEAG_ROI_OFFSET_Y: Integer
+  CAP_PROP_XI_AEAG_ROI_WIDTH: Integer
+  CAP_PROP_XI_AEAG_ROI_HEIGHT: Integer
+  CAP_PROP_XI_BPC: Integer
+  CAP_PROP_XI_WB_KR: Integer
+  CAP_PROP_XI_WB_KG: Integer
+  CAP_PROP_XI_WB_KB: Integer
+  CAP_PROP_XI_WIDTH: Integer
+  CAP_PROP_XI_HEIGHT: Integer
+  CAP_PROP_XI_REGION_SELECTOR: Integer
+  CAP_PROP_XI_REGION_MODE: Integer
+  CAP_PROP_XI_LIMIT_BANDWIDTH: Integer
+  CAP_PROP_XI_SENSOR_DATA_BIT_DEPTH: Integer
+  CAP_PROP_XI_OUTPUT_DATA_BIT_DEPTH: Integer
+  CAP_PROP_XI_IMAGE_DATA_BIT_DEPTH: Integer
+  CAP_PROP_XI_OUTPUT_DATA_PACKING: Integer
+  CAP_PROP_XI_OUTPUT_DATA_PACKING_TYPE: Integer
+  CAP_PROP_XI_IS_COOLED: Integer
+  CAP_PROP_XI_COOLING: Integer
+  CAP_PROP_XI_TARGET_TEMP: Integer
+  CAP_PROP_XI_CHIP_TEMP: Integer
+  CAP_PROP_XI_HOUS_TEMP: Integer
+  CAP_PROP_XI_HOUS_BACK_SIDE_TEMP: Integer
+  CAP_PROP_XI_SENSOR_BOARD_TEMP: Integer
+  CAP_PROP_XI_CMS: Integer
+  CAP_PROP_XI_APPLY_CMS: Integer
+  CAP_PROP_XI_IMAGE_IS_COLOR: Integer
+  CAP_PROP_XI_COLOR_FILTER_ARRAY: Integer
+  CAP_PROP_XI_GAMMAY: Integer
+  CAP_PROP_XI_GAMMAC: Integer
+  CAP_PROP_XI_SHARPNESS: Integer
+  CAP_PROP_XI_CC_MATRIX_00: Integer
+  CAP_PROP_XI_CC_MATRIX_01: Integer
+  CAP_PROP_XI_CC_MATRIX_02: Integer
+  CAP_PROP_XI_CC_MATRIX_03: Integer
+  CAP_PROP_XI_CC_MATRIX_10: Integer
+  CAP_PROP_XI_CC_MATRIX_11: Integer
+  CAP_PROP_XI_CC_MATRIX_12: Integer
+  CAP_PROP_XI_CC_MATRIX_13: Integer
+  CAP_PROP_XI_CC_MATRIX_20: Integer
+  CAP_PROP_XI_CC_MATRIX_21: Integer
+  CAP_PROP_XI_CC_MATRIX_22: Integer
+  CAP_PROP_XI_CC_MATRIX_23: Integer
+  CAP_PROP_XI_CC_MATRIX_30: Integer
+  CAP_PROP_XI_CC_MATRIX_31: Integer
+  CAP_PROP_XI_CC_MATRIX_32: Integer
+  CAP_PROP_XI_CC_MATRIX_33: Integer
+  CAP_PROP_XI_DEFAULT_CC_MATRIX: Integer
+  CAP_PROP_XI_TRG_SELECTOR: Integer
+  CAP_PROP_XI_ACQ_FRAME_BURST_COUNT: Integer
+  CAP_PROP_XI_DEBOUNCE_EN: Integer
+  CAP_PROP_XI_DEBOUNCE_T0: Integer
+  CAP_PROP_XI_DEBOUNCE_T1: Integer
+  CAP_PROP_XI_DEBOUNCE_POL: Integer
+  CAP_PROP_XI_LENS_MODE: Integer
+  CAP_PROP_XI_LENS_APERTURE_VALUE: Integer
+  CAP_PROP_XI_LENS_FOCUS_MOVEMENT_VALUE: Integer
+  CAP_PROP_XI_LENS_FOCUS_MOVE: Integer
+  CAP_PROP_XI_LENS_FOCUS_DISTANCE: Integer
+  CAP_PROP_XI_LENS_FOCAL_LENGTH: Integer
+  CAP_PROP_XI_LENS_FEATURE_SELECTOR: Integer
+  CAP_PROP_XI_LENS_FEATURE: Integer
+  CAP_PROP_XI_DEVICE_MODEL_ID: Integer
+  CAP_PROP_XI_DEVICE_SN: Integer
+  CAP_PROP_XI_IMAGE_DATA_FORMAT_RGB32_ALPHA: Integer
+  CAP_PROP_XI_IMAGE_PAYLOAD_SIZE: Integer
+  CAP_PROP_XI_TRANSPORT_PIXEL_FORMAT: Integer
+  CAP_PROP_XI_SENSOR_CLOCK_FREQ_HZ: Integer
+  CAP_PROP_XI_SENSOR_CLOCK_FREQ_INDEX: Integer
+  CAP_PROP_XI_SENSOR_OUTPUT_CHANNEL_COUNT: Integer
+  CAP_PROP_XI_FRAMERATE: Integer
+  CAP_PROP_XI_COUNTER_SELECTOR: Integer
+  CAP_PROP_XI_COUNTER_VALUE: Integer
+  CAP_PROP_XI_ACQ_TIMING_MODE: Integer
+  CAP_PROP_XI_AVAILABLE_BANDWIDTH: Integer
+  CAP_PROP_XI_BUFFER_POLICY: Integer
+  CAP_PROP_XI_LUT_EN: Integer
+  CAP_PROP_XI_LUT_INDEX: Integer
+  CAP_PROP_XI_LUT_VALUE: Integer
+  CAP_PROP_XI_TRG_DELAY: Integer
+  CAP_PROP_XI_TS_RST_MODE: Integer
+  CAP_PROP_XI_TS_RST_SOURCE: Integer
+  CAP_PROP_XI_IS_DEVICE_EXIST: Integer
+  CAP_PROP_XI_ACQ_BUFFER_SIZE: Integer
+  CAP_PROP_XI_ACQ_BUFFER_SIZE_UNIT: Integer
+  CAP_PROP_XI_ACQ_TRANSPORT_BUFFER_SIZE: Integer
+  CAP_PROP_XI_BUFFERS_QUEUE_SIZE: Integer
+  CAP_PROP_XI_ACQ_TRANSPORT_BUFFER_COMMIT: Integer
+  CAP_PROP_XI_RECENT_FRAME: Integer
+  CAP_PROP_XI_DEVICE_RESET: Integer
+  CAP_PROP_XI_COLUMN_FPN_CORRECTION: Integer
+  CAP_PROP_XI_ROW_FPN_CORRECTION: Integer
+  CAP_PROP_XI_SENSOR_MODE: Integer
+  CAP_PROP_XI_HDR: Integer
+  CAP_PROP_XI_HDR_KNEEPOINT_COUNT: Integer
+  CAP_PROP_XI_HDR_T1: Integer
+  CAP_PROP_XI_HDR_T2: Integer
+  CAP_PROP_XI_KNEEPOINT1: Integer
+  CAP_PROP_XI_KNEEPOINT2: Integer
+  CAP_PROP_XI_IMAGE_BLACK_LEVEL: Integer
+  CAP_PROP_XI_HW_REVISION: Integer
+  CAP_PROP_XI_DEBUG_LEVEL: Integer
+  CAP_PROP_XI_AUTO_BANDWIDTH_CALCULATION: Integer
+  CAP_PROP_XI_FFS_FILE_ID: Integer
+  CAP_PROP_XI_FFS_FILE_SIZE: Integer
+  CAP_PROP_XI_FREE_FFS_SIZE: Integer
+  CAP_PROP_XI_USED_FFS_SIZE: Integer
+  CAP_PROP_XI_FFS_ACCESS_KEY: Integer
+  CAP_PROP_XI_SENSOR_FEATURE_SELECTOR: Integer
+  CAP_PROP_XI_SENSOR_FEATURE_VALUE: Integer
+  CAP_PROP_ARAVIS_AUTOTRIGGER: Integer
+  CAP_PROP_ANDROID_DEVICE_TORCH: Integer
+  CAP_PROP_IOS_DEVICE_FOCUS: Integer
+  CAP_PROP_IOS_DEVICE_EXPOSURE: Integer
+  CAP_PROP_IOS_DEVICE_FLASH: Integer
+  CAP_PROP_IOS_DEVICE_WHITEBALANCE: Integer
+  CAP_PROP_IOS_DEVICE_TORCH: Integer
+  CAP_PROP_GIGA_FRAME_OFFSET_X: Integer
+  CAP_PROP_GIGA_FRAME_OFFSET_Y: Integer
+  CAP_PROP_GIGA_FRAME_WIDTH_MAX: Integer
+  CAP_PROP_GIGA_FRAME_HEIGHT_MAX: Integer
+  CAP_PROP_GIGA_FRAME_SENS_WIDTH: Integer
+  CAP_PROP_GIGA_FRAME_SENS_HEIGHT: Integer
+  CAP_PROP_INTELPERC_PROFILE_COUNT: Integer
+  CAP_PROP_INTELPERC_PROFILE_IDX: Integer
+  CAP_PROP_INTELPERC_DEPTH_LOW_CONFIDENCE_VALUE: Integer
+  CAP_PROP_INTELPERC_DEPTH_SATURATION_VALUE: Integer
+  CAP_PROP_INTELPERC_DEPTH_CONFIDENCE_THRESHOLD: Integer
+  CAP_PROP_INTELPERC_DEPTH_FOCAL_LENGTH_HORZ: Integer
+  CAP_PROP_INTELPERC_DEPTH_FOCAL_LENGTH_VERT: Integer
+  CAP_INTELPERC_DEPTH_GENERATOR: Integer
+  CAP_INTELPERC_IMAGE_GENERATOR: Integer
+  CAP_INTELPERC_IR_GENERATOR: Integer
+  CAP_INTELPERC_GENERATORS_MASK: Integer
+  CAP_INTELPERC_DEPTH_MAP: Integer
+  CAP_INTELPERC_UVDEPTH_MAP: Integer
+  CAP_INTELPERC_IR_MAP: Integer
+  CAP_INTELPERC_IMAGE: Integer
+  CAP_PROP_GPHOTO2_PREVIEW: Integer
+  CAP_PROP_GPHOTO2_WIDGET_ENUMERATE: Integer
+  CAP_PROP_GPHOTO2_RELOAD_CONFIG: Integer
+  CAP_PROP_GPHOTO2_RELOAD_ON_CHANGE: Integer
+  CAP_PROP_GPHOTO2_COLLECT_MSGS: Integer
+  CAP_PROP_GPHOTO2_FLUSH_MSGS: Integer
+  CAP_PROP_SPEED: Integer
+  CAP_PROP_APERTURE: Integer
+  CAP_PROP_EXPOSUREPROGRAM: Integer
+  CAP_PROP_VIEWFINDER: Integer
+  CAP_PROP_IMAGES_BASE: Integer
+  CAP_PROP_IMAGES_LAST: Integer
+  CAP_OBSENSOR_DEPTH_MAP: Integer
+  CAP_OBSENSOR_BGR_IMAGE: Integer
+  CAP_OBSENSOR_IR_IMAGE: Integer
+  CAP_OBSENSOR_DEPTH_GENERATOR: Integer
+  CAP_OBSENSOR_IMAGE_GENERATOR: Integer
+  CAP_OBSENSOR_IR_GENERATOR: Integer
+  CAP_OBSENSOR_GENERATORS_MASK: Integer
+  CAP_PROP_OBSENSOR_INTRINSIC_FX: Integer
+  CAP_PROP_OBSENSOR_INTRINSIC_FY: Integer
+  CAP_PROP_OBSENSOR_INTRINSIC_CX: Integer
+  CAP_PROP_OBSENSOR_INTRINSIC_CY: Integer
+  CAP_PROP_OBSENSOR_RGB_POS_MSEC: Integer
+  CAP_PROP_OBSENSOR_DEPTH_POS_MSEC: Integer
+  CAP_PROP_OBSENSOR_DEPTH_WIDTH: Integer
+  CAP_PROP_OBSENSOR_DEPTH_HEIGHT: Integer
+  CAP_PROP_OBSENSOR_DEPTH_FPS: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_K1: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_K2: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_K3: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_K4: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_K5: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_K6: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_P1: Integer
+  CAP_PROP_OBSENSOR_COLOR_DISTORTION_P2: Integer
   def self.border_interpolate: (Integer p, Integer len, Integer border_type) -> Integer
   def self.get_optimal_dft_size: (Integer vecsize) -> Integer
   def self.rng_seed=: (Integer seed) -> void
@@ -1071,6 +1501,13 @@ module RbCV
     def fisheye_solve_pnp: (input image_points, input camera_matrix, input dist_coeffs, ?bool pos_use_extrinsic_guess, ?Integer pos_flags, ?criteria pos_criteria, ?use_extrinsic_guess: bool, ?flags: Integer, ?criteria: criteria) -> [Mat, Mat]
     def fisheye_solve_pnp_ransac: (input image_points, input camera_matrix, input dist_coeffs, ?bool pos_use_extrinsic_guess, ?Integer pos_iterations_count, ?Numeric pos_reprojection_error, ?Numeric pos_confidence, ?Integer pos_flags, ?criteria pos_criteria, ?use_extrinsic_guess: bool, ?iterations_count: Integer, ?reprojection_error: Numeric, ?confidence: Numeric, ?flags: Integer, ?criteria: criteria) -> [Mat, Mat, Mat]
     def normal_estimate: (Array[input] nn_idx, ?Integer pos_max_neighbor_num, ?max_neighbor_num: Integer) -> [Mat, Mat]
+    def good_features_to_track: (Integer max_corners, Numeric quality_level, Numeric min_distance, ?input pos_mask, ?Integer pos_block_size, ?bool pos_use_harris_detector, ?Numeric pos_k, ?mask: input, ?block_size: Integer, ?use_harris_detector: bool, ?k: Numeric) -> Mat
+                              | (Integer max_corners, Numeric quality_level, Numeric min_distance, input mask, Integer block_size, Integer gradient_size, ?bool pos_use_harris_detector, ?Numeric pos_k, ?use_harris_detector: bool, ?k: Numeric) -> Mat
+    def good_features_to_track_with_quality: (Integer max_corners, Numeric quality_level, Numeric min_distance, input mask, ?Integer pos_block_size, ?Integer pos_gradient_size, ?bool pos_use_harris_detector, ?Numeric pos_k, ?block_size: Integer, ?gradient_size: Integer, ?use_harris_detector: bool, ?k: Numeric) -> [Mat, Mat]
+    def draw_keypoints: (Array[KeyPoint] keypoints, ?Mat? pos_out_image, ?color pos_color, ?Integer pos_flags, ?out_image: Mat?, ?color: color, ?flags: Integer) -> Mat
+    def self.draw_matches: (input img1, Array[KeyPoint] keypoints1, input img2, Array[KeyPoint] keypoints2, Array[DMatch] matches1to2, ?Mat? pos_out_img, ?color pos_match_color, ?color pos_single_point_color, ?Array[bool] pos_matches_mask, ?Integer pos_flags, ?out_img: Mat?, ?match_color: color, ?single_point_color: color, ?matches_mask: Array[bool], ?flags: Integer) -> Mat
+                         | (input img1, Array[KeyPoint] keypoints1, input img2, Array[KeyPoint] keypoints2, Array[DMatch] matches1to2, Integer matches_thickness, ?Mat? pos_out_img, ?color pos_match_color, ?color pos_single_point_color, ?Array[bool] pos_matches_mask, ?Integer pos_flags, ?out_img: Mat?, ?match_color: color, ?single_point_color: color, ?matches_mask: Array[bool], ?flags: Integer) -> Mat
+    def self.draw_matches_knn: (input img1, Array[KeyPoint] keypoints1, input img2, Array[KeyPoint] keypoints2, Array[Array[DMatch]] matches1to2, ?Mat? pos_out_img, ?color pos_match_color, ?color pos_single_point_color, ?Array[Array[bool]] pos_matches_mask, ?Integer pos_flags, ?out_img: Mat?, ?match_color: color, ?single_point_color: color, ?matches_mask: Array[Array[bool]], ?flags: Integer) -> Mat
     def self.imread: (path filename, ?Integer pos_flags, ?flags: Integer) -> Mat
     def self.imread_with_metadata: (path filename, Integer flags) -> [Mat, Array[Integer], Array[Mat]]
     def self.imreadmulti: (path filename, ?Integer pos_flags, ?flags: Integer) -> Array[Mat]
@@ -1110,9 +1547,21 @@ module RbCV
   end
 
   class RotatedRect < Data
+    def points: () -> Array[[Float, Float]]
+    def bounding_rect: () -> rect
+    def bounding_rect2f: () -> [Float, Float, Float, Float]
     def box_points: () -> Mat
     def get_closest_ellipse_points: (input points) -> Mat
     def rotated_rectangle_intersection: (RotatedRect rect2) -> [Integer, Mat]
+  end
+
+  class KeyPoint < Data
+    def self.convert: (Array[KeyPoint] keypoints, ?Array[Integer] pos_keypoint_indexes, ?keypoint_indexes: Array[Integer]) -> Array[[Float, Float]]
+                    | (Array[point2f] points2f, ?Numeric pos_size, ?Numeric pos_response, ?Integer pos_octave, ?Integer pos_class_id, ?size: Numeric, ?response: Numeric, ?octave: Integer, ?class_id: Integer) -> Array[KeyPoint]
+    def overlap: (KeyPoint kp2) -> Float
+  end
+
+  class DMatch < Data
   end
 
   module OCL
@@ -1141,5 +1590,611 @@ module RbCV
 
   module Parallel
     def self.set_parallel_for_backend: (String backend_name, ?bool pos_propagate_num_threads, ?propagate_num_threads: bool) -> bool
+  end
+
+  module VideoIORegistry
+    def self.get_backend_name: (Integer api) -> String
+    def self.backends: () -> Array[Integer]
+    def self.camera_backends: () -> Array[Integer]
+    def self.stream_backends: () -> Array[Integer]
+    def self.stream_buffered_backends: () -> Array[Integer]
+    def self.writer_backends: () -> Array[Integer]
+    def self.backend?: (Integer api) -> bool
+    def self.backend_built_in?: (Integer api) -> bool
+    def self.get_camera_backend_plugin_version: (Integer api) -> [String, Integer, Integer]
+    def self.get_stream_backend_plugin_version: (Integer api) -> [String, Integer, Integer]
+    def self.get_stream_buffered_backend_plugin_version: (Integer api) -> [String, Integer, Integer]
+    def self.get_writer_backend_plugin_version: (Integer api) -> [String, Integer, Integer]
+    def self.enumerate_devices: (?Integer pos_api_preference, ?api_preference: Integer) -> Array[VideoDeviceInfo]
+  end
+
+  class Algorithm
+    def clear: () -> self
+    def write: (FileStorage fs) -> self
+             | (FileStorage fs, String name) -> self
+    def read: (FileNode fn) -> self
+    def empty?: () -> bool
+    def save: (path filename) -> self
+    def default_name: () -> String
+  end
+
+  class OCL::Device
+    TYPE_DEFAULT: Integer
+    TYPE_CPU: Integer
+    TYPE_GPU: Integer
+    TYPE_ACCELERATOR: Integer
+    TYPE_DGPU: Integer
+    TYPE_IGPU: Integer
+    TYPE_ALL: Integer
+    FP_DENORM: Integer
+    FP_INF_NAN: Integer
+    FP_ROUND_TO_NEAREST: Integer
+    FP_ROUND_TO_ZERO: Integer
+    FP_ROUND_TO_INF: Integer
+    FP_FMA: Integer
+    FP_SOFT_FLOAT: Integer
+    FP_CORRECTLY_ROUNDED_DIVIDE_SQRT: Integer
+    EXEC_KERNEL: Integer
+    EXEC_NATIVE_KERNEL: Integer
+    NO_CACHE: Integer
+    READ_ONLY_CACHE: Integer
+    READ_WRITE_CACHE: Integer
+    NO_LOCAL_MEM: Integer
+    LOCAL_IS_LOCAL: Integer
+    LOCAL_IS_GLOBAL: Integer
+    UNKNOWN_VENDOR: Integer
+    VENDOR_AMD: Integer
+    VENDOR_INTEL: Integer
+    VENDOR_NVIDIA: Integer
+    def initialize: () -> void
+    def name: () -> String
+    def extensions: () -> String
+    def extension_supported?: (String extension_name) -> bool
+    def version: () -> String
+    def vendor_name: () -> String
+    def opencl_c_version: () -> String
+    def opencl_version: () -> String
+    def device_version_major: () -> Integer
+    def device_version_minor: () -> Integer
+    def driver_version: () -> String
+    def type: () -> Integer
+    def address_bits: () -> Integer
+    def available?: () -> bool
+    def compiler_available?: () -> bool
+    def linker_available?: () -> bool
+    def double_fp_config: () -> Integer
+    def single_fp_config: () -> Integer
+    def half_fp_config: () -> Integer
+    def fp64?: () -> bool
+    def fp16?: () -> bool
+    def endian_little?: () -> bool
+    def error_correction_support?: () -> bool
+    def execution_capabilities: () -> Integer
+    def global_mem_cache_size: () -> Integer
+    def global_mem_cache_type: () -> Integer
+    def global_mem_cache_line_size: () -> Integer
+    def global_mem_size: () -> Integer
+    def local_mem_size: () -> Integer
+    def local_mem_type: () -> Integer
+    def host_unified_memory?: () -> bool
+    def image_support?: () -> bool
+    def image_from_buffer_support?: () -> bool
+    def intel_subgroups_support?: () -> bool
+    def image2d_max_width: () -> Integer
+    def image2d_max_height: () -> Integer
+    def image3d_max_width: () -> Integer
+    def image3d_max_height: () -> Integer
+    def image3d_max_depth: () -> Integer
+    def image_max_buffer_size: () -> Integer
+    def image_max_array_size: () -> Integer
+    def vendor_id: () -> Integer
+    def amd?: () -> bool
+    def intel?: () -> bool
+    def nvidia?: () -> bool
+    def max_clock_frequency: () -> Integer
+    def max_compute_units: () -> Integer
+    def max_constant_args: () -> Integer
+    def max_constant_buffer_size: () -> Integer
+    def max_mem_alloc_size: () -> Integer
+    def max_parameter_size: () -> Integer
+    def max_read_image_args: () -> Integer
+    def max_write_image_args: () -> Integer
+    def max_samplers: () -> Integer
+    def max_work_group_size: () -> Integer
+    def max_work_item_dims: () -> Integer
+    def mem_base_addr_align: () -> Integer
+    def native_vector_width_char: () -> Integer
+    def native_vector_width_short: () -> Integer
+    def native_vector_width_int: () -> Integer
+    def native_vector_width_long: () -> Integer
+    def native_vector_width_float: () -> Integer
+    def native_vector_width_double: () -> Integer
+    def native_vector_width_half: () -> Integer
+    def preferred_vector_width_char: () -> Integer
+    def preferred_vector_width_short: () -> Integer
+    def preferred_vector_width_int: () -> Integer
+    def preferred_vector_width_long: () -> Integer
+    def preferred_vector_width_float: () -> Integer
+    def preferred_vector_width_double: () -> Integer
+    def preferred_vector_width_half: () -> Integer
+    def printf_buffer_size: () -> Integer
+    def profiling_timer_resolution: () -> Integer
+    def self.default: () -> OCL::Device
+  end
+
+  class FileStorage
+    READ: Integer
+    WRITE: Integer
+    APPEND: Integer
+    MEMORY: Integer
+    FORMAT_MASK: Integer
+    FORMAT_AUTO: Integer
+    FORMAT_XML: Integer
+    FORMAT_YAML: Integer
+    FORMAT_JSON: Integer
+    FORMAT_YAML_1_0: Integer
+    BASE64: Integer
+    WRITE_BASE64: Integer
+    UNDEFINED: Integer
+    VALUE_EXPECTED: Integer
+    NAME_EXPECTED: Integer
+    INSIDE_MAP: Integer
+    def initialize: (path filename, Integer flags, ?String pos_encoding, ?encoding: String) -> void
+    def open?: () -> bool
+    def close: () -> void
+    def close_and_get_string: () -> String
+    def first_top_level_node: () -> FileNode
+    def root: (?Integer pos_streamidx, ?streamidx: Integer) -> FileNode
+    def []: (String nodename) -> FileNode
+    def write: (String name, bool val) -> self
+             | (String name, Integer val) -> self
+             | (String name, Numeric val) -> self
+             | (String name, String val) -> self
+             | (String name, input val) -> self
+             | (String name, Array[String] val) -> self
+    def write_comment: (String comment, ?bool pos_append, ?append: bool) -> self
+    def start_write_struct: (String name, Integer flags, ?String pos_type_name, ?type_name: String) -> self
+    def end_write_struct: () -> self
+    def format: () -> Integer
+  end
+
+  class FileNode
+    NONE: Integer
+    INT: Integer
+    REAL: Integer
+    FLOAT: Integer
+    STR: Integer
+    STRING: Integer
+    SEQ: Integer
+    MAP: Integer
+    TYPE_MASK: Integer
+    FLOW: Integer
+    UNIFORM: Integer
+    EMPTY: Integer
+    NAMED: Integer
+    def []: (String nodename) -> FileNode
+          | (Integer i) -> FileNode
+    def keys: () -> Array[String]
+    def type: () -> Integer
+    def empty?: () -> bool
+    def none?: () -> bool
+    def seq?: () -> bool
+    def map?: () -> bool
+    def int?: () -> bool
+    def real?: () -> bool
+    def string?: () -> bool
+    def named?: () -> bool
+    def name: () -> String
+    def size: () -> Integer
+    def raw_size: () -> Integer
+    def real: () -> Float
+    def string: () -> String
+    def mat: () -> Mat
+  end
+
+  class TickMeter
+    def initialize: () -> void
+    def start: () -> self
+    def stop: () -> self
+    def time_ticks: () -> Integer
+    def time_micro: () -> Float
+    def time_milli: () -> Float
+    def time_sec: () -> Float
+    def last_time_ticks: () -> Integer
+    def last_time_micro: () -> Float
+    def last_time_milli: () -> Float
+    def last_time_sec: () -> Float
+    def counter: () -> Integer
+    def fps: () -> Float
+    def avg_time_sec: () -> Float
+    def avg_time_milli: () -> Float
+    def reset: () -> self
+  end
+
+  class GeneralizedHough < Algorithm
+    def set_template: (input templ, ?point pos_templ_center, ?templ_center: point) -> self
+                    | (input edges, input dx, input dy, ?point pos_templ_center, ?templ_center: point) -> self
+    def detect: (input image) -> [Mat, Mat]
+              | (input edges, input dx, input dy) -> [Mat, Mat]
+    def canny_low_thresh=: (Integer canny_low_thresh) -> self
+    def canny_low_thresh: () -> Integer
+    def canny_high_thresh=: (Integer canny_high_thresh) -> self
+    def canny_high_thresh: () -> Integer
+    def min_dist=: (Numeric min_dist) -> self
+    def min_dist: () -> Float
+    def dp=: (Numeric dp) -> self
+    def dp: () -> Float
+    def max_buffer_size=: (Integer max_buffer_size) -> self
+    def max_buffer_size: () -> Integer
+  end
+
+  class GeneralizedHoughBallard < GeneralizedHough
+    def levels=: (Integer levels) -> self
+    def levels: () -> Integer
+    def votes_threshold=: (Integer votes_threshold) -> self
+    def votes_threshold: () -> Integer
+    def initialize: () -> void
+  end
+
+  class GeneralizedHoughGuil < GeneralizedHough
+    def xi=: (Numeric xi) -> self
+    def xi: () -> Float
+    def levels=: (Integer levels) -> self
+    def levels: () -> Integer
+    def angle_epsilon=: (Numeric angle_epsilon) -> self
+    def angle_epsilon: () -> Float
+    def min_angle=: (Numeric min_angle) -> self
+    def min_angle: () -> Float
+    def max_angle=: (Numeric max_angle) -> self
+    def max_angle: () -> Float
+    def angle_step=: (Numeric angle_step) -> self
+    def angle_step: () -> Float
+    def angle_thresh=: (Integer angle_thresh) -> self
+    def angle_thresh: () -> Integer
+    def min_scale=: (Numeric min_scale) -> self
+    def min_scale: () -> Float
+    def max_scale=: (Numeric max_scale) -> self
+    def max_scale: () -> Float
+    def scale_step=: (Numeric scale_step) -> self
+    def scale_step: () -> Float
+    def scale_thresh=: (Integer scale_thresh) -> self
+    def scale_thresh: () -> Integer
+    def pos_thresh=: (Integer pos_thresh) -> self
+    def pos_thresh: () -> Integer
+    def initialize: () -> void
+  end
+
+  class CLAHE < Algorithm
+    def apply: (input src) -> Mat
+    def clip_limit=: (Numeric clip_limit) -> self
+    def clip_limit: () -> Float
+    def tiles_grid_size=: (size tile_grid_size) -> self
+    def tiles_grid_size: () -> size
+    def bit_shift=: (Integer bit_shift) -> self
+    def bit_shift: () -> Integer
+    def collect_garbage: () -> self
+    def initialize: (?Numeric pos_clip_limit, ?size pos_tile_grid_size, ?clip_limit: Numeric, ?tile_grid_size: size) -> void
+  end
+
+  class LineSegmentDetector < Algorithm
+    def detect: (input image) -> [Mat, Mat, Mat, Mat]
+    def draw_segments: (Mat? image, input lines) -> Mat
+    def compare_segments: (size size, input lines1, input lines2, ?Mat? pos_image, ?image: Mat?) -> [Integer, Mat]
+    def initialize: (?Integer pos_refine, ?Numeric pos_scale, ?Numeric pos_sigma_scale, ?Numeric pos_quant, ?Numeric pos_ang_th, ?Numeric pos_log_eps, ?Numeric pos_density_th, ?Integer pos_n_bins, ?refine: Integer, ?scale: Numeric, ?sigma_scale: Numeric, ?quant: Numeric, ?ang_th: Numeric, ?log_eps: Numeric, ?density_th: Numeric, ?n_bins: Integer) -> void
+  end
+
+  class Subdiv2D
+    PTLOC_ERROR: Integer
+    PTLOC_OUTSIDE_RECT: Integer
+    PTLOC_INSIDE: Integer
+    PTLOC_VERTEX: Integer
+    PTLOC_ON_EDGE: Integer
+    NEXT_AROUND_ORG: Integer
+    NEXT_AROUND_DST: Integer
+    PREV_AROUND_ORG: Integer
+    PREV_AROUND_DST: Integer
+    NEXT_AROUND_LEFT: Integer
+    NEXT_AROUND_RIGHT: Integer
+    PREV_AROUND_LEFT: Integer
+    PREV_AROUND_RIGHT: Integer
+    def initialize: () -> void
+                  | (rect rect) -> void
+                  | ([Numeric, Numeric, Numeric, Numeric] rect2f) -> void
+    def init_delaunay: (rect rect) -> self
+                     | ([Numeric, Numeric, Numeric, Numeric] rect) -> self
+    def insert: (point2f pt) -> Integer
+              | (Array[point2f] ptvec) -> self
+    def locate: (point2f pt) -> [Integer, Integer, Integer]
+    def find_nearest: (point2f pt) -> [Integer, [Float, Float]]
+    def edge_list: () -> Array[[Float, Float, Float, Float]]
+    def leading_edge_list: () -> Array[Integer]
+    def triangle_list: () -> Array[Array[Float]]
+    def get_voronoi_facet_list: (Array[Integer] idx) -> [Array[Array[[Float, Float]]], Array[[Float, Float]]]
+    def get_vertex: (Integer vertex) -> [[Float, Float], Integer]
+    def get_edge: (Integer edge, Integer next_edge_type) -> Integer
+    def next_edge: (Integer edge) -> Integer
+    def rotate_edge: (Integer edge, Integer rotate) -> Integer
+    def sym_edge: (Integer edge) -> Integer
+    def edge_org: (Integer edge) -> [Integer, [Float, Float]]
+    def edge_dst: (Integer edge) -> [Integer, [Float, Float]]
+  end
+
+  class Feature2D < Algorithm
+    def detect: (input image, ?input pos_mask, ?mask: input) -> Array[KeyPoint]
+              | (Array[input] images, ?Array[input] pos_masks, ?masks: Array[input]) -> Array[Array[KeyPoint]]
+    def compute: (input image, Array[KeyPoint] keypoints) -> [Array[KeyPoint], Mat]
+               | (Array[input] images, Array[Array[KeyPoint]] keypoints) -> [Array[Array[KeyPoint]], Array[Mat]]
+    def detect_and_compute: (input image, input mask, ?bool pos_use_provided_keypoints, ?use_provided_keypoints: bool) -> [Array[KeyPoint], Mat]
+    def descriptor_size: () -> Integer
+    def descriptor_type: () -> Integer
+    def default_norm: () -> Integer
+    def write: (path file_name) -> self
+             | (FileStorage fs, String name) -> self
+             | (FileStorage fs) -> self
+    def read: (path file_name) -> self
+            | (FileNode arg1) -> self
+    def empty?: () -> bool
+    def default_name: () -> String
+  end
+
+  class AffineFeature < Feature2D
+    def initialize: (Feature2D backend, ?Integer pos_max_tilt, ?Integer pos_min_tilt, ?Numeric pos_tilt_step, ?Numeric pos_rotate_step_base, ?max_tilt: Integer, ?min_tilt: Integer, ?tilt_step: Numeric, ?rotate_step_base: Numeric) -> void
+    def set_view_params: (Array[Numeric] tilts, Array[Numeric] rolls) -> self
+    def view_params: () -> [Array[Float], Array[Float]]
+    def default_name: () -> String
+  end
+
+  class SIFT < Feature2D
+    def initialize: (?Integer pos_nfeatures, ?Integer pos_n_octave_layers, ?Numeric pos_contrast_threshold, ?Numeric pos_edge_threshold, ?Numeric pos_sigma, ?bool pos_enable_precise_upscale, ?nfeatures: Integer, ?n_octave_layers: Integer, ?contrast_threshold: Numeric, ?edge_threshold: Numeric, ?sigma: Numeric, ?enable_precise_upscale: bool) -> void
+                  | (Integer nfeatures, Integer n_octave_layers, Numeric contrast_threshold, Numeric edge_threshold, Numeric sigma, Integer descriptor_type, ?bool pos_enable_precise_upscale, ?enable_precise_upscale: bool) -> void
+    def default_name: () -> String
+    def n_features=: (Integer max_features) -> self
+    def n_features: () -> Integer
+    def n_octave_layers=: (Integer n_octave_layers) -> self
+    def n_octave_layers: () -> Integer
+    def contrast_threshold=: (Numeric contrast_threshold) -> self
+    def contrast_threshold: () -> Float
+    def edge_threshold=: (Numeric edge_threshold) -> self
+    def edge_threshold: () -> Float
+    def sigma=: (Numeric sigma) -> self
+    def sigma: () -> Float
+  end
+
+  class ORB < Feature2D
+    HARRIS_SCORE: Integer
+    FAST_SCORE: Integer
+    def initialize: (?Integer pos_nfeatures, ?Numeric pos_scale_factor, ?Integer pos_nlevels, ?Integer pos_edge_threshold, ?Integer pos_first_level, ?Integer pos_wta_k, ?Integer pos_score_type, ?Integer pos_patch_size, ?Integer pos_fast_threshold, ?nfeatures: Integer, ?scale_factor: Numeric, ?nlevels: Integer, ?edge_threshold: Integer, ?first_level: Integer, ?wta_k: Integer, ?score_type: Integer, ?patch_size: Integer, ?fast_threshold: Integer) -> void
+    def max_features=: (Integer max_features) -> self
+    def max_features: () -> Integer
+    def scale_factor=: (Numeric scale_factor) -> self
+    def scale_factor: () -> Float
+    def n_levels=: (Integer nlevels) -> self
+    def n_levels: () -> Integer
+    def edge_threshold=: (Integer edge_threshold) -> self
+    def edge_threshold: () -> Integer
+    def first_level=: (Integer first_level) -> self
+    def first_level: () -> Integer
+    def wta_k=: (Integer wta_k) -> self
+    def wta_k: () -> Integer
+    def score_type=: (Integer score_type) -> self
+    def score_type: () -> Integer
+    def patch_size=: (Integer patch_size) -> self
+    def patch_size: () -> Integer
+    def fast_threshold=: (Integer fast_threshold) -> self
+    def fast_threshold: () -> Integer
+    def default_name: () -> String
+  end
+
+  class MSER < Feature2D
+    def initialize: (?Integer pos_delta, ?Integer pos_min_area, ?Integer pos_max_area, ?Numeric pos_max_variation, ?Numeric pos_min_diversity, ?Integer pos_max_evolution, ?Numeric pos_area_threshold, ?Numeric pos_min_margin, ?Integer pos_edge_blur_size, ?delta: Integer, ?min_area: Integer, ?max_area: Integer, ?max_variation: Numeric, ?min_diversity: Numeric, ?max_evolution: Integer, ?area_threshold: Numeric, ?min_margin: Numeric, ?edge_blur_size: Integer) -> void
+    def detect_regions: (input image) -> [Array[Contour], Array[rect]]
+    def delta=: (Integer delta) -> self
+    def delta: () -> Integer
+    def min_area=: (Integer min_area) -> self
+    def min_area: () -> Integer
+    def max_area=: (Integer max_area) -> self
+    def max_area: () -> Integer
+    def max_variation=: (Numeric max_variation) -> self
+    def max_variation: () -> Float
+    def min_diversity=: (Numeric min_diversity) -> self
+    def min_diversity: () -> Float
+    def max_evolution=: (Integer max_evolution) -> self
+    def max_evolution: () -> Integer
+    def area_threshold=: (Numeric area_threshold) -> self
+    def area_threshold: () -> Float
+    def min_margin=: (Numeric min_margin) -> self
+    def min_margin: () -> Float
+    def edge_blur_size=: (Integer edge_blur_size) -> self
+    def edge_blur_size: () -> Integer
+    def pass2_only=: (bool f) -> self
+    def pass2_only?: () -> bool
+    def default_name: () -> String
+  end
+
+  class FastFeatureDetector < Feature2D
+    TYPE_5_8: Integer
+    TYPE_7_12: Integer
+    TYPE_9_16: Integer
+    THRESHOLD: Integer
+    NONMAX_SUPPRESSION: Integer
+    FAST_N: Integer
+    def initialize: (?Integer pos_threshold, ?bool pos_nonmax_suppression, ?Integer pos_type, ?threshold: Integer, ?nonmax_suppression: bool, ?type: Integer) -> void
+    def threshold=: (Integer threshold) -> self
+    def threshold: () -> Integer
+    def nonmax_suppression=: (bool f) -> self
+    def nonmax_suppression?: () -> bool
+    def type=: (Integer type) -> self
+    def type: () -> Integer
+    def default_name: () -> String
+  end
+
+  class GFTTDetector < Feature2D
+    def initialize: (?Integer pos_max_corners, ?Numeric pos_quality_level, ?Numeric pos_min_distance, ?Integer pos_block_size, ?bool pos_use_harris_detector, ?Numeric pos_k, ?max_corners: Integer, ?quality_level: Numeric, ?min_distance: Numeric, ?block_size: Integer, ?use_harris_detector: bool, ?k: Numeric) -> void
+                  | (Integer max_corners, Numeric quality_level, Numeric min_distance, Integer block_size, Integer gradient_size, ?bool pos_use_harris_detector, ?Numeric pos_k, ?use_harris_detector: bool, ?k: Numeric) -> void
+    def max_features=: (Integer max_features) -> self
+    def max_features: () -> Integer
+    def quality_level=: (Numeric qlevel) -> self
+    def quality_level: () -> Float
+    def min_distance=: (Numeric min_distance) -> self
+    def min_distance: () -> Float
+    def block_size=: (Integer block_size) -> self
+    def block_size: () -> Integer
+    def gradient_size=: (Integer gradient_size_) -> self
+    def gradient_size: () -> Integer
+    def harris_detector=: (bool val) -> self
+    def harris_detector?: () -> bool
+    def k=: (Numeric k) -> self
+    def k: () -> Float
+    def default_name: () -> String
+  end
+
+  class SimpleBlobDetector < Feature2D
+    def initialize: (?SimpleBlobDetector::Params pos_parameters, ?parameters: SimpleBlobDetector::Params) -> void
+    def params=: (SimpleBlobDetector::Params params) -> self
+    def params: () -> SimpleBlobDetector::Params
+    def default_name: () -> String
+    def blob_contours: () -> Array[Contour]
+  end
+
+  class SimpleBlobDetector::Params
+    def initialize: (?Numeric pos_threshold_step, ?Numeric pos_min_threshold, ?Numeric pos_max_threshold, ?Integer pos_min_repeatability, ?Numeric pos_min_dist_between_blobs, ?bool pos_filter_by_color, ?Integer pos_blob_color, ?bool pos_filter_by_area, ?Numeric pos_min_area, ?Numeric pos_max_area, ?bool pos_filter_by_circularity, ?Numeric pos_min_circularity, ?Numeric pos_max_circularity, ?bool pos_filter_by_inertia, ?Numeric pos_min_inertia_ratio, ?Numeric pos_max_inertia_ratio, ?bool pos_filter_by_convexity, ?Numeric pos_min_convexity, ?Numeric pos_max_convexity, ?bool pos_collect_contours, ?threshold_step: Numeric, ?min_threshold: Numeric, ?max_threshold: Numeric, ?min_repeatability: Integer, ?min_dist_between_blobs: Numeric, ?filter_by_color: bool, ?blob_color: Integer, ?filter_by_area: bool, ?min_area: Numeric, ?max_area: Numeric, ?filter_by_circularity: bool, ?min_circularity: Numeric, ?max_circularity: Numeric, ?filter_by_inertia: bool, ?min_inertia_ratio: Numeric, ?max_inertia_ratio: Numeric, ?filter_by_convexity: bool, ?min_convexity: Numeric, ?max_convexity: Numeric, ?collect_contours: bool) -> void
+    def threshold_step: () -> Float
+    def threshold_step=: (Numeric threshold_step) -> self
+    def min_threshold: () -> Float
+    def min_threshold=: (Numeric min_threshold) -> self
+    def max_threshold: () -> Float
+    def max_threshold=: (Numeric max_threshold) -> self
+    def min_repeatability: () -> Integer
+    def min_repeatability=: (Integer min_repeatability) -> self
+    def min_dist_between_blobs: () -> Float
+    def min_dist_between_blobs=: (Numeric min_dist_between_blobs) -> self
+    def filter_by_color?: () -> bool
+    def filter_by_color=: (bool filter_by_color) -> self
+    def blob_color: () -> Integer
+    def blob_color=: (Integer blob_color) -> self
+    def filter_by_area?: () -> bool
+    def filter_by_area=: (bool filter_by_area) -> self
+    def min_area: () -> Float
+    def min_area=: (Numeric min_area) -> self
+    def max_area: () -> Float
+    def max_area=: (Numeric max_area) -> self
+    def filter_by_circularity?: () -> bool
+    def filter_by_circularity=: (bool filter_by_circularity) -> self
+    def min_circularity: () -> Float
+    def min_circularity=: (Numeric min_circularity) -> self
+    def max_circularity: () -> Float
+    def max_circularity=: (Numeric max_circularity) -> self
+    def filter_by_inertia?: () -> bool
+    def filter_by_inertia=: (bool filter_by_inertia) -> self
+    def min_inertia_ratio: () -> Float
+    def min_inertia_ratio=: (Numeric min_inertia_ratio) -> self
+    def max_inertia_ratio: () -> Float
+    def max_inertia_ratio=: (Numeric max_inertia_ratio) -> self
+    def filter_by_convexity?: () -> bool
+    def filter_by_convexity=: (bool filter_by_convexity) -> self
+    def min_convexity: () -> Float
+    def min_convexity=: (Numeric min_convexity) -> self
+    def max_convexity: () -> Float
+    def max_convexity=: (Numeric max_convexity) -> self
+    def collect_contours?: () -> bool
+    def collect_contours=: (bool collect_contours) -> self
+  end
+
+  class DescriptorMatcher < Algorithm
+    FLANNBASED: Integer
+    BRUTEFORCE: Integer
+    BRUTEFORCE_L1: Integer
+    BRUTEFORCE_HAMMING: Integer
+    BRUTEFORCE_HAMMINGLUT: Integer
+    BRUTEFORCE_SL2: Integer
+    def add: (Array[input] descriptors) -> self
+    def train_descriptors: () -> Array[Mat]
+    def clear: () -> self
+    def empty?: () -> bool
+    def mask_supported?: () -> bool
+    def set_image_pair_info: (Array[KeyPoint] query_kpts, Array[KeyPoint] train_kpts, ?size pos_query_image_size, ?size pos_train_image_size, ?query_image_size: size, ?train_image_size: size) -> self
+    def train: () -> self
+    def match: (input query_descriptors, input train_descriptors, ?input pos_mask, ?mask: input) -> Array[DMatch]
+             | (input query_descriptors, ?Array[input] pos_masks, ?masks: Array[input]) -> Array[DMatch]
+    def knn_match: (input query_descriptors, input train_descriptors, Integer k, ?input pos_mask, ?bool pos_compact_result, ?mask: input, ?compact_result: bool) -> Array[Array[DMatch]]
+                 | (input query_descriptors, Integer k, ?Array[input] pos_masks, ?bool pos_compact_result, ?masks: Array[input], ?compact_result: bool) -> Array[Array[DMatch]]
+    def radius_match: (input query_descriptors, input train_descriptors, Numeric max_distance, ?input pos_mask, ?bool pos_compact_result, ?mask: input, ?compact_result: bool) -> Array[Array[DMatch]]
+                    | (input query_descriptors, Numeric max_distance, ?Array[input] pos_masks, ?bool pos_compact_result, ?masks: Array[input], ?compact_result: bool) -> Array[Array[DMatch]]
+    def write: (path file_name) -> self
+             | (FileStorage fs, String name) -> self
+             | (FileStorage fs) -> self
+    def read: (path file_name) -> self
+            | (FileNode arg1) -> self
+    def clone: (?bool pos_empty_train_data, ?empty_train_data: bool) -> DescriptorMatcher
+    def initialize: (String descriptor_matcher_type) -> void
+                  | (Integer matcher_type) -> void
+  end
+
+  class BFMatcher < DescriptorMatcher
+    def initialize: (?Integer pos_norm_type, ?bool pos_cross_check, ?norm_type: Integer, ?cross_check: bool) -> void
+  end
+
+  class FlannBasedMatcher < DescriptorMatcher
+    def initialize: () -> void
+  end
+
+  class ANNIndex
+    DIST_EUCLIDEAN: Integer
+    DIST_MANHATTAN: Integer
+    DIST_ANGULAR: Integer
+    DIST_HAMMING: Integer
+    DIST_DOTPRODUCT: Integer
+    def add_items: (input features) -> self
+    def build: (?Integer pos_trees, ?trees: Integer) -> self
+    def knn_search: (input query, Integer knn, ?Integer pos_search_k, ?search_k: Integer) -> [Mat, Mat]
+    def save: (path filename, ?bool pos_prefault, ?prefault: bool) -> self
+    def load: (path filename, ?bool pos_prefault, ?prefault: bool) -> self
+    def tree_number: () -> Integer
+    def item_number: () -> Integer
+    def on_disk_build=: (path filename) -> self
+    def seed=: (Integer seed) -> self
+    def initialize: (Integer dim, ?Integer pos_dist_type, ?dist_type: Integer) -> void
+  end
+
+  class VideoDeviceInfo
+    def initialize: (?Integer pos_cam_idx, ?String pos_cam_name, ?Integer pos_backend, ?cam_idx: Integer, ?cam_name: String, ?backend: Integer) -> void
+    def cam_idx: () -> Integer
+    def cam_idx=: (Integer cam_idx) -> self
+    def cam_name: () -> String
+    def cam_name=: (String cam_name) -> self
+    def backend: () -> Integer
+    def backend=: (Integer backend) -> self
+  end
+
+  class VideoCapture
+    def initialize: (path filename, ?Integer pos_api_preference, ?api_preference: Integer) -> void
+                  | (path filename, Integer api_preference, Array[Integer] params) -> void
+                  | (Integer index, ?Integer pos_api_preference, ?api_preference: Integer) -> void
+                  | (Integer index, Integer api_preference, Array[Integer] params) -> void
+    def open?: () -> bool
+    def close: () -> void
+    def grab: () -> bool
+    def retrieve: (?Integer pos_flag, ?flag: Integer) -> Mat?
+    def read: () -> Mat?
+    def set: (Integer prop_id, Numeric value) -> bool
+    def get: (Integer prop_id) -> Float
+    def backend_name: () -> String
+    def exception_mode=: (bool enable) -> self
+    def exception_mode?: () -> bool
+    def self.wait_any: (Array[VideoCapture] streams, ?Integer pos_timeout_ns, ?timeout_ns: Integer) -> [bool, Array[Integer]]
+  end
+
+  class VideoWriter
+    def initialize: (path filename, Integer fourcc, Numeric fps, size frame_size, ?bool pos_is_color, ?is_color: bool) -> void
+                  | (path filename, Integer api_preference, Integer fourcc, Numeric fps, size frame_size, ?bool pos_is_color, ?is_color: bool) -> void
+                  | (path filename, Integer fourcc, Numeric fps, size frame_size, Array[Integer] params) -> void
+                  | (path filename, Integer api_preference, Integer fourcc, Numeric fps, size frame_size, Array[Integer] params) -> void
+    def open?: () -> bool
+    def close: () -> void
+    def write: (input image) -> self
+    def set: (Integer prop_id, Numeric value) -> bool
+    def get: (Integer prop_id) -> Float
+    def self.fourcc: (String c1, String c2, String c3, String c4) -> Integer
+    def backend_name: () -> String
   end
 end

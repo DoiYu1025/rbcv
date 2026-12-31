@@ -67,12 +67,6 @@ module RbCV
   CV_32UC2: Integer
   CV_32UC3: Integer
   CV_32UC4: Integer
-  CAP_PROP_POS_MSEC: Integer
-  CAP_PROP_POS_FRAMES: Integer
-  CAP_PROP_FRAME_WIDTH: Integer
-  CAP_PROP_FRAME_HEIGHT: Integer
-  CAP_PROP_FPS: Integer
-  CAP_PROP_FRAME_COUNT: Integer
 
   class Error < StandardError
   end
@@ -125,25 +119,55 @@ module RbCV
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
   end
 
+  class KeyPoint < Data
+    def self.new: (point2f pt, Numeric size, ?Numeric angle, ?Numeric response, ?Integer octave, ?Integer class_id) -> KeyPoint
+                | (pt: point2f, size: Numeric, ?angle: Numeric, ?response: Numeric, ?octave: Integer, ?class_id: Integer) -> KeyPoint
+
+    attr_reader pt: point2f
+    # The diameter.
+    attr_reader size: Numeric
+    # Degrees, or -1 if unknown.
+    attr_reader angle: Numeric
+    attr_reader response: Numeric
+    attr_reader octave: Integer
+    attr_reader class_id: Integer
+  end
+
+  class DMatch < Data
+    def self.new: (Integer query_idx, Integer train_idx, Integer img_idx, Numeric distance) -> DMatch
+                | (query_idx: Integer, train_idx: Integer, img_idx: Integer, distance: Numeric) -> DMatch
+
+    # Positions in the lists of descriptors.
+    attr_reader query_idx: Integer
+    attr_reader train_idx: Integer
+    attr_reader img_idx: Integer
+    attr_reader distance: Numeric
+  end
+
+  # The arguments of open are those of new.
   class VideoCapture
     include Enumerable[Mat]
 
-    # source: a file path, a URL or a camera number
-    def self.new: (path | Integer source) -> VideoCapture
-    def self.open: (path | Integer source) -> VideoCapture
-                 | [T] (path | Integer source) { (VideoCapture) -> T } -> T
+    def self.open: (*untyped, **untyped) -> VideoCapture
+                 | [T] (*untyped, **untyped) { (VideoCapture) -> T } -> T
 
-    # nil at the end of the video
-    def read: () -> Mat?
     def each: () { (Mat) -> void } -> self
             | () -> Enumerator[Mat, self]
-    def get: (Integer prop) -> Float
-    def set: (Integer prop, Numeric value) -> bool
     def width: () -> Integer
     def height: () -> Integer
     def fps: () -> Float
     def frame_count: () -> Integer
-    def open?: () -> bool
-    def close: () -> void
+  end
+
+  class VideoWriter
+    def self.open: (*untyped, **untyped) -> VideoWriter
+                 | [T] (*untyped, **untyped) { (VideoWriter) -> T } -> T
+
+    def <<: (input image) -> self
+  end
+
+  class FileStorage
+    def self.open: (*untyped, **untyped) -> FileStorage
+                 | [T] (*untyped, **untyped) { (FileStorage) -> T } -> T
   end
 end
