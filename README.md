@@ -42,6 +42,21 @@ contours = image
 image.draw_contours(contours, [0, 0, 255], thickness: 3).imwrite("out.png")
 ```
 
+Find red areas and get their position:
+
+```ruby
+mask = image.cvt_color(RbCV::COLOR_BGR2HSV)
+            .in_range([0, 100, 100], [10, 255, 255])
+            .morphology(RbCV::MORPH_OPEN, 3)
+mask.find_contours.each do |contour|
+  next if RbCV.contour_area(contour) < 100
+
+  x, y, width, height = RbCV.bounding_rect(contour)
+  image.crop(x, y, width, height).imwrite("#{x}_#{y}.png")
+end
+```
+
+- `mat[x, y]` returns one number per channel. Coordinates are always x, then y.
 - Pixels and colors are in BGR order, as in OpenCV.
 - Filters return a new `Mat`. Drawing methods modify the receiver and return it; use `dup` to keep the original.
 - Failures raise `RbCV::Error`, including an unreadable file in `imread`.

@@ -13,7 +13,7 @@ $INCFLAGS << " " << cflags
 libdirs = pkg_config("opencv5", "libs-only-L").to_s.scan(/-L(\S+)/).flatten
 # rpath lets Ruby find an OpenCV installed outside the system library path.
 libdirs.each { |dir| $LDFLAGS << " -L#{dir} -Wl,-rpath,#{dir}" }
-%w[core imgproc imgcodecs].each { |lib| $libs = append_library($libs, "opencv_#{lib}") }
+%w[core geometry imgproc imgcodecs].each { |lib| $libs = append_library($libs, "opencv_#{lib}") }
 
 # Makes all symbols private by default to avoid unintended conflict with other gems.
 $CXXFLAGS << " -fvisibility=hidden"

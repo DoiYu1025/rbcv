@@ -1,0 +1,72 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class TestOperations < Minitest::Test
+  include RbCV
+
+  # 4x3, value = 10 * y + x
+  def grid = Mat.from_binary([0, 1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23].pack("C*"), 3, 4)
+  def square = Mat.new(40, 50).rectangle([10, 20], [19, 29], 255, thickness: FILLED)
+  def white(mat) = mat.to_binary.count("\xFF".b)
+
+  def test_pixels
+    assert_equal [12], grid[2, 1]
+    assert_equal [1, 2, 3], Mat.from_binary("\1\2\3", 1, 1, CV_8UC3)[0, 0]
+    assert_equal [-1.5], Mat.from_binary([-1.5].pack("e"), 1, 1, CV_32FC1)[0, 0]
+    assert_equal [-(2**62) - 1], Mat.from_binary([-(2**62) - 1].pack("q"), 1, 1, CV_64SC1)[0, 0]
+    assert_equal [(2**64) - 1], Mat.from_binary([(2**64) - 1].pack("Q"), 1, 1, CV_64UC1)[0, 0]
+    assert_equal [(2**32) - 1], Mat.from_binary([(2**32) - 1].pack("L"), 1, 1, CV_32UC1)[0, 0]
+    [[-1, 0], [0, -1], [4, 0], [0, 3]].each { |x, y| assert_raises(IndexError) { grid[x, y] } }
+  end
+
+  def test_geometry
+    crop = grid.crop(1, 1, 2, 2)
+    assert_equal [11, 12, 21, 22], crop.to_binary.bytes
+    assert_equal [3, 2, 1, 0], grid.flip(1).to_binary.bytes.first(4)
+    assert_equal [20, 21, 22, 23], grid.flip(0).to_binary.bytes.first(4)
+    turned = grid.rotate(ROTATE_90_CLOCKWISE)
+    assert_equal [4, 3], [turned.rows, turned.cols]
+    assert_equal [20, 10, 0], turned.to_binary.bytes.first(3)
+    [[3, 0, 2, 1], [-1, 0, 1, 1], [0, 0, -1, 1], [1, 0, (2**31) - 1, 1]].each do |args|
+      assert_raises(ArgumentError, args.inspect) { grid.crop(*args) }
+    end
+    assert_raises(ArgumentError) { grid.rotate(9) }
+  end
+
+  def test_morphology
+    assert_equal 100, white(square)
+    assert_equal 64, white(square.erode(3))
+    assert_equal 144, white(square.dilate(3))
+    assert_equal 196, white(square.dilate(3, iterations: 2))
+    noisy = square.line([1, 1], [1, 1], 255)
+    assert_equal 101, white(noisy)
+    assert_equal 100, white(noisy.morphology(MORPH_OPEN, 3))
+    assert_raises(Error) { square.erode(0) }
+    assert_raises(Error) { square.median_blur(2) }
+  end
+
+  def test_thresholds
+    value = square.otsu_threshold
+    assert_includes 0...255, value
+    assert_equal 100, white(square.threshold(value))
+    assert_equal 0, square.adaptive_threshold(5, -10)[0, 0].first
+    assert_raises(Error) { square.adaptive_threshold(4, 0) }
+    assert_equal [0, 255, 255, 0], grid.in_range(11, 12).to_binary.bytes[4, 4]
+    color = Mat.new(1, 1, CV_8UC3)
+    assert_equal [255], color.in_range([0, 0, 0], [1, 1, 1])[0, 0]
+    assert_equal [0], color.in_range([0, 0, 1], [1, 1, 1])[0, 0]
+  end
+
+  def test_contour_measurements
+    contour = square.find_contours.first
+    assert_equal [10, 20, 10, 10], RbCV.bounding_rect(contour)
+    assert_in_delta 81.0, RbCV.contour_area(contour)
+    assert_in_delta 36.0, RbCV.arc_length(contour)
+    assert_in_delta 27.0, RbCV.arc_length(contour, closed: false)
+    bumpy = [[0, 0], [50, 1], [100, 0], [100, 100], [0, 100]]
+    assert_equal 4, RbCV.approx_poly(bumpy, 5).size
+    assert_raises(TypeError) { RbCV.contour_area([1]) }
+    assert_raises(Error) { RbCV.approx_poly(bumpy, -1) }
+  end
+end

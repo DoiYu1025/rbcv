@@ -85,6 +85,16 @@ module RbCV
   THRESH_TOZERO_INV: Integer
   THRESH_OTSU: Integer
   THRESH_TRIANGLE: Integer
+  MORPH_OPEN: Integer
+  MORPH_CLOSE: Integer
+  MORPH_GRADIENT: Integer
+  MORPH_TOPHAT: Integer
+  MORPH_BLACKHAT: Integer
+  ADAPTIVE_THRESH_MEAN_C: Integer
+  ADAPTIVE_THRESH_GAUSSIAN_C: Integer
+  ROTATE_90_CLOCKWISE: Integer
+  ROTATE_180: Integer
+  ROTATE_90_COUNTERCLOCKWISE: Integer
   RETR_EXTERNAL: Integer
   RETR_LIST: Integer
   RETR_CCOMP: Integer
@@ -99,6 +109,12 @@ module RbCV
 
   def self?.imread: (path path, ?Integer flags) -> Mat
   def self?.imdecode: (String data, ?Integer flags) -> Mat
+
+  def self?.contour_area: (Array[point] contour) -> Float
+  def self?.arc_length: (Array[point] contour, ?bool pos_closed, ?closed: bool) -> Float
+  # [x, y, width, height]
+  def self?.bounding_rect: (Array[point] contour) -> [Integer, Integer, Integer, Integer]
+  def self?.approx_poly: (Array[point] contour, Numeric epsilon, ?bool pos_closed, ?closed: bool) -> Array[point]
 
   class Error < StandardError
   end
@@ -125,6 +141,22 @@ module RbCV
     def gaussian_blur: (Integer ksize, ?Numeric pos_sigma, ?sigma: Numeric) -> Mat
     def threshold: (Numeric thresh, ?Numeric pos_maxval, ?Integer pos_type, ?maxval: Numeric, ?type: Integer) -> Mat
     def canny: (Numeric low, Numeric high) -> Mat
+    def median_blur: (Integer ksize) -> Mat
+    def adaptive_threshold: (Integer block_size, Numeric c, ?maxval: Numeric, ?method: Integer, ?type: Integer) -> Mat
+    # The threshold that THRESH_OTSU would choose.
+    def otsu_threshold: () -> Float
+    # Morphology uses a square kernel.
+    def erode: (Integer ksize, ?Integer pos_iterations, ?iterations: Integer) -> Mat
+    def dilate: (Integer ksize, ?Integer pos_iterations, ?iterations: Integer) -> Mat
+    def morphology: (Integer op, Integer ksize, ?Integer pos_iterations, ?iterations: Integer) -> Mat
+    # 255 where every channel is within lower..upper, otherwise 0.
+    def in_range: (color lower, color upper) -> Mat
+    # 0: upside down, 1: left to right, -1: both
+    def flip: (Integer code) -> Mat
+    def rotate: (Integer code) -> Mat
+    def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
+    # One number per channel.
+    def []: (Integer x, Integer y) -> Array[Numeric]
     def find_contours: (?Integer pos_mode, ?Integer pos_method, ?mode: Integer, ?method: Integer) -> Array[Array[point]]
 
     def line: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self

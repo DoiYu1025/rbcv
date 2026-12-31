@@ -1,6 +1,7 @@
 #include <rice/rice.hpp>
 #include <ruby/thread.h>
 #include <opencv2/core.hpp>
+#include <opencv2/geometry.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <cstdint>
@@ -119,6 +120,24 @@ cv::Scalar to_scalar(Object o) {
   return s;
 }
 
+std::vector<cv::Point> to_points(VALUE v) {
+  Array a(v);
+  std::vector<cv::Point> points;
+  for (long i = 0; i < a.size(); ++i) points.push_back(to_point(a[i].value()));
+  return points;
+}
+
+Array from_points(const std::vector<cv::Point>& points) {
+  Array result;
+  for (auto& p : points) {
+    Array point;
+    point.push(p.x);
+    point.push(p.y);
+    result.push(point);
+  }
+  return result;
+}
+
 // Accepts String and Pathname, rejects NUL bytes.
 std::string to_path(Object o) {
   VALUE v = detail::protect(rb_get_path, o.value());
@@ -184,6 +203,77 @@ Mat mat_canny(const Mat& self, double low, double high) {
   return filter(self, [=](auto& s, auto& d) { cv::Canny(s, d, low, high); });
 }
 
+Mat mat_median_blur(const Mat& self, int ksize) {
+  return filter(self, [=](auto& s, auto& d) { cv::medianBlur(s, d, ksize); });
+}
+Mat mat_adaptive_threshold(const Mat& self, int block_size, double c, double maxval, int method, int type) {
+  return filter(self, [=](auto& s, auto& d) { cv::adaptiveThreshold(s, d, maxval, method, type, block_size, c); });
+}
+Mat mat_morphology(const Mat& self, int op, int ksize, int iterations) {
+  return filter(self, [=](auto& s, auto& d) {
+    cv::morphologyEx(s, d, op, cv::getStructuringElement(cv::MORPH_RECT, {ksize, ksize}), {-1, -1}, iterations);
+  });
+}
+Mat mat_erode(const Mat& self, int ksize, int iterations) {
+  return mat_morphology(self, cv::MORPH_ERODE, ksize, iterations);
+}
+Mat mat_dilate(const Mat& self, int ksize, int iterations) {
+  return mat_morphology(self, cv::MORPH_DILATE, ksize, iterations);
+}
+Mat mat_in_range(const Mat& self, Object lower, Object upper) {
+  cv::Scalar lo = to_scalar(lower), hi = to_scalar(upper);
+  return filter(self, [=](auto& s, auto& d) { cv::inRange(s, lo, hi, d); });
+}
+Mat mat_flip(const Mat& self, int code) {
+  return filter(self, [=](auto& s, auto& d) { cv::flip(s, d, code); });
+}
+Mat mat_rotate(const Mat& self, int code) {
+  if (code < cv::ROTATE_90_CLOCKWISE || code > cv::ROTATE_90_COUNTERCLOCKWISE)
+    throw std::invalid_argument("invalid rotate code");
+  return filter(self, [=](auto& s, auto& d) { cv::rotate(s, d, code); });
+}
+
+// Copies the pixels, so the result does not share memory with self.
+Mat mat_crop(const Mat& self, int x, int y, int width, int height) {
+  // OpenCV's own check overflows on huge sizes, so compare by subtracting.
+  if (x < 0 || y < 0 || width <= 0 || height <= 0 || width > self.m.cols - x || height > self.m.rows - y)
+    throw std::invalid_argument("crop area is outside the image");
+  return filter(self, [=](auto& s, auto& d) { s(cv::Rect(x, y, width, height)).copyTo(d); });
+}
+
+double mat_otsu_threshold(const Mat& self) {
+  cv::Mat src = self.m, dst;
+  double value = 0;
+  without_gvl([&] { value = cv::threshold(src, dst, 0, 255, cv::THRESH_BINARY | cv::THRESH_OTSU); });
+  return value;
+}
+
+// ---- Pixels: mat[x, y] => one number per channel ----
+
+template <typename T>
+Array numbers(const cv::Mat& pixel) {
+  Array result;
+  for (int i = 0; i < pixel.channels(); ++i) result.push(pixel.ptr<T>()[i]);
+  return result;
+}
+
+Array mat_at(const Mat& self, int x, int y) {
+  const cv::Mat& m = self.m;
+  if (x < 0 || y < 0 || x >= m.cols || y >= m.rows)
+    throw std::out_of_range("pixel is outside the image");
+  cv::Mat pixel = m(cv::Rect(x, y, 1, 1)), wide;
+  switch (m.depth()) {
+    case CV_64S: return numbers<int64_t>(pixel);
+    case CV_64U: return numbers<uint64_t>(pixel);
+    case CV_16F: case CV_16BF: case CV_32F: case CV_64F:
+      pixel.convertTo(wide, CV_64F);
+      return numbers<double>(wide);
+    default:
+      pixel.convertTo(wide, CV_64S);
+      return numbers<int64_t>(wide);
+  }
+}
+
 // ---- Contours: [[[x, y], ...], ...] ----
 
 Array mat_find_contours(const Mat& self, int mode, int method) {
@@ -192,17 +282,24 @@ Array mat_find_contours(const Mat& self, int mode, int method) {
   // OpenCV has segfaulted (4.10) on an empty image with CHAIN_LINK_RUNS (method 5).
   if (!src.empty()) without_gvl([&] { cv::findContours(src, contours, mode, method); });
   Array result;
-  for (auto& contour : contours) {
-    Array points;
-    for (auto& p : contour) {
-      Array point;
-      point.push(p.x);
-      point.push(p.y);
-      points.push(point);
-    }
-    result.push(points);
-  }
+  for (auto& contour : contours) result.push(from_points(contour));
   return result;
+}
+
+double contour_area(Array contour) { return cv::contourArea(to_points(contour)); }
+double arc_length(Array contour, bool closed) { return cv::arcLength(to_points(contour), closed); }
+
+Array bounding_rect(Array contour) {
+  cv::Rect r = cv::boundingRect(to_points(contour));
+  Array result;
+  for (int v : {r.x, r.y, r.width, r.height}) result.push(v);
+  return result;
+}
+
+Array approx_poly(Array contour, double epsilon, bool closed) {
+  std::vector<cv::Point> out;
+  cv::approxPolyDP(to_points(contour), out, epsilon, closed);
+  return from_points(out);
 }
 
 // ---- Drawing: modifies the receiver and returns it ----
@@ -231,9 +328,7 @@ Object mat_put_text(Object self, String text, Array origin, Object color, double
 Object mat_draw_contours(Object self, Array contours, Object color, int thickness) {
   std::vector<std::vector<cv::Point>> cs;
   for (long i = 0; i < contours.size(); ++i) {
-    Array points(contours[i].value());
-    auto& c = cs.emplace_back();
-    for (long j = 0; j < points.size(); ++j) c.push_back(to_point(points[j].value()));
+    cs.push_back(to_points(contours[i].value()));
   }
   cv::drawContours(writable(self), cs, -1, to_scalar(color), thickness);
   return self;
@@ -296,6 +391,16 @@ void Init_rbcv() {
   CV_CONST(THRESH_TOZERO_INV);
   CV_CONST(THRESH_OTSU);
   CV_CONST(THRESH_TRIANGLE);
+  CV_CONST(MORPH_OPEN);
+  CV_CONST(MORPH_CLOSE);
+  CV_CONST(MORPH_GRADIENT);
+  CV_CONST(MORPH_TOPHAT);
+  CV_CONST(MORPH_BLACKHAT);
+  CV_CONST(ADAPTIVE_THRESH_MEAN_C);
+  CV_CONST(ADAPTIVE_THRESH_GAUSSIAN_C);
+  CV_CONST(ROTATE_90_CLOCKWISE);
+  CV_CONST(ROTATE_180);
+  CV_CONST(ROTATE_90_COUNTERCLOCKWISE);
   CV_CONST(RETR_EXTERNAL);
   CV_CONST(RETR_LIST);
   CV_CONST(RETR_CCOMP);
@@ -311,6 +416,11 @@ void Init_rbcv() {
 
   rb_mRbCV.define_module_function("imread", &imread, Arg("path"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR));
   rb_mRbCV.define_module_function("imdecode", &imdecode, Arg("data"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR));
+
+  rb_mRbCV.define_module_function("contour_area", &contour_area, Arg("contour"));
+  rb_mRbCV.define_module_function("arc_length", &arc_length, Arg("contour"), Arg("closed") = true);
+  rb_mRbCV.define_module_function("bounding_rect", &bounding_rect, Arg("contour"));
+  rb_mRbCV.define_module_function("approx_poly", &approx_poly, Arg("contour"), Arg("epsilon"), Arg("closed") = true);
 
   define_class_under<Mat>(rb_mRbCV, "Mat")
     .define_singleton_function("new", &mat_new, Arg("rows"), Arg("cols"), Arg("type") = static_cast<int>(CV_8UC1))
@@ -333,6 +443,19 @@ void Init_rbcv() {
     .define_method("threshold", &mat_threshold, Arg("thresh"), Arg("maxval") = 255.0,
                    Arg("type") = static_cast<int>(cv::THRESH_BINARY))
     .define_method("canny", &mat_canny, Arg("low"), Arg("high"))
+    .define_method("median_blur", &mat_median_blur, Arg("ksize"))
+    .define_method("adaptive_threshold", &mat_adaptive_threshold, Arg("block_size"), Arg("c"), Arg("maxval") = 255.0,
+                   Arg("method") = static_cast<int>(cv::ADAPTIVE_THRESH_GAUSSIAN_C),
+                   Arg("type") = static_cast<int>(cv::THRESH_BINARY))
+    .define_method("otsu_threshold", &mat_otsu_threshold)
+    .define_method("erode", &mat_erode, Arg("ksize"), Arg("iterations") = 1)
+    .define_method("dilate", &mat_dilate, Arg("ksize"), Arg("iterations") = 1)
+    .define_method("morphology", &mat_morphology, Arg("op"), Arg("ksize"), Arg("iterations") = 1)
+    .define_method("in_range", &mat_in_range, Arg("lower"), Arg("upper"))
+    .define_method("flip", &mat_flip, Arg("code"))
+    .define_method("rotate", &mat_rotate, Arg("code"))
+    .define_method("crop", &mat_crop, Arg("x"), Arg("y"), Arg("width"), Arg("height"))
+    .define_method("[]", &mat_at, Arg("x"), Arg("y"))
     .define_method("find_contours", &mat_find_contours, Arg("mode") = static_cast<int>(cv::RETR_EXTERNAL),
                    Arg("method") = static_cast<int>(cv::CHAIN_APPROX_SIMPLE))
     .define_method("line", &mat_line, Arg("from"), Arg("to"), Arg("color"), Arg("thickness") = 1)
