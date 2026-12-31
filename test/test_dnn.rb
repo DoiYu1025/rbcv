@@ -43,7 +43,7 @@ class TestDNN < Minitest::Test
     model = DNN::ClassificationModel.new(net)
     model.set_input_params(1.0, [8, 8])
 
-    assert_equal [1, 200.0], model.classify(bgr)
+    assert_equal({ class_id: 1, confidence: 200.0 }, model.classify(bgr).to_h)
   end
 
   # The channels are the positions in the text, and the brightest column is the letter.
@@ -98,8 +98,8 @@ class TestDNN < Minitest::Test
     network.set_input(floats([[1, 10]]))
 
     assert_equal [[21.0, 43.0]], network.forward.to_a
-    assert_equal "InnerProduct", network.get_layer("ip").type
-    assert_equal [[1.0, 2.0], [3.0, 4.0]], network.get_param("ip").to_a
+    assert_equal "InnerProduct", network.layer("ip").type
+    assert_equal [[1.0, 2.0], [3.0, 4.0]], network.param("ip").to_a
   end
 
   def test_non_maximum_suppression

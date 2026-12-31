@@ -30,9 +30,9 @@ class TestContrib < Minitest::Test
   needs(:ml) do
     points = floats([[0.5, 0.5], [5.5, 5.5]])
     models.first(5).each do |kind|
-      assert_equal [[0.0], [1.0]], trained(kind.new).predict(points).last.to_a, kind.name
+      assert_equal [[0.0], [1.0]], trained(kind.new).predict(points).results.to_a, kind.name
     end
-    _, results, = trained(ML::KNearest.new).find_nearest(points, 3)
+    results = trained(ML::KNearest.new).find_nearest(points, 3).results
     assert_equal [[0.0], [1.0]], results.to_a
     error = assert_raises(RbCV::Error) { ML::DTrees.new.save("trees.xml") }
     assert_match(/not trained/, error.message)
@@ -43,14 +43,14 @@ class TestContrib < Minitest::Test
     Dir.mktmpdir do |dir|
       path = File.join(dir, "svm.yml")
       trained(ML::SVM.new).save(path)
-      assert_equal [[1.0]], ML::SVM.load(path).predict(floats([[5.5, 5.5]])).last.to_a
+      assert_equal [[1.0]], ML::SVM.load(path).predict(floats([[5.5, 5.5]])).results.to_a
     end
   end
 
   needs(:face) do
     model = Face::LBPHFaceRecognizer.new
     model.train(faces, face_labels)
-    assert_equal [0, 0.0], model.predict(faces[0])
+    assert_equal({ label: 0, confidence: 0.0 }, model.predict(faces[0]).to_h)
     assert_equal 1, model.predict_label(faces[1])
   end
 
@@ -58,7 +58,7 @@ class TestContrib < Minitest::Test
     assert_operator Mat.new(20, 20).rectangle([5, 2], [9, 18], 255, FILLED).thinning.count_non_zero, :<=, 17
     superpixels = XImgProc::SuperpixelSLIC.new(color, XImgProc::SLICO, 10)
     superpixels.iterate(3)
-    assert_equal superpixels.number_of_superpixels - 1, superpixels.labels.min_max_loc[1]
+    assert_equal superpixels.number_of_superpixels - 1, superpixels.labels.min_max_loc.max_val
 
     # OpenCV erased the lines from the image.
     edges = Mat.new(100, 100).rectangle([20, 20], [60, 60], 255)
@@ -93,8 +93,8 @@ class TestContrib < Minitest::Test
     hash = ImgHash::PHash.new
     assert_equal 0.0, hash.compare(hash.compute(color), hash.compute(color.add(2)))
     assert_equal [1, 8], color.average_hash.shape
-    assert_in_delta 20 * Math.log10(255 / 3.0), Quality::QualityPSNR.compute(color, color.add(3)).first.first, 0.1
-    assert_in_delta 1, Quality::QualitySSIM.compute(color, color).first.first
+    assert_in_delta 20 * Math.log10(255 / 3.0), Quality::QualityPSNR.compute(color, color.add(3)).value.first, 0.1
+    assert_in_delta 1, Quality::QualitySSIM.compute(color, color).value.first
   end
 
   needs(:intensity_transform, :fuzzy, :xphoto) do
@@ -120,7 +120,7 @@ class TestContrib < Minitest::Test
     if RUBY_PLATFORM.match?(/arm64|aarch64/)
       assert_raises(RbCV::Error) { stripes.detect_text_swt(true) }
     else
-      assert_empty stripes.detect_text_swt(true).first
+      assert_empty stripes.detect_text_swt(true).rects
     end
   end
 
@@ -133,7 +133,7 @@ class TestContrib < Minitest::Test
       tracker = kind.new
       tracker.init(scene.crop(0, 0, 160, 120), [60, 40, 40, 40])
       found = [3, 6, 9].map { |shift| tracker.update(scene.crop(shift, 0, 160, 120)) }.last
-      found.zip([51, 40, 40, 40]) { |got, want| assert_in_delta want, got, 3, kind.name }
+      found.to_a.zip([51, 40, 40, 40]) { |got, want| assert_in_delta want, got, 3, kind.name }
     end
   end
 
@@ -167,23 +167,23 @@ class TestContrib < Minitest::Test
   needs(:rgbd) do
     image = texture(320, 320).cvt_color(COLOR_GRAY2BGR)
     detector = Linemod.default_line
-    _, bounds = detector.add_template([image], "a", Mat.new(320, 320).rectangle(*box(80, 80, 120, 255)))
-    match = detector.match([image], 90).first.first
-    assert_equal [80, 80], bounds.first(2)
+    added = detector.add_template([image], "a", Mat.new(320, 320).rectangle(*box(80, 80, 120, 255)))
+    match = detector.match([image], 90).matches.first
+    assert_equal [80, 80], [added.bounding_box.x, added.bounding_box.y]
     assert_equal ["a", 100.0], [match.class_id, match.similarity]
   end
 
   needs(:xfeatures2d) do
     detector = XFeatures2D::AKAZE.new
-    points, descriptors = detector.detect_and_compute(texture(160, 120), nil)
-    refute_empty points
-    assert_equal [points.size, 61], descriptors.shape
+    found = detector.detect_and_compute(texture(160, 120), nil)
+    refute_empty found.keypoints
+    assert_equal [found.keypoints.size, 61], found.descriptors.shape
     assert_raises(ArgumentError) { detector.detect(Mat.new(2, 2)) }
   end
 
   needs(:structured_light, :phase_unwrapping) do
     pattern = gray_code
-    assert_equal [3, 4], pattern.get_proj_pixel(pattern.generate, 3, 4)
+    assert_equal Point.new(3, 4), pattern.proj_pixel(pattern.generate, 3, 4)
 
     slope = Array.new(40) { |x| ((x * 0.3) + Math::PI).modulo(2 * Math::PI) - Math::PI }
     settings = PhaseUnwrapping::HistogramPhaseUnwrapping::Params.new(width: 40, height: 40)
@@ -192,8 +192,8 @@ class TestContrib < Minitest::Test
   end
 
   needs(:ccalib, :shape, :signal, :plot) do
-    points, = grid.omnidir_project_points(vector(0, 0, 0), vector(0, 0, 5), camera, 1.0, vector(0, 0, 0, 0))
-    assert_equal [40.0, 30.0], points[0, 0]
+    projected = grid.omnidir_project_points(vector(0, 0, 0), vector(0, 0, 5), camera, 1.0, vector(0, 0, 0, 0))
+    assert_equal [40.0, 30.0], projected.image_points[0, 0]
     assert_equal 0.0, HausdorffDistanceExtractor.new.compute_distance(shape_points, shape_points)
     assert_equal [1, 400], random(1, 200).resample_signal(8000, 16_000).shape
     assert_equal [400, 600], Plot::Plot2d.new(floats([[1, 5, 2]], CV_64FC1)).render.shape
@@ -202,13 +202,13 @@ class TestContrib < Minitest::Test
   needs(:wechat_qrcode) do
     code = QRCodeEncoder.new.encode("hello").resize([232, 232], interpolation: INTER_NEAREST)
     code = code.copy_make_border(30, 30, 30, 30, BORDER_CONSTANT, value: 255)
-    assert_equal ["hello"], WeChatQRCode::WeChatQRCode.new.detect_and_decode(code).first
+    assert_equal ["hello"], WeChatQRCode::WeChatQRCode.new.detect_and_decode(code).texts
   end
 
   # What OpenCV only does when it was built with OPENCV_ENABLE_NONFREE=ON.
   needs(:xfeatures2d, :xphoto, :rgbd) do
     calls = {
-      surf: -> { XFeatures2D::SURF.new(100).detect_and_compute(texture(160, 120), nil).last.cols },
+      surf: -> { XFeatures2D::SURF.new(100).detect_and_compute(texture(160, 120), nil).descriptors.cols },
       bm3d: -> { random(64, 64, CV_8UC1, 100, 120).bm3d_denoising(20).cols },
       durand: -> { XPhoto::TonemapDurand.new.process(random(32, 32, CV_32FC3, 0, 50)).cols },
       kinfu: -> { Kinfu::KinFu.new(kinfu_params).update(depths) }
@@ -227,8 +227,8 @@ class TestContrib < Minitest::Test
       tracker = kind.new
       assert_raises(RbCV::Error) { tracker.update(moving) }
       tracker.init(moving, TARGET)
-      left, top, width, height = 2.step(12, 2).map { |step| tracker.update(moving(step)) }.last
-      assert_near [68, 56], [left + (width / 2), top + (height / 2)], 4
+      rect = 2.step(12, 2).map { |step| tracker.update(moving(step)) }.last
+      assert_near [68, 56], [rect.x + (rect.width / 2), rect.y + (rect.height / 2)], 4
       assert_raises(ArgumentError) { tracker.update(Mat.new(20, 20, CV_8UC3)) }
       assert_raises(RbCV::Error) { tracker.init(moving, TARGET) }
     end
@@ -237,19 +237,19 @@ class TestContrib < Minitest::Test
   needs(:tracking) do
     given = Legacy::TrackerMOSSE.new
     trackers = Legacy::MultiTracker.new.add(given, moving, TARGET).add(Legacy::TrackerKCF.new, moving, [60, 50, 30, 30])
-    found, boxes = trackers.update(moving(2))
-    assert found
-    assert_near [42, 32, 62, 52], boxes.flat_map { |b| b.first(2) }, 3.0
-    assert_equal boxes, trackers.objects
+    found = trackers.update(moving(2))
+    assert found.success
+    assert_near [42, 32, 62, 52], found.rects.flat_map { |rect| [rect.x, rect.y] }, 3.0
+    assert_equal found.rects, trackers.objects
     assert_match(/belongs to another/, assert_raises(RbCV::Error) { given.update(moving) }.message)
 
     tracker = Legacy.upgrade_tracking_api(Legacy::TrackerMedianFlow.new)
-    assert_near [42, 32], tracker.init(moving, TARGET).update(moving(2)).first(2), 3
+    assert_near [42, 32], tracker.init(moving, TARGET).update(moving(2)).to_a.first(2), 3
   end
 
   needs(:surface_matching) do
     scene = surface.transform_pc_pose(turn)
-    _, pose = PPFMatch3D::ICP.new(100, 0.005, 2.5, 4).register_model_to_scene(surface, scene)
+    pose = PPFMatch3D::ICP.new(100, 0.005, 2.5, 4).register_model_to_scene(surface, scene).pose
     assert_operator pose.subtract(turn).norm, :<, 0.02
     detector = PPFMatch3D::PPF3DDetector.new(0.05)
     assert_raises(RbCV::Error) { detector.match(scene) }
@@ -278,9 +278,9 @@ class TestContrib < Minitest::Test
     boxes = XImgProc::EdgeBoxes.new
     boxes.min_box_area = 100
     outline = Mat.new(80, 80, CV_32FC1).rectangle([20, 20], [60, 60], 1)
-    found, scores = boxes.get_bounding_boxes(outline, edge_detector.compute_orientation(outline))
-    assert_equal found.size, scores.cols
-    assert_near [20, 20, 40, 40], found.first, 5
+    found = boxes.bounding_boxes(outline, edge_detector.compute_orientation(outline))
+    assert_equal found.boxes.size, found.scores.cols
+    assert_near [20, 20, 40, 40], found.boxes.first.to_a, 5
   end
 
   needs(:img_hash, :xfeatures2d, :hfs, :xphoto, :text) do
@@ -293,7 +293,7 @@ class TestContrib < Minitest::Test
     points = [KeyPoint.new([80, 60], 20)]
     { XFeatures2D::VGG.new(XFeatures2D::VGG::VGG_48) => [48, CV_32FC1],
       XFeatures2D::BoostDesc.new => [32, CV_8UC1] }.each do |kind, expected|
-      descriptors = kind.compute(texture(160, 120), points).last
+      descriptors = kind.compute(texture(160, 120), points).descriptors
       assert_equal expected, [descriptors.cols, descriptors.type]
     end
     halves = Mat.new(64, 96, CV_8UC3).rectangle([48, 0], [95, 63], [255, 255, 255], FILLED)
@@ -302,7 +302,7 @@ class TestContrib < Minitest::Test
     mask = Mat.new(64, 96).add(255).rectangle([20, 20], [28, 28], 0, FILLED)
     stained = halves.rectangle([20, 20], [28, 28], [0, 0, 255], FILLED)
     assert_equal [0, 0, 0], stained.xphoto_inpaint(mask, XPhoto::INPAINT_SHIFTMAP)[24, 24]
-    refute_empty text.detect_text_swt(true).first
+    refute_empty text.detect_text_swt(true).rects
   end
 
   needs(:xphoto) do
@@ -353,9 +353,9 @@ class TestContrib < Minitest::Test
   needs :optflow do
     # OpenCV writes the result to other memory than it returns when the points are in a column.
     points = floats([[[10, 10]], [[30, 20]]], CV_32FC2)
-    found, status, = color.calc_optical_flow_sparse_rlof(color, points, nil)
-    assert_equal [points.to_a, [[1], [1]]], [found.to_a, status.to_a]
-    assert_equal points.to_a, Optflow::SparseRLOFOpticalFlow.new.calc(color, color, points, nil).first.to_a
+    found = color.calc_optical_flow_sparse_rlof(color, points, nil)
+    assert_equal [points.to_a, [[1], [1]]], [found.next_pts.to_a, found.status.to_a]
+    assert_equal points.to_a, Optflow::SparseRLOFOpticalFlow.new.calc(color, color, points, nil).next_pts.to_a
     small = Mat.new(39, 30, CV_8UC3)
     assert_raises(RbCV::Error) { small.calc_optical_flow_sparse_rlof(small, points, nil) }
     # On ARM, OpenCV wrote outside its memory.

@@ -19,7 +19,7 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
 4. **使う側のコードを書く。** 前後の処理も含めて、利用者が Ruby で書きたい形を先に決める（`.claude/rules/ruby-api.md`）。生成したままの形と違うなら、`bin/generate-bindings` の指定か `lib/rbcv.rb` で合わせる。
 
 5. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `.claude/rules/ruby-api.md` に従う。
-   - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成されたファイルの差分を見る
+   - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成されたファイルの差分を見る。戻り値が複数なら `RESULT_NAMES` と `FOUND_ITEMS` で項目に名前を付ける
    - クラス: 生成で作る。作らないもの、`Data` にするもの、`close` するものなどは `bin/generate-bindings` の「Classes」で指定する。`cv::Algorithm` の子は自動で親子関係がつく。準備の呼び出しが要るクラスは `test/fuzz.rb` の `setup` に足す
    - 生成できないもの: `ext/rbcv/rbcv.cpp` に書き、`init` で登録する。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。型は `sig/rbcv.rbs`、fuzz の引数は `test/fuzz.rb` の `HANDWRITTEN` に足す
 

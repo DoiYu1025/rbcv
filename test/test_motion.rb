@@ -23,10 +23,10 @@ class TestMotion < Minitest::Test
 
   def test_sparse_optical_flow
     points = floats([[[100, 100]], [[150, 80]]], CV_32FC2)
-    ends, found, = still.calc_optical_flow_pyr_lk(moved, points, nil)
+    found = still.calc_optical_flow_pyr_lk(moved, points, nil)
 
-    assert_equal [1, 1], found.to_a.flatten
-    ends.to_a.flatten.zip([103, 102, 153, 82]) { |got, want| assert_in_delta want, got, 0.2 }
+    assert_equal [1, 1], found.status.to_a.flatten
+    found.next_pts.to_a.flatten.zip([103, 102, 153, 82]) { |got, want| assert_in_delta want, got, 0.2 }
   end
 
   def test_out_of_range_farneback
@@ -62,10 +62,10 @@ class TestMotion < Minitest::Test
   end
 
   def test_ecc
-    correlation, warp = moved.find_transform_ecc(still, identity(3, CV_32FC1).crop(0, 0, 3, 2), MOTION_TRANSLATION)
+    found = moved.find_transform_ecc(still, identity(3, CV_32FC1).crop(0, 0, 3, 2), MOTION_TRANSLATION)
 
-    assert_operator correlation, :>, 0.99
-    assert_in_delta(-3, warp[2, 0].first, 0.05)
+    assert_operator found.correlation, :>, 0.99
+    assert_in_delta(-3, found.warp_matrix[2, 0].first, 0.05)
     assert_raises(ArgumentError) { moved.find_transform_ecc_multi_scale(still, nil, ECCParameters.new(nlevels: 0)) }
   end
 
@@ -109,14 +109,14 @@ class TestMotion < Minitest::Test
     tracker.init(still, [100, 80, 40, 40])
     box = tracker.update(moved)
 
-    box.zip([103, 82, 40, 40]) { |got, want| assert_in_delta want, got, 2 }
+    box.to_a.zip([103, 82, 40, 40]) { |got, want| assert_in_delta want, got, 2 }
     assert_raises(ArgumentError) { tracker.update(Mat.new(10, 10)) }
   end
 
   def test_mean_shift
     probability = Mat.new(100, 100).rectangle([40, 40], [60, 60], 255, FILLED)
-    _, window = probability.mean_shift([30, 30, 30, 30], [3, 20, 1])
+    window = probability.mean_shift([30, 30, 30, 30], [3, 20, 1]).window
 
-    assert_in_delta 35, window[0], 1
+    assert_in_delta 35, window.x, 1
   end
 end

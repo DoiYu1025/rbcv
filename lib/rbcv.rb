@@ -25,7 +25,7 @@ module RbCV
     include CloneFromDup
     include Enumerable
 
-    # Yields each point as [x, y].
+    # Yields each Point.
     def each(&block)
       return to_enum { size } unless block
 
@@ -36,7 +36,7 @@ module RbCV
     def ==(other) = other.is_a?(Contour) && to_a == other.to_a
     alias eql? ==
     def hash = to_a.hash
-    def inspect = "#<#{self.class} #{to_a}>"
+    def inspect = "#<#{self.class} #{to_a.map(&:to_a)}>"
   end
 
   # Like File.open: with a block, closes the object afterwards.

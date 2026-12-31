@@ -71,7 +71,7 @@ class TestPhoto < Minitest::Test
     aligner = AlignMTB.new
     moved = aligner.shift_mat(still, [3, 2])
 
-    assert_equal [-3, -2], aligner.calculate_shift(still, moved)
+    assert_equal Point.new(-3, -2), aligner.calculate_shift(still, moved)
     images = [still, moved].map { |image| image.cvt_color(COLOR_GRAY2BGR) }
     assert_equal 2, aligner.process(images).map(&:shape).uniq.first.size
     assert_raises(ArgumentError) { aligner.process([]) }
@@ -88,11 +88,11 @@ class TestPhoto < Minitest::Test
   end
 
   def test_scissors
-    contour = scissors.get_contour([50, 30])
+    contour = scissors.contour([50, 30])
 
     assert_instance_of Contour, contour
-    assert_equal [[30, 30], [50, 30]], [contour.to_a.first, contour.to_a.last]
+    assert_equal [[30, 30], [50, 30]], [contour.to_a.first.to_a, contour.to_a.last.to_a]
     assert_raises(ArgumentError) { scissors.build_map([500, 1]) }
-    assert_raises(ArgumentError) { scissors.get_contour([-1, 1]) }
+    assert_raises(ArgumentError) { scissors.contour([-1, 1]) }
   end
 end

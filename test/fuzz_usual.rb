@@ -28,11 +28,12 @@ module FuzzUsual
 
   def views
     VIEWS.map do |rotation, translation|
-      grid.project_points(vector(*rotation), vector(*translation), camera, distortion).first.add(0, nil, CV_32FC1)
+      projected = grid.project_points(vector(*rotation), vector(*translation), camera, distortion)
+      projected.image_points.add(0, nil, CV_32FC1)
     end
   end
 
-  def poses = [VIEWS.map { |r, _| vector(*r).rodrigues.first }, VIEWS.map { |_, t| vector(*t) }]
+  def poses = [VIEWS.map { |r, _| vector(*r).rodrigues.rotation }, VIEWS.map { |_, t| vector(*t) }]
 
   def depth
     floats(Array.new(60) { |y| Array.new(80) { |x| 2 + (0.3 * Math.sin(x * 0.15)) + (0.2 * Math.cos(y * 0.2)) } })
@@ -53,7 +54,7 @@ module FuzzUsual
     board.resize([360, 300])
   end
 
-  def dictionary = Aruco.get_predefined_dictionary(Aruco::DICT_4X4_50)
+  def dictionary = Aruco.predefined_dictionary(Aruco::DICT_4X4_50)
   def board = Aruco::CharucoBoard.new([5, 4], 40, 30, dictionary)
   def charts = board.generate_image([300, 240], 10)
   def net = DNN.read_net_from_onnx_buffer(Onnx.channel_means)
@@ -98,7 +99,7 @@ module FuzzUsual
   def pairs = Detail::BestOf2NearestMatcher.new.apply(features)
 
   def cameras
-    [0, -0.3].map { |angle| Detail::CameraParams.new(100, 1, 50, 40, vector(0, angle, 0).rodrigues.first.add(0, nil, CV_32FC1)) }
+    [0, -0.3].map { |angle| Detail::CameraParams.new(100, 1, 50, 40, vector(0, angle, 0).rodrigues.rotation.add(0, nil, CV_32FC1)) }
   end
 
   def prepared(blender) = blender.tap { |b| b.prepare(PARTS, PART_SIZES) }
@@ -167,16 +168,17 @@ module FuzzUsual
       [Aruco::CharucoDetector.new(three), [three.generate_image([300, 300], 10), [], nil]]
     },
     refine_detected_markers: lambda {
-      corners, ids, rejected = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
-      [Aruco::ArucoDetector.new(dictionary), [charts, board, corners, ids, rejected, camera, distortion]]
+      found = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
+      [Aruco::ArucoDetector.new(dictionary),
+       [charts, board, found.corners, found.ids, found.rejected_img_points, camera, distortion]]
     },
     match_image_points: lambda {
-      corners, ids, = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
-      [Aruco::GridBoard.new([5, 4], 40, 10, dictionary), [corners, ids]]
+      found = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
+      [Aruco::GridBoard.new([5, 4], 40, 10, dictionary), [found.corners, found.ids]]
     },
     draw_detected_markers: lambda {
-      corners, ids, = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
-      [charts, [corners, ids]]
+      found = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
+      [charts, [found.corners, found.ids]]
     },
     draw_detected_corners_charuco: -> { [color, [views.first, floats((0...20).map { |i| [i] }, CV_32SC1)]] },
     draw_detected_diamonds: lambda {
@@ -185,7 +187,7 @@ module FuzzUsual
     generate_image: -> { [board, [[300, 240], 10, 1]] },
     generate_image_marker: -> { [dictionary, [7, 80, 1]] },
     identify: -> { [dictionary, [floats([[1, 0, 1, 0]] * 4, CV_8UC1), 0.6]] },
-    get_distance_to_id: -> { [dictionary, [floats([[1, 0, 1, 0]] * 4, CV_8UC1), 3, true]] },
+    distance_to_id: -> { [dictionary, [floats([[1, 0, 1, 0]] * 4, CV_8UC1), 3, true]] },
     process: lambda {
       [MCC::CCheckerDetector.new, [texture(200, 200).cvt_color(COLOR_GRAY2BGR), [[0, 0, 150, 150]], 1]]
     }
@@ -195,9 +197,9 @@ module FuzzUsual
     forward: -> { [prepared_net, ["y"]] },
     forward_and_retrieve: -> { [prepared_net, [["y"]]] },
     set_input: -> { [net, [image.blob_from_image, "x", 1.0, 0]] },
-    get_layer_shapes: -> { [net, [[[1, 3, 8, 8]], [CV_32FC1], 0]] },
-    get_flops: -> { [net, [[[1, 3, 8, 8]], [CV_32FC1]]] },
-    get_memory_consumption: -> { [net, [[[1, 3, 8, 8]], [CV_32FC1]]] },
+    layer_shapes: -> { [net, [[[1, 3, 8, 8]], [CV_32FC1], 0]] },
+    flops: -> { [net, [[[1, 3, 8, 8]], [CV_32FC1]]] },
+    memory_consumption: -> { [net, [[[1, 3, 8, 8]], [CV_32FC1]]] },
     add_layer: lambda {
       [DNN::Net.new, ["a", "InnerProduct", CV_32FC1,
                       { num_output: 2, bias_term: false, blobs: [identity(2, CV_32FC1)] }]]
@@ -256,7 +258,7 @@ module FuzzUsual
       [MergeDebevec.new, [exposures, times, responses]]
     },
     build_map: -> { [scissors, [[30, 30]]] },
-    get_contour: -> { [scissors, [[50, 30], false]] },
+    contour: -> { [scissors, [[50, 30], false]] },
     apply_image_features: -> { [scissors, [texture, Mat.merge([depth, depth]), depth.normalize, color]] },
     correct_image: lambda {
       colors = Mat.from_array(Array.new(24) { |i| [[i / 24.0, (i % 5) / 5.0, (i % 7) / 7.0]] }, CV_64FC3)
@@ -305,7 +307,7 @@ module FuzzUsual
     warp: -> { [RotationWarper.new("spherical", 50.0), [color, camera(CV_32FC1), identity(3, CV_32FC1), 1, 2]] },
     warp_backward: lambda {
       warper = RotationWarper.new("plane", 50.0)
-      warped = warper.warp(color, camera(CV_32FC1), identity(3, CV_32FC1), 1, 2).last
+      warped = warper.warp(color, camera(CV_32FC1), identity(3, CV_32FC1), 1, 2).image
       [warper, [warped, camera(CV_32FC1), identity(3, CV_32FC1), 1, 2, [80, 60]]]
     },
     build_maps: -> { [RotationWarper.new("fisheye", 50.0), [[80, 60], camera(CV_32FC1), identity(3, CV_32FC1)]] }
@@ -390,7 +392,7 @@ module FuzzUsual
     find_homography: -> { [views[0], [views[1], UsacParams.new(threshold: 2.0)]] },
     find_fundamental_mat: -> { [views[0], [views[1], UsacParams.new(threshold: 2.0)]] },
     put_text: -> { [color, ["Hello あ", [5, 40], [255, 0, 0], FontFace.new("sans"), 20, 400, PUT_TEXT_WRAP, 0..60]] },
-    get_text_size: -> { [RbCV, [[80, 60], "Hello", [5, 40], FontFace.new("italic"), 20, 400, PUT_TEXT_WRAP, 0..60]] },
+    text_size: -> { [RbCV, [[80, 60], "Hello", [5, 40], FontFace.new("italic"), 20, 400, PUT_TEXT_WRAP, 0..60]] },
     "instance=": -> { [FontFace.new("sans"), [[VideoWriter.fourcc(*"wght".chars), 700 << 16]]] },
     imwrite: -> { [animation, ["/tmp/rbcv-fuzz/a#{Process.pid}#{%w[.gif .webp .png].sample}"]] },
     imencode: -> { [animation, [%w[.gif .webp .png].sample]] },

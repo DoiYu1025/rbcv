@@ -126,7 +126,7 @@ NIL_ON_FALSE = """
   GraphicalCodeDetector.detect GraphicalCodeDetector.detectMulti GraphicalCodeDetector.decodeMulti
   GraphicalCodeDetector.detectAndDecodeMulti barcode.BarcodeDetector.decodeWithType
   barcode.BarcodeDetector.detectAndDecodeWithType aruco.Dictionary.identify Odometry.compute
-  AsyncArray.get overlapRoi face.Facemark.fit linemod.QuantizedPyramid.extractTemplate legacy.Tracker.update
+  clipLine estimateAffine3D:bool estimateTranslation3D AsyncArray.get overlapRoi face.Facemark.fit linemod.QuantizedPyramid.extractTemplate legacy.Tracker.update
 """.split()
 # Returns whether an error occurred.
 NIL_ON_TRUE = ["structured_light.GrayCodePattern.getProjPixel"]
@@ -151,6 +151,85 @@ RAISE_ON_EMPTY_OUTPUT = {
     "loadGaussianSplats": ("splats", "cannot read the splats")}
 # SinusoidalPattern.decode does nothing.
 RAISE_ON_EMPTY_OUTPUT["structured_light.StructuredLightPattern.decode"] = ("disparityMap", "this pattern cannot be decoded")
+# Several results become an object of a class named after the method: Mat#min_max_loc returns a Mat::MinMaxLocResult.
+# Its members have the names of the outputs in OpenCV, except for these.
+# "function": the name of what the C++ function returns. "function.output": another name. None: the result is not needed.
+RESULT_NAMES = {
+    "CamShift": "rotated_rect", "RQDecomp3x3": "euler_angles", "approxEnclosingSphere3D": "radius",
+    "buildOpticalFlowPyramid": "max_level", "calibrate": "rms", "calibrateCamera": "rms", "calibrateCameraRO": "rms",
+    "calibrateMultiview": "rms", "omnidir.calibrate": "rms", "omnidir.stereoCalibrate": "rms", "registerCameras": "rms",
+    "stereoCalibrate": "rms", "checkRange": "valid", "connectedComponents": "count",
+    "connectedComponentsWithStats": "count", "decomposeHomographyMat": None, "estimateAffine2D": "matrix",
+    "estimateAffine3D": "matrix", "estimateAffine3D.out": "matrix", "estimateAffinePartial2D": "matrix",
+    "estimateTranslation2D": "translation", "estimateTranslation3D.out": "translation",
+    "findEssentialMat": "matrix", "findFundamentalMat": "matrix", "findHomography": "matrix",
+    "findTransformECC": "correlation", "findTransformECCMultiScale": "correlation",
+    "findTransformECCWithMask": "correlation", "floodFill": "area", "ft.FT02D_iteration": "undefined_count",
+    "getCameraBackendPluginVersion": "version", "getStreamBackendPluginVersion": "version",
+    "getStreamBufferedBackendPluginVersion": "version", "getWriterBackendPluginVersion": "version",
+    "getOptimalNewCameraMatrix": "camera_matrix", "getTextSize": "size", "getTextSize.baseLine": "baseline",
+    "imreadWithMetadata": "image", "imdecodeWithMetadata": "image", "intersectConvexConvex": "area",
+    "intersectConvexConvex.p12": "points", "invert": "inverse_condition", "invert.dst": "matrix",
+    "kmeans": "compactness", "kmeans.bestLabels": "labels", "linearAssignment": "cost", "meanShift": "iterations",
+    "minEnclosingConvexPolygon": "area", "minEnclosingTriangle": "area", "phaseCorrelate": "shift",
+    "rapid.rapid": "ratio", "rapid.Tracker.compute": "ratio", "recoverPose": "inlier_count",
+    "rotatedRectangleIntersection": "type", "rotatedRectangleIntersection.intersectingRegion": "region",
+    "solveCubic": "count", "solveLP": "status", "solveLP.z": "solution", "solveP3P": None, "solvePnPGeneric": None,
+    "solvePoly": "max_difference", "threshold": "value", "threshold.dst": "image", "thresholdWithMask": "value",
+    "thresholdWithMask.dst": "image", "distanceTransform.dst": "distances", "wrapperEMD": "distance",
+    "text.detectTextSWT.result": "rects", "text.detectTextSWT.chainBBs": "chains",
+    "GraphicalCodeDetector.decode": "text", "GraphicalCodeDetector.detectAndDecode": "text",
+    "GraphicalCodeDetector.decodeMulti.decoded_info": "texts", "GraphicalCodeDetector.decodeMulti.straight_code": "straight_codes",
+    "GraphicalCodeDetector.detectAndDecodeMulti.decoded_info": "texts",
+    "GraphicalCodeDetector.detectAndDecodeMulti.straight_code": "straight_codes",
+    "QRCodeDetector.decodeCurved": "text", "QRCodeDetector.decodeCurved.straight_qrcode": "straight_code",
+    "QRCodeDetector.detectAndDecodeCurved": "text", "QRCodeDetector.detectAndDecodeCurved.straight_qrcode": "straight_code",
+    "barcode.BarcodeDetector.decodeWithType.decoded_info": "texts", "barcode.BarcodeDetector.decodeWithType.decoded_type": "types",
+    "barcode.BarcodeDetector.detectAndDecodeWithType.decoded_info": "texts",
+    "barcode.BarcodeDetector.detectAndDecodeWithType.decoded_type": "types",
+    "wechat_qrcode.WeChatQRCode.detectAndDecode": "texts", "FaceDetectorYN.detect": None,
+    "LineSegmentDetector.compareSegments": "mismatches", "Octree.radiusNNSearch": "count", "flann.Index.radiusSearch": "count",
+    "PyRotationWarper.buildMaps": "roi", "PyRotationWarper.warp": "corner", "PyRotationWarper.warp.dst": "image",
+    "ShapeTransformer.applyTransformation": "cost", "Subdiv2D.edgeDst": "vertex", "Subdiv2D.edgeDst.dstpt": "point",
+    "Subdiv2D.edgeOrg": "vertex", "Subdiv2D.edgeOrg.orgpt": "point", "Subdiv2D.findNearest": "vertex",
+    "Subdiv2D.findNearest.nearestPt": "point", "Subdiv2D.getVertex": "point", "Subdiv2D.locate": "location",
+    "aruco.Dictionary.identify.idx": "id", "detail.FeatherBlender.createWeightMaps": "roi",
+    "dnn.ClassificationModel.classify.conf": "confidence", "dnn.Net.getPerfProfile": "total",
+    "Rodrigues.dst": "rotation", "detail.Blender.blend.dst": "image", "detail.Blender.blend.dst_mask": "mask",
+    "pencilSketch.dst1": "gray", "pencilSketch.dst2": "color",
+    "legacy.MultiTracker.update": "success", "legacy.MultiTracker.update.boundingBox": "rects",
+    "linemod.Detector.addTemplate": "template_id", "ml.EM.predict": "value", "ml.StatModel.predict": "value",
+    "ml.LogisticRegression.predict": "value", "ml.KNearest.findNearest": "value", "ml.NormalBayesClassifier.predictProb": "value",
+    "ml.SVM.getDecisionFunction": "rho", "ml.StatModel.calcError": "error", "ml.StatModel.calcError.resp": "responses",
+    "VideoCapture.waitAny": None, "quality.QualityGMSD.compute": "value", "quality.QualityMSE.compute": "value",
+    "quality.QualityPSNR.compute": "value", "quality.QualitySSIM.compute": "value"}
+# Lists of the same length: one object for each thing that was found, instead of one list for each of its values.
+# The class of the object, inside of the class of the method, and its members in the order of the results.
+FOUND_ITEMS = {
+    "CascadeClassifier.detectMultiScale": ("Detection", "rect detection_count"),
+    "CascadeClassifier.detectMultiScaleWithLevels": ("LeveledDetection", "rect reject_level level_weight"),
+    "HOGDescriptor.detect": ("LocationMatch", "location weight"),
+    "HOGDescriptor.detectMultiScale": ("Detection", "rect weight"),
+    "MSER.detectRegions": ("Region", "points rect"),
+    "Subdiv2D.getVoronoiFacetList": ("VoronoiFacet", "vertices center"),
+    "decomposeHomographyMat": ("HomographyDecomposition", "rotation translation normal"),
+    "dnn.DetectionModel.detect": ("Detection", "class_id confidence rect"),
+    "dnn.TextDetectionModel.detect": ("Detection", "contour confidence"),
+    "dnn.TextDetectionModel.detectTextRectangles": ("RectangleDetection", "rotated_rect confidence"),
+    "face.StandardCollector.getResults": ("Prediction", "label confidence"),
+    "groupRectangles": ("RectangleGroup", "rect weight"),
+    "softNMSBoxes": ("ScoredIndex", "score index"),
+    "solveP3P": ("Pose", "rvec tvec"),
+    "text.TextDetector.detect": ("Detection", "rect confidence"),
+    "text.TextDetectorCNN.detect": ("Detection", "rect confidence")}
+# What a C++ function returns as one value although it is several: (name, RBS type, C++ expression).
+SPLIT_RESULTS = {
+    "ml.EM.predict2": [("log_likelihood", "Float", "put(result[0])"),
+                       ("component", "Integer", "put(static_cast<int>(result[1]))")],
+    "face.StandardCollector.getResults": [("labels", "Array[Integer]", "put_member(result, &std::pair<int, double>::first)"),
+                                          ("confidences", "Array[Float]", "put_member(result, &std::pair<int, double>::second)")],
+    "estimateChessboardSharpness": [(f"average_{name}", "Float", f"put(result[{i}])")
+                                    for i, name in enumerate(["sharpness", "min_brightness", "max_brightness"])]}
 # Arguments that the parser calls input and output, but need no input.
 OUTPUT = {("normalize", "dst"), ("AffineFeature.getViewParams", "tilts"), ("AffineFeature.getViewParams", "rolls"),
           ("denoise_TVL1", "result"), ("AlignExposures.process", "dst"), ("AlignMTB.process", "dst"),
@@ -187,6 +266,7 @@ TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.
            ("ppf_match_3d.loadPLYSimple", "withNormals"): "bool", ("ppf_match_3d.samplePCByQuantization", "weightByCenter"): "bool"}
 # Declared as arrays of any type, but only rectangles work.
 TYPE_OF.update({("face.Facemark.fit", "faces"): "vector_Rect", ("dnn.TextRecognitionModel.recognize", "roiRects"): "vector_Rect"})
+TYPE_OF.update({("FaceDetectorYN.detect", "faces"): "Faces", ("FaceRecognizerSF.alignCrop", "face_box"): "Face"})
 # Without these, the names are looked up in the namespace of the function, or unknown.
 TYPE_OF.update({("legacy.upgradeTrackingAPI", "result"): "Ptr_Tracker",
                 ("ppf_match_3d.ICP.registerModelToScene", "poses"): "vector_Ptr_ppf_match_3d_Pose3D",
@@ -1345,35 +1425,37 @@ TYPES = {
     "string": ("std::string", "String", "String"),
     "MatRows": ("MatRows", "Array[input] | Mat", None),
     "AlgorithmHint": ("cv::AlgorithmHint", "Integer", "Integer"),
-    "Size": ("cv::Size", "size", "size"),
-    "Point": ("cv::Point", "point", "point"),
-    "Point2i": ("cv::Point", "point", "point"),
-    "Point2f": ("cv::Point2f", "point2f", "[Float, Float]"),
-    "Point2d": ("cv::Point2d", "point2f", "[Float, Float]"),
-    "Point3f": ("cv::Point3f", "point3f", "[Float, Float, Float]"),
-    "Size2f": ("cv::Size2f", "point2f", "[Float, Float]"),
-    "Rect": ("cv::Rect", "rect", "rect"),
-    "Rect2f": ("cv::Rect2f", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
-    "Rect2d": ("cv::Rect2d", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
+    "Size": ("cv::Size", "size", "Size"),
+    "Point": ("cv::Point", "point", "Point"),
+    "Point2i": ("cv::Point", "point", "Point"),
+    "Point2f": ("cv::Point2f", "point2f", "Point"),
+    "Point2d": ("cv::Point2d", "point2f", "Point"),
+    "Point3f": ("cv::Point3f", "point3f", "Point3"),
+    "Size2f": ("cv::Size2f", "size2f", "Size"),
+    "Rect": ("cv::Rect", "rect", "Rect"),
+    "Rect2f": ("cv::Rect2f", "rect2f", "Rect"),
+    "Rect2d": ("cv::Rect2d", "rect2f", "Rect"),
     "Scalar": ("cv::Scalar", "color", "[Float, Float, Float, Float]"),
-    "Vec2d": ("cv::Vec2d", None, "[Float, Float]"),
+    "Vec2d": ("cv::Vec2d", None, "Point"),
     "Vec3d": ("cv::Vec3d", "point3f", "[Float, Float, Float]"),
     "Vec4d": ("cv::Vec4d", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
-    "Vec4f": ("cv::Vec4f", None, "[Float, Float, Float, Float]"),
+    "Vec4f": ("cv::Vec4f", None, "[Point, Point]"),
     "Vec4i": ("cv::Vec4i", None, "[Integer, Integer, Integer, Integer]"),
     "pair_int_and_double": ("std::pair<int, double>", None, "[Integer, Float]"),
-    "Vec6f": ("cv::Vec6f", None, "Array[Float]"),
+    "Vec6f": ("cv::Vec6f", None, "[Point, Point, Point]"),
     "Vec2f": ("cv::Vec2f", "point2f", None),
-    "Vec3f": ("cv::Vec3f", "point3f", "[Float, Float, Float]"),
+    "Vec3f": ("cv::Vec3f", "point3f", "Point3"),
     "Vec3i": ("cv::Vec3i", "[Integer, Integer, Integer]", "[Integer, Integer, Integer]"),
     "Matx33f": ("cv::Matx33f", "input", "Mat"),
     "Matx44f": ("cv::Matx44f", "input", "Mat"),
     "Matx44d": ("cv::Matx44d", "input", "Mat"),
     "Matx33d": ("cv::Matx33d", "input", "Mat"),
     "Range": ("cv::Range", "Range[Integer?]", None),
-    "TermCriteria": ("cv::TermCriteria", "criteria", "[Integer, Integer, Float]"),
+    "TermCriteria": ("cv::TermCriteria", "criteria", "TermCriteria"),
     "RotatedRect": ("cv::RotatedRect", "RotatedRect", "RotatedRect"),
     "Mat": ("cv::Mat", "input", "Mat"),
+    "Face": ("Face", "DetectedFace | Mat", None),  # one row of the matrix of FaceDetectorYN
+    "Faces": ("Faces", None, "Array[DetectedFace]"),
     "UMat": ("cv::UMat", "input", "Mat"),
     "Ptr_float": ("cv::Ptr<float>", "Numeric", "Float?"),
     "Ptr_flann_IndexParams": ("FlannParams<cv::flann::IndexParams>", "Hash[String | Symbol, untyped]", None),
@@ -1432,11 +1514,17 @@ def snake(name):
     return re.sub(r"([a-z\d])([A-Z])", r"\1_\2", name).lower()
 
 
+# They compute the matrix with which warp_perspective and perspective_transform move points.
+KEEPS_GET = ["get_affine_transform", "get_perspective_transform"]
+
+
+def without_get(name):
+    return name if name in KEEPS_GET else name.removeprefix("get_")
+
+
 def method_name(name, inputs, result, has_receiver):
     """Follows Ruby's conventions: no get_, set_, is_ or have_ prefix where Ruby has a shorter form."""
-    name = snake(name)
-    if not has_receiver and not inputs and name.startswith("get_"):
-        return name[4:]
+    name = without_get(snake(name))
     if not has_receiver and len(inputs) == 1 and name.startswith("set_"):
         return name[4:] + "="
     if result == "bool" and (match := re.match(r"(is_|has_|have_|check_hardware_)|use_", name)):
@@ -1454,7 +1542,7 @@ def member_name(overload, constant):
         return name[4:] + "="
     if overload.result == "bool" and not overload.outputs and (constant or name.startswith("get_") and not overload.inputs):
         return re.sub(r"^(is|has|get|check)_", "", name) + "?"
-    return name[4:] if name.startswith("get_") and not overload.inputs else name
+    return without_get(name)
 
 
 Arg = collections.namedtuple("Arg", "type name ruby default pointer")
@@ -1665,7 +1753,7 @@ def place(short, overload, constant):
     if name in CLASS_METHODS:
         return [(CLASS_METHODS[name], snake(name), True)], overload
     if name in MAT_CLASS:
-        return [("Mat", snake(name), True)], overload
+        return [("Mat", without_get(snake(name)), True)], overload
     if name == "ellipse2Poly":
         return [("Contour", snake(name), True)], overload
     return [(NAMESPACES[namespace] if namespace else "RbCV", ruby + from_buffer(overload), True)], overload
@@ -1678,6 +1766,10 @@ def cpp_type(arg):
 
 def returns_self(overload):
     return overload.receiver or overload.kind == "method" and overload.member != "release"
+
+
+def nil_on_false(overload):
+    return overload.result and (overload.cpp in NIL_ON_FALSE or f"{overload.cpp}:{overload.result}" in NIL_ON_FALSE)
 
 
 def is_handle(type_):
@@ -1695,7 +1787,93 @@ def share(overload):
     return lines
 
 
-def emit(function, call_path, overload, order):
+# Path of a class => [the names of its members in each method that makes it, with their RBS types], the module and
+# whether each object is one of a list.
+RESULT_CLASSES = {}
+# Name of a C++ function => RBS type of its result.
+RETURNED = {}
+USED_RESULT_NAMES = set()
+
+
+def results_of(overload):
+    """[(name or None, RBS type)] of what the C++ function returns and of its outputs."""
+    results = []
+    if overload.result and not nil_on_false(overload) and not any(
+            overload.cpp in table for table in (RAISE_ON_FALSE, RAISE_ON_NUMBER, NIL_ON_TRUE, RAISE_ON_STATUS)):
+        if overload.cpp in SPLIT_RESULTS:
+            results += [(name, type_) for name, type_, _ in SPLIT_RESULTS[overload.cpp]]
+        else:
+            results.append((RESULT_NAMES.get(overload.cpp, "?"), type_of(overload.result)[2]))
+            USED_RESULT_NAMES.add(overload.cpp)
+    for arg in overload.outputs:
+        if arg == overload.receiver:
+            continue
+        if (overload.cpp, arg.name) in POINTS:
+            type_ = "Array[Contour]" if arg.type == "vector_Mat" else "Contour | Mat"
+        else:
+            type_ = {"InOut": "Mat", "InOutList": "Array[Mat]"}.get(arg.type) or type_of(arg.type)[2]
+        results.append((RESULT_NAMES.get(f"{overload.cpp}.{arg.name}", arg.ruby), type_))
+        USED_RESULT_NAMES.add(f"{overload.cpp}.{arg.name}")
+    return results
+
+
+def emit_result(function, overload, where, module, values):
+    """The C++ expression for the result of the method, from those of results_of."""
+    owner, method, _ = where
+    results = results_of(overload)
+    if len(results) != len(values):
+        sys.exit(f"{overload.cpp}: {results} but {values}")
+    if len(results) > 1:
+        kept = [(*result, value) for result, value in zip(results, values) if result[0]]
+        results, values = [r[:2] for r in kept], [r[2] for r in kept]
+    path = owner if owner != "RbCV" else ""
+    if not results:
+        type_, value = ("self", "args.self()") if returns_self(overload) else ("void", "Qnil")
+    elif len(results) == 1:
+        type_, value = results[0][1], values[0]
+    else:
+        key = overload.cpp + ("WithLevels" if method.endswith("_with_levels") else "")
+        found = FOUND_ITEMS.get(key)
+        if found:
+            name, names = found[0], found[1].split()
+            results = [(n, re.fullmatch(r"Array\[(.*)\]", t)[1]) for n, (_, t) in zip(names, results, strict=True)]
+            USED_RESULT_NAMES.add(key + ":items")
+        else:
+            name = "".join(word[0].upper() + word[1:] for word in method.rstrip("?").split("_")) + "Result"
+            if any(n == "?" for n, _ in results):
+                sys.exit(f"RESULT_NAMES needs a name for the result of {overload.cpp}: {results}")
+        path = f"{path}::{name}".removeprefix("::")
+        known = RESULT_CLASSES.setdefault(path, ([], module))
+        known[0].append(results)
+        type_ = f"Array[{path}]" if found else path
+        value = f"@{'rows' if found else 'result'} {path} " + "\t".join(
+            f"{n}={v}" for (n, _), v in zip(results, values)) + "@"
+    if nil_on_false(overload) or overload.cpp in NIL_ON_TRUE + NIL_ON_NULL:
+        type_ += "?"
+    RETURNED[function] = f"({type_})" if " | " in type_ else type_
+    return value
+
+
+def members_of(path):
+    """Name => RBS types of the members of a class of results. The names come from all of its methods."""
+    members = {}
+    for results in RESULT_CLASSES[path][0]:
+        for name, type_ in results:
+            members.setdefault(name, []).append(type_)
+    return {name: list(dict.fromkeys(types + ["nil"] * (len(types) < len(RESULT_CLASSES[path][0]))))
+            for name, types in members.items()}
+
+
+def fill_result(body):
+    """Replaces what emit_result wrote, now that all members of each class are known."""
+    def fill(match):
+        kind, path, values = match.groups()
+        values = dict(value.split("=", 1) for value in values.split("\t"))
+        return f"put_{kind}({path.replace('::', '_')}, {{{', '.join(values.get(name, 'Qnil') for name in members_of(path))}}})"
+    return re.sub(r"@(rows|result) (\S+) ([^@]*)@", fill, body)
+
+
+def emit(function, call_path, overload, order, where, module):
     """The C++ of one overload. order: the names of all arguments, as OpenCV wants them."""
     lines = [f"VALUE {function}(Args& args) {{"]
     if namespace := namespace_of(call_path.replace("::", ".")):
@@ -1800,7 +1978,7 @@ def emit(function, call_path, overload, order):
     path = next((f", {a.name}" for a in overload.inputs if a.type == "path"), "")
     if overload.cpp in RAISE_ON_FALSE:
         lines.append(f"  check(result, \"{RAISE_ON_FALSE[overload.cpp]}\"{path});")
-    elif overload.cpp in NIL_ON_FALSE and returned:
+    elif nil_on_false(overload):
         lines.append("  if (!result) return Qnil;")
     elif overload.cpp in RAISE_ON_NUMBER:
         condition, message = RAISE_ON_NUMBER[overload.cpp]
@@ -1822,7 +2000,7 @@ def emit(function, call_path, overload, order):
     elif returned:
         if overload.cpp in RAISE_ON_EMPTY:
             lines.append(f"  check(!result.empty(), \"{RAISE_ON_EMPTY[overload.cpp]}\"{path});")
-        results.append("put(std::move(result))")
+        results += [value for *_, value in SPLIT_RESULTS.get(overload.cpp, [("put(std::move(result))",)])]
     if overload.cpp in RAISE_ON_EMPTY_OUTPUT:
         name, message = RAISE_ON_EMPTY_OUTPUT[overload.cpp]
         lines.append(f"  check(!{name}.empty(), \"{message}\"{path});")
@@ -1835,8 +2013,7 @@ def emit(function, call_path, overload, order):
             results.append(f"put({arg.name})")
         else:
             results.append(f"put(std::move({arg.name}))")
-    value = results[0] if len(results) == 1 else f"put_list({{{', '.join(results)}}})" if results else \
-        "args.self()" if returns_self(overload) else "Qnil"
+    value = emit_result(function, overload, where, module, results)
     return "\n".join([*lines, f"  return {value};", "}"])
 
 
@@ -1993,8 +2170,8 @@ def generate():
         seen.add(key)
         headers.append(header)
         function = f"{snake(re.sub(r'[^A-Za-z0-9]+', '_', short))}_{len(bodies)}"
-        add(function, emit(function, short.replace(".", "::"), overload, 
-                           [a[1] for a in declaration[3] if not is_ignored(overload.cpp, *a[:3])]),
+        add(function, emit(function, short.replace(".", "::"), overload,
+                           [a[1] for a in declaration[3] if not is_ignored(overload.cpp, *a[:3])], places[0], module),
             places, overload)
     for bound in {bound.name: bound for bound in CLASSES.values()}.values():
         module = bound.module
@@ -2072,7 +2249,8 @@ void init_contrib();
 
     def functions(module):
         used = {f for where, overloads in methods.items() if modules[where] == module for f, _ in overloads}
-        return "\n".join(body + "\n" for function, body in bodies.items() if function in used)
+        classes = "".join(f"VALUE {path.replace('::', '_')};\n" for path, found in RESULT_CLASSES.items() if found[1] == module)
+        return classes + "\n".join(fill_result(body) + "\n" for function, body in bodies.items() if function in used)
 
     def definitions(module):
         lines = []
@@ -2090,6 +2268,11 @@ void init_contrib();
                 f"  rb_define_method(class_of<{found.cpp}>, \"initialize_copy\", {f'copy<{found.cpp}>' if found.simple else 'no_copy'}, 1);",
                 f"  rb_define_alloc_func(class_of<{found.cpp}>, allocate<Root<{found.cpp}>>);"
                 if (found.ruby, "initialize", False) in methods else f"  rb_undef_alloc_func(class_of<{found.cpp}>);"]
+        for path, found in RESULT_CLASSES.items():
+            if found[1] == module:
+                outer, _, last = path.rpartition("::")
+                names = ", ".join(f'"{name}"' for name in members_of(path))
+                lines.append(f"  define_result({path.replace('::', '_')}, {owners[outer or 'RbCV']}, \"{last}\", {{{names}}});")
         lines += [f"  protect(rb_define_const, {owners[owner]}, \"{name}\", put(static_cast<long long>({value})));"
                   for (owner, name), value in constants.items()
                   if modules[owner, name] == module and (module or owner != "RbCV")]
@@ -2185,30 +2368,16 @@ def rbs_type(arg):
         or type_of(arg.type)[1]
 
 
-def rbs_signature(overload):
+def rbs_signature(overload, returned):
     required = [f"{rbs_type(a)} {a.ruby}" for a in overload.inputs if not a.default]
     optional = [a for a in overload.inputs if a.default]
     arguments = required + [f"?{rbs_type(a)} pos_{a.ruby}" for a in optional] \
         + [f"?{a.ruby}: {rbs_type(a)}" for a in optional]
     if overload.kind == "new":
         return f"({', '.join(arguments)}) -> void"
-    results = []
-    if overload.result and not any(overload.cpp in table for table in (RAISE_ON_FALSE, RAISE_ON_NUMBER, NIL_ON_FALSE, NIL_ON_TRUE, RAISE_ON_STATUS)):
-        results.append(type_of(overload.result)[2])
-    for arg in overload.outputs:
-        if arg == overload.receiver:
-            continue
-        if (overload.cpp, arg.name) in POINTS:
-            results.append("Array[Contour]" if arg.type == "vector_Mat" else "Contour | Mat")
-        else:
-            results.append({"InOut": "Mat", "InOutList": "Array[Mat]"}.get(arg.type) or type_of(arg.type)[2])
-    result = results[0] if len(results) == 1 else f"[{', '.join(results)}]" if results else \
-        "self" if returns_self(overload) else "void"
-    if overload.cpp in NIL_ON_FALSE and overload.result or overload.cpp in NIL_ON_TRUE + NIL_ON_NULL:
-        result += "?"
-    if " | " in result and len(results) == 1:
-        result = f"({result})"
-    return f"({', '.join(arguments)}) -> {result}"
+    if not returned:  # an attribute
+        returned = type_of(overload.result)[2] if overload.result else "self"
+    return f"({', '.join(arguments)}) -> {returned}"
 
 
 def write_rbs(version, constants, methods):
@@ -2226,11 +2395,17 @@ def write_rbs(version, constants, methods):
         for (where, name, is_class), overloads in methods.items():
             if where != owner:
                 continue
-            signatures = dict.fromkeys(rbs_signature(o) for _, o in overloads)
+            signatures = dict.fromkeys(
+                # Inside of RbCV::Rapid, Rapid means the class RbCV::Rapid::Rapid.
+                rbs_signature(o, (RETURNED.get(f) or "").replace(f"{owner}::", "")) for f, o in overloads)
             separator = "\n" + " " * (len(indent) + len(name) + (5 if is_class else 0) + 4) + "| "
             lines.append(f"{indent}def {'self.' if is_class else ''}{name}: " + separator.join(signatures))
         if owner != "RbCV":
             lines.append("  end")
+    for path in RESULT_CLASSES:
+        lines += ["", f"  class {path} < Data"]
+        lines += [f"    attr_reader {name}: {' | '.join(types)}" for name, types in members_of(path).items()]
+        lines.append("  end")
     (ROOT / "sig/generated.rbs").write_text("\n".join([*lines, "end", ""]))
 
 
@@ -2259,6 +2434,8 @@ def write_fuzz(version, methods):
 
 
 generate()
+if unused := RESULT_NAMES.keys() - USED_RESULT_NAMES | {f"{key}:items" for key in FOUND_ITEMS} - USED_RESULT_NAMES:
+    sys.exit(f"These results do not exist: {sorted(unused)}")
 if unused := COPIED - USED_COPIES:
     sys.exit(f"These arguments to copy do not exist: {sorted(unused)}")
 if unused := CHECKS.keys() - USED_CHECKS:

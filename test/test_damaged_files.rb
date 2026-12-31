@@ -97,8 +97,8 @@ class TestDamagedFiles < Minitest::Test
 
     def assert_model(model, changes, **options)
       assert_damaged("model.yml", saved(model), changes) do |path|
-        _, expected = model.predict(samples, **options)
-        assert_equal expected, model.class.load(path).predict(samples, **options).last
+        expected = model.predict(samples, **options).results
+        assert_equal expected, model.class.load(path).predict(samples, **options).results
       end
     end
 

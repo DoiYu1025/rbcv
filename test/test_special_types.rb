@@ -20,7 +20,7 @@ class TestSpecialTypes < Minitest::Test
     assert_equal [400, 19.5, 19.5], [moments.m00, moments.m10 / moments.m00, moments.m01 / moments.m00]
     assert_in_delta 1.0 / 6, moments.hu_moments[0, 0].first, 1e-3
 
-    contour = square.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).first.first
+    contour = square.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).contours.first
 
     assert_equal 19 * 19, contour.moments.m00
     assert_equal 3, Moments.new(m00: 3).m00
@@ -30,14 +30,13 @@ class TestSpecialTypes < Minitest::Test
     here = Mat.from_array([[1, 0], [1, 1]], CV_32FC1)
     there = Mat.from_array([[1, 2], [1, 3]], CV_32FC1)
 
-    assert_equal([2.0, nil, [[1, 0], [0, 1]]], here.emd(there, DIST_L2).then do |work, bound, flow|
-      [work, bound, flow.to_a]
-    end)
-    assert_equal [2.0, 2.0], here.emd(there, DIST_L2, lower_bound: 1.0).first(2)
+    moved = here.emd(there, DIST_L2)
+    assert_equal [2.0, nil, [[1, 0], [0, 1]]], [moved.distance, moved.lower_bound, moved.flow.to_a]
+    assert_equal 2.0, here.emd(there, DIST_L2, lower_bound: 1.0).lower_bound
 
     costs = Mat.from_array([[5, 1], [1, 5]], CV_32FC1)
 
-    assert_equal [1.0, nil], here.emd(there, DIST_USER, costs).first(2)
+    assert_equal 1.0, here.emd(there, DIST_USER, costs).distance
     assert_raises(ArgumentError) { here.emd(there, DIST_USER) }
   end
 
@@ -66,10 +65,10 @@ class TestSpecialTypes < Minitest::Test
     settings = UsacParams.new(threshold: 2.0, parallel: true)
 
     assert_predicate settings, :parallel?
-    homography, mask = points.find_homography(points.add([3]), settings)
+    homography = points.find_homography(points.add([3]), settings)
 
-    assert_in_delta 3, homography[2, 0].first, 1e-6
-    assert_equal 6, mask.count_non_zero
+    assert_in_delta 3, homography.matrix[2, 0].first, 1e-6
+    assert_equal 6, homography.mask.count_non_zero
   end
 
   def test_fonts
@@ -78,14 +77,14 @@ class TestSpecialTypes < Minitest::Test
 
     ending = image.put_text("Hello あ", [5, 40], [255, 255, 255], font, 20)
 
-    assert_operator ending.first, :>, 50
-    assert_equal 40, ending.last
+    assert_operator ending.x, :>, 50
+    assert_equal 40, ending.y
     assert_operator image.mean.first, :>, 0
 
-    x, _, width, = RbCV.get_text_size([200, 60], "Hello", [5, 40], font, 20)
+    place = RbCV.text_size([200, 60], "Hello", [5, 40], font, 20)
 
-    assert_equal 5, x
-    assert_operator RbCV.get_text_size([200, 60], "Hello Hello", [5, 40], font, 20)[2], :>, width
+    assert_equal 5, place.x
+    assert_operator RbCV.text_size([200, 60], "Hello Hello", [5, 40], font, 20).width, :>, place.width
   end
 
   def test_variable_fonts
@@ -131,17 +130,17 @@ class TestSpecialTypes < Minitest::Test
   def test_rectangle_from_three_corners
     rectangle = RotatedRect.from_points([0, 0], [10, 0], [10, 5])
 
-    assert_equal [[5.0, 2.5], [10.0, 5.0]], [rectangle.center, rectangle.size]
+    assert_equal [Point.new(5.0, 2.5), Size.new(10.0, 5.0)], [rectangle.center, rectangle.size]
     assert_raises(RbCV::Error) { RotatedRect.from_points([0, 0], [10, 0], [11, 5]) }
   end
 
   def test_octree_with_colors
     cloud = FuzzUsual.cloud
     tree = Octree.create_with_resolution(0.1, cloud, cloud)
-    count, found, colors, = tree.radius_nn_search_with_colors([0.1, 0.1, 0], 0.2)
+    found = tree.radius_nn_search_with_colors([0.1, 0.1, 0], 0.2)
 
-    assert_operator count, :>, 1
-    assert_equal found.to_a, colors.to_a
+    assert_operator found.count, :>, 1
+    assert_equal found.points.to_a, found.colors.to_a
   end
 
   # OpenCV does this with an old engine and OpenVINO only.

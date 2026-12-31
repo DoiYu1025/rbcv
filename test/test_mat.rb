@@ -87,11 +87,11 @@ class TestMat < Minitest::Test
     code = <<~RUBY
       m = RbCV::Mat.new(8, 8).add(3)
       GC.verify_compaction_references(toward: :empty, expand_heap: true)
-      print [RbCV::Mat.new(2, 2).to_a, m.crop(0, 0, 1, 1)[0, 0], m.blur([3, 3]) == m, RbCV::Contour.new([[1, 2]]).to_a,
-             RbCV::Contour.new([[0, 0], [2, 0], [2, 2]]).min_area_rect.class]
+      print [RbCV::Mat.new(2, 2).to_a, m.crop(0, 0, 1, 1)[0, 0], m.blur([3, 3]) == m, RbCV::Contour.new([[1, 2]]).to_a.map(&:to_a),
+             RbCV::Contour.new([[0, 0], [2, 0], [2, 2]]).min_area_rect.class, m.min_max_loc.max_loc.to_a]
     RUBY
     output = IO.popen([RbConfig.ruby, "-I#{File.expand_path("../lib", __dir__)}", "-rrbcv", "-e", code], &:read)
-    assert_equal "[[[0, 0], [0, 0]], [3], true, [[1, 2]], RbCV::RotatedRect]", output
+    assert_equal "[[[0, 0], [0, 0]], [3], true, [[1, 2]], RbCV::RotatedRect, [0, 0]]", output
   end
 
   def test_bad_arguments_raise

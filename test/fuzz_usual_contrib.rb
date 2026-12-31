@@ -36,7 +36,7 @@ module FuzzUsual
 
   def lines = Mat.new(80, 80).rectangle([10, 10], [60, 60], 255, 2).line([5, 70], [70, 5], 200, 2)
   def key_lines = LineDescriptor::BinaryDescriptor.new.detect(lines)
-  def line_descriptors = LineDescriptor::BinaryDescriptor.new.compute(lines, key_lines).last
+  def line_descriptors = LineDescriptor::BinaryDescriptor.new.compute(lines, key_lines).descriptors
 
   def kernel = FT.create_kernel(FT::LINEAR, 2, 1)
 
@@ -49,7 +49,7 @@ module FuzzUsual
   end
 
   def pose = [vector(0.3, 0.4, 0), vector(0, 0, 8)]
-  def cube_points = cube.project_points(*pose, camera, distortion).first
+  def cube_points = cube.project_points(*pose, camera, distortion).image_points
   def cube_image = color.draw_wireframe(cube_points, triangles, [255, 255, 255])
 
   def linemod = Linemod.default_line.tap { |d| d.add_template([linemod_image], "a", linemod_mask) }
@@ -72,7 +72,7 @@ module FuzzUsual
   def omnidir_views
     [[0.1, 0.2, 0], [-0.3, 0.1, 0.1], [0.2, -0.3, 0]].map do |turn|
       grid.add(0, nil, CV_64FC3)
-          .omnidir_project_points(vector(*turn), vector(-2, -1.5, 5), camera, 1.0, vector(0, 0, 0, 0)).first
+          .omnidir_project_points(vector(*turn), vector(-2, -1.5, 5), camera, 1.0, vector(0, 0, 0, 0)).image_points
     end
   end
 
@@ -154,7 +154,7 @@ module FuzzUsual
     train_auto: -> { [ML::SVM.new, [*training, 2]] },
     find_nearest: -> { [trained(ML::KNearest.new), [samples, 3]] },
     predict_prob: -> { [trained(ML::NormalBayesClassifier.new), [samples, 0]] },
-    get_votes: -> { [trained(ML::RTrees.new), [samples, 0]] },
+    votes: -> { [trained(ML::RTrees.new), [samples, 0]] },
     calc_error: -> { [trained(models.first(7).sample.new), [ML::TrainData.new(*training), false]] },
     train_em: -> { [ML::EM.new.tap { |m| m.clusters_number = 2 }, [samples]] },
     train_e: lambda {
@@ -162,10 +162,10 @@ module FuzzUsual
     },
     train_m: -> { [ML::EM.new.tap { |m| m.clusters_number = 2 }, [samples, random(20, 2)]] },
     predict2: -> { [trained(ML::EM.new), [samples.crop(0, 0, 2, 1)]] },
-    get_decision_function: -> { [trained(ML::SVM.new), [0]] },
-    get_weights: -> { [trained(ML::ANN_MLP.new), [1]] },
-    get_sub_vector: -> { [ML::TrainData, [random(1, 9), floats([[1, 3]], CV_32SC1)]] },
-    get_sub_matrix: -> { [ML::TrainData, [random(9, 9), floats([[1, 3]], CV_32SC1), ML::ROW_SAMPLE]] },
+    decision_function: -> { [trained(ML::SVM.new), [0]] },
+    weights: -> { [trained(ML::ANN_MLP.new), [1]] },
+    sub_vector: -> { [ML::TrainData, [random(1, 9), floats([[1, 3]], CV_32SC1)]] },
+    sub_matrix: -> { [ML::TrainData, [random(9, 9), floats([[1, 3]], CV_32SC1), ML::ROW_SAMPLE]] },
     predict: lambda {
       next [trained(models.sample.new), [samples, 0]] if rand(3).positive?
 
@@ -230,7 +230,7 @@ module FuzzUsual
        [XImgProc::SuperpixelSEEDS.new(80, 60, 3, 20, 3), [color, 2]]].sample
     },
     enforce_label_connectivity: -> { [superpixels.sample.tap { |s| s.iterate(2) }, [20]] },
-    get_label_contour_mask: -> { [superpixels.sample.tap { |s| s.iterate(2) }, [true]] },
+    label_contour_mask: -> { [superpixels.sample.tap { |s| s.iterate(2) }, [true]] },
     process_image: -> { [XImgProc::Segmentation::GraphSegmentation.new(0.5, 100, 20), [color]] },
     process: lambda {
       search = XImgProc::Segmentation::SelectiveSearchSegmentation.new
@@ -337,8 +337,8 @@ module FuzzUsual
       [XFeatures2D::BOWKMeansTrainer.new(3), [random(20, 4)]]
     },
     add_template: -> { [Linemod.default_line, [[linemod_image], "a", linemod_mask]] },
-    get_templates: -> { [linemod, ["a", 0]] },
-    linemod_draw_features: -> { [linemod_image, [linemod.get_templates("a", 0), [0, 0], 5]] },
+    templates: -> { [linemod, ["a", 0]] },
+    linemod_draw_features: -> { [linemod_image, [linemod.templates("a", 0), [0, 0], 5]] },
     compute_distance: -> { [HausdorffDistanceExtractor.new, [shape_points, shape_points]] },
     build_cost_matrix: -> { [ChiHistogramCostExtractor.new, [random(5, 6), random(5, 6)]] },
     warp_image: lambda {
@@ -414,16 +414,16 @@ module FuzzUsual
       [RbCV, [[points] * 3, seen, seen.map(&:dup), [80, 60], [80, 60], nil, nil, nil, nil, nil, nil, 0, [3, 10, 0.1]]]
     },
     draw_wireframe: lambda {
-      [color, [cube.project_points(*pose, camera, distortion).first, triangles, [255, 0, 0], LINE_8, true]]
+      [color, [cube.project_points(*pose, camera, distortion).image_points, triangles, [255, 0, 0], LINE_8, true]]
     },
     extract_control_points: -> { [Rapid, [40, 10, cube, *pose, camera, [80, 60], triangles]] },
     extract_line_bundle: lambda {
-      points = Rapid.extract_control_points(40, 10, cube, *pose, camera, [80, 60], triangles).first
+      points = Rapid.extract_control_points(40, 10, cube, *pose, camera, [80, 60], triangles).ctl2d
       [Rapid, [10, points, cube_image]]
     },
     find_correspondencies: lambda {
-      points = Rapid.extract_control_points(40, 10, cube, *pose, camera, [80, 60], triangles).first
-      [Rapid.extract_line_bundle(10, points, cube_image).first, []]
+      points = Rapid.extract_control_points(40, 10, cube, *pose, camera, [80, 60], triangles).ctl2d
+      [Rapid.extract_line_bundle(10, points, cube_image).bundle, []]
     },
     rapid: -> { [cube_image, [40, 10, cube, triangles, camera, *pose]] },
     decode: lambda {
@@ -432,7 +432,7 @@ module FuzzUsual
       black = [Mat.new(16, 32)] * 2
       [pattern, [[images, images], black, black.map { |b| b.add(255) }, StructuredLight::DECODE_3D_UNDERWORLD]]
     },
-    get_proj_pixel: -> { [gray_code, [gray_code.generate, 3, 4]] },
+    proj_pixel: -> { [gray_code, [gray_code.generate, 3, 4]] },
     compute_phase_map: -> { [wave(120), [wave(120).generate]] },
     compute_data_modulation_term: -> { [wave, [wave.generate, Mat.new(60, 60).add(255)]] },
     unwrap_phase_map: lambda {
@@ -531,11 +531,11 @@ module FuzzUsual
       [color, [mask, [XPhoto::INPAINT_SHIFTMAP, XPhoto::INPAINT_FSR_FAST].sample]]
     },
     detect_text_swt: -> { [text, [true]] },
-    get_features: -> { [XImgProc::RFFeatureGetter.new, [random(60, 80, CV_32FC3), 4, 0, 2, 13, 4]] },
+    features: -> { [XImgProc::RFFeatureGetter.new, [random(60, 80, CV_32FC3), 4, 0, 2, 13, 4]] },
     detect_edges: -> { [edge_detector, [random(60, 80, CV_32FC3)]] },
     compute_orientation: -> { [edge_detector, [random(60, 80)]] },
     edges_nms: -> { [edge_detector, [random(60, 80), random(60, 80, CV_32FC1, 0, 3), 2, 5, 1.1, false]] },
-    get_bounding_boxes: lambda {
+    bounding_boxes: lambda {
       boxes = XImgProc::EdgeBoxes.new
       boxes.min_box_area = 100
       [boxes, [edges, edge_detector.compute_orientation(edges)]]

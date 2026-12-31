@@ -19,10 +19,10 @@ class TestPointCloud < Minitest::Test
   def test_files
     Dir.mktmpdir do |dir|
       cloud.save_point_cloud("#{dir}/a.ply", ups)
-      points, normals, = Mat.load_point_cloud("#{dir}/a.ply")
+      read = Mat.load_point_cloud("#{dir}/a.ply")
 
-      assert_equal(cloud.to_a.flatten.map { |v| v.round(4) }, points.to_a.flatten.map { |v| v.round(4) })
-      assert_equal [0.0, 0.0, 1.0], normals.to_a.flatten.first(3)
+      assert_equal(cloud.to_a.flatten.map { |v| v.round(4) }, read.vertices.to_a.flatten.map { |v| v.round(4) })
+      assert_equal [0.0, 0.0, 1.0], read.normals.to_a.flatten.first(3)
       assert_raises(ArgumentError) { cloud.save_point_cloud("#{dir}/a.xyz") }
       assert_raises(RbCV::Error) { cloud.save_point_cloud("#{dir}/missing/a.ply") }
       assert_raises(RbCV::Error) { Mat.load_point_cloud("#{dir}/missing.ply") }
@@ -34,11 +34,11 @@ class TestPointCloud < Minitest::Test
     [0.001, 0.08, 1.0, 1e4].each do |size|
       points = scattered(size)
       before = points.to_a
-      kept, indices = points.remove_radius_outliers(size * 0.4, 3)
+      kept = points.remove_radius_outliers(size * 0.4, 3)
 
-      assert_equal (0...200).to_a, indices.to_a.flatten
-      assert_equal before.first(200).flatten, kept.to_a.flatten
-      refute_includes points.remove_statistical_outliers[1].to_a.flatten, 200
+      assert_equal (0...200).to_a, kept.kept_indices.to_a.flatten
+      assert_equal before.first(200).flatten, kept.output_cloud.to_a.flatten
+      refute_includes points.remove_statistical_outliers.kept_indices.to_a.flatten, 200
       assert_equal before, points.to_a
     end
   end
@@ -58,8 +58,8 @@ class TestPointCloud < Minitest::Test
     query = [1.5, 1.5, 1.5]
     nearest = list.sort_by { |point| distance(point, query) }.first(3)
 
-    assert_equal nearest, tree.knn_search(query, 3).first.to_a.flatten.each_slice(3).to_a
-    assert_equal list.count { |point| distance(point, query) <= 1 }, tree.radius_nn_search(query, 1.0).first
+    assert_equal nearest, tree.knn_search(query, 3).points.to_a.flatten.each_slice(3).to_a
+    assert_equal list.count { |point| distance(point, query) <= 1 }, tree.radius_nn_search(query, 1.0).count
   end
 
   def test_octree_limits
@@ -80,7 +80,7 @@ class TestPointCloud < Minitest::Test
   end
 
   def test_volume
-    points, normals = volume(VOLUME_TYPE_TSDF).fetch_points_normals
+    volume(VOLUME_TYPE_TSDF).fetch_points_normals => { points:, normals: }
 
     refute_predicate points, :empty?
     assert_equal points.shape, normals.shape

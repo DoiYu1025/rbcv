@@ -39,8 +39,8 @@ class TestImage < Minitest::Test
     assert_equal [50, 60], [small.rows, small.cols]
     gray = m.cvt_color(COLOR_BGR2GRAY)
     assert_equal [29], pixel(gray, 50, 50) # 0.114 * 255
-    used, binary = gray.threshold(10, 7, THRESH_BINARY)
-    assert_equal [10.0, [7]], [used, pixel(binary, 50, 50)]
+    binary = gray.threshold(10, 7, THRESH_BINARY)
+    assert_equal [10.0, [7]], [binary.value, pixel(binary.image, 50, 50)]
     blurred = pixel(gray.gaussian_blur([9, 9], 0), 20, 50).first
     assert_includes 1..28, blurred
     edges = gray.canny(10, 30)
@@ -51,13 +51,14 @@ class TestImage < Minitest::Test
 
   def test_contours
     m = canvas(CV_8UC1).rectangle([10, 20], [30, 40], 255, thickness: FILLED)
-    contours, hierarchy = m.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE)
-    assert_equal [[[10, 20], [10, 40], [30, 40], [30, 20]]], contours.map(&:to_a)
+    m.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE) => { contours:, hierarchy: }
+    assert_equal [[[10, 20], [10, 40], [30, 40], [30, 20]]], [contours.first.map(&:to_a)]
+    assert_equal 1, contours.size
     assert_equal [[[-1, -1, -1, -1]]], hierarchy.to_a
     drawn = canvas.draw_contours(contours, -1, [0, 0, 255], thickness: FILLED)
     assert_equal [0, 0, 255], pixel(drawn, 20, 30)
     assert_equal [0, 0, 0], pixel(drawn, 50, 50)
-    assert_equal [], canvas(CV_8UC1).find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).first
+    assert_equal [], canvas(CV_8UC1).find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).contours
     assert_raises(ArgumentError) { Mat.new(0, 5).find_contours(RETR_EXTERNAL, 5) } # used to segfault
   end
 

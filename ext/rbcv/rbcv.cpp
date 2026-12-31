@@ -8,6 +8,7 @@ using namespace Rice;
 namespace rbcv {
 
 Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect, rb_cKeyPoint, rb_cDMatch;
+Class rb_cPoint, rb_cPoint3, rb_cSize, rb_cRect, rb_cTermCriteria, rb_cDetectedFace;
 Module rb_mRbCV;
 
 VALUE dispatch(int argc, const VALUE* argv, VALUE self, const Function* overloads, size_t count) {
@@ -27,6 +28,15 @@ VALUE dispatch(int argc, const VALUE* argv, VALUE self, const Function* overload
     }
     std::rethrow_exception(first_error);
   });
+}
+
+void define_result(VALUE& klass, VALUE owner, const char* name, std::initializer_list<const char*> members) {
+  std::vector<VALUE> names;
+  for (const char* member : members) names.push_back(ID2SYM(rb_intern(member)));
+  klass = protect(rb_funcallv, rb_const_get(rb_cObject, rb_intern("Data")), rb_intern("define"),
+                  static_cast<int>(names.size()), names.data());
+  protect(rb_gc_register_mark_object, klass);
+  protect(rb_define_const, owner, name, klass);
 }
 
 // OpenCV has to make the values itself. FLANN compares their types with typeid, and on macOS an enum in this library is
@@ -126,6 +136,12 @@ VALUE mat_to_binary(Args& args) {
 }
 
 // Copies the pixels, so the result does not share memory with self.
+VALUE crop(const cv::Mat& m, int x, int y, int width, int height) {
+  // OpenCV's own check overflows on huge sizes, so compare by subtracting.
+  if (x < 0 || y < 0 || width <= 0 || height <= 0 || width > m.cols - x || height > m.rows - y)
+    throw std::invalid_argument("crop area is outside the image");
+  return put(m(cv::Rect(x, y, width, height)).clone());
+}
 VALUE mat_crop(Args& args) {
   int x, y, width, height;
   args.required("x", x);
@@ -133,11 +149,13 @@ VALUE mat_crop(Args& args) {
   args.required("width", width);
   args.required("height", height);
   args.done();
-  const cv::Mat& m = self_mat(args);
-  // OpenCV's own check overflows on huge sizes, so compare by subtracting.
-  if (x < 0 || y < 0 || width <= 0 || height <= 0 || width > m.cols - x || height > m.rows - y)
-    throw std::invalid_argument("crop area is outside the image");
-  return put(m(cv::Rect(x, y, width, height)).clone());
+  return crop(self_mat(args), x, y, width, height);
+}
+VALUE mat_crop_rect(Args& args) {
+  cv::Rect rect;
+  args.required("rect", rect);
+  args.done();
+  return crop(self_mat(args), rect.x, rect.y, rect.width, rect.height);
 }
 
 VALUE mat_convert_to(Args& args) {
@@ -267,7 +285,10 @@ VALUE mat_to_a(Args& args) {
   return nested(wide, wide.data, 0);
 }
 
-// Rows of numbers, or of one Array per element if type has several channels.
+// The numbers of a point, or an Array.
+Array numbers_of(VALUE v) { return Array(array_of(array_of(v, rb_cPoint), rb_cPoint3)); }
+
+// Rows of numbers, or of one Array or point per element if type has several channels.
 VALUE mat_from_array(Args& args) {
   Object list;
   int type;
@@ -276,16 +297,17 @@ VALUE mat_from_array(Args& args) {
   args.done();
   Array rows(list);
   checked_bytes(0, 0, type);
-  int height = static_cast<int>(rows.size()), width = height ? static_cast<int>(Array(rows[0]).size()) : 0;
+  int height = static_cast<int>(rows.size()), width = height ? static_cast<int>(numbers_of(rows[0].value()).size()) : 0;
   int cn = CV_MAT_CN(type), depth = CV_MAT_DEPTH(type);
   bool real = depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F;
   checked_bytes(height, width, CV_64FC(cn));
   cv::Mat wide(height, width, CV_MAKETYPE(real ? CV_64F : CV_64S, cn)), result;
   for (int y = 0; y < height; ++y) {
-    Array row(rows[y]);
+    Array row = numbers_of(rows[y].value());
     if (row.size() != width) throw std::invalid_argument("every row must have the same size");
     for (int x = 0; x < width; ++x) {
       Object element(row[x].value());
+      if (cn > 1) element = numbers_of(element.value());
       if (cn > 1 && Array(element).size() != cn)
         throw std::invalid_argument("expected " + std::to_string(cn) + " numbers per element");
       for (int i = 0; i < cn; ++i) {
@@ -456,6 +478,12 @@ void init() {
   rb_cMat = define_class_under<Mat>(rb_mRbCV, "Mat");
 
   // Defined in lib/rbcv.rb.
+  rb_cPoint = Class(rb_mRbCV.const_get("Point"));
+  rb_cPoint3 = Class(rb_mRbCV.const_get("Point3"));
+  rb_cSize = Class(rb_mRbCV.const_get("Size"));
+  rb_cRect = Class(rb_mRbCV.const_get("Rect"));
+  rb_cTermCriteria = Class(rb_mRbCV.const_get("TermCriteria"));
+  rb_cDetectedFace = Class(rb_mRbCV.const_get("DetectedFace"));
   rb_cRotatedRect = Class(rb_mRbCV.const_get("RotatedRect"));
   rb_cKeyPoint = Class(rb_mRbCV.const_get("KeyPoint"));
   rb_cDMatch = Class(rb_mRbCV.const_get("DMatch"));
@@ -476,7 +504,7 @@ void init() {
          {{"rows", method<mat_number<rows>>}, {"cols", method<mat_number<cols>>}, {"shape", method<mat_shape>},
           {"channels", method<mat_number<channels>>}, {"type", method<mat_number<type>>}, {"empty?", method<mat_empty>},
           {"dup", method<mat_dup>}, {"==", method<mat_equal>}, {"inspect", method<mat_inspect>},
-          {"to_binary", method<mat_to_binary>}, {"to_a", method<mat_to_a>}, {"crop", method<mat_crop>},
+          {"to_binary", method<mat_to_binary>}, {"to_a", method<mat_to_a>}, {"crop", method<mat_crop, mat_crop_rect>},
           {"convert_to", method<mat_convert_to>},
           {"[]", method<mat_at>}});
   define(class_of<cv::FileNode>, {}, {{"children", method<file_node_children>}, {"value", method<file_node_value>}});

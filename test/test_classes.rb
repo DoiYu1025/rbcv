@@ -20,11 +20,11 @@ class TestClasses < Minitest::Test
 
   def test_attributes
     clahe = CLAHE.new(2, [4, 4])
-    assert_equal [2.0, [4, 4]], [clahe.clip_limit, clahe.tiles_grid_size]
+    assert_equal [2.0, Size.new(4, 4)], [clahe.clip_limit, clahe.tiles_grid_size]
     clahe.clip_limit = 5.5
     clahe.tiles_grid_size = [2, 3]
-    assert_equal [5.5, [2, 3]], [clahe.clip_limit, clahe.tiles_grid_size]
-    assert_equal [40.0, [8, 8]], [CLAHE.new.clip_limit, CLAHE.new.tiles_grid_size]
+    assert_equal [5.5, Size.new(2, 3)], [clahe.clip_limit, clahe.tiles_grid_size]
+    assert_equal [40.0, Size.new(8, 8)], [CLAHE.new.clip_limit, CLAHE.new.tiles_grid_size]
     assert_equal 3.0, CLAHE.new(clip_limit: 3).clip_limit
     fast = FastFeatureDetector.new(20, false)
     refute_predicate fast, :nonmax_suppression?
@@ -34,8 +34,8 @@ class TestClasses < Minitest::Test
 
   def test_clahe
     gradient = Mat.from_array(Array.new(64) { |y| Array.new(64) { |x| 100 + ((x + y) / 8) } }, CV_8UC1)
-    low, high, = CLAHE.new(4, [2, 2]).apply(gradient).min_max_loc
-    assert_operator high - low, :>, 40
+    range = CLAHE.new(4, [2, 2]).apply(gradient).min_max_loc
+    assert_operator range.max_val - range.min_val, :>, 40
     assert_raises(Error) { CLAHE.new.apply(Mat.new(5, 5, CV_8UC3)) }
   end
 
@@ -85,14 +85,16 @@ class TestClasses < Minitest::Test
       refute_empty points, detector.class
       assert_kind_of KeyPoint, points.first
       mask = Mat.new(200, 300).rectangle([0, 0], [100, 100], 255, FILLED)
-      assert(detector.detect(image, mask).all? { |p| p.pt.all? { |v| v < 101 } }) unless detector.is_a?(AffineFeature)
+      next if detector.is_a?(AffineFeature)
+
+      assert(detector.detect(image, mask).all? { |p| p.pt.x < 101 && p.pt.y < 101 })
     end
     lists = ORB.new.detect([image, Mat.new(200, 300)])
     assert_equal [false, true], lists.map(&:empty?)
 
-    regions, boxes = MSER.new.detect_regions(scene)
-    assert_includes boxes, [40, 40, 31, 21]
-    assert_kind_of Contour, regions.first
+    regions = MSER.new.detect_regions(scene)
+    assert_includes regions.map(&:rect), Rect.new(40, 40, 31, 21)
+    assert_kind_of Contour, regions.first.points
   end
 
   def test_blobs
@@ -105,8 +107,8 @@ class TestClasses < Minitest::Test
     assert_equal [600.0, 100.0], [parameters.min_area, copy.min_area]
     blob, = blobs = SimpleBlobDetector.new(parameters).detect(image)
     assert_equal 1, blobs.size
-    assert_in_delta 150, blob.pt[0], 0.5
-    assert_in_delta 40, blob.pt[1], 0.5
+    assert_in_delta 150, blob.pt.x, 0.5
+    assert_in_delta 40, blob.pt.y, 0.5
     detector = SimpleBlobDetector.new
     detector.params = copy
     assert_equal 2, detector.detect(image).size
@@ -117,15 +119,16 @@ class TestClasses < Minitest::Test
     image = texture
     moved = image.warp_affine(Mat.from_array([[1, 0, 12], [0, 1, 7]], CV_64FC1), [300, 200])
     { SIFT.new => NORM_L2, ORB.new => NORM_HAMMING }.each do |detector, norm|
-      from, first = detector.detect_and_compute(image, nil)
-      to, second = detector.detect_and_compute(moved, nil)
+      detector.detect_and_compute(image, nil) => { keypoints: from, descriptors: first }
+      detector.detect_and_compute(moved, nil) => { keypoints: to, descriptors: second }
       assert_equal [from.size, detector.descriptor_size], first.shape
       matcher = BFMatcher.new(norm, true)
       matches = matcher.match(first, second)
       matches.min_by(10, &:distance).each do |match|
-        dx, dy = from[match.query_idx].pt.zip(to[match.train_idx].pt).map { |a, b| b - a }
-        assert_in_delta 12, dx, 1.5
-        assert_in_delta 7, dy, 1.5
+        start = from[match.query_idx].pt
+        ending = to[match.train_idx].pt
+        assert_in_delta 12, ending.x - start.x, 1.5
+        assert_in_delta 7, ending.y - start.y, 1.5
       end
       drawn = Mat.draw_matches(image, from, moved, to, matches, match_color: [0, 0, 255])
       assert_equal [200, 600, 3], [*drawn.shape, drawn.channels]
@@ -160,10 +163,10 @@ class TestClasses < Minitest::Test
     point = KeyPoint.new([1, 2], 3)
     assert_equal [-1, 0, 0, -1], [point.angle, point.response, point.octave, point.class_id]
     assert_in_delta 1.0, point.overlap(point), 1e-6
-    assert_equal [[1.0, 2.0]], KeyPoint.convert([point])
-    assert_equal [[4.0, 5.0]], KeyPoint.convert([[4, 5]], 2.0).map(&:pt)
+    assert_equal [Point.new(1.0, 2.0)], KeyPoint.convert([point])
+    assert_equal [Point.new(4.0, 5.0)], KeyPoint.convert([[4, 5]], 2.0).map(&:pt)
     rect = RotatedRect.new([10, 10], [4, 4], 0)
-    assert_equal [[8, 8, 5, 5], 4], [rect.bounding_rect, rect.points.size]
+    assert_equal [Rect.new(8, 8, 5, 5), 4], [rect.bounding_rect, rect.points.size]
   end
 
   def test_ann_index
@@ -171,16 +174,16 @@ class TestClasses < Minitest::Test
     index = ANNIndex.new(3)
     assert_raises(Error) { index.knn_search(items, 1) }
     index.add_items(items).build(10)
-    indices, distances = index.knn_search(Mat.from_array([[7, 14, 0], [30, 60, 0]], CV_32FC1), 1)
-    assert_equal [[7], [30]], indices.to_a
-    assert_equal [[0.0], [0.0]], distances.to_a
+    found = index.knn_search(Mat.from_array([[7, 14, 0], [30, 60, 0]], CV_32FC1), 1)
+    assert_equal [[7], [30]], found.indices.to_a
+    assert_equal [[0.0], [0.0]], found.dists.to_a
     assert_raises(ArgumentError) { index.knn_search(Mat.new(1, 2, CV_32FC1), 1) }
     assert_raises(Error) { index.add_items(items) }
     Dir.mktmpdir do |dir|
       index.save("#{dir}/index")
       loaded = ANNIndex.new(3).load("#{dir}/index")
       assert_equal 50, loaded.item_number
-      assert_equal [[7]], loaded.knn_search(Mat.from_array([[7, 14, 0]], CV_32FC1), 1).first.to_a
+      assert_equal [[7]], loaded.knn_search(Mat.from_array([[7, 14, 0]], CV_32FC1), 1).indices.to_a
       assert_raises(Error) { loaded.load("#{dir}/index") }
       disk = ANNIndex.new(3)
       disk.on_disk_build = "#{dir}/disk"
@@ -193,23 +196,24 @@ class TestClasses < Minitest::Test
     plane = Subdiv2D.new([0, 0, 100, 100])
     plane.insert([[10, 10], [90, 10], [50, 80]])
     assert_equal 7, plane.insert([50, 30])
-    triangles = plane.triangle_list.select { |t| t.all? { |v| v.between?(0, 100) } }
+    triangles = plane.triangle_list.select { |t| t.flat_map(&:to_a).all? { |v| v.between?(0, 100) } }
     assert_equal 3, triangles.size
-    vertex, point = plane.find_nearest([52, 33])
-    assert_equal [7, [50.0, 30.0]], [vertex, point]
-    assert_equal Subdiv2D::PTLOC_VERTEX, plane.locate([50, 30]).first
-    facets, centers = plane.get_voronoi_facet_list([vertex])
-    assert_equal [[[50.0, 30.0]], 1], [centers, facets.size]
+    nearest = plane.find_nearest([52, 33])
+    assert_equal [7, Point.new(50.0, 30.0)], [nearest.vertex, nearest.point]
+    assert_equal Subdiv2D::PTLOC_VERTEX, plane.locate([50, 30]).location
+    facets = plane.voronoi_facet_list([nearest.vertex])
+    assert_equal [Point.new(50.0, 30.0)], facets.map(&:center)
+    assert_instance_of Point, facets.first.vertices.first
     [-1, 10_000].each do |bad|
-      assert_raises(ArgumentError) { plane.get_vertex(bad) }
+      assert_raises(ArgumentError) { plane.vertex(bad) }
       assert_raises(ArgumentError) { plane.edge_org(bad) }
-      assert_raises(ArgumentError) { plane.get_voronoi_facet_list([bad]) }
+      assert_raises(ArgumentError) { plane.voronoi_facet_list([bad]) }
     end
-    assert_raises(ArgumentError) { plane.get_voronoi_facet_list([1]) }
+    assert_raises(ArgumentError) { plane.voronoi_facet_list([1]) }
   end
 
   def test_shape_detectors
-    lines, = LineSegmentDetector.new.detect(scene)
+    lines = LineSegmentDetector.new.detect(scene).lines
     assert_operator lines.shape.first, :>=, 12
     canvas = Mat.new(200, 300, CV_8UC3)
     assert_same canvas, LineSegmentDetector.new.draw_segments(canvas, lines)
@@ -217,9 +221,9 @@ class TestClasses < Minitest::Test
     hough = GeneralizedHoughBallard.new
     hough.votes_threshold = 20
     hough.set_template(scene.crop(30, 30, 60, 50))
-    positions, votes = hough.detect(scene)
-    assert_equal [60.0, 55.0], positions.to_a.flatten.first(2)
-    assert_operator votes.to_a.flatten.first, :>, 20
+    found = hough.detect(scene)
+    assert_equal [60.0, 55.0], found.positions.to_a.flatten.first(2)
+    assert_operator found.votes.to_a.flatten.first, :>, 20
     guil = GeneralizedHoughGuil.new
     guil.xi = 45
     assert_equal 45.0, guil.xi
