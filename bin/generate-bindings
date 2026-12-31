@@ -280,7 +280,7 @@ require(dsize.width > 0 || maxRadius < 30000, "max_radius is too large; give the
 check_hierarchy(hierarchy, contours.size());
 for (const cv::Mat& points : contours) check_coordinates(points, offset);
 """,
-    "minEnclosingTriangle": "check_coordinates(points);",
+    "minEnclosingTriangle": "check_coordinates(points);\ncheck_width(points);",
     "minEnclosingConvexPolygon": 'require(k != 3, "k must be 4 or more; use min_enclosing_triangle for 3");',
     "findContours": 'require(!image.empty(), "the image is empty");',
     "findContoursLinkRuns": 'require(!image.empty(), "the image is empty");',

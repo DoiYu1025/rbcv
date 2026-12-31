@@ -62,6 +62,23 @@ inline void check_coordinates(const cv::Mat& points, cv::Point offset = {}) {
           "the coordinates are too large");
 }
 
+// OpenCV walks around the hull of the points until their distance from an edge falls by more than 0.00001. When the hull is
+// thinner than that for each corner, it never falls, and OpenCV never returns.
+inline void check_width(const cv::Mat& points) {
+  int count = points.checkVector(2);
+  if (count <= 3 || (points.depth() != CV_32F && points.depth() != CV_32S)) return;
+  std::vector<cv::Point2f> hull;
+  cv::Mat list = points.isContinuous() ? points : points.clone();
+  list.reshape(2, count).convertTo(list, CV_32F);
+  cv::convexHull(list, hull, true);
+  if (hull.size() <= 3) return;
+  cv::Size2f size = cv::minAreaRect(hull).size;
+  // Coordinates of the type float are not exact either.
+  double thin = std::max(2e-5 * static_cast<double>(hull.size()), 1e-6 * cv::norm(points, cv::NORM_INF));
+  require(std::min(size.width, size.height) > thin,
+          "the points are too close to each other or to a line");
+}
+
 // The fast path of the box filter reads outside the image.
 inline void check_anchor(cv::Size ksize, cv::Point anchor) {
   require(anchor.x >= -1 && anchor.y >= -1 && anchor.x < ksize.width && anchor.y < ksize.height,

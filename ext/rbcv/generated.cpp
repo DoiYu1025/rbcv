@@ -8234,6 +8234,7 @@ VALUE min_enclosing_triangle_571(Args& args) {
   args.done();
   cv::Mat triangle{};
   check_coordinates(points);
+  check_width(points);
   double result{};
   without_gvl([&] { result = cv::minEnclosingTriangle(points, triangle); });
   return put_list({put(std::move(result)), put(std::move(triangle))});
