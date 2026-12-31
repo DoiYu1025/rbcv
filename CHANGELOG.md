@@ -2,6 +2,7 @@
 
 - `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers
 - `Mat.from_array`, `Mat#to_a`, `Mat#shape`, crop and pixel access
+- `Mat#convert_to` changes the type of the elements, as `convertTo` does in C++
 - `RbCV::Contour`, `RbCV::RotatedRect`, `RbCV::KeyPoint` and `RbCV::DMatch`
 - `RbCV::VideoCapture` for files, URLs and cameras, and `RbCV::VideoWriter`
 - The other classes of these modules, such as `CLAHE`, `ORB`, `SIFT`, `BFMatcher`, `Subdiv2D` and `FileStorage`.
