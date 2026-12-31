@@ -10,7 +10,7 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
 2. **モジュールが足りなければ増やす。** 次の 3 か所をそろえ、OpenCV をビルドし直す（約 7 分、バックグラウンドで）。
    - `bin/build-opencv` の `BUILD_LIST`
    - `ext/rbcv/extconf.rb` の `modules`
-   - 外部ライブラリーが要るなら、README と `.github/workflows/main.yml` の apt パッケージ
+   - 外部ライブラリーが要るなら、README と `bin/install-opencv` の apt パッケージ
 
 3. **実装する。** `ext/rbcv/rbcv.cpp` に関数を書き、`Init_rbcv` で登録する。注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。
 

@@ -15,13 +15,18 @@ rbs -I sig validate                            # 型定義の検証
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分）
 ```
 
+クラウドのセッションでは、SessionStart フックの `bin/cloud-setup` が OpenCV を `/usr/local` に入れるので、`PKG_CONFIG_PATH` は不要。
+`bin/build-opencv` を変えたブランチには、ビルド済みの OpenCV がまだない。CI が作る（PR を開くか main に push）まで、`bin/build-opencv /usr/local && ldconfig` でビルドする。
+
 ## 構成
 
 - `ext/rbcv/rbcv.cpp`: バインディング本体
 - `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙
 - `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open` など）
 - `sig/rbcv.rbs`: 公開 API の一覧を兼ねた型定義
-- `bin/build-opencv`: 必要なモジュールだけをビルドする。CI も使う
+- `bin/build-opencv`: 必要なモジュールだけをビルドする
+- `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
+- `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 
 ## 決まりごと
 

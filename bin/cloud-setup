@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Prepares a Claude Code cloud session. Run by the SessionStart hook; does nothing elsewhere.
+[ "${CLAUDE_CODE_REMOTE:-}" = true ] || exit 0
+
+cd "$(dirname "$0")/.." || exit 1
+bin/install-opencv && bundle install --quiet && echo "OpenCV and gems are ready."
