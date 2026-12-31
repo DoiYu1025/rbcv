@@ -39,10 +39,25 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 
 例外、GVL、GC の注意点は `.claude/rules/extension.md` と同じ。
 
-## 提案（未決定）
+## 段階
+
+順番は提案で、ユーザーの指示があれば変える。
+
+1. **土台と関数**: 自動生成の仕組みと共通部品（型の変換、例外、GVL、GC）を作り、core、imgproc、geometry、imgcodecs の関数を Ruby から呼べるようにする
+2. **クラス**: `VideoWriter`、`CLAHE`、特徴点など
+3. **残りのモジュール**: dnn、objdetect、video、calib、stereo、photo など
+4. **特殊な型**: ここまでで生成できなかったもの
+5. **追加モジュール**: opencv_contrib
+
+各段階の進め方:
+
+- 始める前に `bundle exec rake` が通ることを確かめ、計画をユーザーに見せる。下の「未決定」に関わるものは、そこで確認する。
+- どのクラスのメソッドにするか決められない関数は、勝手に決めずに一覧で見せる。
+- `bundle exec rake`、`rbs -I sig validate`、`test/fuzz.rb` を通してから PR を作る。
+- 終わったら、この文書に結果と次の段階への引き継ぎを書く。
+
+## 未決定（提案）
 
 - 生成した C++ を gem に含め、利用者に Python を求めない。
-- 順番: 土台と core・imgproc・geometry・imgcodecs の関数 → クラス → 残りのモジュール → 特殊な型 → 追加モジュール。
 - `getXi` / `setXi` は `xi` / `xi=`、`createCLAHE` は `CLAHE.new` にする。
 - 今ある手書きのメソッドは使い方を変えない。
-- どのクラスにも合わない関数は、一覧にしてユーザーに確認する。
