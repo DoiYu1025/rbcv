@@ -122,11 +122,17 @@ cv::Scalar to_scalar(Object o) {
   return s;
 }
 
-std::vector<cv::Point> to_points(VALUE v) {
-  Array a(v);
+struct Contour {
   std::vector<cv::Point> points;
-  for (long i = 0; i < a.size(); ++i) points.push_back(to_point(a[i].value()));
-  return points;
+};
+
+// A Contour or [[x, y], ...]
+Contour to_points(VALUE v) {
+  if (Data_Type<Contour>::is_descendant(v)) return convert<Contour&>(v);
+  Array a(v);
+  Contour result;
+  for (long i = 0; i < a.size(); ++i) result.points.push_back(to_point(a[i].value()));
+  return result;
 }
 
 Array from_points(const std::vector<cv::Point>& points) {
@@ -276,7 +282,7 @@ Array mat_at(const Mat& self, int x, int y) {
   }
 }
 
-// ---- Contours: [[[x, y], ...], ...] ----
+// ---- Contours ----
 
 Array mat_find_contours(const Mat& self, int mode, int method) {
   cv::Mat src = self.m;
@@ -284,24 +290,26 @@ Array mat_find_contours(const Mat& self, int mode, int method) {
   // OpenCV has segfaulted (4.10) on an empty image with CHAIN_LINK_RUNS (method 5).
   if (!src.empty()) without_gvl([&] { cv::findContours(src, contours, mode, method); });
   Array result;
-  for (auto& contour : contours) result.push(from_points(contour));
+  for (auto& contour : contours)
+    result.push(Object(detail::To_Ruby<Contour>().convert(Contour{std::move(contour)})));
   return result;
 }
 
-double contour_area(Array contour) { return cv::contourArea(to_points(contour)); }
-double arc_length(Array contour, bool closed) { return cv::arcLength(to_points(contour), closed); }
+Contour contour_new(Array points) { return to_points(points.value()); }
 
-Array bounding_rect(Array contour) {
-  cv::Rect r = cv::boundingRect(to_points(contour));
+Array contour_to_a(const Contour& self) { return from_points(self.points); }
+
+Array contour_bounding_rect(const Contour& self) {
+  cv::Rect r = cv::boundingRect(self.points);
   Array result;
   for (int v : {r.x, r.y, r.width, r.height}) result.push(v);
   return result;
 }
 
-Array approx_poly(Array contour, double epsilon, bool closed) {
-  std::vector<cv::Point> out;
-  cv::approxPolyDP(to_points(contour), out, epsilon, closed);
-  return from_points(out);
+Contour contour_approx_poly(const Contour& self, double epsilon, bool closed) {
+  Contour result;
+  cv::approxPolyDP(self.points, result.points, epsilon, closed);
+  return result;
 }
 
 // ---- Drawing: modifies the receiver and returns it ----
@@ -330,7 +338,7 @@ Object mat_put_text(Object self, String text, Array origin, Object color, double
 Object mat_draw_contours(Object self, Array contours, Object color, int thickness) {
   std::vector<std::vector<cv::Point>> cs;
   for (long i = 0; i < contours.size(); ++i) {
-    cs.push_back(to_points(contours[i].value()));
+    cs.push_back(to_points(contours[i].value()).points);
   }
   cv::drawContours(writable(self), cs, -1, to_scalar(color), thickness);
   return self;
@@ -484,18 +492,23 @@ void Init_rbcv() {
   CV_CONST(CAP_PROP_FRAME_COUNT);
 #undef CV_CONST
 
-  rb_mRbCV.define_module_function("imread", &imread, Arg("path"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR));
-  rb_mRbCV.define_module_function("imdecode", &imdecode, Arg("data"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR));
-
-  rb_mRbCV.define_module_function("contour_area", &contour_area, Arg("contour"));
-  rb_mRbCV.define_module_function("arc_length", &arc_length, Arg("contour"), Arg("closed") = true);
-  rb_mRbCV.define_module_function("bounding_rect", &bounding_rect, Arg("contour"));
-  rb_mRbCV.define_module_function("approx_poly", &approx_poly, Arg("contour"), Arg("epsilon"), Arg("closed") = true);
+  // Enumerable and == are in lib/rbcv.rb.
+  define_class_under<Contour>(rb_mRbCV, "Contour")
+    .define_singleton_function("new", &contour_new, Arg("points"))
+    .define_method("to_a", &contour_to_a)
+    .define_method("size", [](const Contour& s) { return s.points.size(); })
+    .define_method("area", [](const Contour& s) { return cv::contourArea(s.points); })
+    .define_method("arc_length", [](const Contour& s, bool closed) { return cv::arcLength(s.points, closed); },
+                   Arg("closed") = true)
+    .define_method("bounding_rect", &contour_bounding_rect)
+    .define_method("approx_poly", &contour_approx_poly, Arg("epsilon"), Arg("closed") = true);
 
   define_class_under<Mat>(rb_mRbCV, "Mat")
     .define_singleton_function("new", &mat_new, Arg("rows"), Arg("cols"), Arg("type") = static_cast<int>(CV_8UC1))
     .define_singleton_function("from_binary", &mat_from_binary, Arg("data"), Arg("rows"), Arg("cols"),
                                Arg("type") = static_cast<int>(CV_8UC1))
+    .define_singleton_function("imread", &imread, Arg("path"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR))
+    .define_singleton_function("imdecode", &imdecode, Arg("data"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR))
     .define_method("rows", [](const Mat& s) { return s.m.rows; })
     .define_method("cols", [](const Mat& s) { return s.m.cols; })
     .define_method("channels", [](const Mat& s) { return s.m.channels(); })

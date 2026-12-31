@@ -7,7 +7,7 @@ require "rbcv"
 input, output = ARGV
 abort "Usage: ruby #{$PROGRAM_NAME} INPUT OUTPUT" unless output
 
-image = RbCV.imread(input)
+image = RbCV::Mat.imread(input)
 contours = image
            .cvt_color(RbCV::COLOR_BGR2GRAY)
            .gaussian_blur(5)

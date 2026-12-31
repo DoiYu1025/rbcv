@@ -1,6 +1,6 @@
 # RbCV
 
-Lightweight OpenCV 5 bindings for Ruby. Covers common image processing (I/O, filters, contours, drawing), not the whole of OpenCV.
+Lightweight OpenCV 5 bindings for Ruby. Currently covers image and video input, filters, contours and drawing.
 
 ## Installation
 
@@ -38,12 +38,12 @@ gem "rbcv", git: "https://github.com/DoiYu1025/rbcv"
 ```ruby
 require "rbcv"
 
-image = RbCV.imread("in.png")
+image = RbCV::Mat.imread("in.png")
 contours = image
            .cvt_color(RbCV::COLOR_BGR2GRAY)
            .gaussian_blur(5)
            .threshold(0, type: RbCV::THRESH_BINARY | RbCV::THRESH_OTSU)
-           .find_contours # [[[x, y], ...], ...]
+           .find_contours # an Array of RbCV::Contour
 
 image.draw_contours(contours, [0, 0, 255], thickness: 3).imwrite("out.png")
 ```
@@ -55,9 +55,9 @@ mask = image.cvt_color(RbCV::COLOR_BGR2HSV)
             .in_range([0, 100, 100], [10, 255, 255])
             .morphology(RbCV::MORPH_OPEN, 3)
 mask.find_contours.each do |contour|
-  next if RbCV.contour_area(contour) < 100
+  next if contour.area < 100
 
-  x, y, width, height = RbCV.bounding_rect(contour)
+  x, y, width, height = contour.bounding_rect
   image.crop(x, y, width, height).imwrite("#{x}_#{y}.png")
 end
 ```

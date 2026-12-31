@@ -4,6 +4,21 @@ require_relative "rbcv/version"
 require "rbcv/rbcv"
 
 module RbCV
+  # The outline of a shape, as returned by Mat#find_contours.
+  class Contour
+    include Enumerable
+
+    # Yields each point as [x, y].
+    def each(&block)
+      return to_enum { size } unless block
+
+      to_a.each(&block)
+      self
+    end
+
+    def ==(other) = other.is_a?(Contour) && to_a == other.to_a
+  end
+
   # Reads frames from a video file, a URL or a camera.
   class VideoCapture
     include Enumerable

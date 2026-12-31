@@ -113,22 +113,33 @@ module RbCV
   CAP_PROP_FPS: Integer
   CAP_PROP_FRAME_COUNT: Integer
 
-  def self?.imread: (path path, ?Integer flags) -> Mat
-  def self?.imdecode: (String data, ?Integer flags) -> Mat
-
-  def self?.contour_area: (Array[point] contour) -> Float
-  def self?.arc_length: (Array[point] contour, ?bool pos_closed, ?closed: bool) -> Float
-  # [x, y, width, height]
-  def self?.bounding_rect: (Array[point] contour) -> [Integer, Integer, Integer, Integer]
-  def self?.approx_poly: (Array[point] contour, Numeric epsilon, ?bool pos_closed, ?closed: bool) -> Array[point]
-
   class Error < StandardError
+  end
+
+  class Contour
+    include Enumerable[point]
+
+    def self.new: (Array[point] points) -> Contour
+
+    def to_a: () -> Array[point]
+    def size: () -> Integer
+    def each: () { (point) -> void } -> self
+            | () -> Enumerator[point, self]
+    def ==: (untyped other) -> bool
+    def area: () -> Float
+    def arc_length: (?bool pos_closed, ?closed: bool) -> Float
+    # [x, y, width, height]
+    def bounding_rect: () -> [Integer, Integer, Integer, Integer]
+    def approx_poly: (Numeric epsilon, ?bool pos_closed, ?closed: bool) -> Contour
   end
 
   # Optional arguments can also be passed as keywords.
   class Mat
     def self.new: (Integer rows, Integer cols, ?Integer type) -> Mat
     def self.from_binary: (String data, Integer rows, Integer cols, ?Integer type) -> Mat
+
+    def self.imread: (path path, ?Integer flags) -> Mat
+    def self.imdecode: (String data, ?Integer flags) -> Mat
 
     def rows: () -> Integer
     def cols: () -> Integer
@@ -163,13 +174,13 @@ module RbCV
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
     # One number per channel.
     def []: (Integer x, Integer y) -> Array[Numeric]
-    def find_contours: (?Integer pos_mode, ?Integer pos_method, ?mode: Integer, ?method: Integer) -> Array[Array[point]]
+    def find_contours: (?Integer pos_mode, ?Integer pos_method, ?mode: Integer, ?method: Integer) -> Array[Contour]
 
     def line: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
     def rectangle: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
     def circle: (point center, Integer radius, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
     def put_text: (String text, point origin, color color, ?scale: Numeric, ?thickness: Integer, ?font: Integer) -> self
-    def draw_contours: (Array[Array[point]] contours, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+    def draw_contours: (Array[Contour | Array[point]] contours, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
   end
 
   class VideoCapture

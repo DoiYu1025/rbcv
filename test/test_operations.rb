@@ -60,13 +60,26 @@ class TestOperations < Minitest::Test
 
   def test_contour_measurements
     contour = square.find_contours.first
-    assert_equal [10, 20, 10, 10], RbCV.bounding_rect(contour)
-    assert_in_delta 81.0, RbCV.contour_area(contour)
-    assert_in_delta 36.0, RbCV.arc_length(contour)
-    assert_in_delta 27.0, RbCV.arc_length(contour, closed: false)
-    bumpy = [[0, 0], [50, 1], [100, 0], [100, 100], [0, 100]]
-    assert_equal 4, RbCV.approx_poly(bumpy, 5).size
-    assert_raises(TypeError) { RbCV.contour_area([1]) }
-    assert_raises(Error) { RbCV.approx_poly(bumpy, -1) }
+    assert_equal [10, 20, 10, 10], contour.bounding_rect
+    assert_in_delta 81.0, contour.area
+    assert_in_delta 36.0, contour.arc_length
+    assert_in_delta 27.0, contour.arc_length(closed: false)
+    bumpy = Contour.new([[0, 0], [50, 1], [100, 0], [100, 100], [0, 100]])
+    assert_equal 4, bumpy.approx_poly(5).size
+    assert_raises(Error) { bumpy.approx_poly(-1) }
+  end
+
+  def test_contour_is_enumerable
+    points = [[1, 2], [3, 4], [5, 6]]
+    contour = Contour.new(points)
+    assert_equal points, contour.to_a
+    assert_equal [1, 3, 5], contour.map(&:first)
+    assert_equal 3, contour.each.size
+    assert_equal contour, Contour.new(points)
+    refute_equal contour, Contour.new(points.first(2))
+    drawn = [contour, points].map { |c| Mat.new(9, 9).draw_contours([c], 255).to_binary }
+    assert_equal(*drawn)
+    assert_raises(TypeError) { Contour.new([1]) }
+    assert_raises(ArgumentError) { Contour.new([[1, 2, 3]]) }
   end
 end

@@ -16,20 +16,20 @@ class TestImage < Minitest::Test
     Dir.mktmpdir do |dir|
       path = Pathname(dir) / "画像.png"
       assert_same m, m.imwrite(path)
-      assert_equal m.to_binary, RbCV.imread(path).to_binary
-      assert_equal 1, RbCV.imread(path.to_s, IMREAD_GRAYSCALE).channels
-      assert_raises(Error) { RbCV.imread("#{dir}/missing.png") }
+      assert_equal m.to_binary, Mat.imread(path).to_binary
+      assert_equal 1, Mat.imread(path.to_s, IMREAD_GRAYSCALE).channels
+      assert_raises(Error) { Mat.imread("#{dir}/missing.png") }
       assert_raises(Error) { m.imwrite("#{dir}/missing/a.png") }
       assert_raises(Error) { m.imwrite("#{dir}/a.unknown") }
-      assert_raises(ArgumentError) { RbCV.imread("#{path}\0x") }
+      assert_raises(ArgumentError) { Mat.imread("#{path}\0x") }
     end
   end
 
   def test_memory_round_trip
     m = canvas.circle([60, 50], 20, [9, 8, 7])
-    assert_equal m.to_binary, RbCV.imdecode(m.imencode(".png")).to_binary
-    assert_raises(Error) { RbCV.imdecode("not an image") }
-    assert_raises(Error) { RbCV.imdecode("") }
+    assert_equal m.to_binary, Mat.imdecode(m.imencode(".png")).to_binary
+    assert_raises(Error) { Mat.imdecode("not an image") }
+    assert_raises(Error) { Mat.imdecode("") }
   end
 
   def test_filters_return_new_mats
@@ -52,7 +52,7 @@ class TestImage < Minitest::Test
   def test_contours
     m = canvas(CV_8UC1).rectangle([10, 20], [30, 40], 255, thickness: FILLED)
     contours = m.find_contours
-    assert_equal [[[10, 20], [10, 40], [30, 40], [30, 20]]], contours
+    assert_equal [[[10, 20], [10, 40], [30, 40], [30, 20]]], contours.map(&:to_a)
     drawn = canvas.draw_contours(contours, [0, 0, 255], thickness: FILLED)
     assert_equal [0, 0, 255], pixel(drawn, 20, 30)
     assert_equal [0, 0, 0], pixel(drawn, 50, 50)
@@ -91,7 +91,7 @@ class TestImage < Minitest::Test
     ].each_with_index { |f, i| assert_raises(ArgumentError, "case #{i}", &f) }
     [
       -> { m.line(nil, [1, 1], 0) }, -> { m.line(["a", 1], [1, 1], 0) }, -> { m.line([0, 0], [1, 1], nil) },
-      -> { m.draw_contours([1], 0) }, -> { RbCV.imread(nil) }, -> { RbCV.imdecode(nil) }
+      -> { m.draw_contours([1], 0) }, -> { Mat.imread(nil) }, -> { Mat.imdecode(nil) }
     ].each_with_index { |f, i| assert_raises(TypeError, "case #{i}", &f) }
   end
 
