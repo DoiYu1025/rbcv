@@ -22,6 +22,10 @@ module RbCV
 
   VERSION: String
   OPENCV_VERSION: String
+  # The modules of opencv_contrib that RbCV was built with, such as :ximgproc
+  CONTRIB_MODULES: Array[Symbol]
+  # Whether OpenCV was built with OPENCV_ENABLE_NONFREE
+  NONFREE: bool
 
   # The blocks run in wait_key and similar methods.
   def self.create_trackbar: (String trackbar_name, String window_name, Integer value, Integer count) ?{ (Integer position) -> void } -> void

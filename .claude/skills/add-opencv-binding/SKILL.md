@@ -9,14 +9,15 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
 
 2. **すでに生成されていないか確かめる。** `sig/generated.rbs` を探す。なければ `bin/generate-bindings` を実行し、最後に出る「Unsupported types」を見る。
 
-3. **モジュールが足りなければ増やす。** 次の 4 か所をそろえ、OpenCV をビルドし直す（約 7 分、バックグラウンドで）。
+3. **モジュールが足りなければ増やす。** 次の 4 か所をそろえ、OpenCV をビルドし直す（約 10 分、バックグラウンドで）。
    - `bin/build-opencv` の `BUILD_LIST`
    - `ext/rbcv/extconf.rb` の `modules`
    - `bin/generate-bindings` の `MODULES`
+   - 追加モジュールなら、`bin/build-opencv` と `extconf.rb` の `contrib`、`bin/generate-bindings` の `CONTRIB`。特許とライセンスは OpenCV の管理に従う。既定で組み込むものは入れ、`OPENCV_ENABLE_NONFREE` で守るものは同じオプションに従う。気になる点は、OpenCV での扱いと一緒に `docs/full-api-plan.md` に書く
    - 外部ライブラリーが要るなら、README と `bin/install-opencv` の apt パッケージ
 
 4. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。
-   - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成された 3 ファイルの差分を見る
+   - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成されたファイルの差分を見る
    - クラス: 生成で作る。作らないもの、`Data` にするもの、`close` するものなどは `bin/generate-bindings` の「Classes」で指定する。`cv::Algorithm` の子は自動で親子関係がつく。準備の呼び出しが要るクラスは `test/fuzz.rb` の `setup` に足す
    - 生成できないもの: `ext/rbcv/rbcv.cpp` に書き、`init` で登録する。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。型は `sig/rbcv.rbs`、fuzz の引数は `test/fuzz.rb` の `HANDWRITTEN` に足す
 
