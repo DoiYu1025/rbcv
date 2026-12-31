@@ -383,7 +383,8 @@ class TestContrib < Minitest::Test
     (0..60).step(4) { |y| ((y % 8)..60).step(8) { |x| board.rectangle([x, y], [x + 3, y + 3], 255, FILLED) } }
     detector = LineDescriptor::BinaryDescriptor.new
     assert_match(/too many edges/, assert_raises(RbCV::Error) { detector.detect(board) }.message)
-    refute_empty detector.detect(Mat.new(200, 200).rectangle(*box(50, 50, 100, 255)))
+    triangle = Mat.new(200, 200).fill_poly([Contour.new([[20, 30], [170, 60], [90, 180]])], 255)
+    assert_equal 3, detector.detect(triangle).size
   end
 
   needs :saliency do
