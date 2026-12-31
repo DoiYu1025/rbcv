@@ -307,7 +307,7 @@ OpenCV の `ENABLE_BUILD_HARDENING` は、OpenCV の既定に従って無効の�
 | 縦に並べた点の `Octree`、`triangle_rasterize` などが失敗する（IPP がないと、OpenCV は同じ行列への転置に失敗する） | 横に並べて渡す |
 | `find4_quad_corner_subpix` と `calc_optical_flow_sparse_rlof` が、遠くの点で落ちる（ARM では、整数にした座標が最大値になり、足し算で桁があふれる） | 点の範囲を調べる |
 
-macOS で `test/fuzz.rb` を約 65 万回走らせ、落ちるもの、終わらないもの、入力を書き換えるものを直した。
+macOS で `test/fuzz.rb` を約 55 万回走らせ、落ちるもの、終わらないもの、入力を書き換えるものを直した。
 
 | OS | 見つかったもの |
 |---|---|
