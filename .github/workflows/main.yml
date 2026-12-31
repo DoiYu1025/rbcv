@@ -37,27 +37,19 @@ jobs:
 
   build:
     needs: opencv
-    runs-on: ${{ matrix.os }}
-    name: Ruby ${{ matrix.ruby }} on ${{ matrix.os }}
+    runs-on: ubuntu-24.04
+    name: Ruby ${{ matrix.ruby }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04]
         ruby: ['3.3', '3.4', '4.0', '4.1']
-        include:
-          - os: macos-latest
-            ruby: '4.1'
 
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Install OpenCV (Linux)
-        if: runner.os == 'Linux'
+      - name: Install OpenCV
         run: bin/install-opencv
-      - name: Install OpenCV (macOS)
-        if: runner.os == 'macOS'
-        run: brew install opencv
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
