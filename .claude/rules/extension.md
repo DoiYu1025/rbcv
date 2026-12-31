@@ -11,9 +11,9 @@ paths:
 
 - OpenCV 自体が segfault することがある。例: 空の画像に `findContours` の `CHAIN_LINK_RUNS`（4.10）、`Rect` の `x + width` が int を超える切り抜き（5.1）。
 - `CV_DbgAssert` の検査は、配布用のビルドでは消える（`Subdiv2D` の辺と頂点の番号）。
-- 状態に順番があるクラスは、順番を外すと落ちるか、別のファイルを壊す（`ANNIndex`、`FileStorage`、`Tracker`、`BackgroundSubtractor`、`Stitcher`）。`Ref` の `state()` に段階を記録して検査する。
+- 状態に順番があるクラスは、順番を外すと落ちるか、別のファイルを壊す（`ANNIndex`、`FLANN::Index`、`FileStorage`、`Tracker`、`BackgroundSubtractor`、`Stitcher`）。`Ref` の `state()` に段階を記録して検査する。
 - 範囲は足し算ではなく引き算で比べる（`width > cols - x`）。
-- 検査は宣言したクラスの名前で付く。派生クラスで宣言し直されたメソッド（`BackgroundSubtractorMOG2.apply`）には、別に付ける。
+- `CHECKS` のキーがどの関数にも合わないと、`bin/generate-bindings` が失敗する。検査は宣言したクラスの名前で付く。派生クラスで宣言し直されたメソッド（`BackgroundSubtractorMOG2.apply`）には、別に付ける。
 - OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。
 - 空の `Mat`、5 チャンネル以上、`CV_32U` などの新しい型も渡される前提で書く。`cv::Scalar` は 4 チャンネルまでなので、`setTo` は 5 チャンネル以上で失敗する。
 
@@ -23,6 +23,7 @@ paths:
 - 引数の変換は `without_gvl` の前、`Mat` の生成と戻り値の変換は後で行う。
 - Rice の `NoGVL()` ではなく `without_gvl` を使う。`detail::protect` を通すので、`Timeout` や `Thread#kill` でもデストラクターが動く。
 - スレッドセーフでない OpenCV のオブジェクト（`cv::VideoCapture` など）は `Ref<T>` で受け取る。使用中フラグを立て、別のスレッドからの使用を `RbCV::Error` にする。別のオブジェクトを抱えるもの（`AffineFeature` など）は、フラグを共有する。
+- OpenCV から呼ばれるブロックと IO は `with_gvl` の中で実行する。例外と `throw` は記録し、OpenCV から戻ってから送出する（C++ のフレームを飛び越えさせない）。
 - 描画など、渡された `Mat` を書き換える関数は GVL を持ったまま行う。生成コードもこの規則で分かれる。
 
 ## メモリ

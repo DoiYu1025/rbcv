@@ -86,6 +86,32 @@ module FuzzUsual
     [wide.crop(0, 0, 400, 400), wide.crop(200, 0, 400, 400)]
   end
 
+  # Two parts of a picture, as canvases want them: the images, their masks and their corners.
+  def parts(type = CV_8UC3)
+    wide = texture(160, 80, detail: 30).cvt_color(COLOR_GRAY2BGR).add(0, nil, type)
+    [[wide.crop(0, 0, 100, 80), wide.crop(60, 0, 100, 80)], Array.new(2) { Mat.new(80, 100).add(255) }, PARTS]
+  end
+  PARTS = [[0, 0], [60, 0]].freeze
+  PART_SIZES = [[100, 80], [100, 80]].freeze
+
+  def features = Detail.compute_image_features(SIFT.new, parts.first)
+  def pairs = Detail::BestOf2NearestMatcher.new.apply(features)
+
+  def cameras
+    [0, -0.3].map { |angle| Detail::CameraParams.new(100, 1, 50, 40, vector(0, angle, 0).rodrigues.first.add(0, nil, CV_32FC1)) }
+  end
+
+  def prepared(blender) = blender.tap { |b| b.prepare(PARTS, PART_SIZES) }
+
+  def compensator(owner)
+    images, masks, corners = parts
+    owner.new.tap { |c| c.feed(corners, images, masks) }
+  end
+
+  def descriptors = Mat.new(50, 8, CV_32FC1).randu(0, 100)
+  def index(algorithm = FLANN::FLANN_INDEX_KDTREE) = FLANN::Index.new(descriptors, { algorithm: algorithm })
+  def animation = Animation.new(frames: [color, color.bitwise_not], durations: [100, 200])
+
   CALIBRATION = {
     calibrate_camera: -> { [RbCV, [[grid] * 3, views, [80, 60], camera, distortion, 1, [3, 10, 0.1]]] },
     calibrate_camera_ro: -> { [RbCV, [[grid] * 3, views, [80, 60], 4, camera, distortion, 0, [3, 10, 0.1]]] },
@@ -285,5 +311,93 @@ module FuzzUsual
     build_maps: -> { [RotationWarper.new("fisheye", 50.0), [[80, 60], camera(CV_32FC1), identity(3, CV_32FC1)]] }
   }.freeze
 
-  CALLS = [CALIBRATION, OBJDETECT, DEEP_NETWORK, VIDEO, PHOTO, POINTS].flat_map(&:to_a).freeze
+  STITCHING = {
+    compute_image_features: -> { [Detail, [SIFT.new, *parts.first(2)]] },
+    matches_graph_as_string: -> { [Detail, [%w[a b], pairs, 1.0]] },
+    leave_biggest_component: -> { [Detail, [features, pairs, 1.0]] },
+    wave_correct: -> { [Detail, [cameras.map(&:r), Detail::WAVE_CORRECT_HORIZ]] },
+    calibrate_rotating_camera: -> { [Detail, [[pairs[1].h, pairs[2].h]]] },
+    result_roi: -> { [Detail, [PARTS, PART_SIZES]] },
+    result_roi_intersection: -> { [Detail, [PARTS, PART_SIZES]] },
+    restore_image_from_laplace_pyr: lambda {
+      image = parts(CV_16SC3).first.first
+      [Detail, [[image, image.pyr_down]]]
+    },
+    normalize_using_weight_map: -> { [parts(CV_16SC3).first.first, [Mat.new(80, 100, CV_32FC1).add(2.0)]] },
+    create_weight_map: -> { [parts[1].first, [0.5]] },
+    create_weight_maps: -> { [Detail::FeatherBlender.new, parts.last(2)] },
+    feed: lambda {
+      blender = prepared([Detail::FeatherBlender.new, Detail::MultiBandBlender.new, Detail::Blender.create_default(0)].sample)
+      images, masks, corners = parts(CV_16SC3)
+      [blender, [images.last, masks.last, corners.last]]
+    },
+    blend: lambda {
+      images, masks, corners = parts(CV_16SC3)
+      [prepared(Detail::MultiBandBlender.new).tap { |b| b.feed(images.last, masks.last, corners.last) }, []]
+    },
+    process: lambda {
+      images, masks, corners = parts(CV_16SC3)
+      [prepared(Detail::Timelapser.create_default(0)), [images.last, masks.last, corners.last]]
+    },
+    find: lambda {
+      finder = [Detail::DpSeamFinder.new("COLOR_GRAD"), Detail::GraphCutSeamFinder.new("COST_COLOR_GRAD"),
+                Detail::SeamFinder.create_default(Detail::SeamFinder::VORONOI_SEAM)].sample
+      images, masks, corners = parts(CV_32FC3)
+      [finder, [images, corners, masks]]
+    },
+    apply: lambda {
+      kinds = [Detail::BundleAdjusterRay, Detail::BundleAdjusterReproj, Detail::BundleAdjusterAffinePartial,
+               Detail::BundleAdjusterAffine, Detail::HomographyBasedEstimator, Detail::AffineBasedEstimator]
+      estimator = kinds.sample.new
+      if estimator.is_a?(Detail::BundleAdjusterBase)
+        estimator.conf_thresh = -1.0 # OpenCV does not trust images that are too similar
+        estimator.term_criteria = [3, 5, 0.1]
+      end
+      [estimator, [features, pairs, cameras]]
+    }
+  }.freeze
+
+  EXPOSURE = {
+    feed: lambda {
+      images, masks, corners = parts
+      kinds = [Detail::GainCompensator, Detail::ChannelsCompensator, Detail::BlocksGainCompensator,
+               Detail::BlocksChannelsCompensator]
+      [kinds.sample.new, [corners, images, masks]]
+    },
+    apply: lambda {
+      images, masks, corners = parts
+      [compensator([Detail::GainCompensator, Detail::ChannelsCompensator, Detail::BlocksGainCompensator].sample),
+       [1, corners.last, images.last, masks.last]]
+    }
+  }.freeze
+
+  OTHERS = {
+    build: lambda {
+      [FLANN::Index.new, [descriptors, { algorithm: rand(7), trees: 2, branching: 4 }, rand(1..9)]]
+    },
+    knn_search: -> { [index([0, 1, 2, 3, 4, 5, 255].sample), [descriptors, 3, { checks: 20, sorted: true }]] },
+    radius_search: -> { [index(rand(6)), [descriptors.crop(0, 0, 8, 1), 1000.0, 5, { eps: 0.5 }]] },
+    load: lambda {
+      path = "/tmp/rbcv-fuzz/index#{Process.pid}"
+      saved = index(rand(6)).tap { |i| i.save(path) }
+      [saved, [descriptors, path]]
+    },
+    emd: -> { [floats([[1, 0], [1, 1]]), [floats([[1, 2], [1, 3]]), DIST_L2, nil, 1.0]] },
+    hu_moments: -> { [texture.moments, []] },
+    build_mst: -> { [RbCV, [3, [MSTEdge.new(0, 1, 1), MSTEdge.new(1, 2, 5), MSTEdge.new(0, 2, 2)], rand(2)]] },
+    reduce: -> { [texture, [ReduceParams.new(REDUCE_SUM, [rand(2)], true, CV_32FC1)]] },
+    filter2d: -> { [texture, [identity(3), Filter2DParams.new(ddepth: CV_32FC1, scale: 2)]] },
+    find_homography: -> { [views[0], [views[1], UsacParams.new(threshold: 2.0)]] },
+    find_fundamental_mat: -> { [views[0], [views[1], UsacParams.new(threshold: 2.0)]] },
+    put_text: -> { [color, ["Hello あ", [5, 40], [255, 0, 0], FontFace.new("sans"), 20, 400, PUT_TEXT_WRAP, 0..60]] },
+    get_text_size: -> { [RbCV, [[80, 60], "Hello", [5, 40], FontFace.new("italic"), 20, 400, PUT_TEXT_WRAP, 0..60]] },
+    "instance=": -> { [FontFace.new("sans"), [[VideoWriter.fourcc(*"wght".chars), 700 << 16]]] },
+    imwrite: -> { [animation, ["/tmp/rbcv-fuzz/a#{Process.pid}#{%w[.gif .webp .png].sample}"]] },
+    imencode: -> { [animation, [%w[.gif .webp .png].sample]] },
+    imdecode: -> { [Animation, [animation.imencode(%w[.gif .webp .png].sample), 0, 2]] },
+    radius_nn_search_with_colors: -> { [Octree.create_with_resolution(0.1, cloud, cloud), [[0.1, 0.1, 0], 0.2]] }
+  }.freeze
+
+  CALLS = [CALIBRATION, OBJDETECT, DEEP_NETWORK, VIDEO, PHOTO, POINTS, STITCHING, EXPOSURE,
+           OTHERS].flat_map(&:to_a).freeze
 end

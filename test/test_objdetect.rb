@@ -63,7 +63,8 @@ class TestObjdetect < Minitest::Test
   def test_wrong_ids
     corners, = Aruco::ArucoDetector.new(dictionary).detect_markers(charts)
 
-    assert_raises(RbCV::Error) { charts.draw_detected_markers(corners, floats([[1]], CV_32SC1)) }
+    assert_raises(ArgumentError) { charts.draw_detected_markers(corners, floats([[1]], CV_32SC1)) }
+    assert_raises(ArgumentError) { charts.draw_detected_markers(corners, Mat.new(corners.size, 1)) }
     assert_raises(ArgumentError) { board.match_image_points(corners, Mat.new(3, 3)) }
   end
 

@@ -15,10 +15,10 @@ import sys
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["core", "imgproc", "geometry", "features", "imgcodecs", "videoio", "video", "photo", "stereo", "calib",
+MODULES = ["core", "flann", "imgproc", "geometry", "features", "imgcodecs", "videoio", "video", "photo", "stereo", "calib",
            "objdetect", "dnn", "ptcloud", "stitching", "highgui"]
 # all_layers.hpp: only constants for C++ layers. inference_engine.hpp: only for builds with OpenVINO.
-SKIPPED_HEADERS = ["/hal/", "cuda", "/detail/", "opencl", "private", "logger.hpp", "/llapi/", "all_layers.hpp",
+SKIPPED_HEADERS = ["/hal/", "cuda", "core/detail/", "video/detail/", "ptcloud/detail/", "_inl.hpp", "opencl", "private", "logger.hpp", "/llapi/", "all_layers.hpp",
                    "inference_engine.hpp"]
 DEFINITIONS = dict(
     CV_VERSION_MAJOR=5, CV_VERSION_MINOR=1, OPENCV_ABI_COMPATIBILITY=500, CV_NEON=0, CV_VSX=0,
@@ -36,15 +36,18 @@ MAT_CLASS = set("""
   readOpticalFlow stereoRectify fisheyeStereoRectify fastNlMeansDenoisingMulti fastNlMeansDenoisingColoredMulti
   denoise_TVL1 blobFromImages blobFromImagesWithParams readTensorFromONNX loadPointCloud loadMesh loadGaussianSplats
 """.split())
+# Class methods of the class that they return.
+CLASS_METHODS = {"imreadanimation": "Animation", "imdecodeanimation": "Animation"}
 # The receiver when it is not the first argument.
 RECEIVER = {name: "img" for name in ["imwrite", "imencode", "imwriteWithMetadata", "imencodeWithMetadata"]}
 RECEIVER.update({"KeyPoint.overlap": "kp1", "savePointCloud": "vertices", "saveMesh": "vertices", "imshow": "mat",
-                 "selectROI": "img", "selectROIs": "img", "writeOpticalFlow": "flow"})
+                 "selectROI": "img", "selectROIs": "img", "writeOpticalFlow": "flow", "HuMoments": "m",
+                 "imwriteanimation": "animation", "imencodeanimation": "animation", "normalizeUsingWeightMap": "src"})
 # Methods of Contour, and of Mat for points that are not Integers. Value: the name in Contour.
 CONTOUR = dict.fromkeys("""
   approxPolyDP approxPolyN arcLength boundingRect convexHull convexityDefects fitEllipse fitEllipseAMS
   fitEllipseDirect fitLine intersectConvexConvex matchShapes minAreaRect minEnclosingCircle
-  minEnclosingConvexPolygon minEnclosingTriangle pointPolygonTest
+  minEnclosingConvexPolygon minEnclosingTriangle moments pointPolygonTest
 """.split())
 CONTOUR.update(contourArea="area", isContourConvex="convex?")
 # Return a Contour, or an Array of them.
@@ -67,13 +70,22 @@ RAISE_ON_FALSE = {
     "aruco.DetectorParameters.writeDetectorParameters": "cannot write the parameters",
     "aruco.RefineParameters.readRefineParameters": "cannot read the parameters",
     "aruco.RefineParameters.writeRefineParameters": "cannot write the parameters",
-    "aruco.Dictionary.readDictionary": "cannot read the dictionary"}
+    "aruco.Dictionary.readDictionary": "cannot read the dictionary",
+    "imreadanimation": "cannot read the animation", "imdecodeanimation": "cannot decode the animation",
+    "imwriteanimation": "cannot write the animation", "imencodeanimation": "cannot encode the animation",
+    "buildMST": "the edges do not connect all nodes", "flann.Index.load": "cannot read the index",
+    "FontFace.set": "cannot load the font", "FontFace.setBuiltinFont": "cannot load the font",
+    "FontFace.setInstance": "the font does not have these variations",
+    "FontFace.getInstance": "the font has no variations",
+    "detail.Estimator.operator ()": "the cameras cannot be estimated",
+    "calibrateRotatingCamera": "the camera cannot be calibrated"}
 # These return false when there is nothing left, or nothing was found: return nil instead.
 NIL_ON_FALSE = """
   VideoCapture.read VideoCapture.retrieve findChessboardCorners findChessboardCornersSB findCirclesGrid Tracker.update
   GraphicalCodeDetector.detect GraphicalCodeDetector.detectMulti GraphicalCodeDetector.decodeMulti
   GraphicalCodeDetector.detectAndDecodeMulti barcode.BarcodeDetector.decodeWithType
   barcode.BarcodeDetector.detectAndDecodeWithType aruco.Dictionary.identify Odometry.compute
+  AsyncArray.get overlapRoi
 """.split()
 NIL_ON_NULL = ["mcc.CCheckerDetector.getBestColorChecker"]
 # These return a status: raise RbCV::Error unless it is OK.
@@ -89,17 +101,32 @@ RAISE_ON_EMPTY_OUTPUT = {
     "loadGaussianSplats": ("splats", "cannot read the splats")}
 # Arguments that the parser calls input and output, but need no input.
 OUTPUT = {("normalize", "dst"), ("AffineFeature.getViewParams", "tilts"), ("AffineFeature.getViewParams", "rolls"),
-          ("denoise_TVL1", "result"), ("AlignExposures.process", "dst"), ("AlignMTB.process", "dst")}
+          ("denoise_TVL1", "result"), ("AlignExposures.process", "dst"), ("AlignMTB.process", "dst"),
+          ("createLaplacePyr", "pyr"), ("createWeightMap", "weight"), ("selectRandomSubset", "subset"), ("overlapRoi", "roi"), ("detail.Blender.blend", "dst"), ("detail.Blender.blend", "dst_mask"),
+          ("detail.FeatherBlender.createWeightMaps", "weight_maps")}
+OUTPUT |= {("focalsFromHomography", name) for name in ["f0", "f1", "f0_ok", "f1_ok"]}
+# The first estimator makes these, and the next ones improve them.
+OPTIONAL_INPUTS = {("detail.Estimator.operator ()", "cameras")}
 # Inputs that come back changed, often in another number: return new ones instead of modifying them.
 COPIED = {(function, name) for function, names in {
     "aruco.ArucoDetector.refineDetectedMarkers": "detectedCorners detectedIds rejectedCorners",
     "aruco.CharucoDetector.detectBoard": "markerCorners markerIds",
     "aruco.CharucoDetector.detectDiamonds": "markerCorners markerIds",
-    "calibrateMultiview": "Ks distortions Rs Ts", "dnn.Layer.run": "internals"}.items() for name in names.split()}
+    "calibrateMultiview": "Ks distortions Rs Ts", "dnn.Layer.run": "internals", "waveCorrect": "rmats",
+    "detail.ExposureCompensator.apply": "image"}.items() for name in names.split()}
 # Working memory that only C++ programs need to pass.
 IGNORED = {("filterSpeckles", "buf")}
 # Many points in one Mat are as good as a list of Mats.
 TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows"}
+# The parser calls a UMat a Mat, but the C++ types differ. "result" is the return value.
+TYPE_OF.update({
+    ("detail.ImageFeatures", "descriptors"): "UMat", ("detail.FeaturesMatcher.operator ()", "mask"): "UMat",
+    ("detail.Timelapser.getDst", "result"): "UMat"})
+TYPE_OF.update({key: "vector_UMat" for key in [
+    ("detail.FeatherBlender.createWeightMaps", "masks"), ("detail.FeatherBlender.createWeightMaps", "weight_maps"),
+    ("detail.ExposureCompensator.feed", "images"), ("detail.ExposureCompensator.feed", "masks"),
+    ("createLaplacePyr", "pyr"), ("restoreImageFromLaplacePyr", "pyr"), ("resultRoi", "images"),
+    ("detail.SeamFinder.find", "src"), ("detail.SeamFinder.find", "masks")]})
 # Out of these, OpenCV looks up a table without a check. C++ type => the last value.
 CHECKED_ENUMS = {"cv::ccm::ColorSpace": "cv::ccm::COLOR_SPACE_LAB_E_10",
                  "cv::ccm::ColorCheckerType": "cv::ccm::COLORCHECKER_DIGITAL_SG",
@@ -109,7 +136,7 @@ MODIFIED = {("addText", "img")}
 # Images to draw on, for the flag DRAW_MATCHES_FLAGS_DRAW_OVER_OUTIMG. Optional, as they are rarely given.
 CANVAS = {("drawKeypoints", "outImage"), ("drawMatches", "outImg")}
 # Encoded images, given as a String.
-BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecodemulti"]}
+BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecodemulti", "imdecodeanimation"]}
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
 # "name(argument)" is for the overload whose first argument has that name.
 CHECKS = {
@@ -254,7 +281,7 @@ require(!dynamic_cast<TrackerMIL*>(&*self) || self.state() == size_state(image),
 if (dynamic_cast<CalibrateRobertson*>(self.operator->()))
   for (auto& image : src) require(image.type() == CV_8UC3, "the images must have the type CV_8UC3");
 """,
-    "DenseOpticalFlow.collectGarbage": "if (self.state() != MODEL_READY) return args.self();",
+    "DenseOpticalFlow.collectGarbage": "if (self.state() != MODEL_READY || renew_dis(self)) return args.self();",
     "edgePreservingFilter": "check_photo(src, sigma_s, sigma_r);",
     "detailEnhance": "check_photo(src, sigma_s, sigma_r);",
     "pencilSketch": "check_photo(src, sigma_s, sigma_r);",
@@ -262,10 +289,12 @@ if (dynamic_cast<CalibrateRobertson*>(self.operator->()))
     "fastNlMeansDenoising": "check_windows(templateWindowSize, searchWindowSize);",
     "fastNlMeansDenoisingColored": "check_windows(templateWindowSize, searchWindowSize);",
     "fastNlMeansDenoisingMulti": """
+require(imgToDenoiseIndex >= 0 && imgToDenoiseIndex < static_cast<int>(srcImgs.size()), "there is no such image");
 check_windows(templateWindowSize, searchWindowSize);
 require(temporalWindowSize > 0, "the window sizes must be positive");
 """,
     "fastNlMeansDenoisingColoredMulti": """
+require(imgToDenoiseIndex >= 0 && imgToDenoiseIndex < static_cast<int>(srcImgs.size()), "there is no such image");
 check_windows(templateWindowSize, searchWindowSize);
 require(temporalWindowSize > 0, "the window sizes must be positive");
 """,
@@ -341,7 +370,7 @@ for (auto& corners : detectedCorners)
   require(corners.type() == CV_32FC2 && corners.isContinuous() && corners.total() == detectedCorners[0].total(),
           "the corners must be points of the type CV_32FC2");
 """,
-    "aruco.extendDictionary": """
+    "extendDictionary": """
 require(markerSize > 0 && markerSize < 100, "marker_size is out of range");
 if (!baseDictionary.bytesList.empty()) check_dictionary(baseDictionary);
 """,
@@ -363,9 +392,9 @@ check_markers(markerCorners);
 check_ids(markerIds, markerCorners.size());
 check_markers(markerCorners);
 """,
-    "aruco.drawDetectedMarkers": "check_ids(ids, corners.size());",
-    "aruco.drawDetectedDiamonds": "check_ids(ids, corners.size(), CV_32SC4);",
-    "aruco.drawDetectedCornersCharuco": "check_ids(charucoIds, charucoCorners.total());",
+    "drawDetectedMarkers": "check_ids(ids, corners.size());",
+    "drawDetectedDiamonds": "check_ids(diamondIds, diamondCorners.size(), CV_32SC4);",
+    "drawDetectedCornersCharuco": "check_ids(charucoIds, charucoCorners.total());",
     "dnn.Net.getParam": 'require(numParam >= 0, "there is no such parameter");',
     "dnn.Net.setParam": 'require(numParam >= 0, "there is no such parameter");',
     "dnn.Net.getLayerShapes": "check_shapes(netInputShapes, netInputTypes);",
@@ -381,6 +410,7 @@ indices = cv::Mat(query.rows, knn, CV_32S, Scalar(-1));
 dists = cv::Mat(query.rows, knn, query.type(), Scalar::all(query.depth() == CV_32F ? INFINITY : 255));
 """,
 }
+USED_CHECKS = set()
 # Code that runs after the call succeeded.
 AFTER = {
     "segmentation.IntelligentScissorsMB.applyImage": "self.state() = size_state(image);",
@@ -407,9 +437,10 @@ for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
     "ANNIndex.load": "self.state() = INDEX_BUILT;",
     "ANNIndex.build": "self.state() = INDEX_BUILT;",
     "ANNIndex.save": "self.state() = INDEX_BUILT;",
+    "flann.Index.build": "check_flann(*self);",
 }
 CHECKS["HoughCirclesWithAccumulator"] = CHECKS["HoughCircles"]
-for name in ["goodFeaturesToTrack", "goodFeaturesToTrackWithQuality", "GFTTDetector.create", "GFTTDetector.setMinDistance"]:
+for name in ["goodFeaturesToTrack", "GFTTDetector.create", "GFTTDetector.setMinDistance"]:
     CHECKS[name] = 'require(!(minDistance > 1 << 24), "min_distance is too large");'
 # Without a limit, these never finish when a point does not converge.
 for name in ["undistortPoints", "undistortImagePoints"]:
@@ -422,6 +453,67 @@ for name in ["removeStatisticalOutliers", "removeRadiusOutliers"]:
 CHECKS["calibrateMultiview"] = "check_views(objPoints, imagePoints, imageSize, detectionMask, models, flagsForIntrinsics);"
 for name in ["createMeshBPA", "orientNormalsConsistent", "estimateMedianSpacing"]:
     CHECKS[name] = "check_cloud(inputCloud);"
+CHECKS |= {
+    "flann.Index.Index(features)": "check_flann_data(features);",
+    "flann.Index.build": "check_flann_data(features);",
+    "flann.Index.load": "check_flann_data(features);",
+    "flann.Index.save": "check_flann(*self);",
+    "flann.Index.knnSearch": """
+check_flann(*self);
+require(knn > 0, "knn must be positive");
+if (!query.isContinuous()) query = query.clone();
+""",
+    "flann.Index.radiusSearch": """
+check_flann(*self);
+require(query.rows == 1, "give one row, which is one point");
+if (!query.isContinuous()) query = query.clone();
+""",
+    "detail.FeaturesMatcher.operator ()(features1)": "check_features(features1);\ncheck_features(features2);",
+    "detail.FeaturesMatcher.operator ()(features)": """
+for (auto& f : features) check_features(f);
+require(mask.empty() || (mask.type() == CV_8UC1 && mask.rows == mask.cols && mask.rows == static_cast<int>(features.size())),
+        "the mask must be CV_8UC1 with one row and one column per image");
+""",
+    "detail.Estimator.operator ()": "check_estimator(*self, features, pairwise_matches, cameras);",
+    "matchesGraphAsString": "check_pairs(paths.size(), pairwise_matches);",
+    "leaveBiggestComponent": "check_pairs(features.size(), pairwise_matches);",
+    "detail.ExposureCompensator.feed": "check_exposures(*self, corners, images, masks);",
+    "detail.ExposureCompensator.apply": "check_gain(*self, index);",
+    "detail.Blender.prepare(corners)": "check_placed(corners, sizes);",
+    "detail.Blender.prepare(dst_roi)": "check_placed({dst_roi.tl()}, {dst_roi.size()});",
+    "detail.Blender.feed": "check_blender(*self, &img, &mask, tl);",
+    "detail.Blender.blend": "check_blender(*self);",
+    "detail.FeatherBlender.createWeightMaps": "check_placed(corners, sizes_of(masks));",
+    "detail.MultiBandBlender.MultiBandBlender": 'require(num_bands >= 0 && num_bands <= 50, "num_bands is out of range");',
+    "detail.MultiBandBlender.setNumBands": 'require(val >= 0 && val <= 50, "num_bands is out of range");',
+    "detail.SeamFinder.find": "check_seams(*self, src, corners, masks);",
+    "detail.Timelapser.initialize": "check_placed(corners, sizes);",
+    "detail.Timelapser.process": "check_timelapser(*self);",
+    "resultRoi(corners, images)": "check_placed(corners, sizes_of(images));",
+    "resultRoi(corners, sizes)": "check_placed(corners, sizes);",
+    "resultRoiIntersection": "check_placed(corners, sizes);",
+    "waveCorrect": 'for (auto& m : rmats) require(m.size() == cv::Size(3, 3), "expected 3x3 matrices");',
+    "buildMST": 'for (auto& e : inputEdges) require(e.source >= 0 && e.target >= 0, "there is no such node");',
+    "wrapperEMD": 'require(distType != DIST_USER || !cost.empty(), "DIST_USER needs a cost matrix");',
+    "imwriteanimation": "check_animation(animation);",
+    "imencodeanimation": "check_animation(animation);",
+    "createLaplacePyr": """
+require(num_levels >= 0 && num_levels <= 30, "num_levels is out of range");
+img = img.clone();  // OpenCV writes to it
+""",
+    "normalizeUsingWeightMap": 'require(weight.size() == src.m.size(), "the weights must be as large as the image");',
+    "DescriptorMatcher.radiusMatch(queryDescriptors, maxDistance, masks, compactResult)":
+        'require(masks.empty() || masks.size() == self->getTrainDescriptors().size(), "every trained Mat needs one mask");',
+    "DescriptorMatcher.add": "for (auto& d : descriptors) check_flann_columns(*self, d);",
+    "DescriptorMatcher.match(queryDescriptors, trainDescriptors, mask)": "check_flann_columns(*self, trainDescriptors);",
+    "DescriptorMatcher.knnMatch(queryDescriptors, trainDescriptors, k, mask, compactResult)": "check_flann_columns(*self, trainDescriptors);",
+    "DescriptorMatcher.radiusMatch(queryDescriptors, trainDescriptors, maxDistance, mask, compactResult)": "check_flann_columns(*self, trainDescriptors);",
+    "resultTl": 'require(!corners.empty(), "there are no corners");',
+}
+for name in ["BlocksGainCompensator", "BlocksChannelsCompensator"]:
+    CHECKS[f"detail.{name}.{name}"] = 'require(bl_width > 0 && bl_height > 0, "the block size must be positive");'
+for name, size in {"setBlockSize(width)": "width > 0 && height > 0", "setBlockSize(size)": "!size.empty()"}.items():
+    CHECKS[f"detail.BlocksCompensator.{name}"] = f'require({size}, "the block size must be positive");'
 # Declared again in the subclass.
 for checks in CHECKS, AFTER:
     checks["BackgroundSubtractorMOG2.apply"] = checks["BackgroundSubtractor.apply"]
@@ -447,13 +539,16 @@ for name in ["remap", "warpAffine", "warpPerspective", "warpPolar", "undistort",
 
 # ---- Classes ----
 
-# Not bound: OpenCV's structs for arguments, and classes without methods.
+# Not bound: OpenCV's structs for arguments, and classes without methods. The last ones have no constructor either:
+# create_default returns their objects as the parent class.
 SKIPPED_CLASSES = set("""
-  ReduceParams AsyncArray MatShape Moments Filter2DParams FontFace UsacParams MSTEdge Animation IStreamReader
-  ocl.OpenCLExecutionContext dnn.DictValue WarperCreator
+  MatShape IStreamReader ocl.OpenCLExecutionContext dnn.DictValue WarperCreator
+  detail.ProjectorBase detail.SphericalProjector
+  detail.NoExposureCompensator detail.NoSeamFinder detail.PairwiseSeamFinder detail.VoronoiSeamFinder
+  detail.TimelapserCrop
 """.split())
 # For C++ programs that define algorithms, layers or optimizers.
-SKIPPED_ENUMS = ["Param", "MatrixType", "VariableType", "OclVectorStrategy", "ArgKind"]
+SKIPPED_ENUMS = ["TestOp", "Param", "MatrixType", "VariableType", "OclVectorStrategy", "ArgKind"]
 # Defined with Data in lib/rbcv.rb.
 DATA_CLASSES = ["RotatedRect", "KeyPoint", "DMatch"]
 # Small objects that share their state with their copies. They cannot be copied.
@@ -461,7 +556,7 @@ HANDLES = set("""
   FileNode GraphicalCodeDetector QRCodeDetector QRCodeDetectorAruco barcode.BarcodeDetector aruco.Board aruco.GridBoard
   aruco.CharucoBoard dnn.Net dnn.Model dnn.ClassificationModel dnn.KeypointsModel dnn.SegmentationModel
   dnn.DetectionModel dnn.TextRecognitionModel dnn.TextDetectionModel dnn.TextDetectionModel_EAST
-  dnn.TextDetectionModel_DB dnn.Tokenizer segmentation.IntelligentScissorsMB OdometryFrame
+  dnn.TextDetectionModel_DB dnn.Tokenizer FontFace AsyncArray segmentation.IntelligentScissorsMB OdometryFrame
 """.split())
 CLASS_NAMES = {"PyRotationWarper": "RotationWarper", "TextDetectionModel_EAST": "TextDetectionModelEAST",
                "TextDetectionModel_DB": "TextDetectionModelDB"}
@@ -471,24 +566,32 @@ CLOSABLE = {"VideoCapture": "video", "VideoWriter": "video", "FileStorage": "fil
 KEEPS_GVL = ["FileStorage", "FileNode", "TickMeter", "ocl.Device"]
 # aruco.generateImageMarker is also a method of Dictionary. In OpenCV 5.1, Octree.createWithDepth makes a cube of
 # half the size of the points and raises, or without points a tree whose radius search finds nothing.
-SKIPPED_METHODS = [f"{name}.open" for name in CLOSABLE] + ["aruco.generateImageMarker", "Octree.createWithDepth"]
+SKIPPED_METHODS = [f"{name}.open" for name in CLOSABLE] + [
+    "aruco.generateImageMarker", "Octree.createWithDepth", "detail.createLaplacePyrGpu",
+    "detail.restoreImageFromLaplacePyrGpu",
+    "detail.selectRandomSubset"]  # it returns more numbers than asked for in OpenCV 5.1
 # (method, type of the last argument): the overload for int64_t covers int, and get for int accepts a Float.
 # The others differ from an overload that is bound only in their C++ types.
 # Octree.createWithResolution without points makes a tree without levels, which crashes in every search.
 SKIPPED_OVERLOADS = [("FileStorage.write", "int"), ("dnn.Net.getLayer", "LayerId"), ("Octree.createWithResolution", "bool")]
+# (method, number of arguments): the name of an overload that differs only in what it returns.
+OVERLOAD_NAMES = {("Octree.radiusNNSearch", 5): "radiusNNSearchWithColors"}
 MEMBER_NAMES = {"isOpened": "open?", "release": "close", "releaseAndGetString": "close_and_get_string",
-                "operator[]": "[]", "getkNNSamples": "knn_samples", "setkNNSamples": "knn_samples="}
+                "operator[]": "[]", "getkNNSamples": "knn_samples", "setkNNSamples": "knn_samples=",
+                "initialize": "prepare", "wait_for": "wait_for", "operator ()": "apply"}
 CLASS_CHECKS = {
     "VideoCapture.VideoCapture": 'check(result->isOpened(), "cannot open the video", {0});',
     "VideoWriter.VideoWriter": 'check(result->isOpened(), "cannot create the video", {0});',
     "FileStorage.FileStorage": 'check(result->isOpened(), "cannot open the file", {0});',
+    # The constructor takes another font without a word when it cannot read this one.
+    "FontFace.FontFace": 'check(result->set({0}), "cannot load the font", {0});',
 }
 
 # OpenCV's own tests of its Python bindings, and one function that finds a cache directory.
 SKIPPED_NAMESPACES = ["utils"]
 NAMESPACES = {"ocl": "OCL", "ipp": "IPP", "samples": "Samples", "parallel": "Parallel",
               "videoio_registry": "VideoIORegistry", "dnn": "DNN", "aruco": "Aruco", "barcode": "Barcode", "mcc": "MCC",
-              "ccm": "CCM", "segmentation": "Segmentation", "slam": "SLAM", "viz3d": "Viz3D"}
+              "ccm": "CCM", "segmentation": "Segmentation", "slam": "SLAM", "viz3d": "Viz3D", "flann": "FLANN", "detail": "Detail"}
 
 # parser's type => (C++ type, RBS type of an argument, RBS type of a result)
 TYPES = {
@@ -528,6 +631,15 @@ TYPES = {
     "TermCriteria": ("cv::TermCriteria", "criteria", "[Integer, Integer, Float]"),
     "RotatedRect": ("cv::RotatedRect", "RotatedRect", "RotatedRect"),
     "Mat": ("cv::Mat", "input", "Mat"),
+    "UMat": ("cv::UMat", "input", "Mat"),
+    "Ptr_float": ("cv::Ptr<float>", "Numeric", "Float?"),
+    "Ptr_flann_IndexParams": ("FlannParams<cv::flann::IndexParams>", "Hash[String | Symbol, untyped]", None),
+    "Ptr_flann_SearchParams": ("FlannParams<cv::flann::SearchParams>", "Hash[String | Symbol, untyped]", None),
+    "IndexParams": ("FlannParams<cv::flann::IndexParams>", "Hash[String | Symbol, untyped]", None),
+    "SearchParams": ("FlannParams<cv::flann::SearchParams>", "Hash[String | Symbol, untyped]", None),
+    "cvflann_flann_distance_t": ("cvflann::flann_distance_t", "Integer", "Integer"),
+    "cvflann_flann_algorithm_t": ("cvflann::flann_algorithm_t", "Integer", "Integer"),
+    "Ptr_IStreamReader": ("cv::Ptr<cv::IStreamReader>", "_SeekableReader", None),
     "KeyPoint": ("cv::KeyPoint", "KeyPoint", "KeyPoint"),
     "DMatch": ("cv::DMatch", "DMatch", "DMatch"),
     "MatShape": ("cv::MatShape", "Array[Integer]", "Array[Integer]"),
@@ -559,7 +671,14 @@ def type_of(name):
     return f"Ref<{found.cpp}>", found.ruby, found.ruby
 
 
+# Names that differ from the name in OpenCV: overloads that OpenCV renames for Python, and words without capital letters.
+NAMES = {"filter2Dp": "filter2D", "computeImageFeatures2": "computeImageFeatures", "isParallel": "parallel",
+         "imreadanimation": "imread", "imdecodeanimation": "imdecode", "imwriteanimation": "imwrite",
+         "imencodeanimation": "imencode"}
+
+
 def snake(name):
+    name = NAMES.get(name, name)
     for word, spelling in {"PnP": "Pnp", "P3P": "P3p", "OpenCL": "Opencl", "NaNs": "Nans", "NVidia": "Nvidia", "CPUs": "Cpus", "TFLite": "Tflite", "ROIs": "Rois", "2D": "2d", "3D": "3d"}.items():
         name = name.replace(word, spelling)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
@@ -612,7 +731,8 @@ def parse(include, parser):
     """Yields (header, declaration)."""
     for module in MODULES:
         base = include / "opencv2"
-        for path in [base / f"{module}.hpp", *sorted((base / module).rglob("*.hpp"))]:
+        extra = [base / "flann/defines.h"] if module == "flann" else []
+        for path in [base / f"{module}.hpp", *extra, *sorted((base / module).rglob("*.hpp"))]:
             header = str(path.relative_to(include))
             if any(part in header for part in SKIPPED_HEADERS):
                 continue
@@ -639,10 +759,10 @@ def read_types(declarations):
             names.append(short)
             if short in SKIPPED_CLASSES or short in DATA_CLASSES or short.split(".")[0] in SKIPPED_NAMESPACES:
                 continue
-            base = declaration[1].removeprefix(":").strip().removeprefix("cv::").replace("::", ".")
+            base = declaration[1].removeprefix(":").split(",")[-1].strip().replace("::", ".").removeprefix("cv.")
             bound = Class(short, "cv::" + short.replace(".", "::"), ruby_path(short), base or None,
-                          "/Simple" in declaration[2] and short not in HANDLES,
-                          [(p[0], p[1], "/RW" in p[3]) for p in declaration[3]])
+                          bool({"/Simple", "/Map"} & set(declaration[2])) and short not in HANDLES,
+                          [(TYPE_OF.get((short, p[1]), p[0]), p[1], "/RW" in p[3]) for p in declaration[3]])
             CLASSES[short.replace(".", "_")] = CLASSES[short] = bound
             CLASSES.setdefault(short.split(".")[-1], bound)
     CLASSES["FeatureDetector"] = CLASSES["Feature2D"]
@@ -678,18 +798,20 @@ def read_overload(cpp, declaration, owner=None, member=None):
         pointer = type_.endswith("*")
         type_ = TYPE_OF.get((cpp, name)) or resolve(type_.rstrip("*"), declaration[0])
         type_of(type_)
-        is_output = "/O" in flags or (cpp, name) in OUTPUT
+        is_output = ("/O" in flags or (cpp, name) in OUTPUT) and (cpp, name) not in OPTIONAL_INPUTS
         if (cpp, name) in MODIFIED:
             flags = [*flags, "/IO"]
         if "/IO" in flags and not is_output and (cpp, name) not in COPIED:
             type_ = {"Mat": "InOut", "vector_Mat": "InOutList"}.get(type_, type_)
-        elif "/PATH" in flags or type_ == "String" and name in ("modelPath", "path"):
+        elif "/PATH" in flags or type_ == "String" and name in ("modelPath", "path", "fontPath", "fontPathOrName"):
             type_ = "path"
         elif (cpp, name) in BYTES:
             type_ = "bytes"
         if default in ("Mat()", "cv::Mat()", "noArray()"):
             default = "cv::Mat()"
         elif default in ("vector_Mat()", "{ }"):
+            default = "{}"
+        elif default == "SearchParams()" or (cpp, name) in OPTIONAL_INPUTS:
             default = "{}"
         elif (cpp, name) in CANVAS:
             default = "cv::Mat()"
@@ -701,9 +823,9 @@ def read_overload(cpp, declaration, owner=None, member=None):
             receiver = arg
         else:
             inputs.append(arg)
-        if "/IO" in flags:
+        if "/IO" in flags or (cpp, name) in OPTIONAL_INPUTS:
             outputs.append(arg)
-    result = resolve(declaration[1], declaration[0]) if declaration[1] != "void" else ""
+    result = TYPE_OF.get((cpp, "result")) or resolve(declaration[1], declaration[0]) if declaration[1] != "void" else ""
     # Setters that return the object for chaining.
     if owner and "/S" not in declaration[2] and "/C" not in declaration[2] and CLASSES.get(result) in ancestors(owner):
         result = ""
@@ -743,17 +865,19 @@ def place(short, overload, constant):
     if name == "divide" and first.type != "Mat":
         return [("Mat", "divide", True)], overload
     if overload.receiver is None and first and first.type in ("Mat", "InOut", "RotatedRect") \
-            and name not in MAT_CLASS or overload.cpp == "divide":
+            and name not in MAT_CLASS and name not in CLASS_METHODS or overload.cpp == "divide":
         overload = overload._replace(receiver=first, inputs=overload.inputs[1:])
     ruby = method_name(name, overload.inputs, overload.result, overload.receiver)
     if overload.receiver:
-        if overload.receiver.type == "RotatedRect":
-            return [("RotatedRect", ruby, False)], overload
+        if overload.receiver.type in ("RotatedRect", "Moments", "Animation"):
+            return [(overload.receiver.type, ruby, False)], overload
         ruby = {"is_contour_convex": "contour_convex?"}.get(snake(name), ruby)
         places = [("Mat", ruby, False)]
         if name in CONTOUR:
             places.append(("Contour", CONTOUR[name] or ruby, False))
         return places, overload
+    if name in CLASS_METHODS:
+        return [(CLASS_METHODS[name], snake(name), True)], overload
     if name in MAT_CLASS:
         return [("Mat", snake(name), True)], overload
     if name == "ellipse2Poly":
@@ -779,7 +903,10 @@ def is_handle(type_):
 
 def share(overload):
     """The object keeps using these arguments."""
-    return [f"  {a.name}.share(instance<{overload.owner.cpp}>(args.self()));" for a in overload.inputs if is_handle(a.type)]
+    lines = [f"  {a.name}.share(instance<{overload.owner.cpp}>(args.self()));" for a in overload.inputs if is_handle(a.type)]
+    lines += [f"  static_cast<IOReader&>(*{a.name}).attach(instance<{overload.owner.cpp}>(args.self()));"
+              for a in overload.inputs if a.type == "Ptr_IStreamReader"]
+    return lines
 
 
 def emit(function, call_path, overload, order):
@@ -822,6 +949,7 @@ def emit(function, call_path, overload, order):
     names = [a.name for a in overload.inputs]
     for key in dict.fromkeys([overload.cpp, f"{overload.cpp}({names[0] if names else ''})", f"{overload.cpp}({', '.join(names)})"]):
         if key in CHECKS:
+            USED_CHECKS.add(key)
             lines += ["  " + line for line in CHECKS[key].strip().split("\n")]
 
     everything = {a.name: a for a in [overload.receiver, *overload.inputs, *overload.outputs] if a}
@@ -859,9 +987,9 @@ def emit(function, call_path, overload, order):
     if overload.cpp in AFTER:
         lines.append("  " + AFTER[overload.cpp])
     if kind == "new":
-        if overload.cpp in CLASS_CHECKS:
+        if overload.cpp in CLASS_CHECKS and overload.inputs:
             source = overload.inputs[0]
-            what = source.name if source.type == "path" else f'"camera " + std::to_string({source.name})'
+            what = {"path": source.name, "int": f'"camera " + std::to_string({source.name})'}.get(source.type, '"the stream"')
             lines.append("  " + CLASS_CHECKS[overload.cpp].format(what))
         lines += [f"  initialize<{owner.cpp}>(args.self(), std::move(result));", *share(overload), "  return args.self();"]
         return "\n".join([*lines, "}"])
@@ -872,7 +1000,7 @@ def emit(function, call_path, overload, order):
     path = next((f", {a.name}" for a in overload.inputs if a.type == "path"), "")
     if overload.cpp in RAISE_ON_FALSE:
         lines.append(f"  check(result, \"{RAISE_ON_FALSE[overload.cpp]}\"{path});")
-    elif overload.cpp in NIL_ON_FALSE:
+    elif overload.cpp in NIL_ON_FALSE and returned:
         lines.append("  if (!result) return Qnil;")
     elif overload.cpp in RAISE_ON_STATUS:
         lines.append("  check_status(result);")
@@ -920,7 +1048,7 @@ def emit_property(bound, type_, name, writable):
         yield ruby + "=", "\n".join([
             f"VALUE set_{prefix}(Args& args) {{", *head, "  args.check_frozen();",
             f"  {type_of(type_)[0]} value;", f"  args.required(\"{ruby}\", value);", "  args.done();",
-            *(["  detach(value);"] if type_.endswith("Mat") else []), f"  self->{name} = std::move(value);",
+            *(["  detach(value);"] if type_ in ("Mat", "vector_Mat") else []), f"  self->{name} = std::move(value);",
             "  return args.self();", "}"]), \
             f"set_{prefix}", Overload(f"{bound.name}.{name}=", None, [arg], [], "", bound, "method", name)
 
@@ -931,7 +1059,7 @@ def emit_settings(bound):
     return function, "\n".join([
         f"VALUE {function}(Args& args) {{", f"  auto result = std::make_shared<{bound.cpp}>();",
         *(f"  args.optional(\"{snake(name)}\", result->{name});" for _, name, _ in bound.properties),
-        "  args.done();", *(f"  detach(result->{name});" for type_, name, _ in bound.properties if type_.endswith("Mat")), f"  return initialize<{bound.cpp}>(args.self(), std::move(result));", "}"]), \
+        "  args.done();", *(f"  detach(result->{name});" for type_, name, _ in bound.properties if type_ in ("Mat", "vector_Mat")), f"  return initialize<{bound.cpp}>(args.self(), std::move(result));", "}"]), \
         Overload(bound.name, None, [Arg(t, n, snake(n), "default", False) for t, n, _ in bound.properties], [], "",
                  bound, "new", None)
 
@@ -950,7 +1078,7 @@ def generate():
 
     headers, constants, bodies, unsupported = [], {}, [], []
     methods = collections.OrderedDict()  # (owner, name, is_class_method) => [(C++ name, overload)]
-    seen = set()
+    seen, detail_methods = set(), set()
     declarations = list(parse(include, parser))
     enums = {declaration[0].split()[-1] for _, declaration in declarations if declaration[0].startswith("enum")}
     class_names = read_types(declarations)
@@ -974,7 +1102,8 @@ def generate():
                     prefix = snake(enum).upper() + "_"
                     name = prefix + (name if name.isupper() else snake(name).upper()).removeprefix(prefix)
                 owner = owner.removeprefix("cv").removeprefix(".")
-                if not name[0].isupper():
+                # FLANN also has its constants without the prefix, as deprecated names.
+                if not name[0].isupper() or owner == "flann" and not name.startswith("FLANN_"):
                     continue
                 if owner in ("", *NAMESPACES):
                     constants[NAMESPACES.get(owner, "RbCV"), name] = cpp
@@ -1000,9 +1129,16 @@ def generate():
             continue
         if declaration[3] and (short, declaration[3][-1][0]) in SKIPPED_OVERLOADS or "NativeByteArray" in str(declaration):
             continue
+        if cpp.startswith("~"):
+            continue
+        if namespace.startswith("detail.") and any(f"{bound.name}.{cpp}" in detail_methods
+                                                   for bound in ancestors(CLASSES.get(namespace))[1:]):
+            continue  # a virtual method that the parent class already has
+        detail_methods.add(short)
         if namespace in class_names:
             is_new = cpp == namespace.split(".")[-1]
-            if namespace in DATA_CLASSES and not is_new:
+            if namespace in DATA_CLASSES and (not is_new or short == "RotatedRect.RotatedRect" and len(declaration[3]) == 3
+                                              and declaration[3][1][0] == "Point2f"):
                 bound = Class(namespace, f"cv::{namespace}", namespace, None, False, [])
             elif namespace in CLASSES and not (
                     is_new and (not declaration[3] and (namespace in CLOSABLE or namespace == "FileNode")
@@ -1015,9 +1151,13 @@ def generate():
             except KeyError as error:
                 unsupported.append((short, str(error).strip("'")))
                 continue
+            if namespace == "RotatedRect" and is_new:
+                overload = overload._replace(kind="static", result="RotatedRect", member="fromPoints")
+                short = "RotatedRect"
         else:
             bound = None
         alias = next((flag[1:] for flag in declaration[2] if flag.startswith("=")), None)
+        alias = OVERLOAD_NAMES.get((short, len(declaration[3])), alias)
         wrapped = alias if alias and alias != "sumElems" else cpp
         try:
             overload = overload if bound else read_overload(cpp, declaration)
@@ -1042,6 +1182,12 @@ def generate():
         if bound.simple and (bound.ruby, "initialize", False) not in methods:
             function, body, overload = emit_settings(bound)
             add(function, body, [(bound.ruby, "initialize", False)], overload)
+    # dispatch raises the error of the first overload: new without arguments has nothing to say.
+    for (_, name, _), overloads in methods.items():
+        if name == "initialize":
+            overloads.sort(key=lambda found: not found[1].inputs)
+    # A list of sizes can also be read as a list of images, but not the other way around.
+    methods["Detail", "result_roi", True].reverse()
     # A method also accepts what the method of the same name in the base class accepts.
     for (owner, name, is_class), overloads in methods.items():
         base = overloads[0][1].owner and overloads[0][1].owner.base
@@ -1163,7 +1309,7 @@ def rbs_signature(overload):
             results.append({"InOut": "Mat", "InOutList": "Array[Mat]"}.get(arg.type) or type_of(arg.type)[2])
     result = results[0] if len(results) == 1 else f"[{', '.join(results)}]" if results else \
         "self" if returns_self(overload) else "void"
-    if overload.cpp in NIL_ON_FALSE or overload.cpp in NIL_ON_NULL:
+    if overload.cpp in NIL_ON_FALSE and overload.result or overload.cpp in NIL_ON_NULL:
         result += "?"
     if " | " in result and len(results) == 1:
         result = f"({result})"
@@ -1218,3 +1364,5 @@ def write_fuzz(version, methods):
 
 
 generate()
+if unused := CHECKS.keys() - USED_CHECKS:
+    sys.exit(f"These checks belong to no function: {', '.join(sorted(unused))}")

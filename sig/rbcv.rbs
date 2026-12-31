@@ -13,8 +13,21 @@ module RbCV
   # Points in an Array must be Integers. nil means "none".
   type input = Mat | Contour | Array[point] | color | nil
 
+  # IO, StringIO, Tempfile and similar objects
+  interface _SeekableReader
+    def read: (Integer size) -> String?
+    def seek: (Integer offset, Integer whence) -> untyped
+    def pos: () -> Integer
+  end
+
   VERSION: String
   OPENCV_VERSION: String
+
+  # The blocks run in wait_key and similar methods.
+  def self.create_trackbar: (String trackbar_name, String window_name, Integer value, Integer count) ?{ (Integer position) -> void } -> void
+  def self.set_mouse_callback: (String window_name) ?{ (Integer event, Integer x, Integer y, Integer flags) -> void } -> void
+  # Only in OpenCV built with Qt
+  def self.create_button: (String bar_name, ?Integer type, ?bool initial_button_state) ?{ (Integer state) -> void } -> void
 
   CV_8UC1: Integer
   CV_8UC2: Integer

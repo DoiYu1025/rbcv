@@ -4,6 +4,10 @@
 #include <ruby/thread.h>
 #include <opencv2/core.hpp>
 #include <opencv2/dnn.hpp>
+#include <opencv2/flann/miniflann.hpp>
+#include <opencv2/flann/params.h>
+#include <opencv2/videoio.hpp>
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <exception>
@@ -60,6 +64,37 @@ inline void* release_gvl(void* (*fn)(void*), void* arg) {
   return rb_thread_call_without_gvl(fn, arg, nullptr, nullptr);
 }
 
+// ---- Blocks and IO objects that OpenCV calls while the GVL is released ----
+
+// The error of the last callback in this thread. It is raised when OpenCV returns, as it must not jump over OpenCV.
+inline thread_local int callback_error = 0;
+extern "C" int ruby_thread_has_gvl_p(void);
+
+inline void raise_callback_error() {
+  if (int tag = std::exchange(callback_error, 0))
+    throw Rice::JumpException(static_cast<Rice::JumpException::ruby_tag_type>(tag));
+}
+
+// Runs f, which can use Ruby. Returns false if it raised, now or before in the same call of OpenCV.
+template <typename F>
+bool with_gvl(F f) {
+  if (callback_error || !ruby_native_thread_p()) return false;
+  auto body = [&] {
+    rb_protect([](VALUE p) -> VALUE {
+      return Rice::detail::cpp_protect([&]() -> VALUE {
+        (*reinterpret_cast<F*>(p))();
+        return Qnil;
+      });
+    }, reinterpret_cast<VALUE>(&f), &callback_error);
+  };
+  if (ruby_thread_has_gvl_p()) body();
+  else rb_thread_call_with_gvl([](void* p) -> void* {
+    (*static_cast<decltype(body)*>(p))();
+    return nullptr;
+  }, &body);
+  return !callback_error;
+}
+
 // Runs f with the GVL released. f must not touch Ruby. protect() turns a pending
 // Thread#raise/kill into a C++ exception, so destructors still run.
 template <typename F>
@@ -73,6 +108,7 @@ void without_gvl(F f) {
     return nullptr;
   };
   protect(&release_gvl, trampoline, static_cast<void*>(&body));
+  raise_callback_error();
   if (error) std::rethrow_exception(error);
 }
 
@@ -116,6 +152,7 @@ struct Instance {
   std::shared_ptr<R> object;  // empty until initialize
   std::shared_ptr<Busy> busy = std::make_shared<Busy>();
   std::shared_ptr<cv::FileStorage> storage;  // where a FileNode points into
+  VALUE source = Qnil;                       // the IO that a VideoCapture reads
   int state = 0, size = 0;                   // for the checks in checks.hpp
 };
 
@@ -123,7 +160,8 @@ template <typename R>
 const rb_data_type_t* data_type() {
   static const rb_data_type_t type = {
     "RbCV object",
-    {nullptr, [](void* p) { delete static_cast<Instance<R>*>(p); }, nullptr, nullptr, {nullptr}},
+    {[](void* p) { rb_gc_mark(static_cast<Instance<R>*>(p)->source); },
+     [](void* p) { delete static_cast<Instance<R>*>(p); }, nullptr, nullptr, {nullptr}},
     nullptr, nullptr, RUBY_TYPED_FREE_IMMEDIATELY};
   return &type;
 }
@@ -425,8 +463,69 @@ void get(VALUE v, T& out) {
   out = *source;
 }
 
+// Lets OpenCV read a video from an IO. The VideoCapture keeps the IO alive.
+class IOReader : public cv::IStreamReader {
+ public:
+  explicit IOReader(VALUE io) : io_(io) {}
+
+  void attach(Instance<cv::VideoCapture>& video) {
+    video.source = io_;
+    busy_ = video.busy;
+  }
+
+  long long read(char* buffer, long long size) override {
+    long long count = 0;
+    call([&] {
+      VALUE data = protect(rb_funcall, io_, rb_intern("read"), 1, protect(rb_ll2inum, size));
+      if (NIL_P(data)) return;
+      Rice::String s(data);
+      count = std::min<long long>(size, RSTRING_LEN(s.value()));
+      std::copy_n(RSTRING_PTR(s.value()), count, buffer);
+    });
+    return count;
+  }
+  long long seek(long long offset, int origin) override {
+    long long position = -1;
+    call([&] {
+      protect(rb_funcall, io_, rb_intern("seek"), 2, protect(rb_ll2inum, offset), INT2FIX(origin));
+      position = convert<long long>(protect(rb_funcall, io_, rb_intern("pos"), 0));
+    });
+    return position;
+  }
+
+ private:
+  // The IO cannot use the VideoCapture that is reading it.
+  template <typename F>
+  void call(F f) {
+    if (rb_during_gc()) return;
+    with_gvl([&] {
+      auto busy = root(busy_);
+      VALUE thread = std::exchange(busy->thread, Qundef);
+      int calls = std::exchange(busy->calls, 1);
+      auto restore = [&] { busy->thread = thread; busy->calls = calls; };
+      try { f(); } catch (...) { restore(); throw; }
+      restore();
+    });
+  }
+
+  VALUE io_;
+  std::shared_ptr<Busy> busy_ = std::make_shared<Busy>();
+};
+inline void get(VALUE v, cv::Ptr<cv::IStreamReader>& out) {
+  for (const char* name : {"read", "seek", "pos"})
+    if (!protect(rb_respond_to, v, rb_intern(name)))
+      throw Rice::Exception(rb_eTypeError, "expected an IO or a similar object, got %s", rb_obj_classname(v));
+  out = cv::makePtr<IOReader>(v);
+}
+
+inline void get(VALUE v, cv::Ptr<float>& out) {
+  out = cv::makePtr<float>();
+  get(v, *out);
+}
+
 inline void get(VALUE v, cv::Mat& out);
 inline void get(VALUE v, cv::MatShape& out);
+inline void get(VALUE v, cv::UMat& out);
 
 template <typename T>
 void get(VALUE v, std::vector<T>& out) {
@@ -478,6 +577,36 @@ inline void get(VALUE v, cv::Matx33f& out) {
   if (m.size() != cv::Size(3, 3) || m.channels() != 1) throw std::invalid_argument("expected a 3x3 matrix");
   m.convertTo(m, CV_32F);
   out = cv::Matx33f(m.ptr<float>());
+}
+
+inline void get(VALUE v, cv::UMat& out) {
+  cv::Mat m;
+  get(v, m);
+  m.copyTo(out);
+}
+
+// The settings of a FLANN index or of a search in one, as a Hash. OpenCV cannot copy them.
+template <typename T>
+struct FlannParams {
+  cv::Ptr<T> object = cv::makePtr<T>();
+  FlannParams() = default;
+  template <typename U>
+  FlannParams(const cv::Ptr<U>& p) : object(p) {}
+  operator const T&() const { return *object; }
+  operator const cv::Ptr<T>&() const { return object; }
+};
+// Checks the names and the values, because FLANN ignores unknown names and crashes with many values.
+void set_flann_param(cvflann::IndexParams& params, const std::string& name, VALUE value);
+template <typename T>
+void get(VALUE v, FlannParams<T>& out) {
+  if (!RB_TYPE_P(v, T_HASH)) throw Rice::Exception(rb_eTypeError, "expected a Hash");
+  auto& params = *static_cast<cvflann::IndexParams*>(out.object->params);
+  if (std::is_same_v<T, cv::flann::IndexParams>) params.clear();
+  Rice::Array pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
+  for (long i = 0; i < pairs.size(); ++i) {
+    Rice::Array pair(pairs[i].value());
+    set_flann_param(params, Rice::String(protect(rb_obj_as_string, pair[0].value())).str(), pair[1].value());
+  }
 }
 
 // The sizes of all dimensions.
@@ -586,6 +715,12 @@ inline VALUE put(cv::Mat&& m) {
   if (!m.empty() && (!m.u || m.u->refcount > 1)) m = m.clone();
   return Rice::detail::To_Ruby<Mat>().convert(Mat(std::move(m)));
 }
+inline VALUE put(cv::UMat&& m) {
+  cv::Mat copy;
+  m.copyTo(copy);
+  return put(std::move(copy));
+}
+inline VALUE put(cv::Ptr<float>&& n) { return n ? put(*n) : Qnil; }
 inline VALUE put(Contour&& c) { return Rice::detail::To_Ruby<Contour>().convert(std::move(c)); }
 
 inline VALUE put(cv::Matx44d&& m) { return put(cv::Mat(m)); }

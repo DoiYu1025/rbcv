@@ -48,7 +48,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 1. **土台と関数**（完了。下の「段階 1 の結果」を参照）: 自動生成の仕組みと共通部品（型の変換、例外、GVL、GC）を作り、core、imgproc、geometry、imgcodecs の関数を Ruby から呼べるようにする
 2. **クラス**（完了。下の「段階 2 の結果」を参照）: `VideoWriter`、`CLAHE`、特徴点など
 3. **残りのモジュール**（完了。下の「段階 3 の結果」を参照）: dnn、objdetect、video、calib、stereo、photo など
-4. **特殊な型**: ここまでで生成できなかったもの
+4. **特殊な型**（完了。下の「段階 4 の結果」を参照）: ここまでで生成できなかったもの
 5. **追加モジュール**: opencv_contrib
 
 各段階の進め方:
@@ -132,3 +132,41 @@ OpenCV 5.1.0 の欠陥で、利用者にも関わるもの:
 - `Net#forwardAsync`（`AsyncArray`）、`Stitcher#cameras` と `stitching/detail` のクラス（`CameraParams` など）、`flann::Index`
 - `Octree` の検索で色も返すオーバーロード。引数が同じで区別できないので、返す形を決める必要がある（`KNNSearch` の色は、OpenCV の欠陥でいつも 0）
 - ブロックを受け取る形になる highgui の `createTrackbar` と `setMouseCallback`
+
+## 段階 4 の結果
+
+ここまでで生成できなかった型に対応した。合計で関数 2,314 個（オーバーロード込み）、クラス 157 個、Ruby のメソッド 2,206 個、定数 1,678 個。「Unsupported types」はなくなった。
+
+- 構造体の設定（`UsacParams`、`ReduceParams`、`Filter2DParams`、`Moments` など）は、属性を持つクラスにした。`UsacParams.new(threshold: 2.0, parallel: true)` のように作る。
+- FLANN の設定（`IndexParams` と `SearchParams`）は Hash にした。名前と範囲は `set_flann_param` で検査する。
+- `Animation` は `Animation.imread`、`Animation.imdecode`、`#imwrite`、`#imencode` で読み書きする。
+- `VideoCapture.new` は `read`、`seek`、`pos` のある Ruby のオブジェクトを受け取る。対応は FFmpeg だけ。
+- `create_trackbar`、`set_mouse_callback`、`create_button` は手書きで、ブロックを受け取る。GTK3 でビルドした highgui と Xvfb で、値と例外の伝わり方を確かめた（`create_button` は Qt が要るので、失敗だけを確かめた）。`bin/build-opencv` の OpenCV には GUI がないので、CI では失敗だけを試す。
+- `stitching/detail` は `RbCV::Detail` にした。ワーパーから合成までを通した結果をテストで確かめている。`operator()` は `apply`。
+- `Octree` の色も返す検索は `radius_nn_search_with_colors`。
+
+作っていないもの:
+
+- `Detail.select_random_subset`: 5.1.0 の欠陥で、頼んだ数より多く返す。
+- `Octree` の `KNNSearch` で色を返すもの: 5.1.0 の欠陥（opencv#31594）で、色がいつも 0 になる。
+- `setOpenGlDrawCallback`: Ruby から OpenGL を呼ぶ方法に依存する。
+- `ocl::OpenCLExecutionContext` と、`Detail` のうち自分では作れず固有のメソッドもないクラス（`NoSeamFinder` など。`create_default` では親のクラスとして返る）。
+
+利用者にも関わる制約:
+
+- `Net#forward_async` は、OpenVINO 付きの OpenCV でしか動かない。それ以外では `RbCV::Error`。
+- `Detail` のバンドル調整は、`CameraParams#r` が `CV_32FC1` でないと失敗する。
+- `DISOpticalFlow#collect_garbage` は、後の `calc` が落ちる欠陥が OpenCV にあるので、同じ設定の新しいオブジェクトに入れ替えている。
+
+前の段階の関数で直したもの:
+
+- 名前の間違いで付いていなかった検査があった（`draw_detected_markers`、`extend_dictionary` など）。今は、どの関数にも合わない `CHECKS` があると生成が失敗する。
+- `DescriptorMatcher#radius_match` のマスクの数、`DISOpticalFlow` のパッチの間隔、`fast_nl_means_denoising_multi` の番号で落ちた。`DISOpticalFlow` は、横長の画像を誤って拒否してもいた。
+
+段階 5（opencv_contrib）への引き継ぎ:
+
+- `bin/build-opencv` に `OPENCV_EXTRA_MODULES_PATH` を足し、モジュールを 4 か所に加える（`add-opencv-binding` スキルの手順 3）。Homebrew の `opencv` は contrib を含む。
+- contrib のない OpenCV を使う利用者をどうするか（必須にするか、ある分だけ作るか）は未決定。生成した C++ は 1 ファイルなので、分けるなら生成側の変更が要る。
+- 拡張の `.so` と OpenCV のビルド時間、`bin/install-opencv` の Release が大きくなる。モジュールごとの大きさを見て、入れるものを決める。
+- 特許やライセンスで既定では無効のもの（`OPENCV_ENABLE_NONFREE` の SURF など）と、外部ライブラリーが要るもの（`freetype`、`sfm`、`hdf` など）の扱いも決める必要がある。
+- fuzz は、正しい呼び出しが `test/fuzz_usual.rb` にあるものほど欠陥を見つける。新しいクラスには先に足す。

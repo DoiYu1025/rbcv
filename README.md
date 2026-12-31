@@ -91,6 +91,22 @@ matches = RbCV::BFMatcher.new(RbCV::NORM_HAMMING, true).match(descriptors1, desc
 RbCV::Mat.draw_matches(image1, points1, image2, points2, matches).imwrite("matches.png")
 ```
 
+Stitch photos, or write an animation:
+
+```ruby
+panorama = RbCV::Stitcher.new.stitch([left, right])
+
+RbCV::Animation.new(frames: frames, durations: [100] * frames.size).imwrite("out.gif")
+```
+
+React to a trackbar in a window:
+
+```ruby
+RbCV.named_window("edges")
+RbCV.create_trackbar("threshold", "edges", 50, 255) { |value| gray.canny(value, value * 2).imshow("edges") }
+RbCV.wait_key
+```
+
 Run a neural network, here a classifier in an ONNX file:
 
 ```ruby
@@ -137,6 +153,8 @@ puts text unless text.empty?
 - Failures raise `RbCV::Error`, including an unreadable file in `imread`. Detectors that find nothing return `nil` or empty results.
 - Windows (`imshow` and others) need an OpenCV with a GUI, such as Homebrew's. The one from `bin/build-opencv` has none, and they raise `RbCV::Error`.
 - Methods that do not modify a `Mat` release the GVL. Do not draw on a `Mat` while another thread is processing it.
+- `VideoCapture.new(io, RbCV::CAP_FFMPEG, [])` reads a video from an `IO` or `StringIO`.
+- An error in a block for a trackbar or the mouse is raised by the method that called it, such as `RbCV.wait_key`.
 - Other objects, such as `ORB` and `VideoCapture`, raise `RbCV::Error` when two threads use one at the same time. Make one for each thread.
 - `Mat#to_binary` and `Mat.from_binary` exchange raw pixels, for example with Numo::NArray.
 
