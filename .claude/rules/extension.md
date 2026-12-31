@@ -16,6 +16,7 @@ paths:
 - `read` や `params=` は、後の呼び出しを壊す値も設定できる。設定を使うメソッドの前でも検査する。
 - ファイルの中の数も引数と同じく信用しない。OpenCV は、モデルの番号や行列の大きさ（負の値も）を確かめずに使う。読むメソッドには `checks_models.hpp` の検査を付ける。`FileNode` の引数には `check_matrices` が自動で付く。
 - ファイルの検査を足したら、壊れたファイルを拒否することと、正しいファイルを読めることの両方を確かめる（`test/test_damaged_files.rb`）。
+- 空の `Mat` と、画像の外、または巨大な枠を必ず試す。追跡は枠の数倍の範囲を切り出すので、メモリーも使い尽くす（`check_dnn_tracker`）。
 - 範囲は足し算ではなく引き算で比べる（`width > cols - x`）。
 - `CHECKS` のキーがどの関数にも合わないと、`bin/generate-bindings` が失敗する。検査は宣言したクラスの名前で付く。派生クラスで宣言し直されたメソッド（`BackgroundSubtractorMOG2.apply`）には、別に付ける。
 - OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。

@@ -38,12 +38,13 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 ## 決まりごと
 
 - OpenCV の全 API への対応を目指す。
-- Ruby の一般的な書き方に沿う。
+- Ruby の一般的な書き方に沿う。下の形は原則で、合わないものは Ruby で一般的なほうを選ぶ。C++ の宣言をそのまま写しただけで終わりにしない。
   - 対象があるものは、インスタンスのメソッドにする（`image.gaussian_blur([5, 5], 0)`、`contour.area`）。`RbCV.gaussian_blur(image, ...)` のような関数は作らない。
   - 対等な複数の `Mat` を受け取るものと、`Mat` を作るものは、`Mat` のクラスメソッドにする（`Mat.merge([b, g, r])`）。
   - 対象がないものは、`RbCV` のモジュール関数にする（`RbCV.tick_count`、`RbCV.num_threads = 4`）。
   - OpenCV のクラスは同じ名前のクラスにする。`createXxx` と `create` は `new`、`getXi` / `setXi` は `xi` / `xi=`、`isOpened` と `release` は `open?` と `close` にする。
 - OpenCV の関数の引数は、出力を除いて OpenCV と同じ順番と省略時の値にする。
+- OpenCV の失敗は `RbCV::Error`。OpenCV が落ちる、終わらない引数は、渡す前に拒否する。
 - 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
   - 利用者には必須にしない。gem のインストール時に見つかったモジュールの分だけを作る（`RbCV::CONTRIB_MODULES`）。
@@ -54,21 +55,12 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - 作者名は `DoiYu1025`。
 - gemspec は `git ls-files` でファイルを集める。新しいファイルは `git add` してから gem をビルドする。
 
-## 現在の API の形
+## 進め方
 
-今のコードがこうなっているという説明で、変更できない決定ではない。
-
-- 加工は新しい `Mat` を返す。描画は自身を書き換えて `self` を返す（`FontFace` を使う `put_text` だけは、次の文字の位置を返す）。
-- 戻り値と出力が複数あれば、配列で返す（`threshold` は `[値, Mat]`）。
-- イベント（トラックバーなど）はブロックで受け取る。ブロックの例外は、`wait_key` など、ブロックを呼び出したメソッドから送出する。
-- FLANN の設定は Hash（`{ algorithm: RbCV::FLANN::FLANN_INDEX_KDTREE, trees: 4 }`）。知らない名前は `ArgumentError`。
-- C++ の `operator()` は `apply`。OpenCV の `detail` 名前空間は `RbCV::Detail`。
-- 座標は常に x, y の順。点は `[x, y]`、大きさは `[幅, 高さ]`、色は BGR 順の数値の配列か、数値 1 つ。
-- 整数の点の集まりは `Contour`、それ以外は `Mat`。
-- OpenCV の失敗は `RbCV::Error`。`nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。
-- `Mat#==` は、形、型、画素の値がすべて同じかを返す。
-- 検出するメソッドは、見つからなければ `nil` か空の結果を返す。
-- クラスのオブジェクトは、同時に 2 つのスレッドから使うと `RbCV::Error`。`dup` できるのは値だけのクラス（`SimpleBlobDetector::Params` など）。
-- 引数は、位置でもキーワードでも渡せる。
-
-メソッドの追加には `add-opencv-binding` スキルを使う。
+- API を増やす、変えるときは、Ruby らしく使えるかを毎回確かめる。確かめ方、今の API の形、改良の候補は `.claude/rules/ruby-api.md` にある。
+- メソッドの追加には `add-opencv-binding` スキルを使う。
+- コミットの前に `bundle exec rake` を最後まで通し、RuboCop の指摘が 0 件なのを見てから push する。
+- 利用者から見える変更は `CHANGELOG.md` に書く。README の例は、書いたとおりに動かして確かめる。
+- 調べた結果、直さなかったものとその理由、確かめていないことは `docs/full-api-plan.md` に書く。数は、実行した出力から写す。
+- 結果が正しいかは、公式の Python 版（PyPI の `opencv-contrib-python-headless`、同じバージョン）に同じ入力を渡して比べる。学習済みのモデルが要る機能は、実物のモデルでも試す。大きいモデルや人物の写真はリポジトリに入れない。
+- 判断を頼むときは、選択肢ごとに、利用者のコードがどう変わるか、何が起きるかを具体的に書く。名前だけを並べない。

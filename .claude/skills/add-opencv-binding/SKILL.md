@@ -16,17 +16,19 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
    - 追加モジュールなら、`bin/build-opencv` と `extconf.rb` の `contrib`、`bin/generate-bindings` の `CONTRIB`。特許とライセンスは OpenCV の管理に従う。既定で組み込むものは入れ、`OPENCV_ENABLE_NONFREE` で守るものは同じオプションに従う。気になる点は、OpenCV での扱いと一緒に `docs/full-api-plan.md` に書く
    - 外部ライブラリーが要るなら、README と `bin/install-opencv` の apt パッケージ
 
-4. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。
+4. **使う側のコードを書く。** 前後の処理も含めて、利用者が Ruby で書きたい形を先に決める（`.claude/rules/ruby-api.md`）。生成したままの形と違うなら、`bin/generate-bindings` の指定か `lib/rbcv.rb` で合わせる。
+
+5. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `.claude/rules/ruby-api.md` に従う。
    - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成されたファイルの差分を見る
    - クラス: 生成で作る。作らないもの、`Data` にするもの、`close` するものなどは `bin/generate-bindings` の「Classes」で指定する。`cv::Algorithm` の子は自動で親子関係がつく。準備の呼び出しが要るクラスは `test/fuzz.rb` の `setup` に足す
    - 生成できないもの: `ext/rbcv/rbcv.cpp` に書き、`init` で登録する。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。型は `sig/rbcv.rbs`、fuzz の引数は `test/fuzz.rb` の `HANDWRITTEN` に足す
 
-5. **一緒に更新する。**
+6. **一緒に更新する。**
    - `test/`: 正常系は画素や座標の値まで確かめる。異常系は例外の種類を確かめる
    - `test/fuzz.rb` の `argument`: 新しい型の引数の作り方
    - `CHANGELOG.md`。代表的な機能なら README の例も
 
-6. **確認する。**
+7. **確認する。**
    ```sh
    git add -A   # gemspec が git ls-files を使うため
    bundle exec rake
@@ -39,3 +41,6 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
    fuzz で落ちたら、`test/fuzz.rb replay SEED` で単独で再現するか確かめ、`test_dangerous_arguments_raise` に足してから直す。
    新しいソースファイルを足したときは `bundle exec rake clobber` をしてからビルドする（Makefile に載らないため）。
    README に例を足したら、その例も実際に動かす。`extconf.rb` や gemspec を変えたら、空の `GEM_HOME` に `gem install` して読み込めるか確かめる。
+   結果の値は、公式の Python 版（`opencv-contrib-python-headless`）に同じ入力を渡して比べる。OpenCV には入力の画像を書き換える関数があり（`text.detectRegions`）、RbCV は複製を渡すので、Python でも複製を渡して比べる。
+   学習済みのモデルが要るものは、実物のモデルを読み込んだ状態でも、崩した画像、範囲、設定を渡す。モデルがないと手前で失敗し、落ちる場所まで届かない。モデルは opencv_zoo と、opencv_extra の `testdata/dnn/download_models.py` の配布元にある。
+   最後に、4 で書いたコードをそのまま動かす。
