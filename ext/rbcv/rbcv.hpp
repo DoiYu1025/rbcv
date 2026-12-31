@@ -1,4 +1,4 @@
-// Shared by rbcv.cpp (written by hand) and generated.cpp (written by bin/generate-bindings).
+// Shared by rbcv.cpp (written by hand) and the files that bin/generate-bindings writes.
 #pragma once
 #include <rice/rice.hpp>
 #include <ruby/thread.h>
@@ -27,7 +27,7 @@ using Rice::detail::protect;
 extern Rice::Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect, rb_cKeyPoint, rb_cDMatch;
 extern Rice::Module rb_mRbCV;
 
-// Defines everything in generated.cpp.
+// Defines everything in generated.cpp and generated_contrib.cpp.
 void init_generated();
 
 // Owns a cv::Mat and reports its pixel memory to Ruby's GC.
@@ -121,7 +121,7 @@ void without_gvl(F f, bool hold) {
 
 // ---- Classes of OpenCV, such as CLAHE and VideoCapture ----
 
-// True for the classes that generated.cpp binds.
+// True for the classes that bin/generate-bindings binds.
 template <typename T>
 inline constexpr bool is_bound = false;
 template <typename T>
@@ -385,7 +385,7 @@ inline void get(VALUE v, cv::Point3f& out) {
 }
 template <typename T, int N>
 void get(VALUE v, cv::Vec<T, N>& out) {
-  get_numbers(v, N == 2 ? "2 numbers" : "3 numbers", out.val);
+  get_numbers(v, N == 2 ? "2 numbers" : N == 3 ? "3 numbers" : "4 numbers", out.val);
 }
 template <typename T>
 void get(VALUE v, cv::Size_<T>& out) {
@@ -528,6 +528,13 @@ inline void get(VALUE v, cv::MatShape& out);
 inline void get(VALUE v, cv::UMat& out);
 
 template <typename T>
+void get(VALUE v, std::vector<T>& out);
+// A Contour, or points as [[x, y], ...].
+inline void get(VALUE v, std::vector<cv::Point>& out) {
+  if (Rice::Data_Type<Contour>::is_descendant(v)) out = convert<Contour&>(v).points;
+  else get<cv::Point>(v, out);
+}
+template <typename T>
 void get(VALUE v, std::vector<T>& out) {
   Rice::Array a(v);
   out.clear();
@@ -571,12 +578,13 @@ inline void get(VALUE v, cv::Mat& out) {
   }
 }
 
-inline void get(VALUE v, cv::Matx33f& out) {
+template <typename T, int N, std::enable_if_t<(N > 1), int> = 0>
+void get(VALUE v, cv::Matx<T, N, N>& out) {
   cv::Mat m;
   get(v, m);
-  if (m.size() != cv::Size(3, 3) || m.channels() != 1) throw std::invalid_argument("expected a 3x3 matrix");
-  m.convertTo(m, CV_32F);
-  out = cv::Matx33f(m.ptr<float>());
+  if (m.dims != 2 || m.size() != cv::Size(N, N) || m.channels() != 1)
+    throw std::invalid_argument("expected a " + std::to_string(N) + "x" + std::to_string(N) + " matrix");
+  m.convertTo(cv::Mat(N, N, cv::DataType<T>::type, out.val), cv::DataType<T>::type);
 }
 
 inline void get(VALUE v, cv::UMat& out) {
@@ -723,13 +731,17 @@ inline VALUE put(cv::UMat&& m) {
 inline VALUE put(cv::Ptr<float>&& n) { return n ? put(*n) : Qnil; }
 inline VALUE put(Contour&& c) { return Rice::detail::To_Ruby<Contour>().convert(std::move(c)); }
 
-inline VALUE put(cv::Matx44d&& m) { return put(cv::Mat(m)); }
-
 inline VALUE put_list(std::initializer_list<VALUE> values) {
   Rice::Array a;
   for (VALUE v : values) a.push(Rice::Object(v));
   return a.value();
 }
+inline VALUE put(const std::pair<int, double>& p) { return put_list({put(p.first), put(p.second)}); }
+template <typename T, int N, std::enable_if_t<(N > 1), int> = 0>
+VALUE put(const cv::Matx<T, N, N>& m) {
+  return put(cv::Mat(m));
+}
+
 template <typename T>
 VALUE put(const cv::Point_<T>& p) { return put_list({put(p.x), put(p.y)}); }
 inline VALUE put(const cv::Point3f& p) { return put_list({put(p.x), put(p.y), put(p.z)}); }
@@ -834,6 +846,11 @@ class Args {
   void optional(const char* name, T& out) {
     VALUE v = take(name);
     if (v != Qundef && !NIL_P(v)) get(v, out);
+  }
+
+  void optional_path(const char* name, std::string& out) {
+    VALUE v = take(name);
+    if (v != Qundef && !NIL_P(v)) get_path(v, out);
   }
 
   // Call after reading all arguments: rejects the ones that were not read.

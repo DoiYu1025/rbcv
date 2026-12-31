@@ -12,6 +12,7 @@ require "stringio"
 require "timeout"
 require_relative "fuzz_signatures"
 require_relative "fuzz_usual"
+require_relative "fuzz_usual_contrib"
 
 # glibc then aborts when a buffer that was written past its end is freed.
 heap_check = "libc_malloc_debug.so.0"
@@ -94,13 +95,21 @@ class FuzzCall
                            /\A\w+(OpticalFlow|Refinement|Robertson)#/).freeze
   FUZZ_CLASSES = [*FUZZ_PARENTS.flatten, *FUZZ_SIGNATURES.filter_map { |owner, name| owner if name == :new },
                   "FileNode", "Octree", "DNN::Layer", "Detail::Timelapser", "FontFace"].uniq.freeze
-  ALL = (FUZZ_SIGNATURES + HANDWRITTEN).reject do |owner, name|
+  # OpenCV may lack modules of opencv_contrib.
+  BOUND = FUZZ_SIGNATURES.select do |owner, name, class_method|
+    next unless RbCV.const_defined?(owner) || owner == "RbCV"
+
+    target = owner == "RbCV" ? RbCV : RbCV.const_get(owner)
+    class_method ? target.respond_to?(name) : target.method_defined?(name)
+  end.freeze
+  ALL = (BOUND + HANDWRITTEN).reject do |owner, name|
     SKIPPED.include?(name) || SLOW.include?(name) || owner == "Viz3D" || owner == "DNN::Tokenizer" ||
       (%w[RbCV Mat].include?(owner) && name.match?(WINDOWS) && name != :create_hanning_window)
   end.freeze
   ONLY = Regexp.new(ENV.fetch("FUZZ_ONLY", ""))
   SIGNATURES = ALL.select { |owner, name| "#{owner}##{name}".match?(ONLY) }.freeze
-  USUAL = FuzzUsual::CALLS.select { |name, _| SIGNATURES.any? { |_, n| n == name } }.freeze
+  CALLS = FuzzUsual::CALLS + (RbCV::CONTRIB_MODULES.empty? ? [] : FuzzUsual::CONTRIB_CALLS)
+  USUAL = CALLS.select { |name, _| SIGNATURES.any? { |_, n| n == name } }.freeze
 
   attr_reader :name
 
@@ -186,7 +195,7 @@ class FuzzCall
 
   def mutate(value)
     case value
-    when Integer then pick([int, value + pick([-1, 1]), 0])
+    when Integer then @name == :xphoto_inpaint ? int : pick([int, value + pick([-1, 1]), 0])
     when Float then float
     when true, false then !value
     when nil then pick([mat, matrix, noise(@depth)])
@@ -268,6 +277,13 @@ class FuzzCall
     when /Blender|Timelapser/ then [[:prepare, [FuzzUsual::PARTS, FuzzUsual::PART_SIZES]]]
     when "FLANN::Index" then [[:build, [FuzzUsual.descriptors, { algorithm: rand(7) }]]]
     when "Volume" then [[:integrate, [FuzzUsual.depth, FuzzUsual.identity(4)]]]
+    when /\ABgSegm.*Subtractor/ then [[:apply, [FuzzUsual.color]]]
+    when /\ATracker(KCF|CSRT)\z/ then [[:init, [FuzzUsual.color, [20, 20, 20, 20]]]]
+    when /Kinfu::(Large)?Kinfu\z/i then [[:update, [FuzzUsual.depths]]]
+    when "XImgProc::EdgeDrawing" then [[:detect_edges, [FuzzUsual.lines]]]
+    when "Bioinspired::Retina" then [[:run, [noise(CV_8UC1)]]]
+    when "XFeatures2D::BOWKMeansTrainer" then [[:add, [noise(CV_32FC1)]]]
+    when "Linemod::Detector" then [[:add_template, [[FuzzUsual.linemod_image], "a", FuzzUsual.linemod_mask]]]
     else []
     end
   end
@@ -291,6 +307,9 @@ class FuzzCall
     when "Octree" then pick([[0.1, FuzzUsual.cloud], [0.1, FuzzUsual.cloud, FuzzUsual.cloud]])
     when /\ADNN::.*Model/ then [object("DNN::Net")]
     when "Volume" then volume_arguments
+    when "Bioinspired::Retina", "Bioinspired::TransientAreasSegmentationModule"
+      [@size.reverse]
+    when /Kinfu::\w*Kinfu\z/i then [FuzzUsual.kinfu_params(RbCV.const_get(owner[/\w+Kinfu|Kinfu/]))]
     when "Aruco::CharucoDetector" then [FuzzUsual.board]
     else
       rand(3).zero? ? [] : given(pick(signatures(owner, :new)).split).map { |type| argument(type) }
@@ -332,8 +351,12 @@ class FuzzCall
     when "float", "double", "Ptr_float" then float
     when "Size", "Size2f" then [small, small]
     when "Vec2f" then [float, float]
-    when "Vec3f", "Point3f" then [float, float, float]
+    when "Vec3f", "Vec3d", "Point3f" then [float, float, float]
+    when "Vec3i" then [small, small, small]
+    when "Vec4d" then Array.new(4) { float }
     when "Matx33f" then matrix
+    when "Matx44f" then rand(4).zero? ? matrix : Mat.eye(4, 4, CV_32FC1)
+    when "Matx44d", "Matx33d" then rand(4).zero? ? matrix : Mat.eye(type[4].to_i, type[4].to_i, CV_64FC1)
     when "MatShape" then rand(3).zero? ? Array.new(rand(0..5)) { int } : [1, 3, 8, 8]
     when "LayerParams" then { num_output: int, kernel_size: small, blobs: Array.new(rand(0..2)) { matrix } }
     when "Rect", "Rect2d", "Rect2f" then [near, near, small, small]
@@ -349,6 +372,8 @@ class FuzzCall
             "aあ", "", "%s"])
     when "path" then rand(4).zero? ? file("file", ".yml") : "/nonexistent/#{rand(9)}.png"
     when "bytes" then pick([mat_bytes, Random.new(rand(99)).bytes(rand(0..200))])
+    when "Text::ERFilter::Callback" then FuzzUsual.text_classifier(pick([4, 7]))
+    when "Text::ERFilter" then Text.create_er_filter_nm1(FuzzUsual.text_classifier(4), rand(1..64))
     when *FUZZ_CLASSES then object(type, rand(0..2))
     else raise NotImplementedError, "no arguments for #{type}"
     end
@@ -387,6 +412,8 @@ class FuzzCall
   end
 
   def int
+    # INPAINT_FSR_BEST takes half a minute for many small holes. INPAINT_FSR_FAST runs the same code.
+    return pick([-1, 0, 2, 3]) if @name == :xphoto_inpaint
     return rand(-1..8) unless @hostile && rand(3).zero?
 
     pick("#{@owner}##{@name}".match?(ITERATING) ? INTS[..-2] : INTS)
@@ -485,6 +512,8 @@ class FuzzWorker
     Process.setrlimit(Process::RLIMIT_AS, MEMORY)
     Process.setrlimit(Process::RLIMIT_CORE, 0)
     RbCV.num_threads = 1
+    FileUtils.mkdir_p(FuzzCall::FILES)
+    Dir.chdir(FuzzCall::FILES) # some methods make files with the name that they get
     calls = 0
     seed = 0
     FuzzObject.before = lambda do |owner, name|
