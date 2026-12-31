@@ -224,6 +224,7 @@ BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecod
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
 # "name(argument)" is for the overload whose first argument has that name.
 CHECKS = {
+    "find4QuadCornerSubpix": "check_corner_regions(img, corners.m, region_size);",
     "GaussianBlur": "check_auto_kernel(ksize.width <= 0 || ksize.height <= 0, std::max(sigmaX, sigmaY));",
     "getGaussianKernel": "check_auto_kernel(ksize <= 0, sigma);",
     "bilateralFilter": """

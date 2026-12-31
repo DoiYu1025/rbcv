@@ -46,6 +46,9 @@ class TestCalibration < Minitest::Test
     assert_equal 40, corners.to_a.flatten.size
     assert chessboard.chessboard?([5, 4])
     assert_nil Mat.new(100, 100).find_chessboard_corners([5, 4])
+    # On ARM, OpenCV read outside the image.
+    outside = Mat.from_array([[[1e10, 5]]], CV_32FC2)
+    assert_raises(ArgumentError) { chessboard.find4_quad_corner_subpix(outside, [3, 3]) }
     drawing = color
     assert_same drawing, drawing.draw_chessboard_corners([5, 4], corners, true)
   end

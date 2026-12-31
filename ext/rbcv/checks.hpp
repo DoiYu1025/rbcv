@@ -522,6 +522,16 @@ inline void check_animation(const cv::Animation& animation) {
             "the frames must have the same size and type");
 }
 
+// OpenCV adds the sizes to the corners as int. ARM rounds a corner far away to INT_MAX, and then the sum is negative.
+inline void check_corner_regions(const cv::Mat& image, const cv::Mat& corners, cv::Size region) {
+  require(region.width >= 0 && region.height >= 0 && region.width <= image.cols && region.height <= image.rows,
+          "the region must fit into the image");
+  for (int i = 0, n = corners.checkVector(2, CV_32F); i < n; ++i) {
+    cv::Point2f p = corners.at<cv::Point2f>(i);
+    require(p.x >= 0 && p.y >= 0 && p.x <= image.cols && p.y <= image.rows, "the corners must be in the image");
+  }
+}
+
 // ---- Stitching ----
 
 // Images on a canvas. Their sizes and positions are added as int.

@@ -118,7 +118,7 @@ jobs:
           cat > "$RUNNER_TEMP/gui.rb" <<'RUBY'
           require "rbcv"
           $stdout.sync = true
-          p RbCV::NONFREE, RbCV::OCL.have_opencl?, RbCV::OCL.use_opencl?
+          p RbCV::NONFREE, RbCV::OCL.opencl?, RbCV::OCL.use_opencl?
           p RbCV.named_window("a")
           values = []
           RbCV.create_trackbar("t", "a", 5, 10) { |v| values << v }
@@ -142,4 +142,4 @@ jobs:
           bundle exec ruby -Ilib "$RUNNER_TEMP/gui.rb"
       - name: Fuzz
         if: always()
-        run: bundle exec ruby -Ilib test/fuzz.rb 120 3
+        run: bundle exec ruby -Ilib test/fuzz.rb 900 3

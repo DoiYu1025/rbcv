@@ -18985,6 +18985,7 @@ VALUE find4_quad_corner_subpix_1438(Args& args) {
   cv::Size region_size;
   args.required("region_size", region_size);
   args.done();
+  check_corner_regions(img, corners.m, region_size);
   bool result{};
   without_gvl([&] { result = cv::find4QuadCornerSubpix(img, corners.m, region_size); }, !NIL_P(corners.object));
   check(result, "the corners were not found");
