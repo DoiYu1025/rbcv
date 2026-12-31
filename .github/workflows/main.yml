@@ -111,20 +111,3 @@ jobs:
           bundler-cache: true
       - name: Run the default task
         run: bundle exec rake
-      - name: Fuzz
-        if: always()
-        run: |
-          status=0
-          FUZZ_ONLY='dense_rlof|DenseRLOF' bundle exec ruby -Ilib test/fuzz.rb 200 3 || status=1
-          bundle exec ruby -Ilib test/fuzz.rb 700 3 || status=1
-          sleep 15
-          for report in ~/Library/Logs/DiagnosticReports/ruby*.ips; do
-            [ -e "$report" ] || continue
-            echo "== $report"
-            tail -n +2 "$report" | ruby -rjson -e '
-              r = JSON.parse($stdin.read)
-              p r["exception"], r["asi"], r["termination"]
-              thread = r["threads"].find { |t| t["triggered"] }
-              thread["frames"].first(18).each { |f| puts "  #{r["usedImages"][f["imageIndex"]]["name"]} #{f["symbol"]}+#{f["symbolLocation"]}" }'
-          done
-          exit $status

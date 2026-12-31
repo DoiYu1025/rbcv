@@ -307,6 +307,20 @@ OpenCV の `ENABLE_BUILD_HARDENING` は、OpenCV の既定に従って無効の�
 | 縦に並べた点の `Octree`、`triangle_rasterize` などが失敗する（IPP がないと、OpenCV は同じ行列への転置に失敗する） | 横に並べて渡す |
 | `find4_quad_corner_subpix` と `calc_optical_flow_sparse_rlof` が、遠くの点で落ちる（ARM では、整数にした座標が最大値になり、足し算で桁があふれる） | 点の範囲を調べる |
 
-macOS で走らせた fuzz から、OS に関係のない欠陥も見つかった。`ft_inpaint` は、使える画素が 1 つもないと終わらない。`SIFT` と `GraphSegmentation` は、`sigma` が大きすぎると終わらないか、メモリーを使い尽くす。どれも `ArgumentError` にした。
+macOS で `test/fuzz.rb` を約 45 万回走らせ、落ちるもの、終わらないもの、入力を書き換えるものを直した。
 
-ウィンドウとトラックバーは、macOS の CI で一度だけ手で確かめた。Intel の Mac とカメラは確かめていない。
+| OS | 見つかったもの |
+|---|---|
+| ARM だけ | `detect_text_swt` は、傾きが 0 の輪郭があると終わらない（NaN を整数にすると 0 になり、画像の外に出たと判定されない）。前もって同じ計算をして調べ、`RbCV::Error` にする。x86 では動く |
+| すべて | `ft_inpaint` は使える画素がないと終わらない |
+| すべて | `SIFT` と `GraphSegmentation` は大きすぎる `sigma`、`SIFT` は 0 の `n_octave_layers` で終わらないか、メモリーを使い尽くす |
+| すべて | `approx_poly_dp` と FLANN の索引は、NaN か無限大があると終わらないか、無限に再帰する |
+| すべて | `er_grouping` は画像の外の領域、`StarDetector` は合わない `suppress_nonmax_size`、`TrackerCSRT` は特徴を 1 つも選ばないと、範囲の外を読む |
+| すべて | `FastLineDetector#detect` は、`canny_aperture_size` が 0 だと元の画像から線を消す |
+| すべて | `find_circles_grid` に渡した検出器の設定を調べていなかった |
+
+`calc_optical_flow_dense_rlof` が 1 回だけ落ちたが、原因は確かめられていない。疎な RLOF を直した後は、約 8 万回の呼び出しで再現しない。同じプロセスで先に動いた疎な RLOF が、メモリーを壊していた可能性がある。
+
+fuzz は CI では走らせない。引数どおりに何十 GB も計算する呼び出し（`KalmanFilter.new(7, 2147483647)` など）が、メモリーを制限できない macOS では時間切れになり、本物の失敗と区別できない。
+
+ウィンドウとトラックバーは、macOS の CI で一時的なスクリプトを走らせて確かめた。Intel の Mac とカメラは確かめていない。

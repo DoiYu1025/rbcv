@@ -19353,6 +19353,7 @@ VALUE find_circles_grid_1473(Args& args) {
   args.required("parameters", parameters);
   args.done();
   cv::Mat centers{};
+  if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});
   bool result{};
   without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer(), parameters); });
   if (!result) return Qnil;
@@ -19370,6 +19371,7 @@ VALUE find_circles_grid_1474(Args& args) {
   args.optional("blob_detector", blobDetector);
   args.done();
   cv::Mat centers{};
+  if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});
   bool result{};
   without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer()); });
   if (!result) return Qnil;
