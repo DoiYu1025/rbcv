@@ -1376,11 +1376,13 @@ VALUE Mat_SolveLpResult;
 VALUE Mat_LinearAssignmentResult;
 VALUE FLANN_Index_KnnSearchResult;
 VALUE FLANN_Index_RadiusSearchResult;
-VALUE GeneralizedHough_DetectResult;
-VALUE LineSegmentDetector_DetectResult;
+VALUE GeneralizedHough_Detection;
+VALUE LineSegmentDetector_Segment;
 VALUE LineSegmentDetector_CompareSegmentsResult;
 VALUE Mat_DerivKernelsResult;
 VALUE Mat_SpatialGradientResult;
+VALUE Mat_HoughLine;
+VALUE Mat_Circle;
 VALUE Mat_ConvertMapsResult;
 VALUE Mat_InitUndistortRectifyMapResult;
 VALUE Mat_InitInverseRectificationMapResult;
@@ -1400,7 +1402,6 @@ VALUE Mat_ConnectedComponentsWithStatsWithAlgorithmResult;
 VALUE Mat_ConnectedComponentsWithStatsResult;
 VALUE Mat_FindContoursResult;
 VALUE Mat_FindContoursLinkRunsResult;
-VALUE ClipLineResult;
 VALUE TextSizeResult;
 VALUE Subdiv2D_LocateResult;
 VALUE Subdiv2D_FindNearestResult;
@@ -1411,7 +1412,9 @@ VALUE Subdiv2D_EdgeDstResult;
 VALUE Mat_MinEnclosingCircleResult;
 VALUE Mat_MinEnclosingTriangleResult;
 VALUE Mat_MinEnclosingConvexPolygonResult;
+VALUE Mat_ConvexityDefect;
 VALUE Mat_IntersectConvexConvexResult;
+VALUE Mat_FitLineResult;
 VALUE RotatedRect_RotatedRectangleIntersectionResult;
 VALUE Mat_RodriguesResult;
 VALUE Mat_FindHomographyResult;
@@ -5469,7 +5472,7 @@ VALUE generalized_hough_detect_365(Args& args) {
   cv::Mat votes{};
   check_hough(*self);
   without_gvl([&] { self->detect(image, positions, votes); });
-  return put_result(GeneralizedHough_DetectResult, {put(std::move(positions)), put(std::move(votes))});
+  return put_rows(GeneralizedHough_Detection, {put_points_at(positions, 0), put_column(positions, 2), put_column(positions, 3), put_column<int>(votes, 0), put_column<int>(votes, 1), put_column<int>(votes, 2)});
 }
 
 VALUE generalized_hough_detect_366(Args& args) {
@@ -5486,7 +5489,7 @@ VALUE generalized_hough_detect_366(Args& args) {
   cv::Mat votes{};
   check_hough(*self);
   without_gvl([&] { self->detect(edges, dx, dy, positions, votes); });
-  return put_result(GeneralizedHough_DetectResult, {put(std::move(positions)), put(std::move(votes))});
+  return put_rows(GeneralizedHough_Detection, {put_points_at(positions, 0), put_column(positions, 2), put_column(positions, 3), put_column<int>(votes, 0), put_column<int>(votes, 1), put_column<int>(votes, 2)});
 }
 
 VALUE generalized_hough_set_canny_low_thresh_367(Args& args) {
@@ -5956,12 +5959,12 @@ VALUE line_segment_detector_detect_413(Args& args) {
   cv::Mat image;
   args.required("image", image);
   args.done();
-  cv::Mat lines{};
+  LineSegments lines{};
   cv::Mat width{};
   cv::Mat prec{};
   cv::Mat nfa{};
   without_gvl([&] { self->detect(image, lines, width, prec, nfa); });
-  return put_result(LineSegmentDetector_DetectResult, {put(std::move(lines)), put(std::move(width)), put(std::move(prec)), put(std::move(nfa))});
+  return put_rows(LineSegmentDetector_Segment, {put(std::move(lines)), put_column(width, 0), put_column(prec, 0), put_column(nfa, 0)});
 }
 
 VALUE line_segment_detector_draw_segments_414(Args& args) {
@@ -5969,7 +5972,7 @@ VALUE line_segment_detector_draw_segments_414(Args& args) {
   args.receiver(self);
   InOut image;
   args.required("image", image);
-  cv::Mat lines;
+  LineSegments lines;
   args.required("lines", lines);
   args.done();
   without_gvl([&] { self->drawSegments(image.m, lines); }, !NIL_P(image.object));
@@ -5981,13 +5984,15 @@ VALUE line_segment_detector_compare_segments_415(Args& args) {
   args.receiver(self);
   cv::Size size;
   args.required("size", size);
-  cv::Mat lines1;
+  LineSegments lines1;
   args.required("lines1", lines1);
-  cv::Mat lines2;
+  LineSegments lines2;
   args.required("lines2", lines2);
   InOut image;
   args.optional("image", image);
   args.done();
+  // OpenCV takes an empty image for one with the wrong size.
+  if (NIL_P(image.object) && !size.empty()) image.m = cv::Mat::zeros(size, CV_8UC3);
   int result{};
   without_gvl([&] { result = self->compareSegments(size, lines1, lines2, image.m); }, !NIL_P(image.object));
   return put_result(LineSegmentDetector_CompareSegmentsResult, {put(std::move(result)), put(image)});
@@ -6595,7 +6600,7 @@ VALUE hough_lines_455(Args& args) {
   args.done();
   cv::Mat lines{};
   without_gvl([&] { cv::HoughLines(image, lines, rho, theta, threshold, srn, stn, min_theta, max_theta, use_edgeval); });
-  return put(std::move(lines));
+  return put_rows(Mat_HoughLine, {put_column(lines, 0), put_column(lines, 1), Qnil});
 }
 
 VALUE hough_lines_p_456(Args& args) {
@@ -6612,7 +6617,7 @@ VALUE hough_lines_p_456(Args& args) {
   double maxLineGap = 0;
   args.optional("max_line_gap", maxLineGap);
   args.done();
-  cv::Mat lines{};
+  LineSegments lines{};
   require(rho > 0 && ((image.cols + image.rows) * 2.0 + 1) / rho >= 1, "rho must be positive and smaller than the image");
   without_gvl([&] { cv::HoughLinesP(image, lines, rho, theta, threshold, minLineLength, maxLineGap); });
   return put(std::move(lines));
@@ -6640,7 +6645,7 @@ VALUE hough_lines_point_set_457(Args& args) {
   args.done();
   cv::Mat lines{};
   without_gvl([&] { cv::HoughLinesPointSet(point, lines, lines_max, threshold, min_rho, max_rho, rho_step, min_theta, max_theta, theta_step); });
-  return put(std::move(lines));
+  return put_rows(Mat_HoughLine, {put_column(lines, 1), put_column(lines, 2), put_column<int>(lines, 0)});
 }
 
 VALUE hough_circles_458(Args& args) {
@@ -6665,7 +6670,7 @@ VALUE hough_circles_458(Args& args) {
   require(std::isfinite(dp) && std::isfinite(minDist) && std::isfinite(param1) && std::isfinite(param2),
           "the parameters must be finite");
   without_gvl([&] { cv::HoughCircles(image, circles, method, dp, minDist, param1, param2, minRadius, maxRadius); });
-  return put(std::move(circles));
+  return put_rows(Mat_Circle, {put_points_at(circles, 0), put_column(circles, 2), Qnil});
 }
 
 VALUE erode_459(Args& args) {
@@ -7500,7 +7505,7 @@ VALUE connected_components_with_stats_509(Args& args) {
   cv::Mat centroids{};
   int result{};
   without_gvl([&] { result = cv::connectedComponentsWithStats(image, labels, stats, centroids, connectivity, ltype, ccltype); });
-  return put_result(Mat_ConnectedComponentsWithStatsWithAlgorithmResult, {put(std::move(result)), put(std::move(labels)), put(std::move(stats)), put(std::move(centroids))});
+  return put_result(Mat_ConnectedComponentsWithStatsWithAlgorithmResult, {put(std::move(labels)), put_components(stats, centroids)});
 }
 
 VALUE connected_components_with_stats_510(Args& args) {
@@ -7516,7 +7521,7 @@ VALUE connected_components_with_stats_510(Args& args) {
   cv::Mat centroids{};
   int result{};
   without_gvl([&] { result = cv::connectedComponentsWithStats(image, labels, stats, centroids, connectivity, ltype); });
-  return put_result(Mat_ConnectedComponentsWithStatsResult, {put(std::move(result)), put(std::move(labels)), put(std::move(stats)), put(std::move(centroids))});
+  return put_result(Mat_ConnectedComponentsWithStatsResult, {put(std::move(labels)), put_components(stats, centroids)});
 }
 
 VALUE find_contours_511(Args& args) {
@@ -7876,7 +7881,7 @@ VALUE clip_line_530(Args& args) {
   bool result{};
   without_gvl([&] { result = cv::clipLine(imgRect, pt1, pt2); });
   if (!result) return Qnil;
-  return put_result(ClipLineResult, {put(std::move(pt1)), put(std::move(pt2))});
+  return put_line(pt1, pt2);
 }
 
 VALUE ellipse2_poly_531(Args& args) {
@@ -8100,7 +8105,7 @@ VALUE hough_lines_with_accumulator_544(Args& args) {
   args.done();
   cv::Mat lines{};
   without_gvl([&] { cv::HoughLinesWithAccumulator(image, lines, rho, theta, threshold, srn, stn, min_theta, max_theta, use_edgeval); });
-  return put(std::move(lines));
+  return put_rows(Mat_HoughLine, {put_column(lines, 0), put_column(lines, 1), put_column<int>(lines, 2)});
 }
 
 VALUE hough_circles_with_accumulator_545(Args& args) {
@@ -8125,7 +8130,7 @@ VALUE hough_circles_with_accumulator_545(Args& args) {
   require(std::isfinite(dp) && std::isfinite(minDist) && std::isfinite(param1) && std::isfinite(param2),
           "the parameters must be finite");
   without_gvl([&] { cv::HoughCirclesWithAccumulator(image, circles, method, dp, minDist, param1, param2, minRadius, maxRadius); });
-  return put(std::move(circles));
+  return put_rows(Mat_Circle, {put_points_at(circles, 0), put_column(circles, 2), put_column<int>(circles, 3)});
 }
 
 VALUE subdiv2d_subdiv2d_546(Args& args) {
@@ -8492,7 +8497,7 @@ VALUE convexity_defects_577(Args& args) {
   args.done();
   cv::Mat convexityDefects{};
   without_gvl([&] { cv::convexityDefects(contour, convexhull, convexityDefects); });
-  return put(std::move(convexityDefects));
+  return put_rows(Mat_ConvexityDefect, {put_column<int>(convexityDefects, 0), put_column<int>(convexityDefects, 1), put_column<int>(convexityDefects, 2), put_column(convexityDefects, 3, 256)});
 }
 
 VALUE is_contour_convex_578(Args& args) {
@@ -8570,7 +8575,7 @@ VALUE fit_line_584(Args& args) {
   args.done();
   cv::Mat line{};
   without_gvl([&] { cv::fitLine(points, line, distType, param, reps, aeps); });
-  return put(std::move(line));
+  return put_result(Mat_FitLineResult, {put_half(line, 0), put_half(line, 1)});
 }
 
 VALUE point_polygon_test_585(Args& args) {
@@ -30017,11 +30022,13 @@ void init_generated() {
   define_result(Mat_LinearAssignmentResult, rb_cMat.value(), "LinearAssignmentResult", {"cost", "assignment"});
   define_result(FLANN_Index_KnnSearchResult, class_of<cv::flann::Index>, "KnnSearchResult", {"indices", "dists"});
   define_result(FLANN_Index_RadiusSearchResult, class_of<cv::flann::Index>, "RadiusSearchResult", {"count", "indices", "dists"});
-  define_result(GeneralizedHough_DetectResult, class_of<cv::GeneralizedHough>, "DetectResult", {"positions", "votes"});
-  define_result(LineSegmentDetector_DetectResult, class_of<cv::LineSegmentDetector>, "DetectResult", {"lines", "width", "prec", "nfa"});
+  define_result(GeneralizedHough_Detection, class_of<cv::GeneralizedHough>, "Detection", {"position", "scale", "angle", "votes", "scale_votes", "angle_votes"});
+  define_result(LineSegmentDetector_Segment, class_of<cv::LineSegmentDetector>, "Segment", {"line", "width", "precision", "nfa"});
   define_result(LineSegmentDetector_CompareSegmentsResult, class_of<cv::LineSegmentDetector>, "CompareSegmentsResult", {"mismatches", "image"});
   define_result(Mat_DerivKernelsResult, rb_cMat.value(), "DerivKernelsResult", {"kx", "ky"});
   define_result(Mat_SpatialGradientResult, rb_cMat.value(), "SpatialGradientResult", {"dx", "dy"});
+  define_result(Mat_HoughLine, rb_cMat.value(), "HoughLine", {"rho", "theta", "votes"});
+  define_result(Mat_Circle, rb_cMat.value(), "Circle", {"center", "radius", "votes"});
   define_result(Mat_ConvertMapsResult, rb_cMat.value(), "ConvertMapsResult", {"dstmap1", "dstmap2"});
   define_result(Mat_InitUndistortRectifyMapResult, rb_cMat.value(), "InitUndistortRectifyMapResult", {"map1", "map2"});
   define_result(Mat_InitInverseRectificationMapResult, rb_cMat.value(), "InitInverseRectificationMapResult", {"map1", "map2"});
@@ -30037,11 +30044,10 @@ void init_generated() {
   define_result(Mat_FloodFillResult, rb_cMat.value(), "FloodFillResult", {"area", "mask", "rect"});
   define_result(Mat_ConnectedComponentsWithAlgorithmResult, rb_cMat.value(), "ConnectedComponentsWithAlgorithmResult", {"count", "labels"});
   define_result(Mat_ConnectedComponentsResult, rb_cMat.value(), "ConnectedComponentsResult", {"count", "labels"});
-  define_result(Mat_ConnectedComponentsWithStatsWithAlgorithmResult, rb_cMat.value(), "ConnectedComponentsWithStatsWithAlgorithmResult", {"count", "labels", "stats", "centroids"});
-  define_result(Mat_ConnectedComponentsWithStatsResult, rb_cMat.value(), "ConnectedComponentsWithStatsResult", {"count", "labels", "stats", "centroids"});
+  define_result(Mat_ConnectedComponentsWithStatsWithAlgorithmResult, rb_cMat.value(), "ConnectedComponentsWithStatsWithAlgorithmResult", {"labels", "components"});
+  define_result(Mat_ConnectedComponentsWithStatsResult, rb_cMat.value(), "ConnectedComponentsWithStatsResult", {"labels", "components"});
   define_result(Mat_FindContoursResult, rb_cMat.value(), "FindContoursResult", {"contours", "hierarchy"});
   define_result(Mat_FindContoursLinkRunsResult, rb_cMat.value(), "FindContoursLinkRunsResult", {"contours", "hierarchy"});
-  define_result(ClipLineResult, rb_mRbCV.value(), "ClipLineResult", {"pt1", "pt2"});
   define_result(TextSizeResult, rb_mRbCV.value(), "TextSizeResult", {"size", "baseline"});
   define_result(Subdiv2D_LocateResult, class_of<cv::Subdiv2D>, "LocateResult", {"location", "edge", "vertex"});
   define_result(Subdiv2D_FindNearestResult, class_of<cv::Subdiv2D>, "FindNearestResult", {"vertex", "point"});
@@ -30052,7 +30058,9 @@ void init_generated() {
   define_result(Mat_MinEnclosingCircleResult, rb_cMat.value(), "MinEnclosingCircleResult", {"center", "radius"});
   define_result(Mat_MinEnclosingTriangleResult, rb_cMat.value(), "MinEnclosingTriangleResult", {"area", "triangle"});
   define_result(Mat_MinEnclosingConvexPolygonResult, rb_cMat.value(), "MinEnclosingConvexPolygonResult", {"area", "polygon"});
+  define_result(Mat_ConvexityDefect, rb_cMat.value(), "ConvexityDefect", {"start_index", "end_index", "farthest_pt_index", "depth"});
   define_result(Mat_IntersectConvexConvexResult, rb_cMat.value(), "IntersectConvexConvexResult", {"area", "points"});
+  define_result(Mat_FitLineResult, rb_cMat.value(), "FitLineResult", {"direction", "point"});
   define_result(RotatedRect_RotatedRectangleIntersectionResult, rb_cRotatedRect.value(), "RotatedRectangleIntersectionResult", {"type", "region"});
   define_result(Mat_RodriguesResult, rb_cMat.value(), "RodriguesResult", {"rotation", "jacobian"});
   define_result(Mat_FindHomographyResult, rb_cMat.value(), "FindHomographyResult", {"matrix", "mask"});

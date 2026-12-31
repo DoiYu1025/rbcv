@@ -213,17 +213,28 @@ class TestClasses < Minitest::Test
   end
 
   def test_shape_detectors
-    lines = LineSegmentDetector.new.detect(scene).lines
-    assert_operator lines.shape.first, :>=, 12
+    detector = LineSegmentDetector.new
+    found = detector.detect(scene)
+    assert_operator found.size, :>=, 12
+    assert_instance_of LineSegment, found.first.line
+    assert_nil found.first.nfa
+    refute_nil LineSegmentDetector.new(LSD_REFINE_ADV).detect(scene).first.nfa
+    assert_empty detector.detect(Mat.new(50, 50))
+
     canvas = Mat.new(200, 300, CV_8UC3)
-    assert_same canvas, LineSegmentDetector.new.draw_segments(canvas, lines)
+    assert_same canvas, detector.draw_segments(canvas, found)
+    assert_equal canvas, detector.draw_segments(Mat.new(200, 300, CV_8UC3), found.map(&:line))
+    assert_equal Mat.new(200, 300, CV_8UC3), detector.draw_segments(Mat.new(200, 300, CV_8UC3), [])
+    same = detector.compare_segments([300, 200], found, found.map(&:line))
+    assert_equal [0, [200, 300]], [same.mismatches, same.image.shape]
+    assert_raises(TypeError) { detector.draw_segments(canvas, [[1, 2, 3, 4]]) }
 
     hough = GeneralizedHoughBallard.new
     hough.votes_threshold = 20
     hough.set_template(scene.crop(30, 30, 60, 50))
     found = hough.detect(scene)
-    assert_equal [60.0, 55.0], found.positions.to_a.flatten.first(2)
-    assert_operator found.votes.to_a.flatten.first, :>, 20
+    assert_equal [Point.new(60.0, 55.0), 1.0, 0.0], [found.first.position, found.first.scale, found.first.angle]
+    assert_operator found.first.votes, :>, 20
     guil = GeneralizedHoughGuil.new
     guil.xi = 45
     assert_equal 45.0, guil.xi

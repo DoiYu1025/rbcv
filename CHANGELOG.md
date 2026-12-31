@@ -5,7 +5,7 @@
 - `Mat#convert_to` changes the type of the elements, as `convertTo` does in C++
 - `RbCV::Contour`, `RbCV::RotatedRect`, `RbCV::KeyPoint` and `RbCV::DMatch`
 - Points, sizes, rectangles and termination criteria are `RbCV::Point`, `Point3`, `Size`, `Rect` and `TermCriteria`; arrays also work as arguments
-- Methods with several results return an object with names, such as `Mat::MinMaxLocResult`, and detectors return one object for each thing that they find, such as `DetectedFace`
+- Methods with several results return an object with names, such as `Mat::MinMaxLocResult`, and detectors return one object for each thing that they find, such as `DetectedFace`, `LineSegment` or `Mat::Circle`
 - `RbCV::VideoCapture` for files, URLs and cameras, and `RbCV::VideoWriter`
 - The other classes of these modules, such as `CLAHE`, `ORB`, `SIFT`, `BFMatcher`, `Subdiv2D` and `FileStorage`.
 - Neural networks: `RbCV::DNN::Net`, `DNN::ClassificationModel`, `DNN::DetectionModel` and the others, and the feature detectors that use one (`ALIKED`, `DISK`, `XFeat`, `LightGlueMatcher`)

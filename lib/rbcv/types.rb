@@ -20,6 +20,23 @@ module RbCV
   # x and y are the left side and the top.
   Rect = Data.define(:x, :y, :width, :height) { include Numbers }
 
+  # A line between two Points. Mat#line takes them: image.line(*segment.round, color)
+  LineSegment = Data.define(:pt1, :pt2) do
+    def initialize(pt1:, pt2:)
+      pt1 = Point.new(*pt1) if pt1.is_a?(Array)
+      pt2 = Point.new(*pt2) if pt2.is_a?(Array)
+      super
+    end
+
+    def to_a = [pt1, pt2]
+    alias_method :deconstruct, :to_a
+
+    def round = self.class.new(pt1.round, pt2.round)
+  end
+
+  # Touching pixels that Mat#connected_components_with_stats finds: a Rect, the number of pixels and a Point.
+  ConnectedComponent = Data.define(:rect, :area, :centroid)
+
   # When an algorithm stops. type is TERM_CRITERIA_COUNT, TERM_CRITERIA_EPS or both.
   TermCriteria = Data.define(:type, :max_count, :epsilon) do
     def to_a = to_h.values

@@ -159,7 +159,7 @@ RESULT_NAMES = {
     "buildOpticalFlowPyramid": "max_level", "calibrate": "rms", "calibrateCamera": "rms", "calibrateCameraRO": "rms",
     "calibrateMultiview": "rms", "omnidir.calibrate": "rms", "omnidir.stereoCalibrate": "rms", "registerCameras": "rms",
     "stereoCalibrate": "rms", "checkRange": "valid", "connectedComponents": "count",
-    "connectedComponentsWithStats": "count", "decomposeHomographyMat": None, "estimateAffine2D": "matrix",
+    "connectedComponentsWithStats": None, "decomposeHomographyMat": None, "estimateAffine2D": "matrix",
     "estimateAffine3D": "matrix", "estimateAffine3D.out": "matrix", "estimateAffinePartial2D": "matrix",
     "estimateTranslation2D": "translation", "estimateTranslation3D.out": "translation",
     "findEssentialMat": "matrix", "findFundamentalMat": "matrix", "findHomography": "matrix",
@@ -222,6 +222,47 @@ FOUND_ITEMS = {
     "solveP3P": ("Pose", "rvec tvec"),
     "text.TextDetector.detect": ("Detection", "rect confidence"),
     "text.TextDetectorCNN.detect": ("Detection", "rect confidence")}
+# The same for the rows of a matrix, which SPLIT_OUTPUTS divides into lists.
+FOUND_ITEMS.update({
+    "HoughLines": ("HoughLine", "rho theta"), "HoughLinesWithAccumulator": ("HoughLine", "rho theta votes"),
+    "HoughLinesPointSet": ("HoughLine", "rho theta votes"),
+    "HoughCircles": ("Circle", "center radius"), "HoughCirclesWithAccumulator": ("Circle", "center radius votes"),
+    "convexityDefects": ("ConvexityDefect", "start_index end_index farthest_pt_index depth"),
+    "GeneralizedHough.detect": ("Detection", "position scale angle votes scale_votes angle_votes"),
+    "LineSegmentDetector.detect": ("Segment", "line width precision nfa"),
+    "ximgproc.findEllipses": ("DetectedEllipse", "box score")})
+
+
+def columns(output, *names):
+    """Lists of numbers. names: (name, index of the column), and "int" when they are Integers."""
+    return [(name, "Array[Integer]" if integer else "Array[Float]", f"put_column{'<int>' if integer else ''}({output}, {i})")
+            for name, i, *integer in names]
+
+
+# Outputs of which the columns or rows have different meanings: [(name, RBS type, C++ expression)] instead of the output.
+SPLIT_OUTPUTS = {
+    "HoughLines.lines": columns("lines", ("rho", 0), ("theta", 1)),
+    "HoughLinesWithAccumulator.lines": columns("lines", ("rho", 0), ("theta", 1), ("votes", 2, "int")),
+    "HoughLinesPointSet.lines": columns("lines", ("rho", 1), ("theta", 2), ("votes", 0, "int")),
+    "HoughCircles.circles": [("center", "Array[Point]", "put_points_at(circles, 0)"), *columns("circles", ("radius", 2))],
+    "convexityDefects.convexityDefects": [
+        *columns("convexityDefects", ("start_index", 0, "int"), ("end_index", 1, "int"), ("farthest_pt_index", 2, "int")),
+        ("depth", "Array[Float]", "put_column(convexityDefects, 3, 256)")],  # a fixed-point number
+    "GeneralizedHough.detect.positions": [("position", "Array[Point]", "put_points_at(positions, 0)"),
+                                          *columns("positions", ("scale", 2), ("angle", 3))],
+    "GeneralizedHough.detect.votes": columns("votes", ("votes", 0, "int"), ("scale_votes", 1, "int"), ("angle_votes", 2, "int")),
+    "LineSegmentDetector.detect.width": columns("width", ("width", 0)),
+    "LineSegmentDetector.detect.prec": columns("prec", ("precision", 0)),
+    "LineSegmentDetector.detect.nfa": [("nfa", "Array[Float?]", "put_column(nfa, 0)")],  # empty unless LSD_REFINE_ADV
+    "ximgproc.findEllipses.ellipses": [("box", "Array[RotatedRect]", "put_found_ellipses(ellipses)"),
+                                       *columns("ellipses", ("score", 4))],
+    "ximgproc.EdgeDrawing.detectEllipses.ellipses": [("ellipses", "Array[RotatedRect]", "put_drawn_ellipses(ellipses)")],
+    "fitLine.line": [("direction", "Point | Point3", "put_half(line, 0)"), ("point", "Point | Point3", "put_half(line, 1)")],
+    "connectedComponentsWithStats.stats": [("components", "Array[ConnectedComponent]", "put_components(stats, centroids)")],
+    "connectedComponentsWithStats.centroids": [],
+    "clipLine.pt1": [("line", "LineSegment", "put_line(pt1, pt2)")], "clipLine.pt2": []}
+SPLIT_OUTPUTS["HoughCirclesWithAccumulator.circles"] = [
+    *SPLIT_OUTPUTS["HoughCircles.circles"], *columns("circles", ("votes", 3, "int"))]
 # What a C++ function returns as one value although it is several: (name, RBS type, C++ expression).
 SPLIT_RESULTS = {
     "ml.EM.predict2": [("log_likelihood", "Float", "put(result[0])"),
@@ -267,6 +308,11 @@ TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.
 # Declared as arrays of any type, but only rectangles work.
 TYPE_OF.update({("face.Facemark.fit", "faces"): "vector_Rect", ("dnn.TextRecognitionModel.recognize", "roiRects"): "vector_Rect"})
 TYPE_OF.update({("FaceDetectorYN.detect", "faces"): "Faces", ("FaceRecognizerSF.alignCrop", "face_box"): "Face"})
+TYPE_OF.update({key: "LineSegments" for key in [
+    ("HoughLinesP", "lines"), ("LineSegmentDetector.detect", "lines"), ("LineSegmentDetector.drawSegments", "lines"),
+    ("LineSegmentDetector.compareSegments", "lines1"), ("LineSegmentDetector.compareSegments", "lines2"),
+    ("ximgproc.FastLineDetector.detect", "lines"), ("ximgproc.FastLineDetector.drawSegments", "lines"),
+    ("ximgproc.EdgeDrawing.detectLines", "lines")]})
 # Without these, the names are looked up in the namespace of the function, or unknown.
 TYPE_OF.update({("legacy.upgradeTrackingAPI", "result"): "Ptr_Tracker",
                 ("ppf_match_3d.ICP.registerModelToScene", "poses"): "vector_Ptr_ppf_match_3d_Pose3D",
@@ -336,6 +382,10 @@ check_finite_range(src);
         'require(cameraMatrix.size() == Size(3, 3) && cameraMatrix.channels() == 1, "the camera matrix must be 3x3");',
     "HoughLinesP": """
 require(rho > 0 && ((image.cols + image.rows) * 2.0 + 1) / rho >= 1, "rho must be positive and smaller than the image");
+""",
+    "LineSegmentDetector.compareSegments": """
+// OpenCV takes an empty image for one with the wrong size.
+if (NIL_P(image.object) && !size.empty()) image.m = cv::Mat::zeros(size, CV_8UC3);
 """,
     "HoughCircles": """
 require(std::isfinite(dp) && std::isfinite(minDist) && std::isfinite(param1) && std::isfinite(param2),
@@ -1439,8 +1489,8 @@ TYPES = {
     "Vec2d": ("cv::Vec2d", None, "Point"),
     "Vec3d": ("cv::Vec3d", "point3f", "[Float, Float, Float]"),
     "Vec4d": ("cv::Vec4d", "[Numeric, Numeric, Numeric, Numeric]", "[Float, Float, Float, Float]"),
-    "Vec4f": ("cv::Vec4f", None, "[Point, Point]"),
-    "Vec4i": ("cv::Vec4i", None, "[Integer, Integer, Integer, Integer]"),
+    "Vec4f": ("cv::Vec4f", None, "LineSegment"),
+    "Vec4i": ("cv::Vec4i", None, "LineSegment"),
     "pair_int_and_double": ("std::pair<int, double>", None, "[Integer, Float]"),
     "Vec6f": ("cv::Vec6f", None, "[Point, Point, Point]"),
     "Vec2f": ("cv::Vec2f", "point2f", None),
@@ -1456,6 +1506,7 @@ TYPES = {
     "Mat": ("cv::Mat", "input", "Mat"),
     "Face": ("Face", "DetectedFace | Mat", None),  # one row of the matrix of FaceDetectorYN
     "Faces": ("Faces", None, "Array[DetectedFace]"),
+    "LineSegments": ("LineSegments", "line_segments", "Array[LineSegment]"),
     "UMat": ("cv::UMat", "input", "Mat"),
     "Ptr_float": ("cv::Ptr<float>", "Numeric", "Float?"),
     "Ptr_flann_IndexParams": ("FlannParams<cv::flann::IndexParams>", "Hash[String | Symbol, untyped]", None),
@@ -1808,6 +1859,10 @@ def results_of(overload):
     for arg in overload.outputs:
         if arg == overload.receiver:
             continue
+        if (split := SPLIT_OUTPUTS.get(f"{overload.cpp}.{arg.name}")) is not None:
+            results += [(name, type_) for name, type_, _ in split]
+            USED_RESULT_NAMES.add(f"{overload.cpp}.{arg.name}")
+            continue
         if (overload.cpp, arg.name) in POINTS:
             type_ = "Array[Contour]" if arg.type == "vector_Mat" else "Contour | Mat"
         else:
@@ -2007,6 +2062,8 @@ def emit(function, call_path, overload, order, where, module):
     for arg in overload.outputs:
         if arg == overload.receiver:
             lines.append(f"  put({arg.name});")
+        elif f"{overload.cpp}.{arg.name}" in SPLIT_OUTPUTS:
+            results += [value for *_, value in SPLIT_OUTPUTS[f"{overload.cpp}.{arg.name}"]]
         elif (overload.cpp, arg.name) in POINTS:
             results.append(f"put_points(std::move({arg.name}))")
         elif arg.type.startswith("InOut"):
@@ -2434,7 +2491,7 @@ def write_fuzz(version, methods):
 
 
 generate()
-if unused := RESULT_NAMES.keys() - USED_RESULT_NAMES | {f"{key}:items" for key in FOUND_ITEMS} - USED_RESULT_NAMES:
+if unused := (RESULT_NAMES.keys() | SPLIT_OUTPUTS.keys()) - USED_RESULT_NAMES | {f"{key}:items" for key in FOUND_ITEMS} - USED_RESULT_NAMES:
     sys.exit(f"These results do not exist: {sorted(unused)}")
 if unused := COPIED - USED_COPIES:
     sys.exit(f"These arguments to copy do not exist: {sorted(unused)}")

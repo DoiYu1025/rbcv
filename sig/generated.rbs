@@ -1374,7 +1374,7 @@ module RbCV
   def self.default_algorithm_hint: () -> Integer
   def self.use_optimized=: (bool onoff) -> void
   def self.use_optimized?: () -> bool
-  def self.clip_line: (rect img_rect, point pt1, point pt2) -> ClipLineResult?
+  def self.clip_line: (rect img_rect, point pt1, point pt2) -> LineSegment?
   def self.text_size: (String text, Integer font_face, Numeric font_scale, Integer thickness) -> TextSizeResult
                     | (size imgsize, String text, point org, FontFace fface, Integer size, ?Integer pos_weight, ?Integer pos_flags, ?Range[Integer?] pos_wrap, ?weight: Integer, ?flags: Integer, ?wrap: Range[Integer?]) -> Rect
   def self.font_scale_from_height: (Integer font_face, Integer pixel_height, ?Integer pos_thickness, ?thickness: Integer) -> Float
@@ -1564,10 +1564,10 @@ module RbCV
     def corner_eigen_vals_and_vecs: (Integer block_size, Integer ksize, ?Integer pos_border_type, ?border_type: Integer) -> Mat
     def pre_corner_detect: (Integer ksize, ?Integer pos_border_type, ?border_type: Integer) -> Mat
     def corner_sub_pix: (Mat? corners, size win_size, size zero_zone, criteria criteria) -> Mat
-    def hough_lines: (Numeric rho, Numeric theta, Integer threshold, ?Numeric pos_srn, ?Numeric pos_stn, ?Numeric pos_min_theta, ?Numeric pos_max_theta, ?bool pos_use_edgeval, ?srn: Numeric, ?stn: Numeric, ?min_theta: Numeric, ?max_theta: Numeric, ?use_edgeval: bool) -> Mat
-    def hough_lines_p: (Numeric rho, Numeric theta, Integer threshold, ?Numeric pos_min_line_length, ?Numeric pos_max_line_gap, ?min_line_length: Numeric, ?max_line_gap: Numeric) -> Mat
-    def hough_lines_point_set: (Integer lines_max, Integer threshold, Numeric min_rho, Numeric max_rho, Numeric rho_step, Numeric min_theta, Numeric max_theta, Numeric theta_step) -> Mat
-    def hough_circles: (Integer method, Numeric dp, Numeric min_dist, ?Numeric pos_param1, ?Numeric pos_param2, ?Integer pos_min_radius, ?Integer pos_max_radius, ?param1: Numeric, ?param2: Numeric, ?min_radius: Integer, ?max_radius: Integer) -> Mat
+    def hough_lines: (Numeric rho, Numeric theta, Integer threshold, ?Numeric pos_srn, ?Numeric pos_stn, ?Numeric pos_min_theta, ?Numeric pos_max_theta, ?bool pos_use_edgeval, ?srn: Numeric, ?stn: Numeric, ?min_theta: Numeric, ?max_theta: Numeric, ?use_edgeval: bool) -> Array[HoughLine]
+    def hough_lines_p: (Numeric rho, Numeric theta, Integer threshold, ?Numeric pos_min_line_length, ?Numeric pos_max_line_gap, ?min_line_length: Numeric, ?max_line_gap: Numeric) -> Array[LineSegment]
+    def hough_lines_point_set: (Integer lines_max, Integer threshold, Numeric min_rho, Numeric max_rho, Numeric rho_step, Numeric min_theta, Numeric max_theta, Numeric theta_step) -> Array[HoughLine]
+    def hough_circles: (Integer method, Numeric dp, Numeric min_dist, ?Numeric pos_param1, ?Numeric pos_param2, ?Integer pos_min_radius, ?Integer pos_max_radius, ?param1: Numeric, ?param2: Numeric, ?min_radius: Integer, ?max_radius: Integer) -> Array[Circle]
     def erode: (input kernel, ?point pos_anchor, ?Integer pos_iterations, ?Integer pos_border_type, ?color pos_border_value, ?anchor: point, ?iterations: Integer, ?border_type: Integer, ?border_value: color) -> Mat
     def dilate: (input kernel, ?point pos_anchor, ?Integer pos_iterations, ?Integer pos_border_type, ?color pos_border_value, ?anchor: point, ?iterations: Integer, ?border_type: Integer, ?border_value: color) -> Mat
     def morphology_ex: (Integer op, input kernel, ?point pos_anchor, ?Integer pos_iterations, ?Integer pos_border_type, ?color pos_border_value, ?anchor: point, ?iterations: Integer, ?border_type: Integer, ?border_value: color) -> Mat
@@ -1638,8 +1638,8 @@ module RbCV
     def draw_contours: (Array[input] contours, Integer contour_idx, color color, ?Integer pos_thickness, ?Integer pos_line_type, ?input pos_hierarchy, ?Integer pos_max_level, ?point pos_offset, ?thickness: Integer, ?line_type: Integer, ?hierarchy: input, ?max_level: Integer, ?offset: point) -> self
     def put_text: (String text, point org, Integer font_face, Numeric font_scale, color color, ?Integer pos_thickness, ?Integer pos_line_type, ?bool pos_bottom_left_origin, ?thickness: Integer, ?line_type: Integer, ?bottom_left_origin: bool) -> self
                 | (String text, point org, color color, FontFace fface, Integer size, ?Integer pos_weight, ?Integer pos_flags, ?Range[Integer?] pos_wrap, ?weight: Integer, ?flags: Integer, ?wrap: Range[Integer?]) -> Point
-    def hough_lines_with_accumulator: (Numeric rho, Numeric theta, Integer threshold, ?Numeric pos_srn, ?Numeric pos_stn, ?Numeric pos_min_theta, ?Numeric pos_max_theta, ?bool pos_use_edgeval, ?srn: Numeric, ?stn: Numeric, ?min_theta: Numeric, ?max_theta: Numeric, ?use_edgeval: bool) -> Mat
-    def hough_circles_with_accumulator: (Integer method, Numeric dp, Numeric min_dist, ?Numeric pos_param1, ?Numeric pos_param2, ?Integer pos_min_radius, ?Integer pos_max_radius, ?param1: Numeric, ?param2: Numeric, ?min_radius: Integer, ?max_radius: Integer) -> Mat
+    def hough_lines_with_accumulator: (Numeric rho, Numeric theta, Integer threshold, ?Numeric pos_srn, ?Numeric pos_stn, ?Numeric pos_min_theta, ?Numeric pos_max_theta, ?bool pos_use_edgeval, ?srn: Numeric, ?stn: Numeric, ?min_theta: Numeric, ?max_theta: Numeric, ?use_edgeval: bool) -> Array[HoughLine]
+    def hough_circles_with_accumulator: (Integer method, Numeric dp, Numeric min_dist, ?Numeric pos_param1, ?Numeric pos_param2, ?Integer pos_min_radius, ?Integer pos_max_radius, ?param1: Numeric, ?param2: Numeric, ?min_radius: Integer, ?max_radius: Integer) -> Array[Circle]
     def approx_poly_dp: (Numeric epsilon, bool closed) -> (Contour | Mat)
     def approx_poly_n: (Integer nsides, ?Numeric pos_epsilon_percentage, ?bool pos_ensure_convex, ?epsilon_percentage: Numeric, ?ensure_convex: bool) -> (Contour | Mat)
     def min_area_rect: () -> RotatedRect
@@ -1649,13 +1649,13 @@ module RbCV
     def moments: (?bool pos_binary_image, ?binary_image: bool) -> Moments
     def match_shapes: (input contour2, Integer method, Numeric parameter) -> Float
     def convex_hull: (?bool pos_clockwise, ?bool pos_return_points, ?clockwise: bool, ?return_points: bool) -> (Contour | Mat)
-    def convexity_defects: (input convexhull) -> Mat
+    def convexity_defects: (input convexhull) -> Array[ConvexityDefect]
     def contour_convex?: () -> bool
     def intersect_convex_convex: (input p2, ?bool pos_handle_nested, ?handle_nested: bool) -> IntersectConvexConvexResult
     def fit_ellipse: () -> RotatedRect
     def fit_ellipse_ams: () -> RotatedRect
     def fit_ellipse_direct: () -> RotatedRect
-    def fit_line: (Integer dist_type, Numeric param, Numeric reps, Numeric aeps) -> Mat
+    def fit_line: (Integer dist_type, Numeric param, Numeric reps, Numeric aeps) -> FitLineResult
     def point_polygon_test: (point2f pt, bool measure_dist) -> Float
     def arc_length: (bool closed) -> Float
     def contour_area: (?bool pos_oriented, ?oriented: bool) -> Float
@@ -1918,7 +1918,7 @@ module RbCV
     def ximgproc_edge_preserving_filter: (Integer d, Numeric threshold) -> Mat
     def covariance_estimation: (Integer window_rows, Integer window_cols) -> Mat
     def fast_hough_transform: (Integer dst_mat_depth, ?Integer pos_angle_range, ?Integer pos_op, ?Integer pos_make_skew, ?angle_range: Integer, ?op: Integer, ?make_skew: Integer) -> Mat
-    def find_ellipses: (?Numeric pos_score_threshold, ?Numeric pos_reliability_threshold, ?Numeric pos_center_distance_threshold, ?score_threshold: Numeric, ?reliability_threshold: Numeric, ?center_distance_threshold: Numeric) -> Mat
+    def find_ellipses: (?Numeric pos_score_threshold, ?Numeric pos_reliability_threshold, ?Numeric pos_center_distance_threshold, ?score_threshold: Numeric, ?reliability_threshold: Numeric, ?center_distance_threshold: Numeric) -> Array[DetectedEllipse]
     def fourier_descriptor: (?Integer pos_nb_elt, ?Integer pos_nb_fd, ?nb_elt: Integer, ?nb_fd: Integer) -> Mat
     def transform_fd: (input t, ?bool pos_fd_contour, ?fd_contour: bool) -> Mat
     def contour_sampling: (Integer nb_elt) -> Mat
@@ -1945,13 +1945,13 @@ module RbCV
     def moments: (?bool pos_binary_image, ?binary_image: bool) -> Moments
     def match_shapes: (input contour2, Integer method, Numeric parameter) -> Float
     def convex_hull: (?bool pos_clockwise, ?bool pos_return_points, ?clockwise: bool, ?return_points: bool) -> (Contour | Mat)
-    def convexity_defects: (input convexhull) -> Mat
+    def convexity_defects: (input convexhull) -> Array[Mat::ConvexityDefect]
     def convex?: () -> bool
     def intersect_convex_convex: (input p2, ?bool pos_handle_nested, ?handle_nested: bool) -> Mat::IntersectConvexConvexResult
     def fit_ellipse: () -> RotatedRect
     def fit_ellipse_ams: () -> RotatedRect
     def fit_ellipse_direct: () -> RotatedRect
-    def fit_line: (Integer dist_type, Numeric param, Numeric reps, Numeric aeps) -> Mat
+    def fit_line: (Integer dist_type, Numeric param, Numeric reps, Numeric aeps) -> Mat::FitLineResult
     def point_polygon_test: (point2f pt, bool measure_dist) -> Float
     def arc_length: (bool closed) -> Float
     def area: (?bool pos_oriented, ?oriented: bool) -> Float
@@ -2508,7 +2508,7 @@ module RbCV
     def self.create_disparity_wls_filter_generic: (bool use_confidence) -> DisparityWLSFilter
     def self.read_gt: (path src_path) -> Mat
     def self.create_am_filter: (Numeric sigma_s, Numeric sigma_r, ?bool pos_adjust_outliers, ?adjust_outliers: bool) -> AdaptiveManifoldFilter
-    def self.hough_point_to_line: (point hough_point, input src_img_info, ?Integer pos_angle_range, ?Integer pos_make_skew, ?Integer pos_rules, ?angle_range: Integer, ?make_skew: Integer, ?rules: Integer) -> [Integer, Integer, Integer, Integer]
+    def self.hough_point_to_line: (point hough_point, input src_img_info, ?Integer pos_angle_range, ?Integer pos_make_skew, ?Integer pos_rules, ?angle_range: Integer, ?make_skew: Integer, ?rules: Integer) -> LineSegment
   end
 
   module XImgProc::Segmentation
@@ -2824,8 +2824,8 @@ module RbCV
   class GeneralizedHough < Algorithm
     def set_template: (input templ, ?point pos_templ_center, ?templ_center: point) -> self
                     | (input edges, input dx, input dy, ?point pos_templ_center, ?templ_center: point) -> self
-    def detect: (input image) -> DetectResult
-              | (input edges, input dx, input dy) -> DetectResult
+    def detect: (input image) -> Array[Detection]
+              | (input edges, input dx, input dy) -> Array[Detection]
     def canny_low_thresh=: (Integer canny_low_thresh) -> self
     def canny_low_thresh: () -> Integer
     def canny_high_thresh=: (Integer canny_high_thresh) -> self
@@ -2887,9 +2887,9 @@ module RbCV
   end
 
   class LineSegmentDetector < Algorithm
-    def detect: (input image) -> DetectResult
-    def draw_segments: (Mat? image, input lines) -> Mat
-    def compare_segments: (size size, input lines1, input lines2, ?Mat? pos_image, ?image: Mat?) -> CompareSegmentsResult
+    def detect: (input image) -> Array[Segment]
+    def draw_segments: (Mat? image, line_segments lines) -> Mat
+    def compare_segments: (size size, line_segments lines1, line_segments lines2, ?Mat? pos_image, ?image: Mat?) -> CompareSegmentsResult
     def initialize: (?Integer pos_refine, ?Numeric pos_scale, ?Numeric pos_sigma_scale, ?Numeric pos_quant, ?Numeric pos_ang_th, ?Numeric pos_log_eps, ?Numeric pos_density_th, ?Integer pos_n_bins, ?refine: Integer, ?scale: Numeric, ?sigma_scale: Numeric, ?quant: Numeric, ?ang_th: Numeric, ?log_eps: Numeric, ?density_th: Numeric, ?n_bins: Integer) -> void
   end
 
@@ -2942,7 +2942,7 @@ module RbCV
               | (Array[point2f] ptvec) -> self
     def locate: (point2f pt) -> LocateResult
     def find_nearest: (point2f pt) -> FindNearestResult
-    def edge_list: () -> Array[[Point, Point]]
+    def edge_list: () -> Array[LineSegment]
     def leading_edge_list: () -> Array[Integer]
     def triangle_list: () -> Array[[Point, Point, Point]]
     def voronoi_facet_list: (Array[Integer] idx) -> Array[VoronoiFacet]
@@ -6978,8 +6978,8 @@ module RbCV
     def gradient_image: () -> Mat
     def segments: () -> Array[Contour]
     def segment_indices_of_lines: () -> Array[Integer]
-    def detect_lines: () -> Mat
-    def detect_ellipses: () -> Mat
+    def detect_lines: () -> Array[LineSegment]
+    def detect_ellipses: () -> Array[RotatedRect]
     def params=: (XImgProc::EdgeDrawing::Params parameters) -> self
     def initialize: () -> void
   end
@@ -7072,8 +7072,8 @@ module RbCV
   end
 
   class XImgProc::FastLineDetector < Algorithm
-    def detect: (input image) -> Mat
-    def draw_segments: (Mat? image, input lines, ?bool pos_draw_arrow, ?color pos_linecolor, ?Integer pos_linethickness, ?draw_arrow: bool, ?linecolor: color, ?linethickness: Integer) -> Mat
+    def detect: (input image) -> Array[LineSegment]
+    def draw_segments: (Mat? image, line_segments lines, ?bool pos_draw_arrow, ?color pos_linecolor, ?Integer pos_linethickness, ?draw_arrow: bool, ?linecolor: color, ?linethickness: Integer) -> Mat
     def initialize: (?Integer pos_length_threshold, ?Numeric pos_distance_threshold, ?Numeric pos_canny_th1, ?Numeric pos_canny_th2, ?Integer pos_canny_aperture_size, ?bool pos_do_merge, ?length_threshold: Integer, ?distance_threshold: Numeric, ?canny_th1: Numeric, ?canny_th2: Numeric, ?canny_aperture_size: Integer, ?do_merge: bool) -> void
   end
 
@@ -7502,16 +7502,20 @@ module RbCV
     attr_reader dists: Mat
   end
 
-  class GeneralizedHough::DetectResult < Data
-    attr_reader positions: Mat
-    attr_reader votes: Mat
+  class GeneralizedHough::Detection < Data
+    attr_reader position: Point
+    attr_reader scale: Float
+    attr_reader angle: Float
+    attr_reader votes: Integer
+    attr_reader scale_votes: Integer
+    attr_reader angle_votes: Integer
   end
 
-  class LineSegmentDetector::DetectResult < Data
-    attr_reader lines: Mat
-    attr_reader width: Mat
-    attr_reader prec: Mat
-    attr_reader nfa: Mat
+  class LineSegmentDetector::Segment < Data
+    attr_reader line: LineSegment
+    attr_reader width: Float
+    attr_reader precision: Float
+    attr_reader nfa: Float?
   end
 
   class LineSegmentDetector::CompareSegmentsResult < Data
@@ -7527,6 +7531,18 @@ module RbCV
   class Mat::SpatialGradientResult < Data
     attr_reader dx: Mat
     attr_reader dy: Mat
+  end
+
+  class Mat::HoughLine < Data
+    attr_reader rho: Float
+    attr_reader theta: Float
+    attr_reader votes: Integer | nil
+  end
+
+  class Mat::Circle < Data
+    attr_reader center: Point
+    attr_reader radius: Float
+    attr_reader votes: Integer | nil
   end
 
   class Mat::ConvertMapsResult < Data
@@ -7609,17 +7625,13 @@ module RbCV
   end
 
   class Mat::ConnectedComponentsWithStatsWithAlgorithmResult < Data
-    attr_reader count: Integer
     attr_reader labels: Mat
-    attr_reader stats: Mat
-    attr_reader centroids: Mat
+    attr_reader components: Array[ConnectedComponent]
   end
 
   class Mat::ConnectedComponentsWithStatsResult < Data
-    attr_reader count: Integer
     attr_reader labels: Mat
-    attr_reader stats: Mat
-    attr_reader centroids: Mat
+    attr_reader components: Array[ConnectedComponent]
   end
 
   class Mat::FindContoursResult < Data
@@ -7630,11 +7642,6 @@ module RbCV
   class Mat::FindContoursLinkRunsResult < Data
     attr_reader contours: Array[Contour]
     attr_reader hierarchy: Mat
-  end
-
-  class ClipLineResult < Data
-    attr_reader pt1: Point
-    attr_reader pt2: Point
   end
 
   class TextSizeResult < Data
@@ -7688,9 +7695,21 @@ module RbCV
     attr_reader polygon: Mat
   end
 
+  class Mat::ConvexityDefect < Data
+    attr_reader start_index: Integer
+    attr_reader end_index: Integer
+    attr_reader farthest_pt_index: Integer
+    attr_reader depth: Float
+  end
+
   class Mat::IntersectConvexConvexResult < Data
     attr_reader area: Float
     attr_reader points: Mat
+  end
+
+  class Mat::FitLineResult < Data
+    attr_reader direction: Point | Point3
+    attr_reader point: Point | Point3
   end
 
   class RotatedRect::RotatedRectangleIntersectionResult < Data
@@ -8780,6 +8799,11 @@ module RbCV
   class XImgProc::EdgeBoxes::BoundingBoxesResult < Data
     attr_reader boxes: Array[Rect]
     attr_reader scores: Mat
+  end
+
+  class Mat::DetectedEllipse < Data
+    attr_reader box: RotatedRect
+    attr_reader score: Float
   end
 
   class XImgProc::ContourFitting::EstimateTransformationResult < Data

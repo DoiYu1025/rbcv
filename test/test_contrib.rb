@@ -66,7 +66,10 @@ class TestContrib < Minitest::Test
     XImgProc::FastLineDetector.new(canny_aperture_size: 0).detect(edges)
     assert_equal before, edges
     segments = XImgProc::FastLineDetector.new.detect(Mat.new(100, 100).rectangle(*box(20, 20, 40, 255)))
-    assert_equal 4, segments.to_a.flatten.each_slice(4).count
+    assert_equal 4, segments.size
+    canvas = Mat.new(100, 100, CV_8UC3)
+    assert_same canvas, XImgProc::FastLineDetector.new.draw_segments(canvas, segments)
+    refute_equal Mat.new(100, 100, CV_8UC3), canvas
   end
 
   # OpenCV blurs the image that it was given.
@@ -78,6 +81,24 @@ class TestContrib < Minitest::Test
     drawing.detect_ellipses
 
     assert_equal before, image.to_binary
+    assert_instance_of LineSegment, drawing.detect_lines.first
+  end
+
+  needs(:ximgproc) do
+    image = Mat.new(200, 200).ellipse([100, 90], [60, 30], 30, 0, 360, 255, thickness: FILLED)
+    drawing = XImgProc::EdgeDrawing.new.detect_edges(image)
+    [image.find_ellipses.first.box, drawing.detect_ellipses.first].each do |box|
+      assert_in_delta 100, box.center.x, 2
+      assert_in_delta 90, box.center.y, 2
+      # Either axis can come first.
+      assert_in_delta(*(box.size.width > box.size.height ? [30, box.angle % 180] : [120, box.angle % 180]), 4)
+      assert_in_delta 120, [box.size.width, box.size.height].max, 6
+      assert_in_delta 60, [box.size.width, box.size.height].min, 6
+    end
+    circle = Mat.new(100, 100).circle([50, 40], 20, 255, thickness: FILLED)
+    size = XImgProc::EdgeDrawing.new.detect_edges(circle).detect_ellipses.first.size
+    assert_equal size.width, size.height
+    assert_in_delta 40, size.width, 2
   end
 
   # OpenCV looks for the difference between black and white after the end of its table.

@@ -66,8 +66,7 @@ class TestGenerated < Minitest::Test
     RbCV.num_threads = 2
     assert_equal 2, RbCV.num_threads
     assert_equal OPENCV_VERSION, RbCV.version_string
-    line = RbCV.clip_line([0, 0, 10, 10], [-5, 5], [20, 5])
-    assert_equal [Point.new(0, 5), Point.new(9, 5)], [line.pt1, line.pt2]
+    assert_equal LineSegment.new([0, 5], [9, 5]), RbCV.clip_line([0, 0, 10, 10], [-5, 5], [20, 5])
     assert_nil RbCV.clip_line([0, 0, 10, 10], [-5, 50], [20, 50])
     text = RbCV.text_size("abc", FONT_HERSHEY_PLAIN, 1, 1)
     assert_operator text.size.width, :>, text.size.height
@@ -165,7 +164,8 @@ class TestGenerated < Minitest::Test
     table = Mat.from_array([(0..255).map { |v| 255 - v }], CV_8UC1)
     assert_equal [[255], [55]], [m.lut(table)[0, 0], m.lut(table)[9, 9]]
     found = m.connected_components_with_stats
-    assert_equal [2, [1], [5, 5, 10, 10, 100]], [found.count, found.labels[9, 9], found.stats.to_a[1]]
+    assert_equal [2, [1]], [found.components.size, found.labels[9, 9]]
+    assert_equal ConnectedComponent.new(Rect.new(5, 5, 10, 10), 100, Point.new(9.5, 9.5)), found.components[1]
     markers = Mat.new(20, 20, CV_32SC1).line([2, 2], [3, 2], 1).line([9, 9], [10, 9], 2)
     assert_same markers, Mat.merge([m, m, m]).watershed(markers)
     assert_equal [[1], [2]], [markers[2, 2], markers[12, 12]]

@@ -12,6 +12,8 @@ module RbCV
   type rect2f = Rect | [Numeric, Numeric, Numeric, Numeric]
   # [type, max_count, epsilon]
   type criteria = TermCriteria | [Integer, Integer, Numeric]
+  # Lines, or what LineSegmentDetector#detect finds.
+  type line_segments = Mat | Array[LineSegment | LineSegmentDetector::Segment]
   # Points in an Array must be Integers. nil means "none".
   type input = Mat | Contour | Array[point] | color | nil
 
@@ -155,6 +157,25 @@ module RbCV
     attr_reader height: Numeric
     def to_a: () -> [Numeric, Numeric, Numeric, Numeric]
     def round: () -> Rect
+  end
+
+  # A line with two ends.
+  class LineSegment < Data
+    def self.new: (point2f pt1, point2f pt2) -> LineSegment
+                | (pt1: point2f, pt2: point2f) -> LineSegment
+
+    attr_reader pt1: Point
+    attr_reader pt2: Point
+    def to_a: () -> [Point, Point]
+    def round: () -> LineSegment
+  end
+
+  # Touching pixels that Mat#connected_components_with_stats finds.
+  class ConnectedComponent < Data
+    attr_reader rect: Rect
+    # The number of pixels.
+    attr_reader area: Integer
+    attr_reader centroid: Point
   end
 
   # When an algorithm stops. type: TERM_CRITERIA_COUNT, TERM_CRITERIA_EPS or both.
