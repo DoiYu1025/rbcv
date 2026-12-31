@@ -4640,6 +4640,7 @@ VALUE dnn_superres_dnn_super_res_impl_upsample_2624(Args& args) {
   args.required("img", img);
   args.done();
   cv::Mat result{};
+  require(!img.empty(), "the image is empty");
   without_gvl([&] { self->upsample(img, result); });
   return put(std::move(result));
 }
@@ -4656,6 +4657,7 @@ VALUE dnn_superres_dnn_super_res_impl_upsample_multioutput_2625(Args& args) {
   args.required("node_names", node_names);
   args.done();
   std::vector<cv::Mat> imgs_new{};
+  require(!img.empty(), "the image is empty");
   without_gvl([&] { self->upsampleMultioutput(img, imgs_new, scale_factors, node_names); });
   return put(std::move(imgs_new));
 }
@@ -4961,10 +4963,11 @@ VALUE face_facemark_fit_2643(Args& args) {
   args.receiver(self);
   cv::Mat image;
   args.required("image", image);
-  cv::Mat faces;
+  std::vector<cv::Rect> faces;
   args.required("faces", faces);
   args.done();
   std::vector<cv::Mat> landmarks{};
+  check_facemark_faces(*self, image, faces);
   bool result{};
   without_gvl([&] { result = self->fit(image, faces, landmarks); });
   if (!result) return Qnil;
@@ -16336,6 +16339,7 @@ VALUE text_detect_regions_3472(Args& args) {
   args.done();
   detach(image);
   std::vector<std::vector<cv::Point>> regions{};
+  require(!image.empty(), "the image is empty");
   without_gvl([&] { cv::text::detectRegions(image, er_filter1.pointer(), er_filter2.pointer(), regions); });
   return put(std::move(regions));
 }
@@ -16357,6 +16361,7 @@ VALUE text_detect_regions_3473(Args& args) {
   args.done();
   detach(image);
   std::vector<cv::Rect> groups_rects{};
+  require(!image.empty(), "the image is empty");
   check_text_model(filename);
   without_gvl([&] { cv::text::detectRegions(image, er_filter1.pointer(), er_filter2.pointer(), groups_rects, method, filename, minProbability); });
   return put(std::move(groups_rects));

@@ -140,6 +140,19 @@ VALUE mat_crop(Args& args) {
   return put(m(cv::Rect(x, y, width, height)).clone());
 }
 
+VALUE mat_convert_to(Args& args) {
+  int rtype;
+  double alpha = 1, beta = 0;
+  args.required("rtype", rtype);
+  args.optional("alpha", alpha);
+  args.optional("beta", beta);
+  args.done();
+  const cv::Mat& m = self_mat(args);
+  cv::Mat dst;
+  without_gvl([&] { m.convertTo(dst, rtype, alpha, beta); });
+  return put(std::move(dst));
+}
+
 VALUE mat_dup(Args& args) {
   args.done();
   return put(self_mat(args).clone());
@@ -464,6 +477,7 @@ void init() {
           {"channels", method<mat_number<channels>>}, {"type", method<mat_number<type>>}, {"empty?", method<mat_empty>},
           {"dup", method<mat_dup>}, {"==", method<mat_equal>}, {"inspect", method<mat_inspect>},
           {"to_binary", method<mat_to_binary>}, {"to_a", method<mat_to_a>}, {"crop", method<mat_crop>},
+          {"convert_to", method<mat_convert_to>},
           {"[]", method<mat_at>}});
   define(class_of<cv::FileNode>, {}, {{"children", method<file_node_children>}, {"value", method<file_node_value>}});
   define(rb_mRbCV, {{"set_mouse_callback", method<set_mouse_callback>}, {"create_trackbar", method<create_trackbar>},

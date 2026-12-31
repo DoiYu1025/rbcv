@@ -46,6 +46,28 @@ class TestDNN < Minitest::Test
     assert_equal [1, 200.0], model.classify(bgr)
   end
 
+  # The channels are the positions in the text, and the brightest column is the letter.
+  def test_text_in_parts_of_an_image
+    model = DNN::TextRecognitionModel.new(DNN.read_net_from_onnx_buffer(Onnx.maximum([1, 3, 1, 4], [0])))
+    model.set_input_params(1.0, [4, 1])
+    model.vocabulary = %w[a b c]
+    model.decode_type = "CTC-greedy"
+    none, a, b, c = [[0, 0, 0], [9, 0, 0], [0, 9, 0], [0, 0, 9]]
+    image = Mat.from_array([[none, a, b, c, none, b, a, c]], CV_8UC3)
+
+    assert_equal %w[abc bac], model.recognize(image, [[0, 0, 4, 1], [4, 0, 4, 1]])
+    assert_raises(RbCV::Error) { model.recognize(image, [[6, 0, 4, 1]]) }
+  end
+
+  # These crashed, or took all the memory.
+  def test_trackers_reject_boxes_outside_the_image
+    [TrackerVit.new(net), TrackerNano.new(net, net)].each do |tracker|
+      [[-2**31, 0, 10, 10], [0, 2**24, 10, 10], [0, 0, 0, 10], [0, 0, 1000, 10], [8, 0, 5, 5]].each do |box|
+        assert_raises(ArgumentError) { tracker.init(bgr, box) }
+      end
+    end
+  end
+
   def test_a_model_and_its_network_are_one_object_to_threads
     network = net
     model = DNN::ClassificationModel.new(network)

@@ -58,6 +58,15 @@ class TestMat < Minitest::Test
     assert_equal "#<RbCV::Mat 60x80 CV_32FC3>", Mat.new(60, 80, RbCV::CV_32FC3).inspect
   end
 
+  def test_convert_to
+    m = Mat.from_array([[[0, 100, 255]]], RbCV::CV_8UC3)
+    converted = m.convert_to(RbCV::CV_32FC1, 0.5, 1)
+    assert_equal [RbCV::CV_32FC3, [[[1, 51, 128.5]]]], [converted.type, converted.to_a]
+    assert_equal [[[0, 200, 255]]], m.convert_to(RbCV::CV_8UC1, alpha: 2).to_a
+    assert_equal m, m.convert_to(rtype: RbCV::CV_8UC1)
+    refute_same m, m.convert_to(RbCV::CV_8UC1)
+  end
+
   def test_clone_keeps_frozen
     m = Mat.new(2, 2).freeze
     assert_equal [true, false, false, true],

@@ -193,6 +193,22 @@ void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv:
 #endif
 }
 
+#ifdef RBCV_FACE
+// FacemarkLBF reads a gray image of bytes in the area around the face, also if nothing of it is in the image.
+inline void check_facemark_faces(const cv::face::Facemark& facemark, const cv::Mat& image, const std::vector<cv::Rect>& faces) {
+  if (!dynamic_cast<const cv::face::FacemarkLBF*>(&facemark)) return;
+  require(image.depth() == CV_8U, "the image must have the depth CV_8U");
+  for (auto& face : faces) {
+    require(face.width > 0 && face.height > 0, "a face is empty");
+    auto length = [](double start, int size, int limit) {
+      return std::min(limit - 1., start + size + size / 2) - std::max(0., start - size / 2);
+    };
+    require(length(face.x, face.width, image.cols) >= 1 && length(face.y, face.height, image.rows) >= 1,
+            "the faces must be in the image");
+  }
+}
+#endif
+
 #ifdef RBCV_TEXT
 inline void check_regions(const cv::Mat& image, const std::vector<std::vector<cv::Point>>& regions) {
   require(!image.empty() && image.type() == CV_8UC1, "the channel must be CV_8UC1");

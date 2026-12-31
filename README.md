@@ -129,6 +129,16 @@ model.set_input_params(1 / 255.0, [224, 224], [0, 0, 0], true)
 label, confidence = model.classify(image)
 ```
 
+Find faces, with the model [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) of OpenCV:
+
+```ruby
+detector = RbCV::FaceDetectorYN.new("face_detection_yunet_2023mar.onnx", "", [image.cols, image.rows])
+_, faces = detector.detect(image)
+faces.to_a.each do |x, y, width, height, *points, score| # points: eyes, nose, and corners of the mouth
+  image.rectangle([x.to_i, y.to_i, width.to_i, height.to_i], [0, 255, 0], 2)
+end
+```
+
 Learn from examples, with the module ml of opencv_contrib:
 
 ```ruby
@@ -156,6 +166,7 @@ puts text unless text.empty?
 | `cv::GaussianBlur(src, dst, Size(5, 5), 0)` | `src.gaussian_blur([5, 5], 0)` |
 | `cv::contourArea(contour)` | `contour.area` (`mat.contour_area` for points in a `Mat`) |
 | `cv::merge(channels, dst)` | `RbCV::Mat.merge(channels)` |
+| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(RbCV::CV_32FC1, 1 / 255.0)` (the channels stay as they are) |
 | `cv::getTickCount()`, `cv::setNumThreads(4)` | `RbCV.tick_count`, `RbCV.num_threads = 4` |
 | `cv::createCLAHE(2.0)`, `cv::ORB::create(1000)` | `RbCV::CLAHE.new(2.0)`, `RbCV::ORB.new(1000)` |
 | `clahe->getClipLimit()`, `clahe->setClipLimit(3)` | `clahe.clip_limit`, `clahe.clip_limit = 3` |

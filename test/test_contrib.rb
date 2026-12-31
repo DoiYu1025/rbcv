@@ -373,7 +373,10 @@ class TestContrib < Minitest::Test
         File.write(path, "%YAML:1.0\n---\nnumber: 1\n")
         assert_match(/not a model/, assert_raises(RbCV::Error) { facemark.load_model(path) }.message)
       end
-      assert_raises(RbCV::Error) { facemark.fit(color, Mat.from_array([[1, 1, 20, 20]], CV_32SC1)) }
+      assert_raises(RbCV::Error) { facemark.fit(color, [[1, 1, 20, 20]]) }
+    end
+    [[300, 1, 20, 20], [1, 1, 20, 0], [2**30, 2**30, 2**30, 2**30]].each do |face|
+      assert_raises(ArgumentError) { Face::FacemarkLBF.new.fit(color, [face]) }
     end
   end
 
