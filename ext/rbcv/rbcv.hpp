@@ -295,10 +295,16 @@ inline Mat& to_mat(VALUE v) {
   return convert<Mat&>(v);
 }
 
+inline void check_frozen(VALUE v) {
+  // Rice cannot take a function that never returns from clang, where that is a part of its type.
+  void (*raise)(VALUE) = rb_error_frozen_object;
+  if (RB_OBJ_FROZEN(v)) protect(raise, v);
+}
+
 // Fails on a frozen Mat.
 inline Mat& writable(VALUE v) {
   Mat& mat = to_mat(v);
-  if (RB_OBJ_FROZEN(v)) protect(rb_error_frozen_object, v);
+  check_frozen(v);
   return mat;
 }
 
@@ -835,7 +841,7 @@ class Args {
   void receiver(T& out) { get(self_, out); }
   // Before a setter.
   void check_frozen() const {
-    if (RB_OBJ_FROZEN(self_)) protect(rb_error_frozen_object, self_);
+    rbcv::check_frozen(self_);
   }
 
   template <typename T>
