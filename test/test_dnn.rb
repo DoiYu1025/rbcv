@@ -52,7 +52,10 @@ class TestDNN < Minitest::Test
     model.set_input_params(1.0, [4, 1])
     model.vocabulary = %w[a b c]
     model.decode_type = "CTC-greedy"
-    none, a, b, c = [[0, 0, 0], [9, 0, 0], [0, 9, 0], [0, 0, 9]]
+    none = [0, 0, 0]
+    a = [9, 0, 0]
+    b = [0, 9, 0]
+    c = [0, 0, 9]
     image = Mat.from_array([[none, a, b, c, none, b, a, c]], CV_8UC3)
 
     assert_equal %w[abc bac], model.recognize(image, [[0, 0, 4, 1], [4, 0, 4, 1]])
