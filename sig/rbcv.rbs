@@ -106,6 +106,12 @@ module RbCV
   FONT_HERSHEY_DUPLEX: Integer
   FONT_HERSHEY_COMPLEX: Integer
   FILLED: Integer
+  CAP_PROP_POS_MSEC: Integer
+  CAP_PROP_POS_FRAMES: Integer
+  CAP_PROP_FRAME_WIDTH: Integer
+  CAP_PROP_FRAME_HEIGHT: Integer
+  CAP_PROP_FPS: Integer
+  CAP_PROP_FRAME_COUNT: Integer
 
   def self?.imread: (path path, ?Integer flags) -> Mat
   def self?.imdecode: (String data, ?Integer flags) -> Mat
@@ -164,5 +170,27 @@ module RbCV
     def circle: (point center, Integer radius, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
     def put_text: (String text, point origin, color color, ?scale: Numeric, ?thickness: Integer, ?font: Integer) -> self
     def draw_contours: (Array[Array[point]] contours, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+  end
+
+  class VideoCapture
+    include Enumerable[Mat]
+
+    # source: a file path, a URL or a camera number
+    def self.new: (path | Integer source) -> VideoCapture
+    def self.open: (path | Integer source) -> VideoCapture
+                 | [T] (path | Integer source) { (VideoCapture) -> T } -> T
+
+    # nil at the end of the video
+    def read: () -> Mat?
+    def each: () { (Mat) -> void } -> self
+            | () -> Enumerator[Mat, self]
+    def get: (Integer prop) -> Float
+    def set: (Integer prop, Numeric value) -> bool
+    def width: () -> Integer
+    def height: () -> Integer
+    def fps: () -> Float
+    def frame_count: () -> Integer
+    def open?: () -> bool
+    def close: () -> void
   end
 end

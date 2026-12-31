@@ -4,9 +4,11 @@
 #include <opencv2/geometry.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
+#include <opencv2/videoio.hpp>
 #include <cstdint>
 #include <cstring>
 #include <exception>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -334,6 +336,68 @@ Object mat_draw_contours(Object self, Array contours, Object color, int thicknes
   return self;
 }
 
+// ---- Video ----
+
+struct VideoCapture {
+  cv::VideoCapture cap;
+  bool busy = false;  // guarded by the GVL
+};
+
+// cv::VideoCapture is not thread-safe, and read() releases the GVL.
+struct InUse {
+  VideoCapture& v;
+  explicit InUse(VideoCapture& v) : v(v) {
+    if (v.busy) throw Exception(rb_eError, "video is in use by another thread");
+    v.busy = true;
+  }
+  ~InUse() { v.busy = false; }
+};
+
+void check_open(const VideoCapture& v) {
+  if (!v.cap.isOpened()) throw Exception(rb_eError, "video is closed");
+}
+
+// source: a file path, a URL or a camera number
+VideoCapture* video_new(Object source) {
+  auto v = std::make_unique<VideoCapture>();
+  if (RB_INTEGER_TYPE_P(source.value())) {
+    int index = convert<int>(source.value());
+    without_gvl([&] { v->cap.open(index); });
+    if (!v->cap.isOpened()) throw Exception(rb_eError, "cannot open camera: %d", index);
+  } else {
+    std::string path = to_path(source);
+    without_gvl([&] { v->cap.open(path); });
+    if (!v->cap.isOpened()) throw Exception(rb_eError, "cannot open video: %s", path.c_str());
+  }
+  return v.release();
+}
+
+Object video_read(VideoCapture& self) {
+  InUse guard(self);
+  check_open(self);
+  cv::Mat frame;
+  without_gvl([&] { self.cap.read(frame); });
+  if (frame.empty()) return Object(Qnil);
+  return Object(detail::To_Ruby<Mat>().convert(Mat(std::move(frame))));
+}
+
+double video_get(VideoCapture& self, int prop) {
+  InUse guard(self);
+  check_open(self);
+  return self.cap.get(prop);
+}
+
+bool video_set(VideoCapture& self, int prop, double value) {
+  InUse guard(self);
+  check_open(self);
+  return self.cap.set(prop, value);
+}
+
+void video_close(VideoCapture& self) {
+  InUse guard(self);
+  self.cap.release();
+}
+
 void handle_exception() {
   try {
     throw;
@@ -412,6 +476,12 @@ void Init_rbcv() {
   CV_CONST(FONT_HERSHEY_DUPLEX);
   CV_CONST(FONT_HERSHEY_COMPLEX);
   CV_CONST(FILLED);
+  CV_CONST(CAP_PROP_POS_MSEC);
+  CV_CONST(CAP_PROP_POS_FRAMES);
+  CV_CONST(CAP_PROP_FRAME_WIDTH);
+  CV_CONST(CAP_PROP_FRAME_HEIGHT);
+  CV_CONST(CAP_PROP_FPS);
+  CV_CONST(CAP_PROP_FRAME_COUNT);
 #undef CV_CONST
 
   rb_mRbCV.define_module_function("imread", &imread, Arg("path"), Arg("flags") = static_cast<int>(cv::IMREAD_COLOR));
@@ -464,4 +534,13 @@ void Init_rbcv() {
     .define_method("put_text", &mat_put_text, Arg("text"), Arg("origin"), Arg("color"), Arg("scale") = 1.0,
                    Arg("thickness") = 1, Arg("font") = static_cast<int>(cv::FONT_HERSHEY_SIMPLEX))
     .define_method("draw_contours", &mat_draw_contours, Arg("contours"), Arg("color"), Arg("thickness") = 1);
+
+  // Enumerable, open and the property readers are in lib/rbcv.rb.
+  define_class_under<VideoCapture>(rb_mRbCV, "VideoCapture")
+    .define_singleton_function("new", &video_new, Arg("source"), Return().takeOwnership())
+    .define_method("read", &video_read)
+    .define_method("get", &video_get, Arg("prop"))
+    .define_method("set", &video_set, Arg("prop"), Arg("value"))
+    .define_method("open?", [](const VideoCapture& v) { return v.cap.isOpened(); })
+    .define_method("close", &video_close);
 }

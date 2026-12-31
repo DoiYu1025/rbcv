@@ -19,7 +19,13 @@ bin/build-opencv ~/.local/opencv5
 export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
 ```
 
-Install the JPEG, PNG, TIFF and WebP development packages beforehand to use the system codecs. `JOBS` sets the number of parallel jobs (default 4).
+Before building, install the FFmpeg development packages. Without them only Motion JPEG `.avi` files can be read:
+
+```bash
+sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
+```
+
+Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4).
 
 The gem is not on RubyGems.org yet. Install it from git:
 
@@ -56,9 +62,20 @@ mask.find_contours.each do |contour|
 end
 ```
 
+Read a video. The source is a file, a URL or a camera number:
+
+```ruby
+RbCV::VideoCapture.open("in.mp4") do |video|
+  puts "#{video.width}x#{video.height}, #{video.fps} fps"
+  video.each_with_index { |frame, i| frame.imwrite("frame_#{i}.png") if (i % 30).zero? }
+end
+```
+
 - `mat[x, y]` returns one number per channel. Coordinates are always x, then y.
 - Pixels and colors are in BGR order, as in OpenCV.
 - Filters return a new `Mat`. Drawing methods modify the receiver and return it; use `dup` to keep the original.
+- Close videos, or use the block form of `VideoCapture.open`; an open one holds a lot of memory until GC.
+- `VideoCapture` includes `Enumerable`. Use `lazy` or `each` for long videos; methods like `to_a` keep every frame in memory.
 - Failures raise `RbCV::Error`, including an unreadable file in `imread`.
 - I/O, filters and `find_contours` release the GVL. Do not draw on a `Mat` while another thread is processing it.
 - `Mat#to_binary` and `Mat.from_binary` exchange raw pixels, for example with Numo::NArray.

@@ -8,12 +8,18 @@ cflags = pkg_config("opencv5", "cflags") or abort <<~MSG
     Linux: build it from source, see https://github.com/DoiYu1025/rbcv#installation
   If it is installed, add the directory of opencv5.pc to PKG_CONFIG_PATH.
 MSG
+modules = %w[core geometry imgproc imgcodecs videoio]
+incdirs = cflags.scan(/-I(\S+)/).flatten
+missing = modules.reject { |mod| incdirs.any? { |dir| File.exist?("#{dir}/opencv2/#{mod}.hpp") } }
+unless missing.empty?
+  abort "OpenCV 5 was built without: #{missing.join(", ")}. Rebuild it with bin/build-opencv from the rbcv repository."
+end
 $INCFLAGS << " " << cflags
 # opencv5.pc lists every module; link only what is used.
 libdirs = pkg_config("opencv5", "libs-only-L").to_s.scan(/-L(\S+)/).flatten
 # rpath lets Ruby find an OpenCV installed outside the system library path.
 libdirs.each { |dir| $LDFLAGS << " -L#{dir} -Wl,-rpath,#{dir}" }
-%w[core geometry imgproc imgcodecs].each { |lib| $libs = append_library($libs, "opencv_#{lib}") }
+modules.each { |lib| $libs = append_library($libs, "opencv_#{lib}") }
 
 # Makes all symbols private by default to avoid unintended conflict with other gems.
 $CXXFLAGS << " -fvisibility=hidden"
