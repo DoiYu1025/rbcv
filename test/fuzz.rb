@@ -557,7 +557,7 @@ class FuzzWorker
   def stack
     lines = File.foreach("#{@log}.err", encoding: "BINARY")
     functions = lines.filter_map { |line| line[/libopencv\S*\((_Z\w+)/, 1] }.first(2)
-    functions.empty? ? lines.grep(/Error|BUG/).first.to_s.strip : functions.join(" < ")
+    functions.empty? ? (lines.grep(/Error|BUG/).first || lines.to_a.last).to_s.strip : functions.join(" < ")
   end
 end
 
