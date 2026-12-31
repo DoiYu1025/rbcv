@@ -111,7 +111,23 @@ class TestContrib < Minitest::Test
     balanced[3, 3].each { |value| assert_in_delta 50, value, 1 }
   end
 
+  needs(:text) do
+    # OpenCV read outside the channel.
+    assert_raises(ArgumentError) { color.er_grouping(texture, [[[1000, 0]]]) }
+    # On ARM, OpenCV never returned, because an edge has no direction.
+    row = [1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1]
+    stripes = Mat.from_array([row.map { |bit| [bit * 255] * 3 }], CV_8UC3)
+    if RUBY_PLATFORM.match?(/arm64|aarch64/)
+      assert_raises(RbCV::Error) { stripes.detect_text_swt(true) }
+    else
+      assert_empty stripes.detect_text_swt(true).first
+    end
+  end
+
   needs(:tracking) do
+    # OpenCV read the first of no features.
+    nothing = TrackerCSRT::Params.new(use_hog: false, use_color_names: false, use_gray: false)
+    assert_raises(ArgumentError) { TrackerCSRT.new(nothing) }
     scene = texture(200, 160).cvt_color(COLOR_GRAY2BGR)
     [TrackerKCF, TrackerCSRT].each do |kind|
       tracker = kind.new

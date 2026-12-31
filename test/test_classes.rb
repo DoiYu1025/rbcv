@@ -58,6 +58,7 @@ class TestClasses < Minitest::Test
   def test_huge_sigma
     # OpenCV used all memory.
     assert_raises(ArgumentError) { SIFT.new(sigma: Float::INFINITY) }
+    assert_raises(ArgumentError) { SIFT.new(n_octave_layers: 0) }
   end
 
   def test_threads_cannot_share_an_object

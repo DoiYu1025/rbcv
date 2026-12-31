@@ -16316,6 +16316,7 @@ VALUE text_er_grouping_3471(Args& args) {
   args.done();
   std::vector<cv::Rect> groups_rects{};
   check_text_model(filename);
+  check_regions(channel, regions);
   without_gvl([&] { cv::text::erGrouping(image, channel, regions, groups_rects, method, filename, minProbablity); });
   return put(std::move(groups_rects));
 }
@@ -16367,6 +16368,7 @@ VALUE text_detect_text_swt_3474(Args& args) {
   std::vector<cv::Rect> result{};
   cv::Mat draw{};
   cv::Mat chainBBs{};
+  check_stroke_width(input);
   without_gvl([&] { cv::text::detectTextSWT(input, result, dark_on_light, draw, chainBBs); });
   return put_list({put(std::move(result)), put(std::move(draw)), put(std::move(chainBBs))});
 }
@@ -17051,6 +17053,7 @@ VALUE tracker_csrt_create_3533(Args& args) {
   cv::TrackerCSRT::Params parameters = TrackerCSRT::Params();
   args.optional("parameters", parameters);
   args.done();
+  require(parameters.use_hog || parameters.use_color_names || parameters.use_gray || parameters.use_rgb, "choose at least one feature");
   std::shared_ptr<cv::TrackerCSRT> result;
   without_gvl([&] { result = cv::TrackerCSRT::create(parameters); });
   check(result != nullptr, "OpenCV made no object");

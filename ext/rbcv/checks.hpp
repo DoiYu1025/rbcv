@@ -41,6 +41,11 @@ inline void check_border(int type) {
   require(type >= 0 && type <= cv::BORDER_TRANSPARENT, "invalid border type");
 }
 
+// With NaN or infinite distances, OpenCV looks for the farthest point forever.
+inline void check_near(const cv::Mat& points) {
+  require(points.depth() != CV_32F || cv::checkRange(points, true, nullptr, -1e15, 1e15), "the points must be finite and below 1e15");
+}
+
 // The bilateral filter looks up a table by the difference of two pixels, which must be finite.
 inline void check_finite_range(const cv::Mat& image) {
   require(image.depth() != CV_32F || cv::checkRange(image, true, nullptr, -5e37, 5e37),

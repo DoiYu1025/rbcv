@@ -224,8 +224,17 @@ BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecod
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
 # "name(argument)" is for the overload whose first argument has that name.
 CHECKS = {
+    "approxPolyDP": "check_near(curve);",
+    "text.detectTextSWT": "check_stroke_width(input);",
+    "TrackerCSRT.create": """
+require(parameters.use_hog || parameters.use_color_names || parameters.use_gray || parameters.use_rgb, "choose at least one feature");
+""",
     "ximgproc.FastLineDetector.detect": "image = image.clone();  // OpenCV erases the lines from it when canny_aperture_size is 0",
-    "SIFT.create": "check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide",
+    "SIFT.create": """
+require(nOctaveLayers > 0, "n_octave_layers must be positive");
+check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
+""",
+    "SIFT.setNOctaveLayers": 'require(nOctaveLayers > 0, "n_octave_layers must be positive");',
     "SIFT.setSigma": "check_auto_kernel(true, sigma * 8);",
     "ximgproc.segmentation.GraphSegmentation.processImage": "check_auto_kernel(true, self->getSigma());",
     "ximgproc.segmentation.SelectiveSearchSegmentation.addGraphSegmentation": "check_auto_kernel(true, g->getSigma());",
@@ -556,8 +565,9 @@ for name in ["NormalBayesClassifier", "EM", "DTrees", "RTrees", "Boost", "Logist
 for name in ["KNearest", "SVM", "ANN_MLP"]:
     CHECKS[f"ml.{name}.load"] = f"check_model_file(*ml::{name}::create(), filepath);"
 for name in ["createERFilterNM1(filename, thresholdDelta, minArea, maxArea, minProbability, nonMaxSuppression, minProbabilityDiff)",
-             "createERFilterNM2(filename, minProbability)", "loadClassifierNM1", "loadClassifierNM2", "erGrouping", "detectRegions(er_filter1, er_filter2, method, filename, minProbability)"]:
+             "createERFilterNM2(filename, minProbability)", "loadClassifierNM1", "loadClassifierNM2", "detectRegions(er_filter1, er_filter2, method, filename, minProbability)"]:
     CHECKS[f"text.{name}"] = "check_text_model(filename);"
+CHECKS["text.erGrouping"] = "check_text_model(filename);\ncheck_regions(channel, regions);"
 for name in ["createPolynomMatrixVertical", "createPolynomMatrixHorizontal"]:
     CHECKS[f"ft.FT12D_{name}"] = 'require(radius >= 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");'
 CHECKS |= {

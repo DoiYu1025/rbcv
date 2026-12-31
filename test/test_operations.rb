@@ -69,6 +69,9 @@ class TestOperations < Minitest::Test
     bumpy = Contour.new([[0, 0], [50, 1], [100, 0], [100, 100], [0, 100]])
     assert_equal 4, bumpy.approx_poly_dp(5, true).size
     assert_raises(Error) { bumpy.approx_poly_dp(-1, true) }
+    # OpenCV looked for the farthest point forever.
+    broken = Mat.from_array([[[0, 0]], [[Float::NAN, 1]], [[2, 5]]], CV_32FC2)
+    assert_raises(ArgumentError) { broken.approx_poly_dp(3, false) }
   end
 
   def test_contour_is_enumerable

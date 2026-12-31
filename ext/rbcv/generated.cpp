@@ -8180,6 +8180,7 @@ VALUE approx_poly_dp_566(Args& args) {
   args.required("closed", closed);
   args.done();
   cv::Mat approxCurve{};
+  check_near(curve);
   without_gvl([&] { cv::approxPolyDP(curve, approxCurve, epsilon, closed); });
   return put_points(std::move(approxCurve));
 }
@@ -10207,6 +10208,7 @@ VALUE sift_create_706(Args& args) {
   bool enable_precise_upscale = false;
   args.optional("enable_precise_upscale", enable_precise_upscale);
   args.done();
+  require(nOctaveLayers > 0, "n_octave_layers must be positive");
   check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, enable_precise_upscale); });
@@ -10231,6 +10233,7 @@ VALUE sift_create_707(Args& args) {
   bool enable_precise_upscale = false;
   args.optional("enable_precise_upscale", enable_precise_upscale);
   args.done();
+  require(nOctaveLayers > 0, "n_octave_layers must be positive");
   check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, descriptorType, enable_precise_upscale); });
@@ -10275,6 +10278,7 @@ VALUE sift_set_n_octave_layers_711(Args& args) {
   int nOctaveLayers;
   args.required("n_octave_layers", nOctaveLayers);
   args.done();
+  require(nOctaveLayers > 0, "n_octave_layers must be positive");
   self->setNOctaveLayers(nOctaveLayers);
   return args.self();
 }

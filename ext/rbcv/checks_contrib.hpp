@@ -193,6 +193,42 @@ void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv:
 #endif
 }
 
+#ifdef RBCV_TEXT
+inline void check_regions(const cv::Mat& image, const std::vector<std::vector<cv::Point>>& regions) {
+  require(!image.empty() && image.type() == CV_8UC1, "the channel must be CV_8UC1");
+  for (auto& region : regions) {
+    require(!region.empty(), "a region is empty");
+    for (auto& p : region) require(p.inside({{}, image.size()}), "the regions must be in the image");
+  }
+}
+
+// OpenCV follows the gradient from every edge. Without a gradient, the next position is NaN. On x86, that is outside the
+// image as int, but on ARM it is 0, and OpenCV never returns. The steps are the same as in detectTextSWT.
+inline void check_stroke_width(const cv::Mat& image) {
+#ifdef __aarch64__
+  if (image.type() != CV_8UC3 || image.empty()) return;
+  bool endless = false;
+  without_gvl([&] {
+    cv::Mat grey, edges, smooth, x, y;
+    cv::cvtColor(image, grey, cv::COLOR_BGR2GRAY);
+    cv::Canny(grey, edges, 175, 320, 3);
+    grey.convertTo(smooth, CV_32FC1, 1. / 255.);
+    cv::GaussianBlur(smooth, smooth, {5, 5}, 0);
+    cv::Scharr(smooth, x, -1, 1, 0);
+    cv::Scharr(smooth, y, -1, 0, 1);
+    cv::GaussianBlur(x, x, {3, 3}, 0);
+    cv::GaussianBlur(y, y, {3, 3}, 0);
+    for (int row = 0; row < edges.rows; ++row)
+      for (int column = 0; column < edges.cols; ++column) {
+        float dx = x.at<float>(row, column), dy = y.at<float>(row, column);
+        endless = endless || (edges.at<uchar>(row, column) && !(dx * dx + dy * dy > 0));
+      }
+  });
+  check(!endless, "an edge has no direction, and OpenCV cannot look for text in such an image on this processor");
+#endif
+}
+#endif
+
 #ifdef RBCV_SURFACE_MATCHING
 inline void check_point_cloud(const cv::Mat& cloud) {
   require(cloud.type() == CV_32FC1 && cloud.dims == 2 && (cloud.cols == 3 || cloud.cols == 6) && cloud.rows > 0,
