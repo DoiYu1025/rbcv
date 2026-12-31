@@ -1,10 +1,17 @@
 # frozen_string_literal: true
 
 require_relative "rbcv/version"
+
+module RbCV
+  # A rotated rectangle: center is [x, y], size is [width, height] and angle is in degrees, clockwise.
+  # The extension adds methods to it.
+  RotatedRect = Data.define(:center, :size, :angle)
+end
+
 require "rbcv/rbcv"
 
 module RbCV
-  # The outline of a shape, as returned by Mat#find_contours.
+  # The outline of a shape, as returned by Mat#find_contours. Its points are Integers.
   class Contour
     include Enumerable
 

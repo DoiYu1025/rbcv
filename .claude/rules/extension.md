@@ -11,25 +11,27 @@ paths:
 
 - OpenCV 自体が segfault することがある。例: 空の画像に `findContours` の `CHAIN_LINK_RUNS`（4.10）、`Rect` の `x + width` が int を超える切り抜き（5.1）。
 - 範囲は足し算ではなく引き算で比べる（`width > cols - x`）。
+- OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。
 - 空の `Mat`、5 チャンネル以上、`CV_32U` などの新しい型も渡される前提で書く。`cv::Scalar` は 4 チャンネルまでなので、`setTo` は 5 チャンネル以上で失敗する。
 
 ## GVL
 
-- 重い処理は `without_gvl`（新しい `Mat` を返すなら `filter`）で囲む。中で Ruby の API を呼ばない。
+- 重い処理は `without_gvl` で囲む。中で Ruby の API を呼ばない。
 - 引数の変換は `without_gvl` の前、`Mat` の生成と戻り値の変換は後で行う。
 - Rice の `NoGVL()` ではなく `without_gvl` を使う。`detail::protect` を通すので、`Timeout` や `Thread#kill` でもデストラクターが動く。
 - スレッドセーフでない OpenCV のオブジェクト（`cv::VideoCapture` など）は、`InUse` のように使用中フラグで守る。
-- 描画は GVL を持ったまま行う。
+- 描画など、渡された `Mat` を書き換える関数は GVL を持ったまま行う。生成コードもこの規則で分かれる。
 
 ## メモリ
 
 - `cv::Mat` は必ず `Mat` 構造体で包んで返す。画素のメモリ量を GC に伝えるため。
 - `rb_gc_adjust_memory_usage` は数えるだけで GC を起動しない。`Mat` のコンストラクターにある `ruby_xmalloc(1)` は消さない。
-- 他の `Mat` とメモリを共有する `Mat` を返さない。`copyTo` か `clone` で複製する。
+- 他の `Mat` とメモリを共有する `Mat` を返さない。`copyTo` か `clone` で複製する。`put(cv::Mat&&)` は共有を見つけて複製する。
 
 ## Rice
 
 - 失敗しうる Ruby の API は `detail::protect` 経由で呼ぶ。直接呼ぶと longjmp が C++ のデストラクターを飛ばす。
-- 文字列の引数は `std::string` ではなく `Rice::String`、パスは `Object` で受けて `to_path` を通す（`Pathname` に対応し、NUL を拒否する）。
+- `convert<Mat&>` は型を確認せず、数値やシンボルを渡すと segfault する。`to_mat` を使う。
+- 文字列の引数は `std::string` ではなく `Rice::String`、パスは `Object` で受けて `get_path` を通す（`Pathname` に対応し、NUL を拒否する）。
 - 自身を書き換えるメソッドは `writable(self)` で取り出す（`frozen` の確認を兼ねる）。
 - 例外は `std::invalid_argument` が `ArgumentError`、`std::out_of_range` が `IndexError`、`cv::Exception` が `RbCV::Error` になる。

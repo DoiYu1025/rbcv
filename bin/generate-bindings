@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+"""Generates the bindings for OpenCV's functions and constants from its headers.
+
+Usage: bin/generate-bindings
+
+Reads the headers of the OpenCV that pkg-config finds, with the parser that OpenCV uses for its
+own Python bindings. Writes ext/rbcv/generated.cpp, sig/generated.rbs and test/fuzz_signatures.rb.
+Users of the gem do not need this script.
+"""
+import collections
+import pathlib
+import re
+import subprocess
+import sys
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MODULES = ["core", "imgproc", "geometry", "imgcodecs"]
+SKIPPED_HEADERS = ["/hal/", "cuda", "/detail/", "opencl", "private", "logger.hpp", "/llapi/"]
+DEFINITIONS = dict(
+    CV_VERSION_MAJOR=5, CV_VERSION_MINOR=1, OPENCV_ABI_COMPATIBILITY=500, CV_NEON=0, CV_VSX=0,
+    TBB_INTERFACE_VERSION=0, EIGEN_WORLD_VERSION=3, EIGEN_MAJOR_VERSION=3, EIGEN_MINOR_VERSION=3,
+    __OPENCV_TRACE=0)
+
+# ---- What the headers do not say ----
+
+# Functions that make a Mat, or take several equal ones: class methods of Mat.
+MAT_CLASS = set("""
+  merge hconcat vconcat concat mixChannels calcHist calcBackProject texpr divide createHanningWindow
+  getStructuringElement getGaussianKernel getGaborKernel getDerivKernels getRotationMatrix2D
+  filterHomographyDecompByVisibleRefpoints imread imreadWithMetadata imreadmulti
+  imdecode imdecodeWithMetadata imdecodemulti imwritemulti imencodemulti
+""".split())
+# The receiver when it is not the first argument.
+RECEIVER = {name: "img" for name in ["imwrite", "imencode", "imwriteWithMetadata", "imencodeWithMetadata"]}
+# Methods of Contour, and of Mat for points that are not Integers. Value: the name in Contour.
+CONTOUR = dict.fromkeys("""
+  approxPolyDP approxPolyN arcLength boundingRect convexHull convexityDefects fitEllipse fitEllipseAMS
+  fitEllipseDirect fitLine intersectConvexConvex matchShapes minAreaRect minEnclosingCircle
+  minEnclosingConvexPolygon minEnclosingTriangle pointPolygonTest
+""".split())
+CONTOUR.update(contourArea="area", isContourConvex="convex?")
+# Return a Contour, or an Array of them.
+POINTS = {("approxPolyDP", "approxCurve"), ("approxPolyN", "approxCurve"), ("convexHull", "hull"),
+          ("findContours", "contours"), ("findContoursLinkRuns", "contours")}
+# These return false on failure: raise RbCV::Error instead.
+RAISE_ON_FALSE = {
+    "solve": "the equations have no solution", "eigen": "no eigenvalues were found",
+    "solvePnP": "no pose was found", "solvePnPRansac": "no pose was found",
+    "imwrite": "cannot write the image", "imwritemulti": "cannot write the images",
+    "imwriteWithMetadata": "cannot write the image", "imencode": "cannot encode the image",
+    "imencodemulti": "cannot encode the images", "imencodeWithMetadata": "cannot encode the image",
+    "imreadmulti": "cannot read the images", "imdecodemulti": "cannot decode the images"}
+# These return an empty Mat on failure.
+RAISE_ON_EMPTY = {
+    "imread": "cannot read the image", "imreadWithMetadata": "cannot read the image",
+    "imdecode": "cannot decode the image", "imdecodeWithMetadata": "cannot decode the image"}
+# Arguments that the parser calls input and output, but need no input.
+OUTPUT = {("normalize", "dst")}
+# Encoded images, given as a String.
+BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecodemulti"]}
+# Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
+CHECKS = {
+    "GaussianBlur": "check_auto_kernel(ksize.width <= 0 || ksize.height <= 0, std::max(sigmaX, sigmaY));",
+    "getGaussianKernel": "check_auto_kernel(ksize <= 0, sigma);",
+    "bilateralFilter": """
+check_auto_kernel(d <= 0, sigmaSpace);
+require(d <= 10000, "d is too large");
+""",
+    "getGaborKernel": "check_auto_kernel(ksize.width <= 0 || ksize.height <= 0, sigma * std::max(1.0, 1 / gamma));",
+    "blur": "check_anchor(ksize, anchor);",
+    "boxFilter": "check_anchor(ksize, anchor);",
+    "Laplacian": 'require(ddepth <= CV_64F && src.depth() <= CV_64F, "unsupported depth");',
+    "borderInterpolate": 'require(len > 0 && p >= -INT_MAX, "the position or the length is out of range");',
+    "kmeans": """require(!(criteria.type & TermCriteria::EPS) || criteria.epsilon < 1e100, "epsilon is too large");""",
+    "getRectSubPix": 'require(std::abs(center.x) < 1e9 && std::abs(center.y) < 1e9, "the center is out of range");',
+    "getOptimalNewCameraMatrix":
+        'require(cameraMatrix.size() == Size(3, 3) && cameraMatrix.channels() == 1, "the camera matrix must be 3x3");',
+    "HoughLinesP": """
+require(rho > 0 && ((image.cols + image.rows) * 2.0 + 1) / rho >= 1, "rho must be positive and smaller than the image");
+""",
+    "HoughCircles": """
+require(std::isfinite(dp) && std::isfinite(minDist) && std::isfinite(param1) && std::isfinite(param2),
+        "the parameters must be finite");
+""",
+    "calcHist": """
+check_images(images);
+for (int size : histSize) require(size > 0, "a histogram size must be positive");
+""",
+    "calcBackProject": "check_images(images);",
+    "warpPolar": """
+require(dsize.width > 0 || dsize.height <= 0, "the width must be positive if the height is given");
+require(dsize.width > 0 || maxRadius < 30000, "max_radius is too large; give the size");
+""",
+    "rotate": 'require(rotateCode >= 0 && rotateCode <= ROTATE_90_COUNTERCLOCKWISE, "invalid rotate code");',
+    "circle": 'require(radius <= 1 << 24, "the radius is too large");',
+    "drawContours": "check_hierarchy(hierarchy, contours.size());",
+    "minEnclosingConvexPolygon": 'require(k != 3, "k must be 4 or more; use min_enclosing_triangle for 3");',
+    "findContours": 'require(!image.empty(), "the image is empty");',
+    "findContoursLinkRuns": 'require(!image.empty(), "the image is empty");',
+}
+CHECKS["HoughCirclesWithAccumulator"] = CHECKS["HoughCircles"]
+for name in ["remap", "warpAffine", "warpPerspective"]:
+    CHECKS[name] = "check_border(borderMode);\n"
+for name in ["remap", "warpAffine", "warpPerspective", "warpPolar", "undistort", "undistortImage"]:
+    CHECKS[name] = CHECKS.get(name, "") + "WithoutIpp without_ipp;"
+# OpenCV's own tests of its Python bindings, and one function that finds a cache directory.
+SKIPPED_NAMESPACES = ["utils"]
+NAMESPACES = {"ocl": "OCL", "ipp": "IPP", "samples": "Samples", "parallel": "Parallel"}
+
+# parser's type => (C++ type, RBS type of an argument, RBS type of a result)
+TYPES = {
+    "bool": ("bool", "bool", "bool"),
+    "int": ("int", "Integer", "Integer"),
+    "int64": ("int64", None, "Integer"),
+    "size_t": ("size_t", "Integer", "Integer"),
+    "float": ("float", "Numeric", "Float"),
+    "double": ("double", "Numeric", "Float"),
+    "String": ("std::string", "String", "String"),
+    "string": ("std::string", "String", "String"),
+    "AlgorithmHint": ("cv::AlgorithmHint", "Integer", "Integer"),
+    "Size": ("cv::Size", "size", "size"),
+    "Point": ("cv::Point", "point", "point"),
+    "Point2f": ("cv::Point2f", "point2f", "[Float, Float]"),
+    "Point2d": ("cv::Point2d", "point2f", "[Float, Float]"),
+    "Rect": ("cv::Rect", "rect", "rect"),
+    "Rect2d": ("cv::Rect2d", "[Numeric, Numeric, Numeric, Numeric]", None),
+    "Scalar": ("cv::Scalar", "color", "[Float, Float, Float, Float]"),
+    "Vec2d": ("cv::Vec2d", None, "[Float, Float]"),
+    "Vec3d": ("cv::Vec3d", None, "[Float, Float, Float]"),
+    "Range": ("cv::Range", "Range[Integer?]", None),
+    "TermCriteria": ("cv::TermCriteria", "criteria", None),
+    "RotatedRect": ("cv::RotatedRect", "RotatedRect", "RotatedRect"),
+    "Mat": ("cv::Mat", "input", "Mat"),
+    "vector_Mat": ("std::vector<cv::Mat>", "Array[input]", "Array[Mat]"),
+    "vector_int": ("std::vector<int>", "Array[Integer]", "Array[Integer]"),
+    "vector_float": ("std::vector<float>", "Array[Numeric]", "Array[Float]"),
+    "vector_uchar": ("std::vector<uchar>", None, "String"),
+    "vector_Point": ("std::vector<cv::Point>", None, "Array[point]"),
+}
+
+
+def snake(name):
+    for word, spelling in {"PnP": "Pnp", "P3P": "P3p", "OpenCL": "Opencl", "NaNs": "Nans", "CPUs": "Cpus", "2D": "2d", "3D": "3d"}.items():
+        name = name.replace(word, spelling)
+    name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
+    return re.sub(r"([a-z\d])([A-Z])", r"\1_\2", name).lower()
+
+
+def method_name(name, inputs, result, has_receiver):
+    """Follows Ruby's conventions: no get_, set_, is_ or have_ prefix where Ruby has a shorter form."""
+    name = snake(name)
+    if not has_receiver and not inputs and name.startswith("get_"):
+        return name[4:]
+    if not has_receiver and len(inputs) == 1 and name.startswith("set_"):
+        return name[4:] + "="
+    if result == "bool" and (match := re.match(r"(is_|has_|have_|check_hardware_)|use_", name)):
+        prefix = match[1] or ""
+        return ("hardware_" if prefix == "check_hardware_" else "") + name[len(prefix):] + "?"
+    return name
+
+
+Arg = collections.namedtuple("Arg", "type name ruby default pointer")
+Overload = collections.namedtuple("Overload", "cpp receiver inputs outputs result")
+
+
+def load_parser(version):
+    path = ROOT / "tmp" / f"hdr_parser-{version}" / "hdr_parser.py"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        url = f"https://raw.githubusercontent.com/opencv/opencv/{version}/modules/python/src2/hdr_parser.py"
+        path.write_bytes(urllib.request.urlopen(url).read())
+    sys.path.insert(0, str(path.parent))
+    import hdr_parser
+    return hdr_parser
+
+
+def parse(include, parser):
+    """Yields (header, declaration) for functions and constants outside classes."""
+    classes = set()
+    for module in MODULES:
+        base = include / "opencv2"
+        for path in [base / f"{module}.hpp", *sorted((base / module).rglob("*.hpp"))]:
+            header = str(path.relative_to(include))
+            if any(part in header for part in SKIPPED_HEADERS):
+                continue
+            declarations = parser.CppHeaderParser(preprocessor_definitions=dict(DEFINITIONS)).parse(str(path))
+            for declaration in declarations:
+                kind = declaration[0].split(" ")[0]
+                if kind in ("class", "struct"):
+                    classes.add(declaration[0].split()[1])
+                elif kind == "enum" or not any(declaration[0].startswith(c + ".") for c in classes):
+                    yield header, declaration
+
+
+def read_overload(cpp, declaration):
+    """Splits the arguments into inputs and outputs. Raises KeyError for an unsupported type."""
+    receiver, inputs, outputs = None, [], []
+    for type_, name, default, flags in declaration[3]:
+        if type_ == "RNG*" and default:
+            continue
+        pointer = type_.endswith("*")
+        type_ = type_.rstrip("*")
+        TYPES[type_]
+        is_output = "/O" in flags or (cpp, name) in OUTPUT
+        if "/IO" in flags and not is_output:
+            type_ = {"Mat": "InOut", "vector_Mat": "InOutList"}.get(type_, type_)
+        elif "/PATH" in flags:
+            type_ = "path"
+        elif (cpp, name) in BYTES:
+            type_ = "bytes"
+        if default in ("Mat()", "cv::Mat()", "noArray()"):
+            default = "cv::Mat()"
+        arg = Arg(type_, name, snake(name), default, pointer)
+        if is_output:
+            outputs.append(arg)
+            continue
+        if name == RECEIVER.get(cpp):
+            receiver = arg
+        else:
+            inputs.append(arg)
+        if "/IO" in flags:
+            outputs.append(arg)
+    result = declaration[1]
+    if result not in ("", "void"):
+        TYPES[result]
+    return Overload(cpp, receiver, inputs, outputs, result if result != "void" else "")
+
+
+def place(short, overload):
+    """Returns [(owner, name, is_class_method)] and the overload with its receiver."""
+    namespace, _, name = short.rpartition(".")
+    first = overload.inputs[0] if overload.inputs else None
+    if namespace == "fisheye":
+        name = "fisheye" + name[0].upper() + name[1:]
+    if name == "divide" and first.type != "Mat":
+        return [("Mat", "divide", True)], overload
+    if overload.receiver is None and first and first.type in ("Mat", "InOut", "RotatedRect") \
+            and overload.cpp not in MAT_CLASS or overload.cpp == "divide":
+        overload = overload._replace(receiver=first, inputs=overload.inputs[1:])
+    ruby = method_name(name, overload.inputs, overload.result, overload.receiver)
+    if overload.receiver:
+        if overload.receiver.type == "RotatedRect":
+            return [("RotatedRect", ruby, False)], overload
+        ruby = {"is_contour_convex": "contour_convex?"}.get(snake(name), ruby)
+        places = [("Mat", ruby, False)]
+        if name in CONTOUR:
+            places.append(("Contour", CONTOUR[name] or ruby, False))
+        return places, overload
+    if name in MAT_CLASS:
+        return [("Mat", snake(name), True)], overload
+    if name == "ellipse2Poly":
+        return [("Contour", snake(name), True)], overload
+    return [(NAMESPACES[namespace] if namespace else "RbCV", ruby, True)], overload
+
+
+def cpp_type(arg):
+    return {"path": "std::string", "bytes": "cv::Mat"}.get(arg.type) or (
+        arg.type if arg.type.startswith("InOut") else TYPES[arg.type][0])
+
+
+def emit(function, call_path, overload, order):
+    """The C++ of one overload. order: the names of all arguments, as OpenCV wants them."""
+    lines = [f"VALUE {function}(Args& args) {{"]
+    if overload.receiver:
+        lines += [f"  {cpp_type(overload.receiver)} {overload.receiver.name};",
+                  f"  args.receiver({overload.receiver.name});"]
+    for arg in overload.inputs:
+        kind = {"path": "_path", "bytes": "_bytes"}.get(arg.type, "")
+        initial = f" = {arg.default}" if arg.default and not arg.type.startswith("InOut") else ""
+        lines.append(f"  {cpp_type(arg)} {arg.name}{initial};")
+        lines.append(f"  args.{'optional' if arg.default else 'required' + kind}(\"{arg.ruby}\", {arg.name});")
+    lines.append("  args.done();")
+    given = {a.name for a in [overload.receiver, *overload.inputs] if a}
+    for arg in overload.outputs:
+        if arg.name not in given:
+            lines.append(f"  {cpp_type(arg)} {arg.name}{{}};")
+    if overload.cpp in CHECKS:
+        lines += ["  " + line for line in CHECKS[overload.cpp].strip().split("\n")]
+
+    everything = {a.name: a for a in [overload.receiver, *overload.inputs, *overload.outputs] if a}
+    values = []
+    for name in order:
+        arg = everything[name]
+        suffix = {"InOut": ".m", "InOutList": ".mats"}.get(arg.type, "")
+        values.append(("&" if arg.pointer else "") + name + suffix)
+    modifies = [a for a in overload.outputs if a.type.startswith("InOut")]
+    call = f"cv::{call_path}({', '.join(values)})"
+    if overload.result:
+        lines.append(f"  {TYPES[overload.result][0]} result{{}};")
+        call = f"result = {call}"
+    # Keep the GVL while modifying a Mat that other threads can see.
+    lines.append(f"  {call};" if modifies else f"  without_gvl([&] {{ {call}; }});")
+
+    results = []
+    path = next((f", {a.name}" for a in overload.inputs if a.type == "path"), "")
+    if overload.cpp in RAISE_ON_FALSE:
+        lines.append(f"  check(result, \"{RAISE_ON_FALSE[overload.cpp]}\"{path});")
+    elif overload.result:
+        if overload.cpp in RAISE_ON_EMPTY:
+            lines.append(f"  check(!result.empty(), \"{RAISE_ON_EMPTY[overload.cpp]}\"{path});")
+        results.append("put(std::move(result))")
+    for arg in overload.outputs:
+        if arg == overload.receiver:
+            lines.append(f"  put({arg.name});")
+        elif (overload.cpp, arg.name) in POINTS:
+            results.append(f"put_points(std::move({arg.name}))")
+        elif arg.type.startswith("InOut"):
+            results.append(f"put({arg.name})")
+        else:
+            results.append(f"put(std::move({arg.name}))")
+    value = results[0] if len(results) == 1 else f"put_list({{{', '.join(results)}}})" if results else \
+        "args.self()" if overload.receiver else "Qnil"
+    return "\n".join([*lines, f"  return {value};", "}"])
+
+
+def generate():
+    include = pathlib.Path(re.search(r"-I(\S+)", subprocess.check_output(
+        ["pkg-config", "--cflags", "opencv5"], text=True))[1])
+    version = subprocess.check_output(["pkg-config", "--modversion", "opencv5"], text=True).strip()
+    parser = load_parser(version)
+
+    headers, constants, bodies, unsupported = [], {}, [], []
+    methods = collections.OrderedDict()  # (owner, name, is_class_method) => [(C++ name, overload)]
+    seen = set()
+    for header, declaration in parse(include, parser):
+        full = declaration[0]
+        if full.startswith("enum"):
+            for constant in declaration[3]:
+                owner, _, name = constant[0].removeprefix("const ").rpartition(".")
+                if owner == "cv" and name[0].isupper():
+                    constants[name] = f"cv::{name}"
+                    headers.append(header)
+                elif owner == "cv.TermCriteria":
+                    constants[f"TERM_CRITERIA_{name}"] = f"cv::TermCriteria::{name}"
+            continue
+        short = full.removeprefix("cv.")
+        namespace, _, cpp = short.rpartition(".")
+        if short.split(".")[0] in SKIPPED_NAMESPACES:
+            continue
+        alias = next((flag[1:] for flag in declaration[2] if flag.startswith("=")), None)
+        wrapped = alias if alias and alias != "sumElems" else cpp
+        try:
+            overload = read_overload(cpp, declaration)
+        except KeyError as error:
+            unsupported.append((short, str(error).strip("'")))
+            continue
+        places, overload = place(f"{namespace}.{wrapped}" if namespace else wrapped, overload)
+        # Overloads that differ only in what they return.
+        key = (places[0], tuple((a.type, bool(a.default)) for a in overload.inputs))
+        if key in seen:
+            continue
+        seen.add(key)
+        headers.append(header)
+        function = f"{snake(short.replace('.', '_'))}_{len(bodies)}"
+        bodies.append(emit(function, short.replace(".", "::"), overload, [a[1] for a in declaration[3] if a[0] != "RNG*"]))
+        for where in places:
+            methods.setdefault(where, []).append((function, overload))
+    write_cpp(version, headers, constants, bodies, methods)
+    write_rbs(version, constants, methods)
+    write_fuzz(version, methods)
+    print(f"{len(bodies)} functions, {len(methods)} methods, {len(constants)} constants")
+    print("Unsupported types:", *(f"  {name}: {type_}" for name, type_ in unsupported), sep="\n")
+
+
+def write_cpp(version, headers, constants, bodies, methods):
+    includes = "\n".join(f"#include <{header}>" for header in dict.fromkeys(headers))
+    owners = {"Mat": "rb_cMat", "Contour": "rb_cContour", "RotatedRect": "rb_cRotatedRect", "RbCV": "rb_mRbCV"}
+    modules = "\n".join(
+        f"  Rice::Module {name} = Rice::define_module_under(rb_mRbCV, \"{name}\");" for name in NAMESPACES.values())
+    definitions = "\n".join(
+        f"  protect({'rb_define_singleton_method' if is_class else 'rb_define_method'}, "
+        f"{owners.get(owner, owner)}.value(), \"{name}\", "
+        f"RUBY_METHOD_FUNC((method<{', '.join(f for f, _ in overloads)}>)), -1);"
+        for (owner, name, is_class), overloads in methods.items())
+    table = "\n".join(f"  {{\"{name}\", static_cast<long long>({value})}}," for name, value in constants.items())
+    text = f"""// Generated by bin/generate-bindings from OpenCV {version}. Do not edit.
+#include "checks.hpp"
+{includes}
+
+namespace rbcv {{
+namespace {{
+
+using namespace cv;  // for default values
+using rbcv::Mat;
+
+const std::pair<const char*, long long> constants[] = {{
+{table}
+}};
+
+{chr(10).join(body + chr(10) for body in bodies)}
+}}  // namespace
+
+void init_generated() {{
+  for (auto& [name, value] : constants) rb_mRbCV.const_set(name, Rice::Object(put(value)));
+{modules}
+{definitions}
+}}
+
+}}  // namespace rbcv
+"""
+    (ROOT / "ext/rbcv/generated.cpp").write_text(text)
+
+
+def rbs_type(arg):
+    return {"path": "path", "bytes": "String", "InOut": "Mat?", "InOutList": "Array[Mat]"}.get(arg.type) \
+        or TYPES[arg.type][1]
+
+
+def rbs_signature(overload):
+    required = [f"{rbs_type(a)} {a.ruby}" for a in overload.inputs if not a.default]
+    optional = [a for a in overload.inputs if a.default]
+    arguments = required + [f"?{rbs_type(a)} pos_{a.ruby}" for a in optional] \
+        + [f"?{a.ruby}: {rbs_type(a)}" for a in optional]
+    results = []
+    if overload.result and overload.cpp not in RAISE_ON_FALSE:
+        results.append(TYPES[overload.result][2])
+    for arg in overload.outputs:
+        if arg == overload.receiver:
+            continue
+        if (overload.cpp, arg.name) in POINTS:
+            results.append("Array[Contour]" if arg.type == "vector_Mat" else "Contour | Mat")
+        else:
+            results.append({"InOut": "Mat", "InOutList": "Array[Mat]"}.get(arg.type) or TYPES[arg.type][2])
+    result = results[0] if len(results) == 1 else f"[{', '.join(results)}]" if results else \
+        "self" if overload.receiver else "void"
+    if " | " in result and len(results) == 1:
+        result = f"({result})"
+    return f"({', '.join(arguments)}) -> {result}"
+
+
+def write_rbs(version, constants, methods):
+    owners = collections.OrderedDict((name, []) for name in ["RbCV", "Mat", "Contour", "RotatedRect", *NAMESPACES.values()])
+    for (owner, name, is_class), overloads in methods.items():
+        signatures = dict.fromkeys(rbs_signature(o) for _, o in overloads)
+        separator = "\n" + " " * (len(name) + (5 if is_class else 0) + 4) + "| "
+        owners[owner].append(f"def {'self.' if is_class else ''}{name}: " + separator.join(signatures))
+    lines = [f"# Generated by bin/generate-bindings from OpenCV {version}. Do not edit.", "module RbCV"]
+    lines += [f"  {name}: Integer" for name in constants]
+    for owner, definitions in owners.items():
+        indent = "  " if owner == "RbCV" else "    "
+        if owner != "RbCV":
+            keyword = "module" if owner in NAMESPACES.values() else "class"
+            lines += ["", f"  {keyword} {owner}{' < Data' if owner == 'RotatedRect' else ''}"]
+        lines += [indent + line for definition in definitions for line in definition.split("\n")]
+        if owner != "RbCV":
+            lines.append("  end")
+    (ROOT / "sig/generated.rbs").write_text("\n".join([*lines, "end", ""]))
+
+
+def write_fuzz(version, methods):
+    lines = [f"# Generated by bin/generate-bindings from OpenCV {version}. Do not edit.", "# frozen_string_literal: true", "",
+             "# [owner, method, class method?, the argument types of each overload]", "FUZZ_SIGNATURES = ["]
+    for (owner, name, is_class), overloads in methods.items():
+        types = [" ".join(a.type + ("?" if a.default else "") for a in o.inputs) for _, o in overloads]
+        lines.append(f"  [\"{owner}\", :{name if name.isidentifier() else chr(34) + name + chr(34)}, "
+                     f"{str(is_class).lower()}, {str(types).replace(chr(39), chr(34))}],")
+    lines[-1] = lines[-1].rstrip(",")
+    (ROOT / "test/fuzz_signatures.rb").write_text("\n".join([*lines, "].freeze", ""]))
+
+
+generate()

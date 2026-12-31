@@ -22,6 +22,31 @@ class TestMat < Minitest::Test
     [m.clone, m.dup].each { |c| assert_equal data, c.to_binary }
   end
 
+  def test_array_round_trip
+    { RbCV::CV_8UC1 => [[1, 2], [3, 255]], RbCV::CV_32FC1 => [[1.5, -2.0]], RbCV::CV_16FC1 => [[0.5]],
+      RbCV::CV_8UC3 => [[[1, 2, 3], [4, 5, 6]]], RbCV::CV_64SC1 => [[-(2**62) - 1]] }.each do |type, rows|
+      m = Mat.from_array(rows, type)
+      assert_equal [type, rows], [m.type, m.to_a]
+      assert_equal rows, m.to_a
+    end
+    assert_equal [[255, 0]], Mat.from_array([[300, -1]], RbCV::CV_8UC1).to_a
+    assert_predicate Mat.from_array([], RbCV::CV_8UC1), :empty?
+    assert_equal [], Mat.new(0, 3).to_a
+    assert_raises(ArgumentError) { Mat.from_array([[1], [1, 2]], RbCV::CV_8UC1) }
+    assert_raises(ArgumentError) { Mat.from_array([[[1, 2]]], RbCV::CV_8UC3) }
+    assert_raises(TypeError) { Mat.from_array([1, 2], RbCV::CV_8UC1) }
+    assert_raises(ArgumentError) { Mat.from_array([[1]], 13) }
+  end
+
+  def test_more_than_two_dimensions
+    m = Mat.from_array([[1, 2, 3, 4]], RbCV::CV_8UC1).reshape([2, 1, 2])
+    assert_equal [2, 1, 2], m.shape
+    assert_equal [[[1, 2]], [[3, 4]]], m.to_a
+    assert_equal [1, 2, 3, 4], m.to_binary.bytes
+    assert_raises(IndexError) { m[0, 0] }
+    assert_raises(ArgumentError) { m.crop(0, 0, 1, 1) }
+  end
+
   def test_bad_arguments_raise
     [[-1, 1], [1, -1], [1, 1, -1], [1, 1, 1 << 20], [1, 1, 13], [2**31 - 1, 2**31 - 1, RbCV::CV_64FC4]].each do |args|
       assert_raises(ArgumentError, args.inspect) { Mat.new(*args) }

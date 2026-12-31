@@ -2,6 +2,15 @@ module RbCV
   type point = [Integer, Integer]
   type color = Numeric | Array[Numeric]
   type path = String | _ToPath
+  type point2f = [Numeric, Numeric]
+  # [width, height]
+  type size = [Integer, Integer]
+  # [x, y, width, height]
+  type rect = [Integer, Integer, Integer, Integer]
+  # [type, max_count, epsilon]
+  type criteria = [Integer, Integer, Numeric]
+  # Points in an Array must be Integers. nil means "none".
+  type input = Mat | Contour | Array[point] | color | nil
 
   VERSION: String
   OPENCV_VERSION: String
@@ -58,54 +67,6 @@ module RbCV
   CV_32UC2: Integer
   CV_32UC3: Integer
   CV_32UC4: Integer
-  IMREAD_UNCHANGED: Integer
-  IMREAD_GRAYSCALE: Integer
-  IMREAD_COLOR: Integer
-  INTER_NEAREST: Integer
-  INTER_LINEAR: Integer
-  INTER_CUBIC: Integer
-  INTER_AREA: Integer
-  INTER_LANCZOS4: Integer
-  COLOR_BGR2GRAY: Integer
-  COLOR_GRAY2BGR: Integer
-  COLOR_BGR2RGB: Integer
-  COLOR_RGB2BGR: Integer
-  COLOR_BGR2BGRA: Integer
-  COLOR_BGRA2BGR: Integer
-  COLOR_BGR2HSV: Integer
-  COLOR_HSV2BGR: Integer
-  COLOR_BGR2Lab: Integer
-  COLOR_Lab2BGR: Integer
-  COLOR_BGR2YCrCb: Integer
-  COLOR_YCrCb2BGR: Integer
-  THRESH_BINARY: Integer
-  THRESH_BINARY_INV: Integer
-  THRESH_TRUNC: Integer
-  THRESH_TOZERO: Integer
-  THRESH_TOZERO_INV: Integer
-  THRESH_OTSU: Integer
-  THRESH_TRIANGLE: Integer
-  MORPH_OPEN: Integer
-  MORPH_CLOSE: Integer
-  MORPH_GRADIENT: Integer
-  MORPH_TOPHAT: Integer
-  MORPH_BLACKHAT: Integer
-  ADAPTIVE_THRESH_MEAN_C: Integer
-  ADAPTIVE_THRESH_GAUSSIAN_C: Integer
-  ROTATE_90_CLOCKWISE: Integer
-  ROTATE_180: Integer
-  ROTATE_90_COUNTERCLOCKWISE: Integer
-  RETR_EXTERNAL: Integer
-  RETR_LIST: Integer
-  RETR_CCOMP: Integer
-  RETR_TREE: Integer
-  CHAIN_APPROX_NONE: Integer
-  CHAIN_APPROX_SIMPLE: Integer
-  FONT_HERSHEY_SIMPLEX: Integer
-  FONT_HERSHEY_PLAIN: Integer
-  FONT_HERSHEY_DUPLEX: Integer
-  FONT_HERSHEY_COMPLEX: Integer
-  FILLED: Integer
   CAP_PROP_POS_MSEC: Integer
   CAP_PROP_POS_FRAMES: Integer
   CAP_PROP_FRAME_WIDTH: Integer
@@ -116,6 +77,7 @@ module RbCV
   class Error < StandardError
   end
 
+  # Functions of OpenCV are in generated.rbs.
   class Contour
     include Enumerable[point]
 
@@ -126,61 +88,41 @@ module RbCV
     def each: () { (point) -> void } -> self
             | () -> Enumerator[point, self]
     def ==: (untyped other) -> bool
-    def area: () -> Float
-    def arc_length: (?bool pos_closed, ?closed: bool) -> Float
-    # [x, y, width, height]
-    def bounding_rect: () -> [Integer, Integer, Integer, Integer]
-    def approx_poly: (Numeric epsilon, ?bool pos_closed, ?closed: bool) -> Contour
   end
 
-  # Optional arguments can also be passed as keywords.
+  class RotatedRect < Data
+    def self.new: (point2f center, point2f size, Numeric angle) -> RotatedRect
+                | (center: point2f, size: point2f, angle: Numeric) -> RotatedRect
+
+    attr_reader center: point2f
+    attr_reader size: point2f
+    # Degrees, clockwise.
+    attr_reader angle: Numeric
+  end
+
+  # Functions of OpenCV are in generated.rbs. Optional arguments can also be passed as keywords.
   class Mat
     def self.new: (Integer rows, Integer cols, ?Integer type) -> Mat
     def self.from_binary: (String data, Integer rows, Integer cols, ?Integer type) -> Mat
+    # Rows of numbers, or of one Array per element if type has several channels.
+    def self.from_array: (Array[Array[Numeric | Array[Numeric]]] rows, Integer type) -> Mat
 
-    def self.imread: (path path, ?Integer flags) -> Mat
-    def self.imdecode: (String data, ?Integer flags) -> Mat
-
+    # -1 if there are more than two dimensions; see shape.
     def rows: () -> Integer
     def cols: () -> Integer
+    # [rows, cols] or more dimensions.
+    def shape: () -> Array[Integer]
     def channels: () -> Integer
     def type: () -> Integer
     def empty?: () -> bool
     def clone: () -> Mat
     def dup: () -> Mat
     def to_binary: () -> String
-
-    def imwrite: (path path) -> self
-    def imencode: (String ext) -> String
-
-    def resize: (Integer width, Integer height, ?Integer pos_interpolation, ?interpolation: Integer) -> Mat
-    def cvt_color: (Integer code) -> Mat
-    def gaussian_blur: (Integer ksize, ?Numeric pos_sigma, ?sigma: Numeric) -> Mat
-    def threshold: (Numeric thresh, ?Numeric pos_maxval, ?Integer pos_type, ?maxval: Numeric, ?type: Integer) -> Mat
-    def canny: (Numeric low, Numeric high) -> Mat
-    def median_blur: (Integer ksize) -> Mat
-    def adaptive_threshold: (Integer block_size, Numeric c, ?maxval: Numeric, ?method: Integer, ?type: Integer) -> Mat
-    # The threshold that THRESH_OTSU would choose.
-    def otsu_threshold: () -> Float
-    # Morphology uses a square kernel.
-    def erode: (Integer ksize, ?Integer pos_iterations, ?iterations: Integer) -> Mat
-    def dilate: (Integer ksize, ?Integer pos_iterations, ?iterations: Integer) -> Mat
-    def morphology: (Integer op, Integer ksize, ?Integer pos_iterations, ?iterations: Integer) -> Mat
-    # 255 where every channel is within lower..upper, otherwise 0.
-    def in_range: (color lower, color upper) -> Mat
-    # 0: upside down, 1: left to right, -1: both
-    def flip: (Integer code) -> Mat
-    def rotate: (Integer code) -> Mat
-    def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
+    # The reverse of from_array.
+    def to_a: () -> Array[untyped]
     # One number per channel.
     def []: (Integer x, Integer y) -> Array[Numeric]
-    def find_contours: (?Integer pos_mode, ?Integer pos_method, ?mode: Integer, ?method: Integer) -> Array[Contour]
-
-    def line: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
-    def rectangle: (point from, point to, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
-    def circle: (point center, Integer radius, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
-    def put_text: (String text, point origin, color color, ?scale: Numeric, ?thickness: Integer, ?font: Integer) -> self
-    def draw_contours: (Array[Contour | Array[point]] contours, color color, ?Integer pos_thickness, ?thickness: Integer) -> self
+    def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
   end
 
   class VideoCapture
