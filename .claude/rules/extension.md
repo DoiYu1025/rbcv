@@ -21,6 +21,15 @@ paths:
 - OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。
 - 空の `Mat`、5 チャンネル以上、`CV_32U` などの新しい型も渡される前提で書く。`cv::Scalar` は 4 チャンネルまでなので、`setTo` は 5 チャンネル以上で失敗する。
 
+## macOS
+
+- CI の macOS は、Homebrew の OpenCV（追加モジュールすべて、NONFREE 有効、OpenCL と GUI あり）と clang で動く。
+- 手元の Linux でも、かなりの部分を先に確かめられる。`OPENCV_IPP=disabled` で、IPP（ARM にはない）に隠れた OpenCV の欠陥が出る。`clang++ -stdlib=libc++ -fsyntax-only` で、コンパイルの失敗が分かる。
+- 戻らない Ruby の関数（`rb_error_frozen_object` など）を `protect` に直接渡さない。clang では `noreturn` が型の一部になり、Rice が扱えない。
+- OpenCV が `typeid` で比べる値（FLANN の設定の enum）は、OpenCV の関数に作らせる。macOS では、隠された型はライブラリーごとに別の型になる。
+- NaN を整数にすると、x86 では負の最小値、ARM では 0 になる。範囲外の値は、x86 と違って最大値か最小値になる。
+- `fork` の後は OpenCL を使えない。fuzz は OpenCL を切って走る。
+
 ## GVL
 
 - 重い処理は `without_gvl` で囲む。中で Ruby の API を呼ばない。
