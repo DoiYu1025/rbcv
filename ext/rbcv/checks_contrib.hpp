@@ -732,6 +732,8 @@ void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images,
   } else if (auto* surf = dynamic_cast<SURF*>(&detector)) {
     check_scales(surf->getNOctaves(), surf->getNOctaveLayers());
   }
+  auto* star = dynamic_cast<StarDetector*>(&detector);
+  if (star) require(star->getMaxSize() <= 128, "max_size must be at most 128");
   auto* tbmr = dynamic_cast<TBMR*>(&detector);
   if (tbmr) {
     int scales = tbmr->getNScales();
@@ -742,6 +744,14 @@ void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images,
   for (size_t i = 0; i < images.size(); ++i) {
     auto& image = images[i];
     if (image.empty()) continue;
+    if (star) {
+      // It looks for larger values nearby, without a check of the edge. No key point is near the edge, by the largest size.
+      static const int sizes[] = {2, 4, 6, 8, 12, 16, 22, 32, 46, 64, 90, 128};
+      int i = 0;
+      while (i < 11 && sizes[i] < star->getMaxSize() && sizes[i + 1] * 3 / 2 < std::min(image.rows, image.cols)) ++i;
+      require(star->getSuppressNonmaxSize() >= 0 && star->getSuppressNonmaxSize() / 2 <= sizes[i] * 3 / 2,
+              "suppress_nonmax_size is negative, or too large for max_size and the image");
+    }
     // It keeps one value for 4x4 pixels, and writes outside when some pixels are left over.
     require(!tbmr || (image.cols % 4 == 0 && image.rows % 4 == 0), "TBMR needs an image whose width and height are multiples of 4");
     require(image.dims == 2 && image.rows >= smallest && image.cols >= smallest, "the image is too small");

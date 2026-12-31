@@ -502,8 +502,10 @@ inline void check_flann(const cv::flann::Index& index) {
   check(static_cast<const FlannIndex&>(index).index, "the index has not been built");
 }
 // LSH reads 8 bytes at once, also behind the end of shorter rows, and takes up to 30 different bits of a row.
+// The trees of clusters split points forever when the distances are NaN or infinite.
 inline void check_flann_columns(const cv::Mat& features) {
   require(features.empty() || features.depth() != CV_8U || features.cols >= 8, "FLANN needs at least 8 columns of CV_8UC1");
+  require(cv::checkRange(features), "the features must be finite");
 }
 inline void check_flann_columns(const cv::DescriptorMatcher& matcher, const cv::Mat& descriptors) {
   if (dynamic_cast<const cv::FlannBasedMatcher*>(&matcher)) check_flann_columns(descriptors);

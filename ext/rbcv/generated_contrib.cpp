@@ -22876,6 +22876,7 @@ VALUE ximgproc_fast_line_detector_detect_3959(Args& args) {
   args.required("image", image);
   args.done();
   cv::Mat lines{};
+  image = image.clone();  // OpenCV erases the lines from it when canny_aperture_size is 0
   without_gvl([&] { self->detect(image, lines); });
   return put(std::move(lines));
 }

@@ -60,6 +60,11 @@ class TestContrib < Minitest::Test
     superpixels.iterate(3)
     assert_equal superpixels.number_of_superpixels - 1, superpixels.labels.min_max_loc[1]
 
+    # OpenCV erased the lines from the image.
+    edges = Mat.new(100, 100).rectangle([20, 20], [60, 60], 255)
+    before = edges.dup
+    XImgProc::FastLineDetector.new(canny_aperture_size: 0).detect(edges)
+    assert_equal before, edges
     segments = XImgProc::FastLineDetector.new.detect(Mat.new(100, 100).rectangle(*box(20, 20, 40, 255)))
     assert_equal 4, segments.to_a.flatten.each_slice(4).count
   end
