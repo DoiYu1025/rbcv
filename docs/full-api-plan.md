@@ -49,7 +49,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 2. **クラス**（完了。下の「段階 2 の結果」を参照）: `VideoWriter`、`CLAHE`、特徴点など
 3. **残りのモジュール**（完了。下の「段階 3 の結果」を参照）: dnn、objdetect、video、calib、stereo、photo など
 4. **特殊な型**（完了。下の「段階 4 の結果」を参照）: ここまでで生成できなかったもの
-5. **追加モジュール**: opencv_contrib
+5. **追加モジュール**（完了。下の「段階 5 の結果」を参照）: opencv_contrib
 
 各段階の進め方:
 
@@ -170,3 +170,59 @@ OpenCV 5.1.0 の欠陥で、利用者にも関わるもの:
 - 拡張の `.so` と OpenCV のビルド時間、`bin/install-opencv` の Release が大きくなる。モジュールごとの大きさを見て、入れるものを決める。
 - 特許やライセンスで既定では無効のもの（`OPENCV_ENABLE_NONFREE` の SURF など）と、外部ライブラリーが要るもの（`freetype`、`sfm`、`hdf` など）の扱いも決める必要がある。
 - fuzz は、正しい呼び出しが `test/fuzz_usual.rb` にあるものほど欠陥を見つける。新しいクラスには先に足す。
+
+## 段階 5 の結果
+
+opencv_contrib の 29 モジュールを加えた。本体と合わせて関数 4,081 個（オーバーロード込み）、クラス 341 個、Ruby のメソッド 3,930 個、定数 1,901 個。
+
+決めたこと:
+
+- **必須にしない。** `extconf.rb` が OpenCV にあるモジュールを探し、その分だけを作る。`generated_contrib.cpp` は、モジュールごとに `#if defined(RBCV_XXX)` で囲んである。あるものは `RbCV::CONTRIB_MODULES` で分かる。
+- **疑わしいものは入れない。** 下の表のとおり。`bin/build-opencv` は、該当するソースと学習済みのデータを取り除き、残りのライセンスを `share/licenses/opencv_contrib` に置く。
+- **`OPENCV_ENABLE_NONFREE` は OpenCV の仕組みに従う。** SURF、`bm3d_denoising`、`TonemapDurand`、`KinFu`、`ColoredKinFu`、`LargeKinfu` のメソッドは常に作る。オプションが無効なら OpenCV が失敗し、`RbCV::Error` になる。有効にするには `OPENCV_ENABLE_NONFREE=ON bin/build-opencv PREFIX`。`RbCV::NONFREE` で分かる。CI が配るビルドは無効。Homebrew の OpenCV は有効。
+
+これで権利の問題がないと保証できるわけではない。特許の調査は網羅的ではなく、法律の専門家の確認も受けていない。
+
+入れなかったもの:
+
+| 対象 | 理由 |
+|---|---|
+| `surface_matching` | 同梱の `PATENTS.txt` が MVTec の特許（EP 2385483、US 8830229）を挙げている |
+| `ximgproc` の `StructuredEdgeDetection`、`RFFeatureGetter`、`EdgeBoxes` | Microsoft の特許 [US9934577B2](https://patents.google.com/patent/US9934577B2)。`EdgeBoxes` はこの結果を使う |
+| `text` の `detectTextSWT` | Microsoft の特許 [US8917935](https://patents.google.com/patent/US8917935)、[US9235759](https://patents.justia.com/patent/9235759)。今も有効かは未確認 |
+| `tracking` の古い API（MOSSE、TLD など） | MOSSE に特許（US 8520956）。他も個別に確かめていない。`TrackerCSRT` と `TrackerKCF` は入れた |
+| `xphoto` の `inpaint` | shift-map の特許 [US8249394](https://patents.google.com/patent/US8249394)。FSR は未確認 |
+| `xfeatures2d` の `VGG`、`BoostDesc` | ビルド中に取得する学習済みデータの条件が分からない |
+| `img_hash` の `RadialVarianceHash`、`MarrHildrethHash` | コメントが GPL の pHash を参照している |
+| `hfs` | 由来と見られるコード（ORUtils、gSLICr）の条件を確かめられない |
+| 学習済みのデータ（カスケードなど） | 独自の条件が付くものがある |
+| `text` の `OCRHMMDecoder`、`OCRBeamSearchDecoder` | 文字のない画像で落ち、後者は 2 枚目の画像でも落ちる。dnn の `TextRecognitionModel` で代わりになる |
+| `dynafu` | 2 枚目から OpenGL が要り、作る前の領域を使って落ちる |
+| `RetinaFastToneMapping` | メモリの外に書く。`Retina#apply_fast_tone_mapping` で同じことができる |
+| `face` の `loadTrainingData`、選択的検索の内部の手順、`LSDDetector` の配列版、`BinaryDescriptorMatcher` の登録済みの記述子との照合 | 準備の関数がバインディング用に宣言されていないなど、正しく使う方法がない |
+| `dpm`、`superres`、`videostab`、`datasets`、`dnn_objdetect` | バインディング用の宣言がない |
+| `cudaXxx`、`cvv`、`hdf`、`freetype`、`sfm`、`ovis`、`viz`、`cannops`、`fastcv`、`alphamat`、`julia`、`matlab`、`cnn_3dobj`、`OCRTesseract` | 外部のライブラリーか専用の機器が要る |
+
+表の特許は OpenCV のオプションの対象ではなく、`OPENCV_ENABLE_NONFREE=ON` でも入らない。
+
+大きさ: OpenCV の `.so` は合計約 100MB（NONFREE の有無ではほぼ変わらない）、拡張の `.so` は 15.9MB（追加モジュールがなければ 10.5MB）。
+
+利用者にも関わる制約:
+
+- `bimef` と `fast_bilateral_solver_filter` は Eigen が要る。`bin/build-opencv` の OpenCV にはないので `RbCV::Error` になる。
+- `Kinfu::KinFu#render` は、`update` を 2 回した後は、カメラの姿勢を渡さないと失敗する（OpenCV の欠陥）。`ColoredKinFu` の色の画像は、深度と同じ大きさにする。
+- `calc_optical_flow_dense_rlof` は、点が足りないと OpenCV が落ちるので、先に疎な計算をして確かめる。時間は約 2 倍かかる。
+- `MSDDetector` の `nms_scale_radius` は 0 だけ、`BRISK` の `index_change` は空だけを受け付ける（OpenCV がメモリの外を読む）。
+- `calc_optical_flow_sparse_to_dense` も同じ理由で、先に点を追跡して数を確かめる。
+- 疎な RLOF は、点を縦 1 列で渡すと OpenCV が結果を返さないので、1 行に並べ替えて呼ぶ。`use_global_motion_prior`（既定で有効）は、40x30 より小さい画像だと終わらないので `RbCV::Error` にした。
+- `TBMR` は、幅と高さが 4 の倍数の画像だけを受け付ける。余りがあると OpenCV がメモリの外に書く。このため `AffineFeature` とも組み合わせられない（`MSDDetector` も同じ）。
+- `anisotropic_diffusion` は、白（255, 255, 255）を（254, 255, 255）として扱う。白と黒が隣り合うと、OpenCV が表の外の値を使うため。
+- `RICInterpolator` は、`superpixel_nn_cnt`（既定は 150）以上の対応点が要る。
+- 学習済みのモデルが要るもの（`DNNSuperRes`、`Text` の検出、`Face` の `Facemark` など）は、推論の結果を確かめていない。
+
+確かめ方:
+
+- `test/test_contrib.rb` は、OpenCV にないモジュールの分を飛ばす。NONFREE は、有効なら結果、無効なら `RbCV::Error` を確かめる。
+- NONFREE が有効、無効、追加モジュールなしの 3 種類の OpenCV でビルドとテストを通した。
+- `CHECKS` と同じく、`COPIED` も、どの引数にも合わないと生成が失敗する。
+- 追加モジュールは検査のない関数が多く、fuzz と valgrind で見つかった欠陥の数は本体より多い。`FUZZ_ONLY='^XImgProc'` のように絞って走らせるのが効く。

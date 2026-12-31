@@ -12,6 +12,8 @@ paths:
 - OpenCV 自体が segfault することがある。例: 空の画像に `findContours` の `CHAIN_LINK_RUNS`（4.10）、`Rect` の `x + width` が int を超える切り抜き（5.1）。
 - `CV_DbgAssert` の検査は、配布用のビルドでは消える（`Subdiv2D` の辺と頂点の番号）。
 - 状態に順番があるクラスは、順番を外すと落ちるか、別のファイルを壊す（`ANNIndex`、`FLANN::Index`、`FileStorage`、`Tracker`、`BackgroundSubtractor`、`Stitcher`）。`Ref` の `state()` に段階を記録して検査する。
+- 追加モジュールは、本体よりも検査が少ない。`CHECKS` のキーは名前空間から書く（`ximgproc.dtFilter`）。本体のクラスに追加モジュールの検査を付けるときは、`checks.hpp` で宣言し、`checks_contrib.hpp` で定義する（`check_features`）。
+- `read` や `params=` は、後の呼び出しを壊す値も設定できる。設定を使うメソッドの前でも検査する。
 - 範囲は足し算ではなく引き算で比べる（`width > cols - x`）。
 - `CHECKS` のキーがどの関数にも合わないと、`bin/generate-bindings` が失敗する。検査は宣言したクラスの名前で付く。派生クラスで宣言し直されたメソッド（`BackgroundSubtractorMOG2.apply`）には、別に付ける。
 - OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。

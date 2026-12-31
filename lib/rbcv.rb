@@ -82,3 +82,17 @@ module RbCV
     extend OpenWithBlock
   end
 end
+
+# Only if OpenCV has the module ml.
+if RbCV.const_defined?(:ML)
+  RbCV::ML::DTrees.class_eval do
+    # OpenCV crashes when it writes trees that it does not have.
+    %i[save write].each do |name|
+      define_method(name) do |*args, **options|
+        raise RbCV::Error, "the model is not trained" unless trained?
+
+        super(*args, **options)
+      end
+    end
+  end
+end

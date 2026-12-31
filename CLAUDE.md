@@ -13,7 +13,7 @@ bundle exec ruby -Itest test/test_mat.rb       # 1 ファイルだけテスト�
 bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）。FUZZ_ONLY='^DNN' で絞れる
 rbs -I sig validate                            # 型定義の検証
 bin/generate-bindings                          # 生成ファイルの作り直し（Python 3 が必要。利用者には不要）
-JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分）
+JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 分）
 ```
 
 クラウドのセッションでは、SessionStart フックの `bin/cloud-setup` が OpenCV を `/usr/local` に入れるので、`PKG_CONFIG_PATH` は不要。
@@ -21,17 +21,17 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 
 ## 構成
 
-- `bin/generate-bindings`: ヘッダーから下の 3 つを作る。メソッドの置き場所、例外にする戻り値などの個別の指定は、この先頭にまとめてある
-  - `ext/rbcv/generated.cpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`（どれも手で編集しない）
+- `bin/generate-bindings`: ヘッダーから下のファイルを作る。contrib を含む OpenCV で実行する。メソッドの置き場所、例外にする戻り値などの個別の指定は、この先頭にまとめてある
+  - `ext/rbcv/generated.cpp`（本体）、`ext/rbcv/generated_contrib.cpp`（追加モジュール）、`ext/rbcv/generated.hpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`（どれも手で編集しない）
 - `ext/rbcv/rbcv.hpp`: 共通部品（`Mat` と `Contour`、クラスの入れ物、型の変換、引数の読み取り、GVL）
-- `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査
+- `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査。追加モジュールの分は `checks_contrib.hpp`
 - `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、初期化）。Rice で書く
-- `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙
+- `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙。追加モジュールは `contrib` に列挙し、OpenCV にあるものだけを使う
 - `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open`、`KeyPoint` などの `Data` など）
 - `sig/rbcv.rbs`: 手書きの部分の型定義
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
-- `test/fuzz_usual.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
+- `test/fuzz_usual.rb`、`test/fuzz_usual_contrib.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 
 ## 決まりごと
@@ -45,6 +45,9 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 - OpenCV の関数の引数は、出力を除いて OpenCV と同じ順番と省略時の値にする。
 - 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
+  - 利用者には必須にしない。gem のインストール時に見つかったモジュールの分だけを作る（`RbCV::CONTRIB_MODULES`）。
+  - 権利の争いを避ける。特許やライセンスが疑わしいものは入れず、`docs/full-api-plan.md` に理由を書く。学習済みのデータは配らない。
+  - `OPENCV_ENABLE_NONFREE` の機能は OpenCV の仕組みに従う。メソッドは常に作り、OpenCV が無効なら `RbCV::Error` になる。既定と CI のビルドは無効のまま（`RbCV::NONFREE`）。
 - 対応は OpenCV 5 だけ。4 系との互換コードは入れない。Ubuntu の `libopencv-dev` は 4 系なので使えない。
 - 雛形は `bundle gem` の標準に従う。
 - 作者名は `DoiYu1025`。

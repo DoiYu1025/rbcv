@@ -4,7 +4,8 @@
 Usage: bin/generate-bindings
 
 Reads the headers of the OpenCV that pkg-config finds, with the parser that OpenCV uses for its
-own Python bindings. Writes ext/rbcv/generated.cpp, sig/generated.rbs and test/fuzz_signatures.rb.
+own Python bindings. Writes ext/rbcv/generated.hpp, generated.cpp and generated_contrib.cpp there,
+sig/generated.rbs and test/fuzz_signatures.rb. Needs an OpenCV with the modules of bin/build-opencv.
 Users of the gem do not need this script.
 """
 import collections
@@ -17,9 +18,27 @@ import urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES = ["core", "flann", "imgproc", "geometry", "features", "imgcodecs", "videoio", "video", "photo", "stereo", "calib",
            "objdetect", "dnn", "ptcloud", "stitching", "highgui"]
+# Modules of opencv_contrib. The extension binds those that the user's OpenCV has.
+# docs/full-api-plan.md says why the others are missing.
+CONTRIB = ["ml", "bgsegm", "bioinspired", "ccalib", "dnn_superres", "face", "fuzzy", "img_hash", "intensity_transform",
+           "line_descriptor", "optflow", "phase_unwrapping", "plot", "quality", "rapid", "reg", "rgbd", "saliency",
+           "shape", "signal", "structured_light", "text", "tracking", "wechat_qrcode", "xfeatures2d", "ximgproc",
+           "xobjdetect", "xphoto", "xstereo"]
 # all_layers.hpp: only constants for C++ layers. inference_engine.hpp: only for builds with OpenVINO.
 SKIPPED_HEADERS = ["/hal/", "cuda", "core/detail/", "video/detail/", "ptcloud/detail/", "_inl.hpp", "opencl", "private", "logger.hpp", "/llapi/", "all_layers.hpp",
                    "inference_engine.hpp"]
+# Patents that OpenCV does not guard: do not bind these, even if the user's OpenCV has them.
+# What OPENCV_ENABLE_NONFREE guards is bound. Without that option, OpenCV itself raises when it is called.
+SKIPPED_HEADERS += ["ximgproc/structured_edge", "ximgproc/edgeboxes", "xphoto/inpainting", "text/swt", "tracking/tracking_legacy"]
+# DynaFu draws with OpenGL from the second picture on, and gives a volume to its solver before it makes the volume.
+SKIPPED_HEADERS += ["rgbd/dynafu"]
+# Code that seems to follow programs under the GPL.
+SKIPPED_HEADERS += ["img_hash/marr_hildreth", "img_hash/radial_variance"]
+# Only for C++ programs.
+SKIPPED_HEADERS += ["tracking/feature", "tracking/kalman", "tracking/onlineB", "tracking/tld", "tracking/tracking_by",
+                    "tracking/tracking_internals", "tracking/twist", "ccalib/multicalib", "ccalib/randpattern",
+                    "optflow/sparse_matching_gpc", "ximgproc/run_length", "xobjdetect/detection_based", "xstereo/descriptor",
+                    "shape/emdL1", "ml.inl"]
 DEFINITIONS = dict(
     CV_VERSION_MAJOR=5, CV_VERSION_MINOR=1, OPENCV_ABI_COMPATIBILITY=500, CV_NEON=0, CV_VSX=0,
     TBB_INTERFACE_VERSION=0, EIGEN_WORLD_VERSION=3, EIGEN_MAJOR_VERSION=3, EIGEN_MINOR_VERSION=3,
@@ -35,7 +54,10 @@ MAT_CLASS = set("""
   imdecode imdecodeWithMetadata imdecodemulti imwritemulti imencodemulti drawMatches drawMatchesKnn
   readOpticalFlow stereoRectify fisheyeStereoRectify fastNlMeansDenoisingMulti fastNlMeansDenoisingColoredMulti
   denoise_TVL1 blobFromImages blobFromImagesWithParams readTensorFromONNX loadPointCloud loadMesh loadGaussianSplats
+  omnidirStereoRectify omnidirStereoReconstruct drawLineMatches
 """.split())
+# Functions of their module although they begin with a Mat, as their other overloads do not.
+MODULE_FUNCTIONS = ["ft.createKernel"]
 # Class methods of the class that they return.
 CLASS_METHODS = {"imreadanimation": "Animation", "imdecodeanimation": "Animation"}
 # The receiver when it is not the first argument.
@@ -43,13 +65,19 @@ RECEIVER = {name: "img" for name in ["imwrite", "imencode", "imwriteWithMetadata
 RECEIVER.update({"KeyPoint.overlap": "kp1", "savePointCloud": "vertices", "saveMesh": "vertices", "imshow": "mat",
                  "selectROI": "img", "selectROIs": "img", "writeOpticalFlow": "flow", "HuMoments": "m",
                  "imwriteanimation": "animation", "imencodeanimation": "animation", "normalizeUsingWeightMap": "src"})
+for receiver, names in {
+        "ximgproc src": """dtFilter guidedFilter amFilter jointBilateralFilter fastBilateralSolverFilter fastGlobalSmootherFilter
+                  weightedMedianFilter computeMSE computeBadPixelPercent""",
+        "motempl mhi": "updateMotionHistory calcGlobalOrientation"}.items():
+    namespace, receiver = receiver.split()
+    RECEIVER.update({f"{namespace}.{name}": receiver for name in names.split()})
 # Methods of Contour, and of Mat for points that are not Integers. Value: the name in Contour.
 CONTOUR = dict.fromkeys("""
   approxPolyDP approxPolyN arcLength boundingRect convexHull convexityDefects fitEllipse fitEllipseAMS
   fitEllipseDirect fitLine intersectConvexConvex matchShapes minAreaRect minEnclosingCircle
   minEnclosingConvexPolygon minEnclosingTriangle moments pointPolygonTest
 """.split())
-CONTOUR.update(contourArea="area", isContourConvex="convex?")
+CONTOUR.update(contourArea="area", isContourConvex="convex?", fourierDescriptor=None, contourSampling=None)
 # Return a Contour, or an Array of them.
 POINTS = {("approxPolyDP", "approxCurve"), ("approxPolyN", "approxCurve"), ("convexHull", "hull"),
           ("findContours", "contours"), ("findContoursLinkRuns", "contours"),
@@ -78,18 +106,43 @@ RAISE_ON_FALSE = {
     "FontFace.setInstance": "the font does not have these variations",
     "FontFace.getInstance": "the font has no variations",
     "detail.Estimator.operator ()": "the cameras cannot be estimated",
-    "calibrateRotatingCamera": "the camera cannot be calibrated"}
+    "calibrateRotatingCamera": "the camera cannot be calibrated",
+    "ml.StatModel.train": "the model cannot be trained", "ml.SVM.trainAuto": "the model cannot be trained",
+    "ml.EM.trainEM": "the model cannot be trained", "ml.EM.trainE": "the model cannot be trained",
+    "ml.EM.trainM": "the model cannot be trained",
+    "face.getFacesHAAR": "the faces cannot be detected", "face.loadDatasetList": "cannot read the list",
+    "face.loadTrainingData": "cannot read the training data", "face.loadFacePoints": "cannot read the points",
+    "saliency.Saliency.computeSaliency": "the saliency cannot be computed",
+    "saliency.StaticSaliency.computeBinaryMap": "the binary map cannot be computed",
+    "saliency.StaticSaliencySpectralResidual.computeSaliency": """
+require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
+        "image_width and image_height must be 1 to 8192");
+""",
+    "saliency.MotionSaliencyBinWangApr2014.init": "the image size is not set",
+    "structured_light.StructuredLightPattern.generate": "the patterns cannot be generated",
+    "structured_light.StructuredLightPattern.decode": "the patterns cannot be decoded with these flags",
+    "CascadeClassifier.load": "cannot read the classifier", "CascadeClassifier.read": "cannot read the classifier",
+    "CascadeClassifier.convert": "cannot convert the classifier", "HOGDescriptor.load": "cannot read the descriptor"}
+for name in ["StaticSaliencySpectralResidual", "StaticSaliencyFineGrained", "MotionSaliencyBinWangApr2014", "ObjectnessBING"]:
+    RAISE_ON_FALSE[f"saliency.{name}.computeSaliency"] = RAISE_ON_FALSE["saliency.Saliency.computeSaliency"]
 # These return false when there is nothing left, or nothing was found: return nil instead.
 NIL_ON_FALSE = """
   VideoCapture.read VideoCapture.retrieve findChessboardCorners findChessboardCornersSB findCirclesGrid Tracker.update
   GraphicalCodeDetector.detect GraphicalCodeDetector.detectMulti GraphicalCodeDetector.decodeMulti
   GraphicalCodeDetector.detectAndDecodeMulti barcode.BarcodeDetector.decodeWithType
   barcode.BarcodeDetector.detectAndDecodeWithType aruco.Dictionary.identify Odometry.compute
-  AsyncArray.get overlapRoi
+  AsyncArray.get overlapRoi face.Facemark.fit linemod.QuantizedPyramid.extractTemplate
 """.split()
+# Returns whether an error occurred.
+NIL_ON_TRUE = ["structured_light.GrayCodePattern.getProjPixel"]
 NIL_ON_NULL = ["mcc.CCheckerDetector.getBestColorChecker"]
 # These return a status: raise RbCV::Error unless it is OK.
 RAISE_ON_STATUS = ["Stitcher.estimateTransform", "Stitcher.composePanorama", "Stitcher.stitch"]
+# These return a number. Value: when it means success, and the message if not.
+RAISE_ON_NUMBER = {"ximgproc.readGT": ("result == 0", "cannot read the disparity"),
+                   "stereo.QuasiDenseStereo.loadParameters": ("result == 1", "cannot read the parameters"),
+                   "stereo.QuasiDenseStereo.saveParameters": (
+                       "FileStorage(filepath, FileStorage::READ).isOpened()", "cannot write the parameters")}  # always -1
 # These return an empty Mat on failure.
 RAISE_ON_EMPTY = {
     "imread": "cannot read the image", "imreadWithMetadata": "cannot read the image",
@@ -99,25 +152,40 @@ RAISE_ON_EMPTY = {
 RAISE_ON_EMPTY_OUTPUT = {
     "loadPointCloud": ("vertices", "cannot read the points"), "loadMesh": ("vertices", "cannot read the mesh"),
     "loadGaussianSplats": ("splats", "cannot read the splats")}
+# SinusoidalPattern.decode does nothing.
+RAISE_ON_EMPTY_OUTPUT["structured_light.StructuredLightPattern.decode"] = ("disparityMap", "this pattern cannot be decoded")
 # Arguments that the parser calls input and output, but need no input.
 OUTPUT = {("normalize", "dst"), ("AffineFeature.getViewParams", "tilts"), ("AffineFeature.getViewParams", "rolls"),
           ("denoise_TVL1", "result"), ("AlignExposures.process", "dst"), ("AlignMTB.process", "dst"),
           ("createLaplacePyr", "pyr"), ("createWeightMap", "weight"), ("selectRandomSubset", "subset"), ("overlapRoi", "roi"), ("detail.Blender.blend", "dst"), ("detail.Blender.blend", "dst_mask"),
           ("detail.FeatherBlender.createWeightMaps", "weight_maps")}
 OUTPUT |= {("focalsFromHomography", name) for name in ["f0", "f1", "f0_ok", "f1_ok"]}
+OUTPUT |= {(function, name) for function, names in {
+    "xphoto.dctDenoising": "dst", "intensity_transform.logTransform": "output", "intensity_transform.gammaCorrection": "output", "intensity_transform.autoscaling": "output",
+    "intensity_transform.contrastStretching": "output", "dnn_superres.DnnSuperResImpl.upsampleMultioutput": "imgs_new",
+    "face.loadDatasetList": "images annotations", "face.loadTrainingData": "images trainlandmarks trainimages",
+    "ml.TrainData.getNames": "names", "line_descriptor.LSDDetector.detect": "keylines",
+    "line_descriptor.BinaryDescriptorMatcher.knnMatch": "matches",
+    "xfeatures2d.PCTSignatures.computeSignatures": "signatures", "xfeatures2d.PCTSignatures.generateInitPoints": "initPoints",
+    "xfeatures2d.PCTSignaturesSQFD.computeQuadraticFormDistances": "distances",
+    "structured_light.GrayCodePattern.getImagesForShadowMasks": "blackImage whiteImage",
+    "optflow.calcOpticalFlowDenseRLOF": "flow"}.items() for name in names.split()}
 # The first estimator makes these, and the next ones improve them.
 OPTIONAL_INPUTS = {("detail.Estimator.operator ()", "cameras")}
 # Inputs that come back changed, often in another number: return new ones instead of modifying them.
 COPIED = {(function, name) for function, names in {
-    "aruco.ArucoDetector.refineDetectedMarkers": "detectedCorners detectedIds rejectedCorners",
+    "findEssentialMat": "points1 points2", "aruco.ArucoDetector.refineDetectedMarkers": "detectedCorners detectedIds rejectedCorners",
     "aruco.CharucoDetector.detectBoard": "markerCorners markerIds",
     "aruco.CharucoDetector.detectDiamonds": "markerCorners markerIds",
     "calibrateMultiview": "Ks distortions Rs Ts", "dnn.Layer.run": "internals", "waveCorrect": "rmats",
-    "detail.ExposureCompensator.apply": "image"}.items() for name in names.split()}
+    "detail.ExposureCompensator.apply": "image", "quality.QualityBRISQUE.computeFeatures": "img",
+    "ximgproc.l0Smooth": "src", "text.detectRegions": "image", "ximgproc.RadonTransform": "src",
+    "ximgproc.ScanSegment.iterate": "img", "ximgproc.EdgeDrawing.detectEdges": "src", "rapid.extractControlPoints": "pts3d",
+    "rapid.rapid": "pts3d"}.items() for name in names.split()}
 # Working memory that only C++ programs need to pass.
 IGNORED = {("filterSpeckles", "buf")}
 # Many points in one Mat are as good as a list of Mats.
-TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows"}
+TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.EM.trainE", "covs0"): "vector_Mat"}
 # The parser calls a UMat a Mat, but the C++ types differ. "result" is the return value.
 TYPE_OF.update({
     ("detail.ImageFeatures", "descriptors"): "UMat", ("detail.FeaturesMatcher.operator ()", "mask"): "UMat",
@@ -135,6 +203,13 @@ CHECKED_ENUMS = {"cv::ccm::ColorSpace": "cv::ccm::COLOR_SPACE_LAB_E_10",
 MODIFIED = {("addText", "img")}
 # Images to draw on, for the flag DRAW_MATCHES_FLAGS_DRAW_OVER_OUTIMG. Optional, as they are rarely given.
 CANVAS = {("drawKeypoints", "outImage"), ("drawMatches", "outImg")}
+# Paths that the header does not mark as such.
+PATHS = set("""
+  modelPath path fontPath fontPathOrName retinaParameterFile segmentationParameterFile model_file_path range_file_path
+  src_path face_cascade_name imageList annotationList groundTruth path_to_model modelArchFilename modelWeightsFilename
+  detector_model_path super_resolution_model_path paramFilepath oldcascade newcascade
+""".split()) | {("face.Facemark.loadModel", "model"), ("bioinspired.Retina.write", "fs"),
+                ("bioinspired.TransientAreasSegmentationModule.write", "fs")}
 # Encoded images, given as a String.
 BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecodemulti", "imdecodeanimation"]}
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
@@ -208,6 +283,7 @@ for (auto& stream : streams) check(stream->isOpened(), "the video is closed");
 require(tiltStep > 0 && rotateStepBase > 0 && minTilt >= 0 && maxTilt < 100 &&
             std::pow(static_cast<double>(tiltStep), maxTilt) / rotateStepBase < 100,
         "too many views, or a step that is not positive");
+check_affine_backend(*backend);
 """,
     "VideoCapture.VideoCapture(index)": 'require(index >= 0, "the camera number must not be negative");',
     "drawMatches": "check_matches(matches1to2, matchesMask, keypoints1.size(), keypoints2.size());",
@@ -268,6 +344,13 @@ for (int i : self->component())
 self.state() = 0;
 if (dynamic_cast<TrackerMIL*>(&*self)) check_box(image, boundingBox);
 """,
+    "TrackerMIL.create": """
+require(parameters.featureSetNumFeatures >= 50 && parameters.featureSetNumFeatures <= 10000, "feature_set_num_features must be 50 to 10000");
+for (float radius : {parameters.samplerInitInRadius, parameters.samplerSearchWinSize, parameters.samplerTrackInRadius})
+  require(radius > 0 && radius <= 1000, "a radius or the size of the search window must be positive, and at most 1000");
+for (int count : {parameters.samplerInitMaxNegNum, parameters.samplerTrackMaxPosNum, parameters.samplerTrackMaxNegNum})
+  require(count > 0 && count <= 1 << 20, "a maximum number must be positive");
+""",
     "Tracker.update": """
 check(self.state(), "init has not been called");
 require(!dynamic_cast<TrackerMIL*>(&*self) || self.state() == size_state(image),
@@ -276,7 +359,12 @@ require(!dynamic_cast<TrackerMIL*>(&*self) || self.state() == size_state(image),
     "BackgroundSubtractor.apply": "check_background_model(*self, image);\nif (self.state() == MODEL_CHANGED) learningRate = 1;",
     "BackgroundSubtractor.getBackgroundImage": 'check(self.state() == MODEL_READY, "apply has not been called");',
     # Frees the buffers of the pyramid, which must exist.
-    "DenseOpticalFlow.calc": "check_dis(*self, I0);",
+    "Feature2D.detect(image, mask)": "check_features(*self, {image}, {mask}, {}, self.state());",
+    "Feature2D.detect(images, masks)": "check_features(*self, images, masks, {}, self.state());",
+    "Feature2D.detectAndCompute": "check_features(*self, {image}, {mask}, {}, self.state());",
+    "Feature2D.compute(image, keypoints)": "check_features(*self, {image}, {}, {keypoints}, self.state());",
+    "Feature2D.compute(images, keypoints)": "check_features(*self, images, {}, keypoints, self.state());",
+    "DenseOpticalFlow.calc": "check_dis(*self, I0);\ncheck_contrib_flow(*self, I0, I1);",
     "CalibrateCRF.process": """
 if (dynamic_cast<CalibrateRobertson*>(self.operator->()))
   for (auto& image : src) require(image.type() == CV_8UC3, "the images must have the type CV_8UC3");
@@ -410,9 +498,411 @@ indices = cv::Mat(query.rows, knn, CV_32S, Scalar(-1));
 dists = cv::Mat(query.rows, knn, query.type(), Scalar::all(query.depth() == CV_32F ? INFINITY : 255));
 """,
 }
-USED_CHECKS = set()
+# The same for opencv_contrib.
+CHECKS |= {
+    "ft.createKernel(function)": 'require(radius > 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");',
+    "ft.createKernel(A)": 'require(chn > 0 && chn <= CV_CN_MAX, "the number of channels is out of range");',
+    "ft.inpaint": 'require(radius > 0 && radius <= 1000, "the radius is out of range");\ncheck_mask(image, mask);',
+    "line_descriptor.drawLineMatches": """
+if (matchesMask.empty()) matchesMask.assign(matches1to2.size(), 1);
+check_line_matches(keylines1.size(), keylines2.size(), matches1to2, matchesMask);
+require(flags != 1, "there is no image to draw on");
+""",
+    "xfeatures2d.matchLOGOS": 'require(keypoints1.size() > 5 && keypoints2.size() > 5, "too few key points");',
+}
+for name in ["FT02D_components", "FT02D_process", "FT02D_iteration", "FT12D_polynomial", "FT12D_process"]:
+    CHECKS[f"ft.{name}"] = "check_fuzzy(matrix, kernel);\ncheck_mask(matrix, mask);"
+CHECKS["ft.FT12D_components"] = "check_fuzzy(matrix, kernel);"
+CHECKS["ft.filter"] = "check_fuzzy(image, kernel);"
+for name in ["FT02D_inverseFT", "FT12D_inverseFT"]:
+    CHECKS[f"ft.{name}"] = "check_fuzzy(components, kernel);\ncheck_picture_size({width, height});"
+for name in ["FL_process", "FL_process_float"]:
+    CHECKS[f"ft.FT02D_{name}"] = 'require(radius > 0 && radius <= 1000, "the radius is out of range");\nrequire(matrix.depth() == CV_8U, "expected 8-bit numbers");'
+for name in ["createPolynomMatrixVertical", "createPolynomMatrixHorizontal"]:
+    CHECKS[f"ft.FT12D_{name}"] = 'require(radius >= 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");'
+CHECKS |= {
+    # ml
+    "ml.StatModel.train(samples)": 'require(!responses.empty() || dynamic_cast<ml::EM*>(&*self), "the responses are empty");',
+    "ml.StatModel.train(trainData)": """
+require(!trainData->getResponses().empty() || dynamic_cast<ml::EM*>(&*self), "the responses are empty");
+""",
+    "ml.StatModel.predict": """
+auto* network = dynamic_cast<ml::ANN_MLP*>(&*self);
+check(!network || !network->getLayerSizes().empty(), "the network has no layers");
+if (auto* em = dynamic_cast<ml::EM*>(&*self)) check_em(*em);
+""",
+    "ml.EM.predict": "check_em(*self);",
+    "ml.EM.predict2": "check_em(*self);",
+    "ml.TrainData.create": "check_samples(samples);",
+    "ml.TrainData.getSubMatrix": "check_sample_index(idx);",
+    "ml.TrainData.getSubVector": "check_sample_index(idx);",
+    "ml.SVM.trainAuto": """
+require((self->getType() != ml::SVM::C_SVC && self->getType() != ml::SVM::NU_SVC) || responses.depth() == CV_32S,
+        "the responses must be of the type CV_32S for a classifier");
+require(samples.dims <= 2 && samples.type() == CV_32FC1 && kFold > 1 && size_t(kFold) <= std::max<size_t>(responses.total(), 2),
+        "the samples must be CV_32FC1, and k_fold more than 1 and at most the number of samples");
+require(responses.total() == size_t(layout == ml::ROW_SAMPLE ? samples.rows : samples.cols), "there must be one response for each sample");
+""",
+    "ml.SVM.getDecisionFunction": 'check(self->isTrained(), "the model is not trained");',
+    # bgsegm
+    "bgsegm.createSyntheticSequenceGenerator": "check_sequence(background, object, amplitude, wavelength, wavespeed, objspeed);",
+    "bgsegm.SyntheticSequenceGenerator.SyntheticSequenceGenerator":
+        "check_sequence(background, object, amplitude, wavelength, wavespeed, objspeed);",
+    "bgsegm.BackgroundSubtractorMOG.apply": """
+require(self->getNMixtures() > 0 && self->getNMixtures() <= 8, "the number of mixtures must be 1 to 8");
+if (self.state() == MODEL_CHANGED) learningRate = 1;
+""",
+    # bioinspired
+    # It converts the image straight into its own memory.
+    "bioinspired.Retina.run": """
+require(inputImage.size() == self->getInputSize() && inputImage.dims == 2 && inputImage.depth() <= CV_64F, "the image must have the input size");
+""",
+    "bioinspired.Retina.applyFastToneMapping": """
+require(inputImage.size() == self->getInputSize() && inputImage.dims == 2 && inputImage.depth() <= CV_64F, "the image must have the input size");
+""",
+    "bioinspired.Retina.create": """
+require(inputSize.width >= 16 && inputSize.height >= 16 && inputSize.width < 1 << 14 && inputSize.height < 1 << 14,
+        "the size must be between 16x16 and 16383x16383");
+""",
+    "bioinspired.Retina.create(inputSize, colorMode, colorSamplingMethod, useRetinaLogSampling, reductionFactor, samplingStrength)": """
+require(inputSize.width >= 16 && inputSize.height >= 16 && inputSize.width < 1 << 14 && inputSize.height < 1 << 14,
+        "the size must be between 16x16 and 16383x16383");
+require(reductionFactor >= 1 && reductionFactor <= 16 && samplingStrength > 0 && samplingStrength <= 100,
+        "reduction_factor must be 1 to 16, and sampling_strength positive and at most 100");
+""",
+    "bioinspired.TransientAreasSegmentationModule.create": """
+require(inputSize.width >= 16 && inputSize.height >= 16 && inputSize.width < 1 << 14 && inputSize.height < 1 << 14,
+        "the size must be between 16x16 and 16383x16383");
+""",
+    "bioinspired.TransientAreasSegmentationModule.run": """
+require(inputToSegment.size() == self->getSize() && inputToSegment.channels() == 1 && channelIndex == 0,
+        "the image must have one channel and the size given to new");
+""",
+    # face
+    "face.FaceRecognizer.train": "check_lbph(*self, src);",
+    "face.FaceRecognizer.update": "check_lbph(*self, src);",
+    "face.FaceRecognizer.predict": "check_lbph(*self, {src});",
+    "face.LBPHFaceRecognizer.create": "check_lbph(radius, neighbors, grid_x, grid_y);",
+    "face.LBPHFaceRecognizer.setGridX": 'require(val > 0 && val <= 256, "the grid must be 1 to 256");',
+    "face.LBPHFaceRecognizer.setGridY": 'require(val > 0 && val <= 256, "the grid must be 1 to 256");',
+    "face.LBPHFaceRecognizer.setRadius": 'require(val > 0 && val <= 256, "the radius must be 1 to 256");',
+    "face.LBPHFaceRecognizer.setNeighbors": 'require(val > 0 && val <= 16, "the number of neighbors must be 1 to 16");',
+    # line_descriptor
+    "line_descriptor.BinaryDescriptor.setNumOfOctaves": 'require(octaves > 0 && octaves <= 8, "there must be 1 to 8 octaves");',
+    "line_descriptor.BinaryDescriptor.setWidthOfBand": 'require(width > 0 && width <= 100, "the width must be 1 to 100");',
+    "line_descriptor.BinaryDescriptor.setReductionRatio": 'require(rRatio > 0 && rRatio <= 8, "the ratio must be 1 to 8");',
+    "line_descriptor.BinaryDescriptor.detect": """
+check_line_settings(*self);
+check_lines_image(image, mask);
+require(std::min(image.rows, image.cols) >> (self->getNumOfOctaves() / 2) >= 16, "the image is too small");
+""",
+    "line_descriptor.BinaryDescriptor.compute": "check_line_settings(*self);\ncheck_key_lines(image, keylines);",
+    "line_descriptor.LSDDetector.detect": """
+check_lines_image(image, mask);
+require(scale >= 1 && scale <= 8 && numOctaves >= 1 && numOctaves <= 16, "scale or num_octaves is out of range");
+""",
+    "line_descriptor.BinaryDescriptorMatcher.match(queryDescriptors, trainDescriptors, mask)":
+        "check_line_descriptors(queryDescriptors, trainDescriptors, 1, mask);",
+    "line_descriptor.BinaryDescriptorMatcher.knnMatch(queryDescriptors, trainDescriptors, k, mask, compactResult)":
+        "check_line_descriptors(queryDescriptors, trainDescriptors, k, mask);",
+    # KinectFusion
+    "kinfu.KinFu.create": "check_kinfu(*_params);\ncheck_volume(_params->volumeDims, _params->voxelSize, _params->volumePose, "
+                          "_params->tsdf_trunc_dist, _params->tsdf_max_weight, _params->raycast_step_factor);",
+    "colored_kinfu.ColoredKinFu.create": "check_kinfu(*_params);\ncheck_volume(_params->volumeDims, _params->voxelSize, "
+        "_params->volumePose, _params->tsdf_trunc_dist, _params->tsdf_max_weight, _params->raycast_step_factor);",
+    "large_kinfu.LargeKinfu.create": """
+check_kinfu(*_params);
+auto& v = _params->volumeParams;
+check_volume(cv::Vec3i::all(v.unitResolution), v.voxelSize, v.pose, v.tsdfTruncDist, v.maxWeight, v.raycastStepFactor);
+require(v.resolutionX > 0 && v.resolutionX <= 1024, "resolution_x must be 1 to 1024");
+""",
+    "kinfu.KinFu.update": "check_depth_image(depth);",
+    "large_kinfu.LargeKinfu.update": "check_depth_image(depth);",
+    "colored_kinfu.ColoredKinFu.update": """
+check_depth_image(depth);
+require(rgb.type() == CV_8UC3 && rgb.size() == depth.size(), "the picture must be CV_8UC3 and as large as the depth");
+""",
+    "kinfu.KinFu.render(cameraPose)": 'require(cv::checkRange(cameraPose, true, nullptr, -1e6, 1e6), "the pose must have finite numbers");',
+    "kinfu.KinFu.render": 'check(self.state(), "update has not been called");',
+    "large_kinfu.LargeKinfu.render(cameraPose)": 'require(cv::checkRange(cameraPose, true, nullptr, -1e6, 1e6), "the pose must have finite numbers");',
+    "large_kinfu.LargeKinfu.render": 'check(self.state(), "update has not been called");',
+    "colored_kinfu.ColoredKinFu.render(cameraPose)": 'require(cv::checkRange(cameraPose, true, nullptr, -1e6, 1e6), "the pose must have finite numbers");',
+    "colored_kinfu.ColoredKinFu.render": 'check(self.state(), "update has not been called");',
+    "kinfu.KinFu.getNormals": 'require(points.type() == CV_32FC4 && !points.empty(), "the points must be CV_32FC4, as from points");',
+    "large_kinfu.LargeKinfu.getNormals": 'require(points.type() == CV_32FC4 && !points.empty(), "the points must be CV_32FC4, as from points");',
+    "colored_kinfu.ColoredKinFu.getNormals": 'require(points.type() == CV_32FC4 && !points.empty(), "the points must be CV_32FC4, as from points");',
+    # linemod
+    "linemod.Detector.Detector(modalities)": """
+require(!modalities.empty() && !T_pyramid.empty(), "there must be a modality and a level");
+for (int t : T_pyramid) require(t > 0 && t <= 64, "the sampling steps must be 1 to 64");
+""",
+    "linemod.Detector.match": "check_linemod(*self, sources, class_ids, masks);",
+    "linemod.Detector.addTemplate": "check_linemod_sources(*self, sources, {object_mask});",
+    "linemod.Detector.addSyntheticTemplate": """
+require(!self->getModalities().empty() && templates.size() == self->getModalities().size() * self->pyramidLevels(),
+        "there must be one template for each modality and level");
+for (auto& t : templates) check_template(t);
+""",
+    "linemod.Detector.getT": 'require(!self->getModalities().empty() && pyramid_level >= 0 && pyramid_level < self->pyramidLevels(), "there is no such level");',
+    "linemod.Detector.pyramidLevels": "if (self->getModalities().empty()) return INT2FIX(0);",
+    "linemod.Detector.getTemplates": 'require(template_id >= 0, "there is no such template");',
+    "linemod.Detector.writeClasses": 'require(is_class_format(format), "the format must have one %s");',
+    "linemod.Detector.readClasses": 'require(is_class_format(format), "the format must have one %s");',
+    "linemod.Modality.create(fn)": """
+std::string type = (*fn)["type"].isString() ? (*fn)["type"].string() : "";
+require(type == "ColorGradient" || type == "DepthNormal", "the type must be ColorGradient or DepthNormal");
+""",
+    "linemod.Modality.process": "check_modality(self->name(), src, mask);",
+    "linemod.colormap": 'require(quantized.type() == CV_8UC1, "expected CV_8UC1");',
+    # omnidir and rapid
+    "omnidir.calibrate": "check_calibration_points(objectPoints, imagePoints);\ncheck_criteria(criteria);",
+    "omnidir.stereoCalibrate": """
+check_calibration_points(objectPoints.mats, imagePoints1.mats);
+check_calibration_points(objectPoints.mats, imagePoints2.mats);
+check_criteria(criteria);
+""",
+    "xfeatures2d.BOWTrainer.add": 'require(descriptors.type() == CV_32FC1, "the descriptors must be CV_32FC1");\ncheck_all_finite(descriptors);',
+    "xfeatures2d.BOWKMeansTrainer.cluster(descriptors)": 'require(descriptors.type() == CV_32FC1, "the descriptors must be CV_32FC1");\ncheck_all_finite(descriptors);',
+    "xfeatures2d.BOWKMeansTrainer.BOWKMeansTrainer": """
+require(!(termcrit.type & TermCriteria::EPS) || std::abs(termcrit.epsilon) < 1e100, "epsilon is too large");
+require(attempts <= 100000, "attempts must be at most 100000");
+""",
+    "xfeatures2d.BOWImgDescriptorExtractor.BOWImgDescriptorExtractor": "check_features(*dextractor, {}, {});",
+    "xfeatures2d.BOWImgDescriptorExtractor.compute2": "check_keypoints(image, keypoints);",
+    "xfeatures2d.BRISK.create(radiusList)": "check_brisk(radiusList, numberList, dMax, dMin, indexChange);",
+    "xfeatures2d.BRISK.create(thresh, octaves, radiusList, numberList, dMax, dMin, indexChange)":
+        "check_brisk(radiusList, numberList, dMax, dMin, indexChange);",
+    "xfeatures2d.BRISK.create(thresh, octaves, patternScale)": 'require(patternScale > 0 && patternScale <= 100, "the pattern scale must be positive, and at most 100");',
+    "xfeatures2d.BRISK.setPatternScale": 'require(patternScale > 0 && patternScale <= 100, "the pattern scale must be positive, and at most 100");',
+    "ximgproc.covarianceEstimation": """
+require(windowRows > 0 && windowCols > 0 && windowRows <= src.rows && windowCols <= src.cols && windowRows * windowCols <= 1024,
+        "the window must be positive, fit in the image and have at most 1024 pixels");
+""",
+    "ximgproc.AdaptiveManifoldFilter.filter": 'require(!src.empty() && (joint.empty() || joint.size() == src.size()), "the images must have the same size");',
+    "ximgproc.EdgeDrawing.detectEdges": "check_edge_drawing(self->params);",
+    "ximgproc.EdgeDrawing.detectLines": "check_edge_drawing(self->params);",
+    "ximgproc.EdgeDrawing.detectEllipses": "check_edge_drawing(self->params);",
+    "omnidir.initUndistortRectifyMap": 'require(size.width > 0 && size.height > 0, "the size must be positive");',
+    "rapid.drawWireframe": "check_mesh(pts2d, 2, tris);",
+    "rapid.extractControlPoints": "check_picture_size(imsize);\ncheck_mesh(pts3d, 3, tris);\ncheck_control(num, len);",
+    "rapid.extractLineBundle": "check_control(1, len);\ncheck_points(ctl2d);",
+    "rapid.rapid": "check_mesh(pts3d, 3, tris);\ncheck_control(num, len);",
+    "rapid.Tracker.compute": "check_control(num, len);",
+    "rapid.Rapid.create": "check_mesh(pts3d, 3, tris);",
+    "rapid.OLSTracker.create": "check_mesh(pts3d, 3, tris);\nrequire(histBins > 0 && histBins <= 256, \"hist_bins must be 1 to 256\");",
+    "rapid.GOSTracker.create": "check_mesh(pts3d, 3, tris);\nrequire(histBins > 0 && histBins <= 256, \"hist_bins must be 1 to 256\");",
+    "rapid.drawCorrespondencies": """
+require(cols.type() == CV_32S && cols.cols == 1 && (colors.empty() || (colors.type() == CV_64FC4 && colors.cols == 1)),
+        "the columns or the colors have a wrong type");
+""",
+    "rapid.findCorrespondencies": 'require(bundle.cols >= 3 && bundle.rows > 0, "the bundle is too small");',
+    "rapid.convertCorrespondencies": "check_correspondencies(cols, srcLocations);",
+    # ximgproc
+    "ximgproc.rollingGuidanceFilter": """
+require(numOfIter >= 0 && numOfIter <= 1000, "num_of_iter must be 0 to 1000");
+require(d <= 1000 && std::abs(sigmaColor) < 1e6 && std::abs(sigmaSpace) < (d > 0 ? 1e3 : 100), "d or a sigma is out of range");
+if (src.depth() == CV_32F) check_all_finite(src);
+""",
+    "ximgproc.jointBilateralFilter": """
+require(d < 1 << 12 && std::abs(sigmaColor) < 1e6 && std::abs(sigmaSpace) < 1e3, "d or a sigma is out of range");
+if (joint.depth() == CV_32F && !joint.empty()) check_all_finite(joint);
+""",
+    # Its table lacks the difference between black and white, so OpenCV would use whatever follows in memory.
+    "ximgproc.anisotropicDiffusion": """
+require(src.type() == CV_8UC3 && niters >= 0 && niters <= 100000, "the image must be CV_8UC3, and niters 0 to 100000");
+cv::Mat white;
+cv::inRange(src, cv::Scalar::all(255), cv::Scalar::all(255), white);
+src = src.clone();
+src.setTo(cv::Scalar(254, 255, 255), white);
+""",
+    "optflow.calcOpticalFlowSparseToDense": "check_sparse_to_dense(from, to, grid_step, k);",
+    "optflow.calcOpticalFlowSparseRLOF": """
+check_rlof_images(prevImg, nextImg, rlofParam.pointer());
+int points = rlof_points(prevPts, nextPts.m);
+""",
+    "SparseOpticalFlow.calc": "int points = check_contrib_flow(*self, prevImg, nextImg, prevPts, nextPts.m);",
+    "HistogramCostExtractor.buildCostMatrix": """
+require(descriptors1.type() == CV_32FC1 && descriptors2.type() == CV_32FC1 && !descriptors1.empty() && !descriptors2.empty() &&
+            descriptors1.cols == descriptors2.cols,
+        "the descriptors must be CV_32FC1 with the same number of columns");
+""",
+    "optflow.calcOpticalFlowSF(to, layers, averaging_block_size, max_flow)": "check_simple_flow(from, to, layers, {averaging_block_size, max_flow});",
+    "optflow.calcOpticalFlowSF(to, layers, averaging_block_size, max_flow, sigma_dist, sigma_color, postprocess_window, "
+    "sigma_dist_fix, sigma_color_fix, occ_thr, upscale_averaging_radius, upscale_sigma_dist, upscale_sigma_color, speed_up_thr)":
+        "check_simple_flow(from, to, layers, {averaging_block_size, max_flow, postprocess_window, upscale_averaging_radius});",
+    "ximgproc.bilateralTextureFilter": 'require(fr <= 100 && numIter <= 1000, "fr must be at most 100, and num_iter at most 1000");',
+    "ximgproc.EdgeAwareInterpolator.setCostMap": "check_cost_map(_costMap);",
+    "ximgproc.EdgeAwareInterpolator.setLambda": 'require(_lambda >= 0 && _lambda <= 1000, "lambda must be 0 to 1000");',
+    "ximgproc.RICInterpolator.setCostMap": "check_cost_map(costMap);",
+    "ximgproc.amFilter": """
+require(!joint.empty() && !src.empty(), "an image is empty");
+require(sigma_s >= 1 && sigma_s <= 1000 && sigma_r > 0 && sigma_r <= 1, "sigma_s must be 1 to 1000, and sigma_r more than 0 and at most 1");
+""",
+    "ximgproc.createAMFilter": 'require(sigma_s >= 1 && sigma_s <= 1000 && sigma_r > 0 && sigma_r <= 1, "sigma_s must be 1 to 1000, and sigma_r more than 0 and at most 1");',
+    "xphoto.oilPainting": 'require(size <= 1000, "size must be at most 1000");',
+    "signal.resampleSignal": """
+require(inputSignal.type() == CV_32FC1 && inputSignal.rows == 1, "the signal must be one row of the type CV_32FC1");
+require(inFreq > 0 && outFreq > 0 && double(inputSignal.cols) * outFreq / inFreq < 1 << 30 &&
+            double(inputSignal.cols) * outFreq / inFreq >= 17,
+        "the result must have at least 17 samples");
+""",
+    "ximgproc.transformFD": 'require(!src.empty() && (fdContour ? src.cols == 1 : true), "the contour is empty or a row");',
+    "ximgproc.contourSampling": "check_contour(src, nbElt);",
+    "ximgproc.fourierDescriptor": "check_contour(src, nbElt == -1 ? 1 : nbElt);",
+    "ximgproc.createSuperpixelLSC": """
+require(region_size > 0 && region_size <= std::min(image.rows, image.cols), "region_size must be positive and fit in the image");
+require(ratio > 0 && ratio < 1e3, "the ratio must be positive");
+int labels = image.rows * image.cols / (region_size * region_size), columns = static_cast<int>(std::sqrt(double(labels) * image.cols / image.rows));
+require(columns > 0 && labels / columns > 0 && columns <= image.cols && labels / columns <= image.rows, "region_size does not fit the image");
+""",
+    "ximgproc.createSuperpixelSLIC": """
+require(region_size > 0 && region_size <= std::min(image.rows, image.cols), "region_size must be positive and fit in the image");
+require(ruler > 0 && ruler < 1e6, "the ruler must be positive");
+""",
+    "ximgproc.createSuperpixelSEEDS": "check_seeds(image_width, image_height, image_channels, num_superpixels, num_levels, histogram_bins);",
+    "ximgproc.SuperpixelSEEDS.iterate": 'require(num_iterations >= 0, "num_iterations must not be negative");',
+    "ximgproc.createScanSegment": "check_scan_segment(image_width, image_height, num_superpixels, slices);",
+    "ximgproc.EdgeDrawing.setParams": "check_edge_drawing(parameters);",
+    "ximgproc.weightedMedianFilter": """
+require(joint.empty() || joint.size() == src.size(), "the images must have the same size");
+check_mask(src, mask);
+require(r <= 1 << 12, "the radius is too large");
+""",
+    "ximgproc.RadonTransform": """
+require(std::abs(theta) > 1e-3 && std::abs(theta) < 1e6 && std::abs(start_angle) < 1e6 && std::abs(end_angle) < 1e6 &&
+            (end_angle - start_angle) / theta < 1e5,
+        "theta or an angle is out of range");
+""",
+    "ximgproc.RICInterpolator.setK": 'require(k > 0 && k < SHRT_MAX, "k is out of range");',
+    "ximgproc.EdgeAwareInterpolator.setK": 'require(_k > 0 && _k < SHRT_MAX, "k is out of range");',
+    "ximgproc.SparseMatchInterpolator.interpolate": "check_interpolation(*self, self.state(), from_image, to_image, from_points, to_points);",
+    # xfeatures2d
+    "xfeatures2d.matchGMS": "check_gms(size1, size2, keypoints1, keypoints2, matches1to2);",
+    "xfeatures2d.BEBLID.setScaleFactor": 'require(scale_factor > 0 && scale_factor < 1e3, "the scale factor is out of range");',
+    "xfeatures2d.BEBLID.create": 'require(scale_factor > 0 && scale_factor < 1e3, "the scale factor is out of range");',
+    "xfeatures2d.TEBLID.create": 'require(scale_factor > 0 && scale_factor < 1e3, "the scale factor is out of range");',
+    "xfeatures2d.MSDDetector.create": """
+check_msd(m_patch_radius, m_search_area_radius, m_nms_radius, m_nms_scale_radius, m_kNN, m_scale_factor, m_n_scales);
+""",
+    "xfeatures2d.MSDDetector.setPatchRadius": 'require(patch_radius > 0 && patch_radius <= 50, "the radius must be 1 to 50");',
+    "xfeatures2d.MSDDetector.setSearchAreaRadius": 'require(use_orientation > 0 && use_orientation <= 50, "the radius must be 1 to 50");',
+    "xfeatures2d.MSDDetector.setNmsRadius": 'require(nms_radius >= 0 && nms_radius <= 1000, "the radius must be 0 to 1000");',
+    "xfeatures2d.MSDDetector.setNmsScaleRadius": 'require(nms_scale_radius == 0, "OpenCV reads outside its memory for other radii than 0");',
+    "xfeatures2d.MSDDetector.setKNN": 'require(kNN > 0 && kNN <= 1000, "the number of neighbors must be 1 to 1000");',
+    "xfeatures2d.MSDDetector.setScaleFactor": 'require(scale_factor > 1 && scale_factor <= 10, "the scale factor must be more than 1, and at most 10");',
+    "xfeatures2d.MSDDetector.setNScales": 'require(use_orientation == -1 || (use_orientation > 0 && use_orientation <= 32), "the number of scales must be 1 to 32, or -1");',
+    "xfeatures2d.KAZE.create": 'require(nOctaves > 0 && nOctaves <= 8 && nOctaveLayers > 0 && nOctaveLayers <= 16, "there must be 1 to 8 octaves and 1 to 16 layers");',
+    "xfeatures2d.AKAZE.create": 'require(nOctaves > 0 && nOctaves <= 8 && nOctaveLayers > 0 && nOctaveLayers <= 16, "there must be 1 to 8 octaves and 1 to 16 layers");',
+    "xfeatures2d.PCTSignatures.create(initSampleCount)": 'require(initSampleCount > 0 && initSampleCount <= 1 << 20, "the number of samples is out of range");',
+    "xfeatures2d.PCTSignatures.generateInitPoints": 'require(count >= 0 && count <= 1 << 20, "the number of points is out of range");',
+    "xfeatures2d.PCTSignatures.setWeight": 'require(idx >= 0 && idx < 8, "the index must be 0 to 7");',
+    "xfeatures2d.PCTSignatures.setTranslation": 'require(idx >= 0 && idx < 8, "the index must be 0 to 7");',
+    "xfeatures2d.PCTSignatures.computeSignature": "check_signatures(*self);",
+    "xfeatures2d.PCTSignatures.computeSignatures": "check_signatures(*self);",
+    "xfeatures2d.PCTSignatures.drawSignature": """
+require(source.type() == CV_8UC3 && radiusToShorterSideRatio >= 0 && radiusToShorterSideRatio <= 100 && borderThickness < 1000,
+        "the source must be CV_8UC3, and the ratio 0 to 100");
+if (!signature.empty()) check_all_finite(signature);
+""",
+    # reg
+    "reg.MapTypeCaster.toAffine": 'require(dynamic_cast<reg::MapAffine*>(&*sourceMap), "expected a MapAffine");',
+    "reg.MapTypeCaster.toShift": 'require(dynamic_cast<reg::MapShift*>(&*sourceMap), "expected a MapShift");',
+    "reg.MapTypeCaster.toProjec": 'require(dynamic_cast<reg::MapProjec*>(&*sourceMap), "expected a MapProjec");',
+    "reg.MapShift.MapShift(shift)": 'require(shift.type() == CV_64F && shift.total() == 2 && shift.dims <= 2, "expected 2 numbers of the type CV_64F");',
+    "reg.MapAffine.MapAffine(linTr)": """
+require(linTr.type() == CV_64F && linTr.size() == Size(2, 2), "expected a 2x2 matrix of the type CV_64F");
+require(shift.type() == CV_64F && shift.total() == 2 && shift.dims <= 2, "expected 2 numbers of the type CV_64F");
+""",
+    "reg.MapProjec.MapProjec(projTr)": 'require(projTr.type() == CV_64F && projTr.size() == Size(3, 3), "expected a 3x3 matrix of the type CV_64F");',
+    # structured_light and phase_unwrapping
+    "structured_light.GrayCodePattern.create": "check_pattern_size(width, height);",
+    "structured_light.GrayCodePattern.getProjPixel": """
+check_pattern_images(patternImages, self->getNumberOfPatternImages());
+require(x >= 0 && y >= 0 && x < patternImages[0].cols && y < patternImages[0].rows, "the pixel is outside the images");
+""",
+    "structured_light.StructuredLightPattern.decode": "check_decode(*self, patternImages, blackImages, whiteImages);",
+    "structured_light.SinusoidalPattern.create": "check_sinusoidal(*parameters);",
+    "structured_light.SinusoidalPattern.computePhaseMap": "check_pattern_images(patternImages, 3);",
+    "structured_light.SinusoidalPattern.computeDataModulationTerm": """
+check_pattern_images(patternImages, 3);
+require(patternImages[0].rows >= 4 && patternImages[0].cols >= 4, "the images are too small");
+check_mask(patternImages[0], shadowMask);
+if (!shadowMask.empty()) shadowMask = shadowMask.clone();
+""",
+    "structured_light.SinusoidalPattern.unwrapPhaseMap": """
+require(wrappedPhaseMap.type() == CV_32FC1 && wrappedPhaseMap.size() == camSize, "the map must be CV_32FC1 and have the size cam_size");
+check_mask(wrappedPhaseMap, shadowMask);
+if (shadowMask.empty()) shadowMask = cv::Mat(camSize, CV_8UC1, Scalar(255));
+check_all_finite(wrappedPhaseMap);
+""",
+    "phase_unwrapping.HistogramPhaseUnwrapping.create": "check_unwrapping(parameters);",
+    "phase_unwrapping.PhaseUnwrapping.unwrapPhaseMap": """
+require(size_state(wrappedPhaseMap) == std::abs(self.state()) && wrappedPhaseMap.type() == CV_32FC1,
+        "the map must be CV_32FC1 and have the size given to new");
+check_mask(wrappedPhaseMap, shadowMask);
+check_all_finite(wrappedPhaseMap);
+""",
+    "phase_unwrapping.HistogramPhaseUnwrapping.getInverseReliabilityMap": 'check(self.state() < 0, "unwrap_phase_map has not been called");',
+    # saliency and stereo
+    "saliency.MotionSaliencyBinWangApr2014.init": """
+require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() < 1 << 15 && self->getImageHeight() < 1 << 15,
+        "set the size of the images first");
+""",
+    "saliency.MotionSaliencyBinWangApr2014.computeSaliency": """
+check(self.state(), "init has not been called");
+require(self.state() == size_state(image) && image.type() == CV_8UC1, "the image must be CV_8UC1 and have the size of image_width and image_height");
+""",
+    "stereo.QuasiDenseStereo.create": 'require(monoImgSize.width >= 16 && monoImgSize.height >= 16 && monoImgSize.width < 1 << 15 && monoImgSize.height < 1 << 15, "the size is out of range");',
+    "stereo.QuasiDenseStereo.process": """
+require(size_state(imgLeft) == std::abs(self.state()) && size_state(imgRight) == std::abs(self.state()) &&
+            imgLeft.type() == imgRight.type() && (imgLeft.type() == CV_8UC1 || imgLeft.type() == CV_8UC3),
+        "the images must be CV_8UC1 or CV_8UC3 and have the size given to new");
+""",
+    "stereo.QuasiDenseStereo.getMatch": """
+check(self.state() < 0, "process has not been called");
+require(x >= 0 && y >= 0 && x < state_size(-self.state()).width && y < state_size(-self.state()).height, "the pixel is outside the image");
+""",
+    # xobjdetect
+    "HOGDescriptor.HOGDescriptor(_winSize)": "check_hog(_winSize, _blockSize, _blockStride, _cellSize, _nbins, _nlevels);",
+}
+for name in ["GradientDericheX", "GradientDericheY"]:
+    CHECKS[f"ximgproc.{name}"] = 'require(alpha > 0 && alpha < 1e3 && omega > 0 && omega < 1e3, "alpha and omega must be positive");\nrequire(op.rows > 2 && op.cols > 2, "the image is too small");'
+for name in ["compute", "detect", "detectMultiScale"]:
+    CHECKS[f"HOGDescriptor.{name}"] = "check_hog_call(*self, img, winStride, padding);"
+for name in ["setNOctaves", "setNOctaveLayers"]:
+    argument, limit = ("octaves", 8) if name == "setNOctaves" else ("octaveLayers", 16)
+    for owner in ["KAZE", "AKAZE"]:
+        CHECKS[f"xfeatures2d.{owner}.{name}"] = f'require({argument} > 0 && {argument} <= {limit}, "the number must be 1 to {limit}");'
+CHECKS["optflow.calcOpticalFlowDenseRLOF"] = """
+check_contrib_flow(*optflow::DenseRLOFOpticalFlow::create(rlofParam.pointer(), forwardBackwardThreshold, gridStep, interp_type, epicK, epicSigma,
+                                                  epicLambda, ricSPSize, ricSLICType, use_post_proc, fgsLambda, fgsSigma,
+                                                  use_variational_refinement),
+           I0, I1);
+"""
+CHECKS["HOGDescriptor.computeGradient"] = "check_hog(self->winSize, self->blockSize, self->blockStride, self->cellSize, self->nbins, self->nlevels);"
+for name, kind in dict(Shift="Shift", Euclid="Affine", Similar="Affine", Affine="Affine", Proj="Projec").items():
+    CHECKS[f"reg.MapperGrad{name}.calculate"] = f'check_registration(img1, img2);\nrequire(init.pointer().empty() || dynamic_cast<reg::Map{kind}*>(&*init), "init must be a Map{kind}");'
+CHECKS["reg.MapperPyramid.MapperPyramid"] = """
+require(!dynamic_cast<reg::MapperPyramid*>(&*baseMapper), "the base must not be a MapperPyramid");
+"""
+CHECKS["reg.Mapper.calculate"] = "check_registration(img1, img2);"
+CHECKS["reg.MapperPyramid.calculate"] = """
+check_registration(img1, img2);
+require(self->numLev_ > 0 && self->numLev_ <= 16 && self->numIterPerScale_ >= 0 && self->numIterPerScale_ <= 1000,
+        "the number of levels or iterations is out of range");
+require(std::min(img1.rows, img1.cols) >> (self->numLev_ - 1) >= 2, "the images are too small for the levels");
+"""
+# (class method): the state of a new object, from the arguments.
+NEW_STATE = {
+    "AffineFeature.create": "is_contrib(*backend)",
+    "phase_unwrapping.HistogramPhaseUnwrapping.create": "size_state(cv::Mat(parameters.height, parameters.width, CV_8U))",
+    "stereo.QuasiDenseStereo.create": "size_state(cv::Mat(monoImgSize, CV_8U))",
+}
+USED_CHECKS, USED_COPIES = set(), set()
 # Code that runs after the call succeeded.
 AFTER = {
+    "optflow.calcOpticalFlowSparseRLOF": "if (points > 1) nextPts.m = nextPts.m.reshape(2, points);",
+    "SparseOpticalFlow.calc": "if (points > 1) nextPts.m = nextPts.m.reshape(2, points);",
     "segmentation.IntelligentScissorsMB.applyImage": "self.state() = size_state(image);",
     "segmentation.IntelligentScissorsMB.applyImageFeatures": """
 for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
@@ -438,6 +928,20 @@ for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
     "ANNIndex.build": "self.state() = INDEX_BUILT;",
     "ANNIndex.save": "self.state() = INDEX_BUILT;",
     "flann.Index.build": "check_flann(*self);",
+    "bgsegm.BackgroundSubtractorMOG.setNMixtures": "self.state() = MODEL_CHANGED;",
+    "bgsegm.BackgroundSubtractorMOG.apply": "self.state() = MODEL_READY;",
+    "phase_unwrapping.PhaseUnwrapping.unwrapPhaseMap": "self.state() = -std::abs(self.state());",
+    "kinfu.KinFu.update": "self.state() = 1;",
+    "kinfu.KinFu.reset": "self.state() = 0;",
+    "large_kinfu.LargeKinfu.update": "self.state() = 1;",
+    "large_kinfu.LargeKinfu.reset": "self.state() = 0;",
+    "colored_kinfu.ColoredKinFu.update": "self.state() = 1;",
+    "colored_kinfu.ColoredKinFu.reset": "self.state() = 0;",
+    "stereo.QuasiDenseStereo.process": "self.state() = -std::abs(self.state());",
+    "saliency.MotionSaliencyBinWangApr2014.init": "self.state() = size_state(cv::Mat(self->getImageHeight(), self->getImageWidth(), CV_8U));",
+    "ximgproc.EdgeAwareInterpolator.setK": "self.state() = -_k;",
+    "ximgproc.RICInterpolator.setK": "self.state() = -k;",
+    "line_descriptor.BinaryDescriptor.setNumOfOctaves": "self->setWidthOfBand(self->getWidthOfBand());",
 }
 CHECKS["HoughCirclesWithAccumulator"] = CHECKS["HoughCircles"]
 for name in ["goodFeaturesToTrack", "GFTTDetector.create", "GFTTDetector.setMinDistance"]:
@@ -468,6 +972,8 @@ check_flann(*self);
 require(query.rows == 1, "give one row, which is one point");
 if (!query.isContinuous()) query = query.clone();
 """,
+    "computeImageFeatures(featuresFinder, images, masks)": "check_features(*featuresFinder, images, masks);",
+    "computeImageFeatures(featuresFinder, image, mask)": "check_features(*featuresFinder, {image}, {mask});",
     "detail.FeaturesMatcher.operator ()(features1)": "check_features(features1);\ncheck_features(features2);",
     "detail.FeaturesMatcher.operator ()(features)": """
 for (auto& f : features) check_features(f);
@@ -532,6 +1038,11 @@ for name in ["cornerHarris", "cornerMinEigenVal", "cornerEigenValsAndVecs"]:
     CHECKS[name] = 'require(blockSize > 0, "the block size must be positive");'
 for name in ["remap", "warpAffine", "warpPerspective"]:
     CHECKS[name] = "check_border(borderMode);\n"
+for name in ["warp", "warpBackward"]:
+    CHECKS[f"PyRotationWarper.{name}"] = "check_border(border_mode);"
+for name in ["buildMaps", "warpRoi"]:
+    CHECKS[f"PyRotationWarper.{name}"] = "check_placed({{0, 0}}, {src_size});"
+CHECKS["PyRotationWarper.warpBackward"] += "\ncheck_placed({{0, 0}}, {dst_size});"
 # OpenCV takes two maps in the same memory for one with x and y in turns, and reads outside it.
 CHECKS["remap"] += "if (map1.data == map2.data) map2 = map2.clone();\n"
 for name in ["remap", "warpAffine", "warpPerspective", "warpPolar", "undistort", "undistortImage"]:
@@ -546,7 +1057,11 @@ SKIPPED_CLASSES = set("""
   detail.ProjectorBase detail.SphericalProjector
   detail.NoExposureCompensator detail.NoSeamFinder detail.PairwiseSeamFinder detail.VoronoiSeamFinder
   detail.TimelapserCrop
-""".split())
+  text.OCRTesseract text.BaseOCR text.OCRHMMDecoder text.OCRHMMDecoder.ClassifierCallback
+  text.OCRBeamSearchDecoder text.OCRBeamSearchDecoder.ClassifierCallback xfeatures2d.VGG xfeatures2d.BoostDesc BaseCascadeClassifier bgsegm.BackgroundSubtractorLSBPDesc
+  optflow.PCAPrior optflow.OpticalFlowPCAFlow
+  bioinspired.RetinaFastToneMapping
+""".split())  # RetinaFastToneMapping writes outside its memory in OpenCV 5.1; Retina has the same method
 # For C++ programs that define algorithms, layers or optimizers.
 SKIPPED_ENUMS = ["TestOp", "Param", "MatrixType", "VariableType", "OclVectorStrategy", "ArgKind"]
 # Defined with Data in lib/rbcv.rb.
@@ -569,20 +1084,40 @@ KEEPS_GVL = ["FileStorage", "FileNode", "TickMeter", "ocl.Device"]
 SKIPPED_METHODS = [f"{name}.open" for name in CLOSABLE] + [
     "aruco.generateImageMarker", "Octree.createWithDepth", "detail.createLaplacePyrGpu",
     "detail.restoreImageFromLaplacePyrGpu",
+    "ml.TrainData.getSample", "ml.TrainData.getValues",  # they write to memory of the caller
+    "stereo.MatchQuasiDense.operator <",  # for sorting in C++
+    # Steps of SelectiveSearchSegmentation, which calls them in the right order with what fits.
+    *(f"ximgproc.segmentation.SelectiveSearchSegmentationStrategy.{name}" for name in ["setImage", "get", "merge"]),
+    # They read text files into lists that only training classes without a Ruby class use, and trust the files.
+    "face.loadTrainingData",
+    # The OCR decoders need trained files with exactly 62 characters, and crash for an image without letters or, with
+    # OCRBeamSearchDecoder, for the second image. dnn.TextRecognitionModel does the same.
+    "text.loadOCRHMMClassifierNM", "text.loadOCRHMMClassifierCNN", "text.loadOCRHMMClassifier",
+    "text.loadOCRBeamSearchClassifierCNN", "text.createOCRHMMTransitionsTable",
     "detail.selectRandomSubset"]  # it returns more numbers than asked for in OpenCV 5.1
-# (method, type of the last argument): the overload for int64_t covers int, and get for int accepts a Float.
+# (method, type of the last argument or number of arguments): the overload for int64_t covers int, and get for int accepts a Float.
 # The others differ from an overload that is bound only in their C++ types.
 # Octree.createWithResolution without points makes a tree without levels, which crashes in every search.
-SKIPPED_OVERLOADS = [("FileStorage.write", "int"), ("dnn.Net.getLayer", "LayerId"), ("Octree.createWithResolution", "bool")]
+SKIPPED_OVERLOADS = [("FileStorage.write", "int"), ("dnn.Net.getLayer", "LayerId"), ("Octree.createWithResolution", "bool"),
+                     # Its lists of results must have the right size before the call.
+                     ("line_descriptor.LSDDetector.detect", "vector_Mat"),
+                     # They search what add stored, but OpenCV does not declare add for bindings.
+                     ("line_descriptor.BinaryDescriptorMatcher.match", 3), ("line_descriptor.BinaryDescriptorMatcher.knnMatch", 5)]
 # (method, number of arguments): the name of an overload that differs only in what it returns.
 OVERLOAD_NAMES = {("Octree.radiusNNSearch", 5): "radiusNNSearchWithColors"}
+# The same for overloads that Ruby could not tell apart.
+OVERLOAD_NAMES |= {("CascadeClassifier.detectMultiScale", 8): "detectMultiScaleWithCounts",
+                   ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels"}
+RENAMED = {("face.FaceRecognizer.predict", 1): "predictLabel", ("face.FaceRecognizer.predict", 2): "predictCollect",
+           ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels"}
 MEMBER_NAMES = {"isOpened": "open?", "release": "close", "releaseAndGetString": "close_and_get_string",
                 "operator[]": "[]", "getkNNSamples": "knn_samples", "setkNNSamples": "knn_samples=",
-                "initialize": "prepare", "wait_for": "wait_for", "operator ()": "apply"}
+                "initialize": "prepare", "compute2": "compute", "wait_for": "wait_for", "operator ()": "apply"}
 CLASS_CHECKS = {
     "VideoCapture.VideoCapture": 'check(result->isOpened(), "cannot open the video", {0});',
     "VideoWriter.VideoWriter": 'check(result->isOpened(), "cannot create the video", {0});',
     "FileStorage.FileStorage": 'check(result->isOpened(), "cannot open the file", {0});',
+    "CascadeClassifier.CascadeClassifier": 'check(!result->empty(), "cannot read the classifier", {0});',
     # The constructor takes another font without a word when it cannot read this one.
     "FontFace.FontFace": 'check(result->set({0}), "cannot load the font", {0});',
 }
@@ -592,6 +1127,26 @@ SKIPPED_NAMESPACES = ["utils"]
 NAMESPACES = {"ocl": "OCL", "ipp": "IPP", "samples": "Samples", "parallel": "Parallel",
               "videoio_registry": "VideoIORegistry", "dnn": "DNN", "aruco": "Aruco", "barcode": "Barcode", "mcc": "MCC",
               "ccm": "CCM", "segmentation": "Segmentation", "slam": "SLAM", "viz3d": "Viz3D", "flann": "FLANN", "detail": "Detail"}
+# Those of opencv_contrib, and the module that has them.
+CONTRIB_NAMESPACES = {
+    "ml": ("ML", "ml"), "bgsegm": ("BgSegm", "bgsegm"), "bioinspired": ("Bioinspired", "bioinspired"),
+    "omnidir": ("Omnidir", "ccalib"), "dnn_superres": ("DNNSuperRes", "dnn_superres"), "face": ("Face", "face"),
+    "ft": ("FT", "fuzzy"), "img_hash": ("ImgHash", "img_hash"),
+    "intensity_transform": ("IntensityTransform", "intensity_transform"),
+    "line_descriptor": ("LineDescriptor", "line_descriptor"), "optflow": ("Optflow", "optflow"),
+    "phase_unwrapping": ("PhaseUnwrapping", "phase_unwrapping"), "plot": ("Plot", "plot"),
+    "quality": ("Quality", "quality"), "rapid": ("Rapid", "rapid"), "reg": ("Reg", "reg"),
+    "linemod": ("Linemod", "rgbd"), "kinfu": ("Kinfu", "rgbd"), "colored_kinfu": ("ColoredKinfu", "rgbd"),
+    "large_kinfu": ("LargeKinfu", "rgbd"), "saliency": ("Saliency", "saliency"),
+    "structured_light": ("StructuredLight", "structured_light"), "text": ("Text", "text"),
+    "wechat_qrcode": ("WeChatQRCode", "wechat_qrcode"), "xfeatures2d": ("XFeatures2D", "xfeatures2d"),
+    "ximgproc": ("XImgProc", "ximgproc"), "ximgproc.segmentation": ("XImgProc::Segmentation", "ximgproc"),
+    "xphoto": ("XPhoto", "xphoto"), "stereo": ("Stereo", "xstereo")}
+NAMESPACES |= {name: ruby for name, (ruby, _) in CONTRIB_NAMESPACES.items()}
+# Functions that get the name of their namespace as a prefix: the rest of the name says too little, or is taken.
+PREFIXED = {"fisheye": "fisheye", "omnidir": "omnidir", "linemod.colormap": "linemod", "linemod.drawFeatures": "linemod", "ft.inpaint": "ft", "ft.filter": "ft",
+            "ximgproc.edgePreservingFilter": "ximgproc",
+            "intensity_transform.gammaCorrection": "intensity_transform"}
 
 # parser's type => (C++ type, RBS type of an argument, RBS type of a result)
 TYPES = {
@@ -611,6 +1166,7 @@ TYPES = {
     "AlgorithmHint": ("cv::AlgorithmHint", "Integer", "Integer"),
     "Size": ("cv::Size", "size", "size"),
     "Point": ("cv::Point", "point", "point"),
+    "Point2i": ("cv::Point", "point", "point"),
     "Point2f": ("cv::Point2f", "point2f", "[Float, Float]"),
     "Point2d": ("cv::Point2d", "point2f", "[Float, Float]"),
     "Point3f": ("cv::Point3f", "point3f", "[Float, Float, Float]"),
@@ -622,10 +1178,14 @@ TYPES = {
     "Vec2d": ("cv::Vec2d", None, "[Float, Float]"),
     "Vec3d": ("cv::Vec3d", None, "[Float, Float, Float]"),
     "Vec4f": ("cv::Vec4f", None, "[Float, Float, Float, Float]"),
+    "Vec4i": ("cv::Vec4i", None, "[Integer, Integer, Integer, Integer]"),
+    "pair_int_and_double": ("std::pair<int, double>", None, "[Integer, Float]"),
     "Vec6f": ("cv::Vec6f", None, "Array[Float]"),
     "Vec2f": ("cv::Vec2f", "point2f", None),
-    "Vec3f": ("cv::Vec3f", "point3f", None),
-    "Matx33f": ("cv::Matx33f", "input", None),
+    "Vec3f": ("cv::Vec3f", "point3f", "[Float, Float, Float]"),
+    "Vec3i": ("cv::Vec3i", "[Integer, Integer, Integer]", "[Integer, Integer, Integer]"),
+    "Matx33f": ("cv::Matx33f", "input", "Mat"),
+    "Matx44f": ("cv::Matx44f", "input", "Mat"),
     "Matx44d": ("cv::Matx44d", None, "Mat"),
     "Range": ("cv::Range", "Range[Integer?]", None),
     "TermCriteria": ("cv::TermCriteria", "criteria", "[Integer, Integer, Float]"),
@@ -646,13 +1206,13 @@ TYPES = {
     "LayerParams": ("cv::dnn::LayerParams", "Hash[String | Symbol, untyped]", None),
     "vector_uchar": ("std::vector<uchar>", "String", "String"),
     "vector_char": ("std::vector<char>", "Array[bool]", None),
-    "vector_vector_Point": ("std::vector<std::vector<cv::Point>>", None, "Array[Contour]"),
+    "vector_vector_Point": ("std::vector<std::vector<cv::Point>>", "Array[Contour]", "Array[Contour]"),
 }
 
 # parser's name => Class. Filled by read_classes.
 CLASSES = {}
 # simple: a small value that is copied, with a default constructor or public members.
-Class = collections.namedtuple("Class", "name cpp ruby base simple properties")
+Class = collections.namedtuple("Class", "name cpp ruby base simple properties module")
 
 
 def type_of(name):
@@ -674,12 +1234,16 @@ def type_of(name):
 # Names that differ from the name in OpenCV: overloads that OpenCV renames for Python, and words without capital letters.
 NAMES = {"filter2Dp": "filter2D", "computeImageFeatures2": "computeImageFeatures", "isParallel": "parallel",
          "imreadanimation": "imread", "imdecodeanimation": "imdecode", "imwriteanimation": "imwrite",
-         "imencodeanimation": "imencode"}
+         "imencodeanimation": "imencode", "BIMEF2": "BIMEF", "pHash": "phash", "createKernel1": "createKernel",
+         "HoughPoint2Line": "houghPointToLine", "PFmode": "pfMode", "getobjectnessValues": "getObjectnessValues",
+         "getIsParallel": "getParallel", "setIsParallel": "setParallel", "getIsClassifier": "getClassifier",
+         "setIsClassifier": "setClassifier", "setImagesize": "setImageSize",
+         "setupOPLandIPLParvoChannel": "setupOplAndIplParvoChannel"}
 
 
 def snake(name):
     name = NAMES.get(name, name)
-    for word, spelling in {"PnP": "Pnp", "P3P": "P3p", "OpenCL": "Opencl", "NaNs": "Nans", "NVidia": "Nvidia", "CPUs": "Cpus", "TFLite": "Tflite", "ROIs": "Rois", "2D": "2d", "3D": "3d"}.items():
+    for word, spelling in {"PnP": "Pnp", "P3P": "P3p", "OpenCL": "Opencl", "NaNs": "Nans", "NVidia": "Nvidia", "CPUs": "Cpus", "TFLite": "Tflite", "ROIs": "Rois", "OCRHMM": "OcrHmm", "2D": "2d", "3D": "3d"}.items():
         name = name.replace(word, spelling)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
     return re.sub(r"([a-z\d])([A-Z])", r"\1_\2", name).lower()
@@ -729,27 +1293,43 @@ def load_parser(version):
 
 def parse(include, parser):
     """Yields (header, declaration)."""
-    for module in MODULES:
+    for module in MODULES + CONTRIB:
         base = include / "opencv2"
         extra = [base / "flann/defines.h"] if module == "flann" else []
         for path in [base / f"{module}.hpp", *extra, *sorted((base / module).rglob("*.hpp"))]:
             header = str(path.relative_to(include))
-            if any(part in header for part in SKIPPED_HEADERS):
+            if not path.exists() and module == "reg" or any(part in header for part in SKIPPED_HEADERS):
                 continue
             declarations = parser.CppHeaderParser(preprocessor_definitions=dict(DEFINITIONS)).parse(str(path))
             yield from ((header, declaration) for declaration in declarations)
 
 
+def module_of(header):
+    """The module of opencv_contrib that has a header, or None."""
+    module = re.split(r"[/.]", header)[1]
+    return module if module in CONTRIB else None
+
+
+def namespace_of(name):
+    """The longest key of NAMESPACES that a name with dots begins with, or None."""
+    while name := name.rpartition(".")[0]:
+        if name in NAMESPACES:
+            return name
+    return None
+
+
 def ruby_path(name):
     outer, dot, last = name.rpartition(".")
-    first, _, rest = (outer + dot + CLASS_NAMES.get(last, last)).partition(".")
-    return f"{NAMESPACES[first]}::{rest}" if first in NAMESPACES else (f"{first}.{rest}" if rest else first).replace(".", "::")
+    name = outer + dot + CLASS_NAMES.get(last, last)
+    if namespace := namespace_of(name):
+        name = NAMESPACES[namespace] + name.removeprefix(namespace)
+    return name.replace(".", "::")
 
 
 def read_types(declarations):
     """Fills CLASSES and adds the enums to TYPES. Returns the names of all classes."""
     names = []
-    for _, declaration in declarations:
+    for header, declaration in declarations:
         kind, _, full = declaration[0].rpartition(" ")
         short = full.removeprefix("cv.")
         if kind.startswith("enum") and not full.endswith("<unnamed>"):
@@ -762,10 +1342,15 @@ def read_types(declarations):
             base = declaration[1].removeprefix(":").split(",")[-1].strip().replace("::", ".").removeprefix("cv.")
             bound = Class(short, "cv::" + short.replace(".", "::"), ruby_path(short), base or None,
                           bool({"/Simple", "/Map"} & set(declaration[2])) and short not in HANDLES,
-                          [(TYPE_OF.get((short, p[1]), p[0]), p[1], "/RW" in p[3]) for p in declaration[3]])
+                          [(TYPE_OF.get((short, p[1]), p[0]), p[1], "/RW" in p[3]) for p in declaration[3]],
+                          module_of(header))
             CLASSES[short.replace(".", "_")] = CLASSES[short] = bound
             CLASSES.setdefault(short.split(".")[-1], bound)
     CLASSES["FeatureDetector"] = CLASSES["Feature2D"]
+    # The parser takes a parent without a namespace for one in the namespace of the child.
+    for key, bound in CLASSES.items():
+        if bound.base and bound.base not in CLASSES:
+            CLASSES[key] = bound._replace(base=bound.base.split(".")[-1])
     return names
 
 
@@ -783,6 +1368,15 @@ def resolve(type_, scope):
         if full in TYPES or full in CLASSES:
             return prefix + full
     return type_
+
+
+def made_class(cpp, declaration, created, owner):
+    """The class whose new is a function that returns created, or None."""
+    name = cpp.split(".")[-1]
+    if name == "create":
+        return created if owner in (None, created) or created.module is None else None
+    made = CLASSES.get(resolve(name.removeprefix("create"), declaration[0]))
+    return made if name.startswith("create") and created in ancestors(made) else None
 
 
 def is_ignored(cpp, type_, name, default):
@@ -803,7 +1397,7 @@ def read_overload(cpp, declaration, owner=None, member=None):
             flags = [*flags, "/IO"]
         if "/IO" in flags and not is_output and (cpp, name) not in COPIED:
             type_ = {"Mat": "InOut", "vector_Mat": "InOutList"}.get(type_, type_)
-        elif "/PATH" in flags or type_ == "String" and name in ("modelPath", "path", "fontPath", "fontPathOrName"):
+        elif type_ in ("String", "string") and ("/PATH" in flags or name in PATHS or (cpp, name) in PATHS):
             type_ = "path"
         elif (cpp, name) in BYTES:
             type_ = "bytes"
@@ -815,6 +1409,7 @@ def read_overload(cpp, declaration, owner=None, member=None):
             default = "{}"
         elif (cpp, name) in CANVAS:
             default = "cv::Mat()"
+        default = re.sub(r"(?<![\w:])Mat\b", "cv::Mat", default)
         arg = Arg(type_, name, snake(name.lstrip("_")), default, pointer)
         if is_output:
             outputs.append(arg)
@@ -832,8 +1427,8 @@ def read_overload(cpp, declaration, owner=None, member=None):
     created = CLASSES.get(result.removeprefix("Ptr_")) if result.startswith("Ptr_") else None
     if owner and member == owner.name.split(".")[-1]:
         kind = "new"
-    elif created and cpp.split(".")[-1] in ("create", "create" + created.name) and "=createFromMemory" not in declaration[2]:
-        owner, kind = created, "new"
+    elif created and "=createFromMemory" not in declaration[2] and (made := made_class(cpp, declaration, created, owner)):
+        owner, kind = made, "new"
     elif owner and receiver is None:
         kind = "static" if "/S" in declaration[2] else "method"
     else:
@@ -860,12 +1455,13 @@ def place(short, overload, constant):
         return [(overload.owner.ruby, name, overload.kind == "static")], overload
     namespace, _, name = short.rpartition(".")
     first = overload.inputs[0] if overload.inputs else None
-    if namespace == "fisheye":
-        name, namespace = "fisheye" + name[0].upper() + name[1:], ""
+    if prefix := PREFIXED.get(short, PREFIXED.get(namespace)):
+        name = prefix + name[0].upper() + name[1:]
+        namespace = "" if namespace in ("fisheye", "omnidir") else namespace
     if name == "divide" and first.type != "Mat":
         return [("Mat", "divide", True)], overload
     if overload.receiver is None and first and first.type in ("Mat", "InOut", "RotatedRect") \
-            and name not in MAT_CLASS and name not in CLASS_METHODS or overload.cpp == "divide":
+            and name not in MAT_CLASS and name not in CLASS_METHODS and overload.cpp not in MODULE_FUNCTIONS or overload.cpp == "divide":
         overload = overload._replace(receiver=first, inputs=overload.inputs[1:])
     ruby = method_name(name, overload.inputs, overload.result, overload.receiver)
     if overload.receiver:
@@ -912,9 +1508,8 @@ def share(overload):
 def emit(function, call_path, overload, order):
     """The C++ of one overload. order: the names of all arguments, as OpenCV wants them."""
     lines = [f"VALUE {function}(Args& args) {{"]
-    namespace = call_path.split("::")[0]
-    if namespace in NAMESPACES:
-        lines.append(f"  using namespace cv::{namespace};  // for default values")
+    if namespace := namespace_of(call_path.replace("::", ".")):
+        lines.append(f"  using namespace cv::{namespace.replace('.', '::')};  // for default values")
     owner, kind, holds_gvl = overload.owner, overload.kind, False
     if kind == "method":
         data = owner.name in DATA_CLASSES
@@ -933,12 +1528,15 @@ def emit(function, call_path, overload, order):
         initial = f" = {arg.default}" if arg.default and not arg.type.startswith("InOut") else ""
         if cpp_type(arg).startswith("Ref<") and arg.default:
             initial = f"{{{arg.default}}}"
+        if arg.default and arg.type == "vector_Mat" and "Mat" in initial:
+            initial = "{}"  # noArray(), which a list cannot start from
         lines.append(f"  {cpp_type(arg)} {arg.name}{initial};")
-        lines.append(f"  args.{'optional' if arg.default else 'required' + reads}(\"{arg.ruby}\", {arg.name});")
+        lines.append(f"  args.{'optional' if arg.default else 'required'}{reads}(\"{arg.ruby}\", {arg.name});")
     lines.append("  args.done();")
     if kind == "method" and owner.name in CLOSABLE and overload.member not in ("isOpened", "release"):
         lines.append(f"  check(self->isOpened(), \"the {CLOSABLE[owner.name]} is closed\");")
-    lines += [f"  detach({a.name});" for a in overload.inputs if (overload.cpp, a.name) in COPIED]
+    lines += [f"  detach({a.name});" for a in [overload.receiver, *overload.inputs] if a and (overload.cpp, a.name) in COPIED]
+    USED_COPIES.update((overload.cpp, a.name) for a in [overload.receiver, *overload.inputs] if a)
     given = {a.name for a in [overload.receiver, *overload.inputs] if a}
     for arg in overload.outputs:
         if arg.name not in given:
@@ -969,6 +1567,8 @@ def emit(function, call_path, overload, order):
     returned = overload.result
     if kind == "new":
         lines.append(f"  std::shared_ptr<{owner.cpp}> result;")
+        if returned and CLASSES[returned.removeprefix("Ptr_")] != owner:
+            call = f"std::dynamic_pointer_cast<{owner.cpp}>({call})"
         call = f"result = {call if returned else f'std::make_shared<{owner.cpp}>' + call[call.index('('):]}"
     elif is_handle(returned):
         cpp = type_of(returned)[0][4:-1]
@@ -987,11 +1587,16 @@ def emit(function, call_path, overload, order):
     if overload.cpp in AFTER:
         lines.append("  " + AFTER[overload.cpp])
     if kind == "new":
+        if returned:
+            lines.append('  check(result != nullptr, "OpenCV made no object");')
         if overload.cpp in CLASS_CHECKS and overload.inputs:
             source = overload.inputs[0]
             what = {"path": source.name, "int": f'"camera " + std::to_string({source.name})'}.get(source.type, '"the stream"')
             lines.append("  " + CLASS_CHECKS[overload.cpp].format(what))
-        lines += [f"  initialize<{owner.cpp}>(args.self(), std::move(result));", *share(overload), "  return args.self();"]
+        lines += [f"  initialize<{owner.cpp}>(args.self(), std::move(result));", *share(overload)]
+        if overload.cpp in NEW_STATE:
+            lines.append(f"  instance<{owner.cpp}>(args.self()).state = {NEW_STATE[overload.cpp]};")
+        lines.append("  return args.self();")
         return "\n".join([*lines, "}"])
     if kind == "method" and overload.member.startswith("set"):
         lines += share(overload)
@@ -1002,6 +1607,11 @@ def emit(function, call_path, overload, order):
         lines.append(f"  check(result, \"{RAISE_ON_FALSE[overload.cpp]}\"{path});")
     elif overload.cpp in NIL_ON_FALSE and returned:
         lines.append("  if (!result) return Qnil;")
+    elif overload.cpp in RAISE_ON_NUMBER:
+        condition, message = RAISE_ON_NUMBER[overload.cpp]
+        lines.append(f"  check({condition}, \"{message}\"{path});")
+    elif overload.cpp in NIL_ON_TRUE:
+        lines.append("  if (result) return Qnil;")
     elif overload.cpp in RAISE_ON_STATUS:
         lines.append("  check_status(result);")
     elif returned == "FileNode":
@@ -1076,7 +1686,8 @@ def generate():
     version = subprocess.check_output(["pkg-config", "--modversion", "opencv5"], text=True).strip()
     parser = load_parser(version)
 
-    headers, constants, bodies, unsupported = [], {}, [], []
+    headers, constants, bodies, unsupported = [], {}, {}, []
+    modules = {}  # of constants and methods, for opencv_contrib
     methods = collections.OrderedDict()  # (owner, name, is_class_method) => [(C++ name, overload)]
     seen, detail_methods = set(), set()
     declarations = list(parse(include, parser))
@@ -1084,12 +1695,14 @@ def generate():
     class_names = read_types(declarations)
 
     def add(function, body, places, overload):
-        bodies.append(body)
+        bodies[function] = body
         for where in places:
+            if modules.setdefault(where, module) != module:
+                sys.exit(f"{where} is in the modules {modules[where]} and {module}: add it to PREFIXED")
             methods.setdefault(where, []).append((function, overload))
 
     for header, declaration in declarations:
-        full = declaration[0]
+        full, module = declaration[0], module_of(header)
         if full.startswith("enum"):
             if full.split(".")[-1] in SKIPPED_ENUMS:
                 continue
@@ -1106,15 +1719,19 @@ def generate():
                 if not name[0].isupper() or owner == "flann" and not name.startswith("FLANN_"):
                     continue
                 if owner in ("", *NAMESPACES):
-                    constants[NAMESPACES.get(owner, "RbCV"), name] = cpp
+                    where = NAMESPACES.get(owner, "RbCV"), name
                     headers.append(header)
                 elif owner in CLASSES:
-                    constants[CLASSES[owner].ruby, name] = cpp
+                    where = CLASSES[owner].ruby, name
+                else:
+                    continue
+                constants[where] = cpp
+                modules[where] = module
             continue
         if full.startswith(("class ", "struct ")):
             bound = CLASSES.get(full.split(".", 1)[1])
             if bound and bound.properties:
-                if bound.simple:
+                if bound.simple or bound.name.endswith(".Params"):
                     function, body, overload = emit_settings(bound)
                     add(function, body, [(bound.ruby, "initialize", False)], overload)
                 for type_, name, writable in bound.properties:
@@ -1127,7 +1744,7 @@ def generate():
             continue
         if short == "PyRotationWarper.PyRotationWarper" and not declaration[3]:  # an object that crashes in every method
             continue
-        if declaration[3] and (short, declaration[3][-1][0]) in SKIPPED_OVERLOADS or "NativeByteArray" in str(declaration):
+        if declaration[3] and not {(short, declaration[3][-1][0]), (short, len(declaration[3]))}.isdisjoint(SKIPPED_OVERLOADS) or "NativeByteArray" in str(declaration):
             continue
         if cpp.startswith("~"):
             continue
@@ -1139,7 +1756,7 @@ def generate():
             is_new = cpp == namespace.split(".")[-1]
             if namespace in DATA_CLASSES and (not is_new or short == "RotatedRect.RotatedRect" and len(declaration[3]) == 3
                                               and declaration[3][1][0] == "Point2f"):
-                bound = Class(namespace, f"cv::{namespace}", namespace, None, False, [])
+                bound = Class(namespace, f"cv::{namespace}", namespace, None, False, [], None)
             elif namespace in CLASSES and not (
                     is_new and (not declaration[3] and (namespace in CLOSABLE or namespace == "FileNode")
                                 or is_covered(CLASSES[namespace], declaration[3]))):
@@ -1160,14 +1777,16 @@ def generate():
         alias = OVERLOAD_NAMES.get((short, len(declaration[3])), alias)
         wrapped = alias if alias and alias != "sumElems" else cpp
         try:
-            overload = overload if bound else read_overload(cpp, declaration)
+            overload = overload if bound else read_overload(short if module else cpp, declaration)
         except KeyError as error:
             unsupported.append((short, str(error).strip("'")))
             continue
+        if renamed := RENAMED.get((short, len(declaration[3]))):
+            overload = overload._replace(member=renamed)
         places, overload = place(f"{namespace}.{wrapped}" if namespace else wrapped, overload, "/C" in declaration[2])
         # Overloads that differ only in what they return.
         key = (places[0], tuple((a.type, bool(a.default)) for a in overload.inputs))
-        if key in seen and bound and alias:
+        if key in seen and bound and alias and overload.kind != "new":
             places = [(places[0][0], snake(alias), places[0][2])]
             key = (places[0], key[1])
         if key in seen:
@@ -1179,6 +1798,7 @@ def generate():
                            [a[1] for a in declaration[3] if not is_ignored(overload.cpp, *a[:3])]),
             places, overload)
     for bound in {bound.name: bound for bound in CLASSES.values()}.values():
+        module = bound.module
         if bound.simple and (bound.ruby, "initialize", False) not in methods:
             function, body, overload = emit_settings(bound)
             add(function, body, [(bound.ruby, "initialize", False)], overload)
@@ -1186,8 +1806,9 @@ def generate():
     for (_, name, _), overloads in methods.items():
         if name == "initialize":
             overloads.sort(key=lambda found: not found[1].inputs)
-    # A list of sizes can also be read as a list of images, but not the other way around.
+    # A list of sizes can also be read as a list of images, and numbers as Mats, but not the other way around.
     methods["Detail", "result_roi", True].reverse()
+    methods["FT", "create_kernel", True].reverse()
     # A method also accepts what the method of the same name in the base class accepts.
     for (owner, name, is_class), overloads in methods.items():
         base = overloads[0][1].owner and overloads[0][1].owner.base
@@ -1196,7 +1817,7 @@ def generate():
             overloads += [(f, o) for f, o in methods.get((CLASSES[base].ruby, name, is_class), [])
                           if [a.type for a in o.inputs] not in known]
             base = CLASSES[base].base
-    write_cpp(version, headers, constants, bodies, methods)
+    write_cpp(version, headers, constants, bodies, methods, modules)
     write_rbs(version, constants, methods)
     write_fuzz(version, methods)
     print(f"{len(bodies)} functions, {len(set(c.name for c in CLASSES.values()))} classes, {len(methods)} methods, "
@@ -1213,53 +1834,76 @@ def add_class(bound, classes):
     classes[bound.name] = True
 
 
-def write_cpp(version, headers, constants, bodies, methods):
-    includes = "\n".join(f"#include <{header}>" for header in dict.fromkeys(headers))
+def write_cpp(version, headers, constants, bodies, methods, modules):
     # Parents and outer classes first.
     classes = {}
     for bound in CLASSES.values():
         add_class(bound, classes)
-    owners = {"Mat": "rb_cMat.value()", "Contour": "rb_cContour.value()", "RbCV": "rb_mRbCV.value()"}
-    owners.update({name: f"rb_c{name}.value()" for name in DATA_CLASSES})
-    owners.update({name: f"{name}.value()" for name in NAMESPACES.values()})
-    owners.update({CLASSES[name].ruby: f"class_of<{CLASSES[name].cpp}>" for name in classes})
-    bound = "\n".join(f"template <> inline constexpr bool is_bound<{CLASSES[name].cpp}> = true;" for name in classes)
-    bound += "\n" + "\n".join(
-        f"template <> struct RootOf<{CLASSES[name].cpp}> {{ using type = {ancestors(CLASSES[name])[-1].cpp}; }};"
-        for name in classes if CLASSES[name].base and ancestors(CLASSES[name])[-1].name != "Algorithm")
-    class_definitions = []
-    for name in classes:
-        found = CLASSES[name]
-        outer, _, last = found.ruby.rpartition("::")
-        parent = f"class_of<{CLASSES[found.base].cpp}>" if found.base else "rb_cObject"
-        copies = found.simple
-        class_definitions += [
-            f"  class_of<{found.cpp}> = protect(rb_define_class_under, {owners[outer or 'RbCV']}, \"{last}\", {parent});",
-            f"  protect(rb_gc_register_mark_object, class_of<{found.cpp}>);",
-            f"  rb_define_method(class_of<{found.cpp}>, \"initialize_copy\", {f'copy<{found.cpp}>' if copies else 'no_copy'}, 1);",
-            f"  rb_define_alloc_func(class_of<{found.cpp}>, allocate<Root<{found.cpp}>>);"
-            if (found.ruby, "initialize", False) in methods else f"  rb_undef_alloc_func(class_of<{found.cpp}>);"]
-    class_definitions = "\n".join(class_definitions)
-    modules = "\n".join(
-        f"  Rice::Module {name} = Rice::define_module_under(rb_mRbCV, \"{name}\");" for name in NAMESPACES.values())
-    definitions = "\n".join(
-        f"  protect({'rb_define_singleton_method' if is_class else 'rb_define_method'}, "
-        f"{owners[owner]}, \"{name}\", "
-        f"RUBY_METHOD_FUNC((method<{', '.join(f for f, _ in overloads)}>)), -1);"
-        for (owner, name, is_class), overloads in methods.items())
-    table = "\n".join(f"  {{\"{name}\", static_cast<long long>({value})}},"
-                      for (owner, name), value in constants.items() if owner == "RbCV")
-    class_constants = "\n".join(
-        f"  protect(rb_define_const, {owners[owner]}, \"{name}\", put(static_cast<long long>({value})));"
-        for (owner, name), value in constants.items() if owner != "RbCV")
-    text = f"""// Generated by bin/generate-bindings from OpenCV {version}. Do not edit.
+    note = f"// Generated by bin/generate-bindings from OpenCV {version}. Do not edit.\n"
+
+    def includes(module):
+        return "\n".join(f"#include <{header}>" for header in dict.fromkeys(headers) if module_of(header) == module)
+
+    def traits(module):
+        """What rbcv.hpp must know about the classes."""
+        names = [name for name in classes if CLASSES[name].module == module]
+        return "\n".join([
+            *(f"template <> inline constexpr bool is_bound<{CLASSES[name].cpp}> = true;" for name in names),
+            *(f"template <> struct RootOf<{CLASSES[name].cpp}> {{ using type = {ancestors(CLASSES[name])[-1].cpp}; }};"
+              for name in names if CLASSES[name].base and ancestors(CLASSES[name])[-1].name != "Algorithm")])
+
+    (ROOT / "ext/rbcv/generated.hpp").write_text(f"""{note}#pragma once
 #include "checks.hpp"
-{includes}
+{includes(None)}
 
 namespace rbcv {{
 
-{bound}
+// Defines what generated_contrib.cpp binds.
+void init_contrib();
 
+{traits(None)}
+
+}}  // namespace rbcv
+""")
+
+    owners = {"Mat": "rb_cMat.value()", "Contour": "rb_cContour.value()", "RbCV": "rb_mRbCV.value()"}
+    owners.update({name: f"rb_c{name}.value()" for name in DATA_CLASSES})
+    owners.update({name: f"{name.replace('::', '_')}.value()" for name in NAMESPACES.values()})
+    owners.update({CLASSES[name].ruby: f"class_of<{CLASSES[name].cpp}>" for name in classes})
+
+    def functions(module):
+        used = {f for where, overloads in methods.items() if modules[where] == module for f, _ in overloads}
+        return "\n".join(body + "\n" for function, body in bodies.items() if function in used)
+
+    def definitions(module):
+        lines = []
+        for name, ruby in NAMESPACES.items():
+            if CONTRIB_NAMESPACES.get(name, (None, None))[1] == module:
+                outer, _, last = ruby.rpartition("::")
+                lines.append(f"  Rice::Module {ruby.replace('::', '_')} = "
+                             f"Rice::define_module_under({outer or 'rb_mRbCV'}, \"{last}\");")
+        for found in (CLASSES[name] for name in classes if CLASSES[name].module == module):
+            outer, _, last = found.ruby.rpartition("::")
+            parent = f"class_of<{CLASSES[found.base].cpp}>" if found.base else "rb_cObject"
+            lines += [
+                f"  class_of<{found.cpp}> = protect(rb_define_class_under, {owners[outer or 'RbCV']}, \"{last}\", {parent});",
+                f"  protect(rb_gc_register_mark_object, class_of<{found.cpp}>);",
+                f"  rb_define_method(class_of<{found.cpp}>, \"initialize_copy\", {f'copy<{found.cpp}>' if found.simple else 'no_copy'}, 1);",
+                f"  rb_define_alloc_func(class_of<{found.cpp}>, allocate<Root<{found.cpp}>>);"
+                if (found.ruby, "initialize", False) in methods else f"  rb_undef_alloc_func(class_of<{found.cpp}>);"]
+        lines += [f"  protect(rb_define_const, {owners[owner]}, \"{name}\", put(static_cast<long long>({value})));"
+                  for (owner, name), value in constants.items()
+                  if modules[owner, name] == module and (module or owner != "RbCV")]
+        lines += [f"  protect({'rb_define_singleton_method' if is_class else 'rb_define_method'}, "
+                  f"{owners[owner]}, \"{name}\", RUBY_METHOD_FUNC((method<{', '.join(f for f, _ in overloads)}>)), -1);"
+                  for (owner, name, is_class), overloads in methods.items() if modules[owner, name, is_class] == module]
+        return "\n".join(lines)
+
+    table = "\n".join(f"  {{\"{name}\", static_cast<long long>({value})}},"
+                      for (owner, name), value in constants.items() if owner == "RbCV" and not modules[owner, name])
+    (ROOT / "ext/rbcv/generated.cpp").write_text(f"""{note}#include "generated.hpp"
+
+namespace rbcv {{
 namespace {{
 
 using namespace cv;  // for default values
@@ -1269,20 +1913,72 @@ const std::pair<const char*, long long> constants[] = {{
 {table}
 }};
 
-{chr(10).join(body + chr(10) for body in bodies)}
+{functions(None)}
 }}  // namespace
 
 void init_generated() {{
   for (auto& [name, value] : constants) rb_mRbCV.const_set(name, Rice::Object(put(value)));
-{modules}
-{class_definitions}
-{class_constants}
-{definitions}
+{definitions(None)}
+  init_contrib();
 }}
 
 }}  // namespace rbcv
-"""
-    (ROOT / "ext/rbcv/generated.cpp").write_text(text)
+""")
+
+    sections = []
+    for module in CONTRIB:
+        text = functions(module)
+        needed = {module} | {b.module for b in CLASSES.values() if b.module and re.search(rf"\b{b.cpp}\b", text)}
+        sections.append(f"""// ---- {module} ----
+#if {' && '.join(f'defined(RBCV_{name.upper()})' for name in sorted(needed))}
+
+namespace rbcv {{
+
+{traits(module)}
+
+namespace {{
+namespace {module}_module {{
+
+using namespace cv;  // for default values
+using rbcv::Mat;
+
+{text}
+void init(Rice::Array& names) {{
+  names.push(Rice::Symbol("{module}"));
+{definitions(module)}
+}}
+
+}}  // namespace {module}_module
+}}  // namespace
+}}  // namespace rbcv
+#else
+namespace rbcv {{ namespace {{ namespace {module}_module {{ void init(Rice::Array&) {{}} }} }} }}
+#endif
+""")
+    calls = "\n".join(f"  {module}_module::init(names);" for module in CONTRIB)
+    contrib_includes = "\n".join(f"#ifdef RBCV_{module.upper()}\n{includes(module)}\n#endif" for module in CONTRIB)
+    (ROOT / "ext/rbcv/generated_contrib.cpp").write_text(f"""{note}// Each module of opencv_contrib that extconf.rb finds.
+#include "generated.hpp"
+{contrib_includes}
+#include "checks_contrib.hpp"
+
+{chr(10).join(sections)}
+namespace rbcv {{
+
+void init_contrib() {{
+  Rice::Array names;
+{calls}
+  rb_mRbCV.const_set("CONTRIB_MODULES", Rice::Object(protect(rb_ary_freeze, names.value())));
+  // Whether OpenCV was built with OPENCV_ENABLE_NONFREE. If not, it raises when one of these algorithms is used.
+#ifdef OPENCV_ENABLE_NONFREE
+  rb_mRbCV.const_set("NONFREE", Rice::Object(Qtrue));
+#else
+  rb_mRbCV.const_set("NONFREE", Rice::Object(Qfalse));
+#endif
+}}
+
+}}  // namespace rbcv
+""")
 
 
 def rbs_type(arg):
@@ -1298,7 +1994,7 @@ def rbs_signature(overload):
     if overload.kind == "new":
         return f"({', '.join(arguments)}) -> void"
     results = []
-    if overload.result and not any(overload.cpp in table for table in (RAISE_ON_FALSE, NIL_ON_FALSE, RAISE_ON_STATUS)):
+    if overload.result and not any(overload.cpp in table for table in (RAISE_ON_FALSE, RAISE_ON_NUMBER, NIL_ON_FALSE, NIL_ON_TRUE, RAISE_ON_STATUS)):
         results.append(type_of(overload.result)[2])
     for arg in overload.outputs:
         if arg == overload.receiver:
@@ -1309,7 +2005,7 @@ def rbs_signature(overload):
             results.append({"InOut": "Mat", "InOutList": "Array[Mat]"}.get(arg.type) or type_of(arg.type)[2])
     result = results[0] if len(results) == 1 else f"[{', '.join(results)}]" if results else \
         "self" if returns_self(overload) else "void"
-    if overload.cpp in NIL_ON_FALSE and overload.result or overload.cpp in NIL_ON_NULL:
+    if overload.cpp in NIL_ON_FALSE and overload.result or overload.cpp in NIL_ON_TRUE + NIL_ON_NULL:
         result += "?"
     if " | " in result and len(results) == 1:
         result = f"({result})"
@@ -1364,5 +2060,7 @@ def write_fuzz(version, methods):
 
 
 generate()
+if unused := COPIED - USED_COPIES:
+    sys.exit(f"These arguments to copy do not exist: {sorted(unused)}")
 if unused := CHECKS.keys() - USED_CHECKS:
     sys.exit(f"These checks belong to no function: {', '.join(sorted(unused))}")

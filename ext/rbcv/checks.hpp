@@ -2,6 +2,8 @@
 // All were found by test/fuzz.rb. bin/generate-bindings decides which function gets which check.
 #pragma once
 #include "rbcv.hpp"
+#include <cstring>
+#include <typeinfo>
 #include <opencv2/core/utility.hpp>
 #include <opencv2/features.hpp>
 #include <opencv2/geometry.hpp>
@@ -172,6 +174,14 @@ inline void check_photo(const cv::Mat& image, float sigma_s, float sigma_r) {
 }
 
 // For small images, OpenCV chooses the scales from the width alone. The patches then reach out of flat images.
+// In checks_contrib.hpp.
+void check_contrib_flow(cv::DenseOpticalFlow& flow, const cv::Mat& a, const cv::Mat& b);
+int check_contrib_flow(cv::SparseOpticalFlow& flow, const cv::Mat& a, const cv::Mat& b, cv::Mat& points, cv::Mat& next);
+void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks,
+                    const std::vector<std::vector<cv::KeyPoint>>& points = {}, bool tilted = false);
+void check_affine_backend(cv::Feature2D& backend);
+inline bool is_contrib(const cv::Feature2D& detector) { return std::strstr(typeid(detector).name(), "xfeatures2d"); }
+
 inline void check_dis(cv::DenseOpticalFlow& flow, const cv::Mat& image) {
   auto* dis = dynamic_cast<cv::DISOpticalFlow*>(&flow);
   if (!dis || image.empty() || image.dims != 2) return;

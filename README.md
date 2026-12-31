@@ -1,6 +1,6 @@
 # RbCV
 
-OpenCV 5 bindings for Ruby. Covers all main modules of OpenCV: image processing, video, features, neural networks (dnn), detection of QR codes, markers and faces (objdetect), calibration, stereo, motion and tracking, photo, point clouds and stitching. The modules of opencv_contrib are not covered yet.
+OpenCV 5 bindings for Ruby. Covers all main modules of OpenCV: image processing, video, features, neural networks (dnn), detection of QR codes, markers and faces (objdetect), calibration, stereo, motion and tracking, photo, point clouds and stitching. The modules of [opencv_contrib](https://github.com/opencv/opencv_contrib), such as ml, face, ximgproc and tracking, are covered too if your OpenCV has them.
 
 ## Installation
 
@@ -25,13 +25,27 @@ Before building, install the FFmpeg development packages. Without them only Moti
 sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
 ```
 
-Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4). The build takes about 7 minutes with 4 jobs, and the result about 95 MB.
+Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4). The build takes about 10 minutes with 4 jobs, and the result about 100 MB.
 
 The gem is not on RubyGems.org yet. Install it from git:
 
 ```ruby
 gem "rbcv", git: "https://github.com/DoiYu1025/rbcv"
 ```
+
+### opencv_contrib
+
+The gem looks for the modules of opencv_contrib when it is installed, and works without them. Homebrew's OpenCV and `bin/build-opencv` include them. `RbCV::CONTRIB_MODULES` lists what was found; the methods and classes of other modules do not exist. After changing OpenCV, install the gem again.
+
+`bin/build-opencv` leaves out some methods for their patents, licenses or origin, and all trained models. [docs/full-api-plan.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/full-api-plan.md) has the list (in Japanese). RbCV has no methods for these with any OpenCV.
+
+OpenCV keeps other methods behind its option `OPENCV_ENABLE_NONFREE`, because they are known to be patented or have other restrictions. They are SURF, BM3D denoising, `TonemapDurand` and KinectFusion (`Kinfu`, `ColoredKinfu` and `LargeKinfu`). RbCV has them, but they raise `RbCV::Error` unless OpenCV was built with the option:
+
+```bash
+OPENCV_ENABLE_NONFREE=ON bin/build-opencv ~/.local/opencv5-nonfree
+```
+
+`RbCV::NONFREE` tells whether it is on. Homebrew's OpenCV is built with the option on. Before using these methods or turning the option on, check that you may use them for your purpose and in your country. The license of RbCV gives no rights to them.
 
 ## Usage
 
@@ -115,6 +129,17 @@ model.set_input_params(1 / 255.0, [224, 224], [0, 0, 0], true)
 label, confidence = model.classify(image)
 ```
 
+Learn from examples, with the module ml of opencv_contrib:
+
+```ruby
+samples = RbCV::Mat.from_array([[1, 1], [2, 1], [8, 9], [9, 8]], RbCV::CV_32FC1)
+labels = RbCV::Mat.from_array([[0], [0], [1], [1]], RbCV::CV_32SC1)
+svm = RbCV::ML::SVM.new
+svm.train(samples, RbCV::ML::ROW_SAMPLE, labels)
+_, results = svm.predict(RbCV::Mat.from_array([[7, 7]], RbCV::CV_32FC1))
+results.to_a # => [[1.0]]
+```
+
 Read a QR code:
 
 ```ruby
@@ -135,6 +160,7 @@ puts text unless text.empty?
 | `cv::createCLAHE(2.0)`, `cv::ORB::create(1000)` | `RbCV::CLAHE.new(2.0)`, `RbCV::ORB.new(1000)` |
 | `clahe->getClipLimit()`, `clahe->setClipLimit(3)` | `clahe.clip_limit`, `clahe.clip_limit = 3` |
 | `writer.isOpened()`, `writer.release()` | `writer.open?`, `writer.close` |
+| `cv::ximgproc::thinning(src, dst)`, `cv::ml::SVM::create()` | `src.thinning`, `RbCV::ML::SVM.new` |
 | `cv::ocl::useOpenCL()`, `cv::fisheye::undistortImage(...)` | `RbCV::OCL.use_opencl?`, `mat.fisheye_undistort_image(...)` |
 
 - Arguments are in OpenCV's order, without the outputs. All can also be given as keywords: `gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_WRAP)`.

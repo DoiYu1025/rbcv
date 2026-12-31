@@ -1,22 +1,50 @@
 #!/usr/bin/env bash
-# Builds the OpenCV 5 modules rbcv needs and installs them.
+# Builds the OpenCV 5 modules rbcv needs, and those of opencv_contrib that it can use, and installs them.
+# docs/full-api-plan.md says which modules are left out, mostly for patents and licenses.
 # Usage: bin/build-opencv PREFIX
+# OPENCV_ENABLE_NONFREE=ON turns on OpenCV's option of that name: SURF, BM3D, TonemapDurand and KinectFusion.
+# They are known to be patented or have other restrictions. Check that you may use them, and do not publish such a build
+# without that check.
 set -euo pipefail
 
 version=5.1.0
 prefix=${1:?Usage: bin/build-opencv PREFIX}
+nonfree=${OPENCV_ENABLE_NONFREE:-OFF}
 mkdir -p "$prefix"
 prefix=$(cd "$prefix" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-mkdir "$work/src"
+modules=core,flann,geometry,imgproc,features,imgcodecs,videoio,highgui,dnn,objdetect,video,calib,stereo,photo,ptcloud,stitching
+contrib=bgsegm,bioinspired,ccalib,dnn_superres,face,fuzzy,img_hash,intensity_transform,line_descriptor,ml,optflow
+contrib+=,phase_unwrapping,plot,quality,rapid,reg,rgbd,saliency,shape,signal,structured_light,text,tracking,wechat_qrcode
+contrib+=,xfeatures2d,ximgproc,xobjdetect,xphoto,xstereo
+
+mkdir "$work/src" "$work/contrib"
 curl -fsSL "https://github.com/opencv/opencv/archive/refs/tags/$version.tar.gz" |
   tar xz -C "$work/src" --strip-components=1
+curl -fsSL "https://github.com/opencv/opencv_contrib/archive/refs/tags/$version.tar.gz" |
+  tar xz -C "$work/contrib" --strip-components=1
+# Methods with patents, or of doubtful origin. OpenCV itself leaves out others unless OPENCV_ENABLE_NONFREE is on.
+(cd "$work/contrib/modules" && rm ximgproc/src/{edgeboxes,structured_edge_detection}.cpp xphoto/src/{inpainting.cpp,photomontage.hpp} \
+  text/src/text_detector_swt.cpp tracking/src/mosseTracker.cpp img_hash/src/{marr_hildreth,radial_variance}_hash.cpp)
 cmake -S "$work/src" -B "$work/build" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
-  -DBUILD_LIST=core,flann,geometry,imgproc,features,imgcodecs,videoio,highgui,dnn,objdetect,video,calib,stereo,photo,ptcloud,stitching -DOPENCV_GENERATE_PKGCONFIG=ON \
+  -DBUILD_LIST="$modules,$contrib" -DOPENCV_EXTRA_MODULES_PATH="$work/contrib/modules" \
+  -DOPENCV_GENERATE_PKGCONFIG=ON -DOPENCV_ENABLE_NONFREE="$nonfree" -DOPENCV_SKIP_FEATURES2D_DOWNLOADING=ON -DWITH_TESSERACT=OFF \
   -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_opencv_apps=OFF \
   -DBUILD_JAVA=OFF -DBUILD_opencv_python3=OFF
 cmake --build "$work/build" -j "${JOBS:-4}"
 cmake --install "$work/build"
+# Trained models. Some have conditions of their own, and rbcv does not need them.
+rm -rf "${DESTDIR:-}$prefix"/share/opencv5/{haarcascades,lbpcascades,quality}
+# The licenses of opencv_contrib. Some of its files have one of their own at their beginning.
+licenses=${DESTDIR:-}$prefix/share/licenses/opencv_contrib
+mkdir -p "$licenses"
+(
+  cd "$work/contrib"
+  read -ra names <<< "${contrib//,/ }"
+  grep -rlE "Permission is hereby granted|Redistributions? (and use|of source)|Apache License" "${names[@]/#/modules/}" \
+    --include="*.[ch]pp" --include="LICENSE*" --exclude-dir={samples,test,perf} |
+    xargs grep -L "For Open Source Computer Vision Library" | xargs cp --parents -t "$licenses" LICENSE
+)
