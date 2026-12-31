@@ -3,6 +3,7 @@ module RbCV
   type color = Numeric | Array[Numeric]
   type path = String | _ToPath
   type point2f = [Numeric, Numeric]
+  type point3f = [Numeric, Numeric, Numeric]
   # [width, height]
   type size = [Integer, Integer]
   # [x, y, width, height]
