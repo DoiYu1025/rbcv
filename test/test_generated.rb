@@ -21,7 +21,7 @@ class TestGenerated < Minitest::Test
       -> { m.gaussian_blur([5, 3], 1, bogus: 1) } => /unknown keyword.*bogus/,
       -> { m.gaussian_blur([5, 3], 1, ksize: [1, 1]) } => /given twice: ksize/,
       -> { m.flip(1, 2) } => /given 2, expected at most 1/,
-      -> { m.gaussian_blur([5], 1) } => /expected a size/
+      -> { m.gaussian_blur([5], 1) } => /expected a Size/
     }.each { |call, message| assert_match message, assert_raises(ArgumentError, &call).message }
     [-> { m.gaussian_blur(5, 1) }, -> { m.add(:a) }, -> { m.add(true) }, -> { m.add("a") },
      -> { m.arc_length(1) }, -> { m.copy_make_border(1, 1, 1, "1", 0) }].each { |f| assert_raises(TypeError, &f) }
@@ -66,10 +66,12 @@ class TestGenerated < Minitest::Test
     RbCV.num_threads = 2
     assert_equal 2, RbCV.num_threads
     assert_equal OPENCV_VERSION, RbCV.version_string
-    assert_equal [true, [0, 5], [9, 5]], RbCV.clip_line([0, 0, 10, 10], [-5, 5], [20, 5])
-    (width, height), baseline = RbCV.get_text_size("abc", FONT_HERSHEY_PLAIN, 1, 1)
-    assert_operator width, :>, height
-    assert_operator baseline, :>, 0
+    line = RbCV.clip_line([0, 0, 10, 10], [-5, 5], [20, 5])
+    assert_equal [Point.new(0, 5), Point.new(9, 5)], [line.pt1, line.pt2]
+    assert_nil RbCV.clip_line([0, 0, 10, 10], [-5, 50], [20, 50])
+    text = RbCV.text_size("abc", FONT_HERSHEY_PLAIN, 1, 1)
+    assert_operator text.size.width, :>, text.size.height
+    assert_operator text.baseline, :>, 0
     refute_respond_to RbCV, :gaussian_blur
     assert_includes [true, false], OCL.opencl?
   ensure
@@ -80,11 +82,11 @@ class TestGenerated < Minitest::Test
     contour = Contour.new([[10, 0], [20, 10], [10, 20], [0, 10]])
     rect = contour.min_area_rect
     assert_instance_of RotatedRect, rect
-    rect.center.each { |v| assert_in_delta 10, v, 0.001 }
-    assert_in_delta 200, rect.size.reduce(:*), 0.01
-    assert_equal contour.to_a.sort, rect.box_points.to_a.map { |p| p.map(&:round) }.sort
-    kind, region = rect.rotated_rectangle_intersection(rect)
-    assert_equal [INTERSECT_FULL, 8], [kind, region.to_a.flatten.size]
+    rect.center.to_a.each { |v| assert_in_delta 10, v, 0.001 }
+    assert_in_delta 200, rect.size.width * rect.size.height, 0.01
+    assert_equal contour.map(&:to_a).sort, rect.box_points.to_a.map { |p| p.map(&:round) }.sort
+    common = rect.rotated_rectangle_intersection(rect)
+    assert_equal [INTERSECT_FULL, 8], [common.type, common.region.to_a.flatten.size]
     assert_operator Mat.new(30, 30).ellipse(rect, 255).count_non_zero, :>, 20
     assert_raises(TypeError) { Mat.new(9, 9).ellipse(nil, 255) }
   end
@@ -99,9 +101,9 @@ class TestGenerated < Minitest::Test
     assert_equal [0, 1, 3, 4], contour.convex_hull(return_points: false).to_a.flatten.sort
     assert_equal 1.0, contour.point_polygon_test([1, 1], false)
     assert_equal 0.0, contour.match_shapes(contour, CONTOURS_MATCH_I1, 0)
-    center, radius = contour.min_enclosing_circle
-    assert_in_delta 7.07, radius, 0.01
-    assert_in_delta 5, center.first, 0.01
+    circle = contour.min_enclosing_circle
+    assert_in_delta 7.07, circle.radius, 0.01
+    assert_in_delta 5, circle.center.x, 0.01
     # Points that are not Integers are in a Mat.
     assert_in_delta 0.5, f32([[0, 0], [1, 0], [0, 1]]).contour_area
   end
@@ -111,7 +113,7 @@ class TestGenerated < Minitest::Test
     to = f32([[0, 0], [2, 0], [2, 2], [0, 2]])
     matrix = from.get_perspective_transform(to)
     assert_equal [[2.0, 0.0, 0.0], [0.0, 2.0, 0.0], [0.0, 0.0, 1.0]], matrix.to_a
-    turned = Mat.new(20, 30).warp_affine(Mat.get_rotation_matrix2d([5, 5], 90, 1), [7, 8])
+    turned = Mat.new(20, 30).warp_affine(Mat.rotation_matrix2d([5, 5], 90, 1), [7, 8])
     assert_equal [8, 7], turned.shape
     assert_equal [[1.0], [2.0]], f64([[2, 0], [0, 2]]).solve(f64([[2], [4]])).to_a
     assert_raises(Error) { f64([[1, 1], [1, 1]]).solve(f64([[1], [2]])) }
@@ -124,36 +126,36 @@ class TestGenerated < Minitest::Test
     random = Random.new(1)
     points = f64(Array.new(30) { [random.rand(-1.0..1), random.rand(-1.0..1), random.rand(4.0..6)] })
     zero = f64([[0], [0], [0]])
-    left, = points.project_points(zero, zero, camera, nil)
-    right, = points.project_points(rotation, translation, camera, nil)
+    left = points.project_points(zero, zero, camera, nil).image_points
+    right = points.project_points(rotation, translation, camera, nil).image_points
 
-    rvec, tvec = points.solve_pnp(right, camera, nil)
-    rotation.to_a.flatten.zip(rvec.to_a.flatten) { |a, b| assert_in_delta a, b, 1e-4 }
-    translation.to_a.flatten.zip(tvec.to_a.flatten) { |a, b| assert_in_delta a, b, 1e-4 }
+    pose = points.solve_pnp(right, camera, nil)
+    rotation.to_a.flatten.zip(pose.rvec.to_a.flatten) { |a, b| assert_in_delta a, b, 1e-4 }
+    translation.to_a.flatten.zip(pose.tvec.to_a.flatten) { |a, b| assert_in_delta a, b, 1e-4 }
 
-    essential, mask = left.find_essential_mat(right, camera)
-    inliers, found, direction, = essential.recover_pose(left, right, camera, mask)
-    assert_equal 30, inliers
-    rotation.rodrigues.first.to_a.flatten.zip(found.to_a.flatten) { |a, b| assert_in_delta a, b, 1e-3 }
-    assert_in_delta 1, direction.norm
+    essential = left.find_essential_mat(right, camera)
+    found = essential.matrix.recover_pose(left, right, camera, essential.mask)
+    assert_equal 30, found.inlier_count
+    rotation.rodrigues.rotation.to_a.flatten.zip(found.r.to_a.flatten) { |a, b| assert_in_delta a, b, 1e-3 }
+    assert_in_delta 1, found.t.norm
 
-    fundamental, = left.find_fundamental_mat(right, FM_8POINT)
+    fundamental = left.find_fundamental_mat(right, FM_8POINT).matrix
     assert_equal [3, 3], fundamental.shape
     assert_equal 30, left.compute_correspond_epilines(1, fundamental).to_a.flatten.size / 3
     normalized = left.undistort_points(camera, nil)
     assert_in_delta points.to_a[0][0] / points.to_a[0][2], normalized.to_a.flatten.first, 1e-6
     maps = camera.init_undistort_rectify_map(nil, nil, camera, [9, 8], CV_32FC1)
-    assert_equal [[8, 9], [8, 9]], maps.map(&:shape)
+    assert_equal [[8, 9], [8, 9]], [maps.map1, maps.map2].map(&:shape)
   end
 
   def test_planar_geometry
     from = Array.new(20) { |i| [(i * 7) % 50, (i * i) % 37].map(&:to_f) }
     to = from.map { |x, y| [(2 * x) + 3, (2 * y) - 1] }
     expected = [[2, 0, 3], [0, 2, -1], [0, 0, 1]]
-    homography, mask = f32(from).find_homography(f32(to), RANSAC)
-    homography.to_a.flatten.zip(expected.flatten) { |a, b| assert_in_delta b, a, 1e-3 }
-    assert_equal 20, mask.count_non_zero
-    affine, = f32(from).estimate_affine2d(f32(to))
+    homography = f32(from).find_homography(f32(to), RANSAC)
+    homography.matrix.to_a.flatten.zip(expected.flatten) { |a, b| assert_in_delta b, a, 1e-3 }
+    assert_equal 20, homography.mask.count_non_zero
+    affine = f32(from).estimate_affine2d(f32(to)).matrix
     affine.to_a.flatten.zip(expected.first(2).flatten) { |a, b| assert_in_delta b, a, 1e-3 }
     assert_equal [[0.5, 0.0, -1.5], [0.0, 0.5, 0.5]], f64(expected.first(2)).invert_affine_transform.to_a
   end
@@ -162,30 +164,30 @@ class TestGenerated < Minitest::Test
     m = Mat.new(20, 20).rectangle([5, 5], [14, 14], 200, FILLED)
     table = Mat.from_array([(0..255).map { |v| 255 - v }], CV_8UC1)
     assert_equal [[255], [55]], [m.lut(table)[0, 0], m.lut(table)[9, 9]]
-    count, labels, stats, = m.connected_components_with_stats
-    assert_equal [2, [1], [5, 5, 10, 10, 100]], [count, labels[9, 9], stats.to_a[1]]
+    found = m.connected_components_with_stats
+    assert_equal [2, [1], [5, 5, 10, 10, 100]], [found.count, found.labels[9, 9], found.stats.to_a[1]]
     markers = Mat.new(20, 20, CV_32SC1).line([2, 2], [3, 2], 1).line([9, 9], [10, 9], 2)
     assert_same markers, Mat.merge([m, m, m]).watershed(markers)
     assert_equal [[1], [2]], [markers[2, 2], markers[12, 12]]
-    smoothed = m.sep_filter2d(-1, Mat.get_gaussian_kernel(3, 1), Mat.get_gaussian_kernel(3, 1))
+    smoothed = m.sep_filter2d(-1, Mat.gaussian_kernel(3, 1), Mat.gaussian_kernel(3, 1))
     assert_in_delta m.gaussian_blur([3, 3], 1)[5, 5].first, smoothed[5, 5].first, 1 # rounding differs
     assert_equal [[19.0, 22.0], [43.0, 50.0]], f64([[1, 2], [3, 4]]).gemm(f64([[5, 6], [7, 8]]), 1, nil, 0).to_a
-    values, = f64([[2, 0], [0, 3]]).eigen
+    values = f64([[2, 0], [0, 3]]).eigen.eigenvalues
     assert_equal [3.0, 2.0], values.to_a.flatten
   end
 
   def test_modified_arguments
     mask = Mat.new(6, 6)
     image = Mat.new(4, 4)
-    area, returned_mask, rect = image.flood_fill(mask, [0, 0], 7)
-    assert_equal [16, [0, 0, 4, 4], [7]], [area, rect, image[3, 3]]
-    assert_same mask, returned_mask
+    filled = image.flood_fill(mask, [0, 0], 7)
+    assert_equal [16, Rect.new(0, 0, 4, 4), [7]], [filled.area, filled.rect, image[3, 3]]
+    assert_same mask, filled.mask
     assert_equal [1], mask[1, 1]
     assert_raises(FrozenError) { image.flood_fill(mask.freeze, [0, 0], 7) }
-    _, labels, centers = f32([[1], [2], [10], [11]])
-                         .kmeans(2, nil, [TERM_CRITERIA_EPS | TERM_CRITERIA_MAX_ITER, 10, 0.1], 3, KMEANS_PP_CENTERS)
-    assert_equal 2, labels.to_a.flatten.uniq.size
-    assert_equal [1.5, 10.5], centers.to_a.flatten.sort
+    groups = f32([[1], [2], [10], [11]])
+             .kmeans(2, nil, [TERM_CRITERIA_EPS | TERM_CRITERIA_MAX_ITER, 10, 0.1], 3, KMEANS_PP_CENTERS)
+    assert_equal 2, groups.labels.to_a.flatten.uniq.size
+    assert_equal [1.5, 10.5], groups.centers.to_a.flatten.sort
   end
 
   def test_results_do_not_share_pixels
@@ -246,10 +248,10 @@ class TestGenerated < Minitest::Test
       -> { m.good_features_to_track(3, 0.5, Float::INFINITY) }, -> { GFTTDetector.new(3, 0.5, 1e10) },
       -> { f32([[1, Float::NAN, 2]]).bilateral_filter(5, 1, 1, BORDER_WRAP) },
       -> { f32([[1, Float::INFINITY, 2]]).bilateral_filter(5, 1, 1, BORDER_WRAP) },
-      -> { Mat.get_gabor_kernel([0, 0], 1e308, 3, 1, 1) }, -> { float.blur([5, 5], [7, 25]) },
+      -> { Mat.gabor_kernel([0, 0], 1e308, 3, 1, 1) }, -> { float.blur([5, 5], [7, 25]) },
       -> { m.laplacian(CV_16FC1) }, -> { RbCV.border_interpolate(-300, 0, BORDER_REFLECT) },
-      -> { m.get_rect_sub_pix([5, 1], [-(2**31), 99]) }, -> { m.hough_lines_p(100, 0.5, 1) },
-      -> { float.get_optimal_new_camera_matrix(nil, [5, 5], 1) },
+      -> { m.rect_sub_pix([5, 1], [-(2**31), 99]) }, -> { m.hough_lines_p(100, 0.5, 1) },
+      -> { float.optimal_new_camera_matrix(nil, [5, 5], 1) },
       -> { m.draw_contours([[[1, 1]]], 0, 255, 1, 8, cyclic) }, -> { m.draw_contours([[[1, 1]]], 0, 255, 1, 8, m) },
       -> { float.kmeans(2, nil, [TERM_CRITERIA_EPS, 5, Float::INFINITY], 1, 0) },
       -> { m.warp_polar([-1, 7], [1, 1], 0.5, 1) }, -> { m.circle([1, 1], (2**31) - 1, 255, FILLED) },

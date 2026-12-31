@@ -16,11 +16,11 @@ class TestStitching < Minitest::Test
   def features = self.class.features
   def matches = self.class.matches
   def corners = [[0, 0], [200, 0]]
-  def sizes = [[400, 400], [400, 400]]
+  def sizes = [Size.new(400, 400)] * 2
   def masks = Array.new(2) { Mat.new(400, 400).add(255) }
 
   def test_features
-    assert_equal [[400, 400]] * 2, features.map(&:img_size)
+    assert_equal [Size.new(400, 400)] * 2, features.map(&:img_size)
     assert_equal features.first.keypoints.size, features.first.descriptors.rows
     single = Detail.compute_image_features(SIFT.new, images.first)
     assert_equal features.first.keypoints, single.keypoints
@@ -143,20 +143,20 @@ class TestStitching < Minitest::Test
       2.times { |i| blender.feed(parts[i], masks[i], corners[i]) }
 
       assert_raises(ArgumentError) { blender.feed(parts[0], masks[0], [400, 0]) }
-      image, mask = blender.blend
+      blended = blender.blend
 
-      assert_equal [400, 600], mask.shape.first(2)
-      assert_equal 600 * 400, mask.count_non_zero
-      assert_operator image.convert_scale_abs.absdiff(whole).mean[0], :<, 3
+      assert_equal [400, 600], blended.mask.shape.first(2)
+      assert_equal 600 * 400, blended.mask.count_non_zero
+      assert_operator blended.image.convert_scale_abs.absdiff(whole).mean[0], :<, 3
       assert_raises(RbCV::Error) { blender.blend }
     end
   end
 
   def test_weight_maps
-    area, maps = Detail::FeatherBlender.new.create_weight_maps(masks, corners)
+    weights = Detail::FeatherBlender.new.create_weight_maps(masks, corners)
 
-    assert_equal [0, 0, 600, 400], area
-    assert_in_delta 1, maps[0][300, 200].first + maps[1][100, 200].first, 1e-5
+    assert_equal Rect.new(0, 0, 600, 400), weights.roi
+    assert_in_delta 1, weights.weight_maps[0][300, 200].first + weights.weight_maps[1][100, 200].first, 1e-5
   end
 
   def test_pyramid
@@ -185,11 +185,11 @@ class TestStitching < Minitest::Test
   end
 
   def test_places
-    assert_equal [0, 0, 600, 400], Detail.result_roi(corners, sizes)
-    assert_equal [0, 0, 600, 400], Detail.result_roi(corners, images)
-    assert_equal [200, 0, 200, 400], Detail.result_roi_intersection(corners, sizes)
-    assert_equal [0, 0], Detail.result_tl(corners)
-    assert_equal [5, 5, 5, 5], Detail.overlap_roi([0, 0], [5, 5], [10, 10], [10, 10])
+    assert_equal Rect.new(0, 0, 600, 400), Detail.result_roi(corners, sizes)
+    assert_equal Rect.new(0, 0, 600, 400), Detail.result_roi(corners, images)
+    assert_equal Rect.new(200, 0, 200, 400), Detail.result_roi_intersection(corners, sizes)
+    assert_equal Point.new(0, 0), Detail.result_tl(corners)
+    assert_equal Rect.new(5, 5, 5, 5), Detail.overlap_roi([0, 0], [5, 5], [10, 10], [10, 10])
     assert_nil Detail.overlap_roi([0, 0], [50, 5], [10, 10], [10, 10])
     assert_raises(ArgumentError) { Detail.result_roi([], []) }
     assert_raises(ArgumentError) { Detail.result_tl([]) }

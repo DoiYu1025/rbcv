@@ -15,11 +15,11 @@ class TestFlann < Minitest::Test
                 { algorithm: FLANN::FLANN_INDEX_COMPOSITE }, { algorithm: FLANN::FLANN_INDEX_KDTREE_SINGLE },
                 { "algorithm" => FLANN::FLANN_INDEX_HIERARCHICAL, "leaf_size" => 10 }]
     settings.each do |params|
-      indices, distances = FLANN::Index.new(data, params).knn_search(row(5), 3, { checks: 200 })
+      found = FLANN::Index.new(data, params).knn_search(row(5), 3, { checks: 200 })
 
-      assert_equal 5, indices[0, 0].first
-      assert_equal 0, distances[0, 0].first
-      assert_equal [1, 3], indices.shape.first(2)
+      assert_equal 5, found.indices[0, 0].first
+      assert_equal 0, found.dists[0, 0].first
+      assert_equal [1, 3], found.indices.shape.first(2)
     end
   end
 
@@ -27,14 +27,14 @@ class TestFlann < Minitest::Test
     points = Mat.from_array([[0, 0], [1, 0], [5, 0], [9, 0]], CV_32FC1)
     index = FLANN::Index.new(points, { algorithm: FLANN::FLANN_INDEX_LINEAR })
 
-    indices, distances = index.knn_search(Mat.from_array([[2, 0], [8, 0]], CV_32FC1), 2)
+    found = index.knn_search(Mat.from_array([[2, 0], [8, 0]], CV_32FC1), 2)
 
-    assert_equal [[1, 0], [3, 2]], indices.to_a
-    assert_equal [[1, 4], [1, 9]], distances.to_a # squares
+    assert_equal [[1, 0], [3, 2]], found.indices.to_a
+    assert_equal [[1, 4], [1, 9]], found.dists.to_a # squares
 
-    count, indices, = index.radius_search(Mat.from_array([[2, 0]], CV_32FC1), 4.5, 10)
+    found = index.radius_search(Mat.from_array([[2, 0]], CV_32FC1), 4.5, 10)
 
-    assert_equal [2, [[1, 0]]], [count, indices.to_a]
+    assert_equal [2, [[1, 0]]], [found.count, found.indices.to_a]
   end
 
   def test_binary_features
@@ -42,7 +42,7 @@ class TestFlann < Minitest::Test
     index = FLANN::Index.new(codes, { algorithm: FLANN::FLANN_INDEX_LSH, table_number: 6, key_size: 12 })
 
     assert_equal FLANN::FLANN_DIST_HAMMING, index.distance
-    assert_equal [[7]], index.knn_search(codes.crop(0, 7, 32, 1), 1).first.to_a
+    assert_equal [[7]], index.knn_search(codes.crop(0, 7, 32, 1), 1).indices.to_a
     assert_raises(ArgumentError) { index.build(Mat.new(20, 7), { algorithm: FLANN::FLANN_INDEX_LSH }) }
   end
 
@@ -52,7 +52,7 @@ class TestFlann < Minitest::Test
       index = FLANN::Index.new.load(data, file.path)
 
       assert_equal FLANN::FLANN_INDEX_KDTREE, index.algorithm
-      assert_equal 5, index.knn_search(row(5), 1).first[0, 0].first
+      assert_equal 5, index.knn_search(row(5), 1).indices[0, 0].first
       assert_raises(RbCV::Error) { index.load(row(1), file.path) }
       assert_raises(RbCV::Error) { index.knn_search(row(5), 1) }
     end

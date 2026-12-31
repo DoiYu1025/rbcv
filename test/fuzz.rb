@@ -60,7 +60,7 @@ FuzzObject = Struct.new(:owner, :arguments, :steps) do
     case owner
     when "FileNode" then given.first.root
     when "DNN::Net" then FuzzUsual.net
-    when "DNN::Layer" then FuzzUsual.prepared_net.get_layer("Flatten")
+    when "DNN::Layer" then FuzzUsual.prepared_net.layer("Flatten")
     when "Octree" then RbCV::Octree.create_with_resolution(*given)
     when "Detail::Blender", "Detail::SeamFinder", "Detail::ExposureCompensator", "Detail::Timelapser"
       RbCV.const_get(owner).create_default(*given)
@@ -78,7 +78,7 @@ class FuzzCall
   INTS = [-(2**31), -300, -41, -1, 0, 1, 2, 3, 5, 31, 99, 255, (2**31) - 1].freeze
   FLOATS = [0, 0.5, 1.5, -1, 3, 255, 1e308, Float::NAN, Float::INFINITY].freeze
   HANDWRITTEN = [
-    ["Mat", :crop, false, ["int int int int"]], ["Mat", :[], false, ["int int"]],
+    ["Mat", :crop, false, ["int int int int", "Rect"]], ["Mat", :[], false, ["int int"]],
     ["Mat", :convert_to, false, ["int double? double?"]],
     ["RbCV", :create_trackbar, true, ["String String int int"]], ["RbCV", :set_mouse_callback, true, ["String"]],
     ["RbCV", :create_button, true, ["String int? bool?"]], ["Mat", :to_a, false, [""]],
@@ -355,9 +355,9 @@ class FuzzCall
     when "Ptr_flann_IndexParams", "Ptr_flann_SearchParams", "IndexParams", "SearchParams" then flann_params
     when "Ptr_IStreamReader" then stream
     when "float", "double", "Ptr_float" then float
-    when "Size", "Size2f" then [small, small]
+    when "Size", "Size2f" then either(Size, small, small)
     when "Vec2f" then [float, float]
-    when "Vec3f", "Vec3d", "Point3f" then [float, float, float]
+    when "Vec3f", "Vec3d", "Point3f" then either(Point3, float, float, float)
     when "Vec3i" then [small, small, small]
     when "Vec4d" then Array.new(4) { float }
     when "Matx33f" then matrix
@@ -365,11 +365,12 @@ class FuzzCall
     when "Matx44d", "Matx33d" then rand(4).zero? ? matrix : Mat.eye(type[4].to_i, type[4].to_i, CV_64FC1)
     when "MatShape" then rand(3).zero? ? Array.new(rand(0..5)) { int } : [1, 3, 8, 8]
     when "LayerParams" then { num_output: int, kernel_size: small, blobs: Array.new(rand(0..2)) { matrix } }
-    when "Rect", "Rect2d", "Rect2f" then [near, near, small, small]
-    when /\APoint/ then point
+    when "Rect", "Rect2d", "Rect2f" then either(Rect, near, near, small, small)
+    when /\APoint/ then either(Point, *point)
+    when "Face" then pick([face, mat])
     when "Scalar" then Array.new(rand(1..4)) { float }
     when "Range" then rand(-2..3)..rand(-2..3)
-    when "TermCriteria" then [rand(0..3), rand(-1..20), float]
+    when "TermCriteria" then either(TermCriteria, rand(0..3), rand(-1..20), float)
     when "RotatedRect" then rotated_rect
     when "KeyPoint" then key_point
     when "DMatch" then DMatch.new(int, int, int, float)
@@ -384,6 +385,9 @@ class FuzzCall
     else raise NotImplementedError, "no arguments for #{type}"
     end
   end
+
+  # An object, or the Array that works too.
+  def either(klass, *numbers) = rand(2).zero? ? numbers : klass.new(*numbers)
 
   # What the methods of classes mostly want.
   def plain_input
@@ -425,6 +429,7 @@ class FuzzCall
     pick("#{@owner}##{@name}".match?(ITERATING) ? INTS[..-2] : INTS)
   end
 
+  def face = DetectedFace.new(Rect.new(0, 0, 9, 9), *Array.new(5) { Point.new(float, float) }, 1)
   def small = pick(@hostile ? [-1, 0, 1, 2, 3, 5, 7, 31, 50] : [1, 3, 5, 7, 9])
   def float = pick(@hostile ? FLOATS : [0, 0.5, 1, 1.5, 2, 30, 100])
   def near = @hostile ? rand(-300..300) : rand(0..30)

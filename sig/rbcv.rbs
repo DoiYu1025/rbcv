@@ -1,15 +1,17 @@
 module RbCV
-  type point = [Integer, Integer]
+  type point = Point | [Integer, Integer]
   type color = Numeric | Array[Numeric]
   type path = String | _ToPath
-  type point2f = [Numeric, Numeric]
-  type point3f = [Numeric, Numeric, Numeric]
+  type point2f = Point | [Numeric, Numeric]
+  type point3f = Point3 | [Numeric, Numeric, Numeric]
   # [width, height]
-  type size = [Integer, Integer]
+  type size = Size | [Integer, Integer]
+  type size2f = Size | [Numeric, Numeric]
   # [x, y, width, height]
-  type rect = [Integer, Integer, Integer, Integer]
+  type rect = Rect | [Integer, Integer, Integer, Integer]
+  type rect2f = Rect | [Numeric, Numeric, Numeric, Numeric]
   # [type, max_count, epsilon]
-  type criteria = [Integer, Integer, Numeric]
+  type criteria = TermCriteria | [Integer, Integer, Numeric]
   # Points in an Array must be Integers. nil means "none".
   type input = Mat | Contour | Array[point] | color | nil
 
@@ -91,15 +93,15 @@ module RbCV
 
   # Functions of OpenCV are in generated.rbs.
   class Contour
-    include Enumerable[point]
+    include Enumerable[Point]
 
     def self.new: (Array[point] points) -> Contour
                 | (points: Array[point]) -> Contour
 
-    def to_a: () -> Array[point]
+    def to_a: () -> Array[Point]
     def size: () -> Integer
-    def each: () { (point) -> void } -> self
-            | () -> Enumerator[point, self]
+    def each: () { (Point) -> void } -> self
+            | () -> Enumerator[Point, self]
     def clone: (?freeze: bool?) -> Contour
     def dup: () -> Contour
     def ==: (untyped other) -> bool
@@ -108,12 +110,87 @@ module RbCV
     def inspect: () -> String
   end
 
-  class RotatedRect < Data
-    def self.new: (point2f center, point2f size, Numeric angle) -> RotatedRect
-                | (center: point2f, size: point2f, angle: Numeric) -> RotatedRect
+  # OpenCV gives the coordinates of pixels as Integers, and exact ones as Floats.
+  class Point < Data
+    def self.new: (Numeric x, Numeric y) -> Point
+                | (x: Numeric, y: Numeric) -> Point
 
-    attr_reader center: point2f
-    attr_reader size: point2f
+    attr_reader x: Numeric
+    attr_reader y: Numeric
+    def to_a: () -> [Numeric, Numeric]
+    # Rounds every number to an Integer.
+    def round: () -> Point
+  end
+
+  class Point3 < Data
+    def self.new: (Numeric x, Numeric y, Numeric z) -> Point3
+                | (x: Numeric, y: Numeric, z: Numeric) -> Point3
+
+    attr_reader x: Numeric
+    attr_reader y: Numeric
+    attr_reader z: Numeric
+    def to_a: () -> [Numeric, Numeric, Numeric]
+    def round: () -> Point3
+  end
+
+  class Size < Data
+    def self.new: (Numeric width, Numeric height) -> Size
+                | (width: Numeric, height: Numeric) -> Size
+
+    attr_reader width: Numeric
+    attr_reader height: Numeric
+    def to_a: () -> [Numeric, Numeric]
+    def round: () -> Size
+  end
+
+  class Rect < Data
+    def self.new: (Numeric x, Numeric y, Numeric width, Numeric height) -> Rect
+                | (x: Numeric, y: Numeric, width: Numeric, height: Numeric) -> Rect
+
+    # The left side.
+    attr_reader x: Numeric
+    # The top.
+    attr_reader y: Numeric
+    attr_reader width: Numeric
+    attr_reader height: Numeric
+    def to_a: () -> [Numeric, Numeric, Numeric, Numeric]
+    def round: () -> Rect
+  end
+
+  # When an algorithm stops. type: TERM_CRITERIA_COUNT, TERM_CRITERIA_EPS or both.
+  class TermCriteria < Data
+    def self.new: (Integer type, Integer max_count, Numeric epsilon) -> TermCriteria
+                | (type: Integer, max_count: Integer, epsilon: Numeric) -> TermCriteria
+
+    attr_reader type: Integer
+    attr_reader max_count: Integer
+    attr_reader epsilon: Numeric
+    def to_a: () -> [Integer, Integer, Numeric]
+  end
+
+  # A face that FaceDetectorYN#detect finds. Its right is on the left of the picture.
+  class DetectedFace < Data
+    attr_reader rect: Rect
+    attr_reader right_eye: Point
+    attr_reader left_eye: Point
+    attr_reader nose: Point
+    # The corners of the mouth.
+    attr_reader right_mouth: Point
+    attr_reader left_mouth: Point
+    # From 0 to 1.
+    attr_reader score: Float
+    # The eyes, the nose and the corners of the mouth.
+    def landmarks: () -> Array[Point]
+    # The 15 numbers of OpenCV.
+    def to_a: () -> Array[Numeric]
+  end
+
+  class RotatedRect < Data
+    def self.new: (point2f center, size2f size, Numeric angle) -> RotatedRect
+                | (center: point2f, size: size2f, angle: Numeric) -> RotatedRect
+
+    attr_reader center: Point
+    attr_reader size: Size
     # Degrees, clockwise.
     attr_reader angle: Numeric
   end
@@ -125,8 +202,8 @@ module RbCV
     def self.from_binary: (String data, Integer rows, Integer cols, ?Integer pos_type, ?type: Integer) -> Mat
                         | (data: String, rows: Integer, cols: Integer, ?type: Integer) -> Mat
     # Rows of numbers, or of one Array per element if type has several channels.
-    def self.from_array: (Array[Array[Numeric | Array[Numeric]]] rows, Integer type) -> Mat
-                       | (Array[Array[Numeric | Array[Numeric]]] rows, type: Integer) -> Mat
+    def self.from_array: (Array[Point | Point3 | Array[Numeric | Point | Point3 | Array[Numeric]]] rows, Integer type) -> Mat
+                       | (Array[Point | Point3 | Array[Numeric | Point | Point3 | Array[Numeric]]] rows, type: Integer) -> Mat
 
     # -1 if there are more than two dimensions; see shape.
     def rows: () -> Integer
@@ -149,6 +226,7 @@ module RbCV
     def []: (Integer x, Integer y) -> Array[Numeric]
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
             | (x: Integer, y: Integer, width: Integer, height: Integer) -> Mat
+            | (rect rect) -> Mat
     # A copy whose elements have the type rtype and the values value * alpha + beta. The channels stay as they are.
     def convert_to: (Integer rtype, ?Numeric pos_alpha, ?Numeric pos_beta, ?alpha: Numeric, ?beta: Numeric) -> Mat
                   | (rtype: Integer, ?alpha: Numeric, ?beta: Numeric) -> Mat
@@ -158,7 +236,7 @@ module RbCV
     def self.new: (point2f pt, Numeric size, ?Numeric angle, ?Numeric response, ?Integer octave, ?Integer class_id) -> KeyPoint
                 | (pt: point2f, size: Numeric, ?angle: Numeric, ?response: Numeric, ?octave: Integer, ?class_id: Integer) -> KeyPoint
 
-    attr_reader pt: point2f
+    attr_reader pt: Point
     # The diameter.
     attr_reader size: Numeric
     # Degrees, or -1 if unknown.

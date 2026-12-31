@@ -54,8 +54,8 @@ require "rbcv"
 
 image = RbCV::Mat.imread("in.png")
 gray = image.cvt_color(RbCV::COLOR_BGR2GRAY).gaussian_blur([5, 5], 0)
-_, binary = gray.threshold(0, 255, RbCV::THRESH_BINARY | RbCV::THRESH_OTSU)
-contours, = binary.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE)
+binary = gray.threshold(0, 255, RbCV::THRESH_BINARY | RbCV::THRESH_OTSU).image
+contours = binary.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE).contours
 
 image.draw_contours(contours, -1, [0, 0, 255], thickness: 3).imwrite("out.png")
 ```
@@ -63,16 +63,16 @@ image.draw_contours(contours, -1, [0, 0, 255], thickness: 3).imwrite("out.png")
 Find red areas and get their position:
 
 ```ruby
-kernel = RbCV::Mat.get_structuring_element(RbCV::MORPH_RECT, [3, 3])
+kernel = RbCV::Mat.structuring_element(RbCV::MORPH_RECT, [3, 3])
 mask = image.cvt_color(RbCV::COLOR_BGR2HSV)
             .in_range([0, 100, 100], [10, 255, 255])
             .morphology_ex(RbCV::MORPH_OPEN, kernel)
-contours, = mask.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE)
+contours = mask.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE).contours
 contours.each do |contour|
   next if contour.area < 100
 
-  x, y, width, height = contour.bounding_rect
-  image.crop(x, y, width, height).imwrite("#{x}_#{y}.png")
+  rect = contour.bounding_rect
+  image.crop(rect).imwrite("#{rect.x}_#{rect.y}.png")
 end
 ```
 
@@ -98,11 +98,11 @@ Find the same points in two images:
 
 ```ruby
 orb = RbCV::ORB.new(nfeatures: 1000)
-points1, descriptors1 = orb.detect_and_compute(image1, nil)
-points2, descriptors2 = orb.detect_and_compute(image2, nil)
-matches = RbCV::BFMatcher.new(RbCV::NORM_HAMMING, true).match(descriptors1, descriptors2).min_by(50, &:distance)
+first = orb.detect_and_compute(image1, nil)
+second = orb.detect_and_compute(image2, nil)
+matches = RbCV::BFMatcher.new(RbCV::NORM_HAMMING, true).match(first.descriptors, second.descriptors).min_by(50, &:distance)
 
-RbCV::Mat.draw_matches(image1, points1, image2, points2, matches).imwrite("matches.png")
+RbCV::Mat.draw_matches(image1, first.keypoints, image2, second.keypoints, matches).imwrite("matches.png")
 ```
 
 Stitch photos, or write an animation:
@@ -126,16 +126,17 @@ Run a neural network, here a classifier in an ONNX file:
 ```ruby
 model = RbCV::DNN::ClassificationModel.new("classifier.onnx")
 model.set_input_params(1 / 255.0, [224, 224], [0, 0, 0], true)
-label, confidence = model.classify(image)
+best = model.classify(image)
+puts "class #{best.class_id}: #{best.confidence}"
 ```
 
 Find faces, with the model [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) of OpenCV:
 
 ```ruby
 detector = RbCV::FaceDetectorYN.new("face_detection_yunet_2023mar.onnx", "", [image.cols, image.rows])
-_, faces = detector.detect(image)
-faces.to_a.each do |x, y, width, height, *points, score| # points: eyes, nose, and corners of the mouth
-  image.rectangle([x.to_i, y.to_i, width.to_i, height.to_i], [0, 255, 0], 2)
+detector.detect(image).each do |face|
+  image.rectangle(face.rect, [0, 255, 0], 2)
+  image.circle(face.nose.round, 3, [0, 0, 255])
 end
 ```
 
@@ -146,15 +147,14 @@ samples = RbCV::Mat.from_array([[1, 1], [2, 1], [8, 9], [9, 8]], RbCV::CV_32FC1)
 labels = RbCV::Mat.from_array([[0], [0], [1], [1]], RbCV::CV_32SC1)
 svm = RbCV::ML::SVM.new
 svm.train(samples, RbCV::ML::ROW_SAMPLE, labels)
-_, results = svm.predict(RbCV::Mat.from_array([[7, 7]], RbCV::CV_32FC1))
-results.to_a # => [[1.0]]
+svm.predict(RbCV::Mat.from_array([[7, 7]], RbCV::CV_32FC1)).results.to_a # => [[1.0]]
 ```
 
 Read a QR code:
 
 ```ruby
-text, corners, = RbCV::QRCodeDetector.new.detect_and_decode(image)
-puts text unless text.empty?
+code = RbCV::QRCodeDetector.new.detect_and_decode(image)
+puts code.text unless code.text.empty?
 ```
 
 ### From OpenCV to Ruby
@@ -170,13 +170,17 @@ puts text unless text.empty?
 | `cv::getTickCount()`, `cv::setNumThreads(4)` | `RbCV.tick_count`, `RbCV.num_threads = 4` |
 | `cv::createCLAHE(2.0)`, `cv::ORB::create(1000)` | `RbCV::CLAHE.new(2.0)`, `RbCV::ORB.new(1000)` |
 | `clahe->getClipLimit()`, `clahe->setClipLimit(3)` | `clahe.clip_limit`, `clahe.clip_limit = 3` |
+| `net.getLayer(1)`, `net.setInput(blob, "x")` | `net.layer(1)`, `net.set_input(blob, "x")` (`get` goes, except in `get_affine_transform` and `get_perspective_transform`) |
+| `cv::minMaxLoc(src, &min, &max, &minLoc, &maxLoc)` | `src.min_max_loc.max_loc` |
 | `writer.isOpened()`, `writer.release()` | `writer.open?`, `writer.close` |
 | `cv::ximgproc::thinning(src, dst)`, `cv::ml::SVM::create()` | `src.thinning`, `RbCV::ML::SVM.new` |
 | `cv::ocl::useOpenCL()`, `cv::fisheye::undistortImage(...)` | `RbCV::OCL.use_opencl?`, `mat.fisheye_undistort_image(...)` |
 
 - Arguments are in OpenCV's order, without the outputs. All can also be given as keywords: `gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_WRAP)`.
-- The return value and the outputs are returned together: `threshold` returns `[value, mat]`.
-- Points are `[x, y]`, sizes `[width, height]`, rectangles `[x, y, width, height]`, colors `[b, g, r]` or a number, and termination criteria `[type, max_count, epsilon]`.
+- Several results come as one object, whose members have the names of the outputs: `mat.find_contours(...)` has `contours` and `hierarchy`. The value that a function returns gets a name too, such as `value` for `threshold`. `=> { contours:, hierarchy: }` takes such an object apart.
+- Detectors that find several things return an `Array` with one object for each: `model.detect(image).each { |found| p found.class_id, found.rect }` for a `DNN::DetectionModel`.
+- Points are `RbCV::Point` (`x`, `y`) or `Point3`, sizes `Size` (`width`, `height`), rectangles `Rect` (`x`, `y`, `width`, `height`), and termination criteria `TermCriteria` (`type`, `max_count`, `epsilon`). As arguments, arrays such as `[x, y]` work too. `to_a` makes an array, and `round` makes the numbers Integers, for drawing.
+- Colors are `[b, g, r]` or a number.
 - Numbers and colors also work as operands: `image.add(10)`, `image.subtract([10, 0, 0])`.
 - Use `Mat.from_array([[1.0, 0.0], [0.0, 1.0]], RbCV::CV_64FC1)` and `Mat#to_a` for matrices and points that are not Integers.
 

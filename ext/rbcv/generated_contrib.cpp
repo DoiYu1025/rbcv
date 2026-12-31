@@ -201,6 +201,17 @@ namespace ml_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE ML_StatModel_CalcErrorResult;
+VALUE ML_StatModel_PredictResult;
+VALUE ML_NormalBayesClassifier_PredictProbResult;
+VALUE ML_KNearest_FindNearestResult;
+VALUE ML_SVM_DecisionFunctionResult;
+VALUE ML_EM_PredictResult;
+VALUE ML_EM_Predict2Result;
+VALUE ML_EM_TrainEmResult;
+VALUE ML_EM_TrainEResult;
+VALUE ML_EM_TrainMResult;
+VALUE ML_LogisticRegression_PredictResult;
 VALUE ml_param_grid_min_val(Args& args) {
   Ref<cv::ml::ParamGrid> self;
   args.receiver(self);
@@ -768,7 +779,7 @@ VALUE ml_stat_model_calc_error_2364(Args& args) {
   cv::Mat resp{};
   float result{};
   without_gvl([&] { result = self->calcError(data.pointer(), test, resp); });
-  return put_list({put(std::move(result)), put(std::move(resp))});
+  return put_result(ML_StatModel_CalcErrorResult, {put(std::move(result)), put(std::move(resp))});
 }
 
 VALUE ml_stat_model_predict_2365(Args& args) {
@@ -787,7 +798,7 @@ VALUE ml_stat_model_predict_2365(Args& args) {
   if (auto* trees = dynamic_cast<ml::DTrees*>(&*self)) check_tree_flags(*trees, flags);
   float result{};
   without_gvl([&] { result = self->predict(samples, results, flags); });
-  return put_list({put(std::move(result)), put(std::move(results))});
+  return put_result(ML_StatModel_PredictResult, {put(std::move(result)), put(std::move(results))});
 }
 
 VALUE ml_normal_bayes_classifier_predict_prob_2366(Args& args) {
@@ -803,7 +814,7 @@ VALUE ml_normal_bayes_classifier_predict_prob_2366(Args& args) {
   cv::Mat outputProbs{};
   float result{};
   without_gvl([&] { result = self->predictProb(inputs, outputs, outputProbs, flags); });
-  return put_list({put(std::move(result)), put(std::move(outputs)), put(std::move(outputProbs))});
+  return put_result(ML_NormalBayesClassifier_PredictProbResult, {put(std::move(result)), put(std::move(outputs)), put(std::move(outputProbs))});
 }
 
 VALUE ml_normal_bayes_classifier_create_2367(Args& args) {
@@ -931,7 +942,7 @@ VALUE ml_k_nearest_find_nearest_2377(Args& args) {
   cv::Mat dist{};
   float result{};
   without_gvl([&] { result = self->findNearest(samples, k, results, neighborResponses, dist); });
-  return put_list({put(std::move(result)), put(std::move(results)), put(std::move(neighborResponses)), put(std::move(dist))});
+  return put_result(ML_KNearest_FindNearestResult, {put(std::move(result)), put(std::move(results)), put(std::move(neighborResponses)), put(std::move(dist))});
 }
 
 VALUE ml_k_nearest_create_2378(Args& args) {
@@ -1245,7 +1256,7 @@ VALUE ml_svm_get_decision_function_2403(Args& args) {
   check(self->isTrained(), "the model is not trained");
   double result{};
   result = self->getDecisionFunction(i, alpha, svidx);
-  return put_list({put(std::move(result)), put(std::move(alpha)), put(std::move(svidx))});
+  return put_result(ML_SVM_DecisionFunctionResult, {put(std::move(result)), put(std::move(alpha)), put(std::move(svidx))});
 }
 
 VALUE ml_svm_get_default_grid_ptr_2404(Args& args) {
@@ -1388,7 +1399,7 @@ VALUE ml_em_predict_2416(Args& args) {
   check_em(*self);
   float result{};
   without_gvl([&] { result = self->predict(samples, results, flags); });
-  return put_list({put(std::move(result)), put(std::move(results))});
+  return put_result(ML_EM_PredictResult, {put(std::move(result)), put(std::move(results))});
 }
 
 VALUE ml_em_predict2_2417(Args& args) {
@@ -1402,7 +1413,7 @@ VALUE ml_em_predict2_2417(Args& args) {
   check_em(*self);
   cv::Vec2d result{};
   without_gvl([&] { result = self->predict2(sample, probs); });
-  return put_list({put(std::move(result)), put(std::move(probs))});
+  return put_result(ML_EM_Predict2Result, {put(result[0]), put(static_cast<int>(result[1])), put(std::move(probs))});
 }
 
 VALUE ml_em_train_em_2418(Args& args) {
@@ -1418,7 +1429,7 @@ VALUE ml_em_train_em_2418(Args& args) {
   bool result{};
   without_gvl([&] { result = self->trainEM(samples, logLikelihoods, labels, probs); });
   check(result, "the model cannot be trained");
-  return put_list({put(std::move(logLikelihoods)), put(std::move(labels)), put(std::move(probs))});
+  return put_result(ML_EM_TrainEmResult, {put(std::move(logLikelihoods)), put(std::move(labels)), put(std::move(probs))});
 }
 
 VALUE ml_em_train_e_2419(Args& args) {
@@ -1440,7 +1451,7 @@ VALUE ml_em_train_e_2419(Args& args) {
   bool result{};
   without_gvl([&] { result = self->trainE(samples, means0, covs0, weights0, logLikelihoods, labels, probs); });
   check(result, "the model cannot be trained");
-  return put_list({put(std::move(logLikelihoods)), put(std::move(labels)), put(std::move(probs))});
+  return put_result(ML_EM_TrainEResult, {put(std::move(logLikelihoods)), put(std::move(labels)), put(std::move(probs))});
 }
 
 VALUE ml_em_train_m_2420(Args& args) {
@@ -1458,7 +1469,7 @@ VALUE ml_em_train_m_2420(Args& args) {
   bool result{};
   without_gvl([&] { result = self->trainM(samples, probs0, logLikelihoods, labels, probs); });
   check(result, "the model cannot be trained");
-  return put_list({put(std::move(logLikelihoods)), put(std::move(labels)), put(std::move(probs))});
+  return put_result(ML_EM_TrainMResult, {put(std::move(logLikelihoods)), put(std::move(labels)), put(std::move(probs))});
 }
 
 VALUE ml_em_create_2421(Args& args) {
@@ -2414,7 +2425,7 @@ VALUE ml_logistic_regression_predict_2505(Args& args) {
   cv::Mat results{};
   float result{};
   without_gvl([&] { result = self->predict(samples, results, flags); });
-  return put_list({put(std::move(result)), put(std::move(results))});
+  return put_result(ML_LogisticRegression_PredictResult, {put(std::move(result)), put(std::move(results))});
 }
 
 VALUE ml_logistic_regression_get_learnt_thetas_2506(Args& args) {
@@ -2694,6 +2705,17 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::ml::SVMSGD>);
   rb_define_method(class_of<cv::ml::SVMSGD>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::ml::SVMSGD>, allocate<Root<cv::ml::SVMSGD>>);
+  define_result(ML_StatModel_CalcErrorResult, class_of<cv::ml::StatModel>, "CalcErrorResult", {"error", "responses"});
+  define_result(ML_StatModel_PredictResult, class_of<cv::ml::StatModel>, "PredictResult", {"value", "results"});
+  define_result(ML_NormalBayesClassifier_PredictProbResult, class_of<cv::ml::NormalBayesClassifier>, "PredictProbResult", {"value", "outputs", "output_probs"});
+  define_result(ML_KNearest_FindNearestResult, class_of<cv::ml::KNearest>, "FindNearestResult", {"value", "results", "neighbor_responses", "dist"});
+  define_result(ML_SVM_DecisionFunctionResult, class_of<cv::ml::SVM>, "DecisionFunctionResult", {"rho", "alpha", "svidx"});
+  define_result(ML_EM_PredictResult, class_of<cv::ml::EM>, "PredictResult", {"value", "results"});
+  define_result(ML_EM_Predict2Result, class_of<cv::ml::EM>, "Predict2Result", {"log_likelihood", "component", "probs"});
+  define_result(ML_EM_TrainEmResult, class_of<cv::ml::EM>, "TrainEmResult", {"log_likelihoods", "labels", "probs"});
+  define_result(ML_EM_TrainEResult, class_of<cv::ml::EM>, "TrainEResult", {"log_likelihoods", "labels", "probs"});
+  define_result(ML_EM_TrainMResult, class_of<cv::ml::EM>, "TrainMResult", {"log_likelihoods", "labels", "probs"});
+  define_result(ML_LogisticRegression_PredictResult, class_of<cv::ml::LogisticRegression>, "PredictResult", {"value", "results"});
   protect(rb_define_const, ML.value(), "VAR_NUMERICAL", put(static_cast<long long>(cv::ml::VAR_NUMERICAL)));
   protect(rb_define_const, ML.value(), "VAR_ORDERED", put(static_cast<long long>(cv::ml::VAR_ORDERED)));
   protect(rb_define_const, ML.value(), "VAR_CATEGORICAL", put(static_cast<long long>(cv::ml::VAR_CATEGORICAL)));
@@ -2777,7 +2799,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ml::TrainData>, "n_all_vars", RUBY_METHOD_FUNC((method<ml_train_data_get_n_all_vars_2326>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "samples", RUBY_METHOD_FUNC((method<ml_train_data_get_samples_2327>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "missing", RUBY_METHOD_FUNC((method<ml_train_data_get_missing_2328>)), -1);
-  protect(rb_define_method, class_of<cv::ml::TrainData>, "get_train_samples", RUBY_METHOD_FUNC((method<ml_train_data_get_train_samples_2329>)), -1);
+  protect(rb_define_method, class_of<cv::ml::TrainData>, "train_samples", RUBY_METHOD_FUNC((method<ml_train_data_get_train_samples_2329>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "train_responses", RUBY_METHOD_FUNC((method<ml_train_data_get_train_responses_2330>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "train_norm_cat_responses", RUBY_METHOD_FUNC((method<ml_train_data_get_train_norm_cat_responses_2331>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "test_responses", RUBY_METHOD_FUNC((method<ml_train_data_get_test_responses_2332>)), -1);
@@ -2794,7 +2816,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ml::TrainData>, "train_sample_idx", RUBY_METHOD_FUNC((method<ml_train_data_get_train_sample_idx_2343>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "test_sample_idx", RUBY_METHOD_FUNC((method<ml_train_data_get_test_sample_idx_2344>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "default_subst_values", RUBY_METHOD_FUNC((method<ml_train_data_get_default_subst_values_2345>)), -1);
-  protect(rb_define_method, class_of<cv::ml::TrainData>, "get_cat_count", RUBY_METHOD_FUNC((method<ml_train_data_get_cat_count_2346>)), -1);
+  protect(rb_define_method, class_of<cv::ml::TrainData>, "cat_count", RUBY_METHOD_FUNC((method<ml_train_data_get_cat_count_2346>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "class_labels", RUBY_METHOD_FUNC((method<ml_train_data_get_class_labels_2347>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "cat_ofs", RUBY_METHOD_FUNC((method<ml_train_data_get_cat_ofs_2348>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "cat_map", RUBY_METHOD_FUNC((method<ml_train_data_get_cat_map_2349>)), -1);
@@ -2803,8 +2825,8 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ml::TrainData>, "shuffle_train_test", RUBY_METHOD_FUNC((method<ml_train_data_shuffle_train_test_2352>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "test_samples", RUBY_METHOD_FUNC((method<ml_train_data_get_test_samples_2353>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "names", RUBY_METHOD_FUNC((method<ml_train_data_get_names_2354>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::ml::TrainData>, "get_sub_vector", RUBY_METHOD_FUNC((method<ml_train_data_get_sub_vector_2355>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::ml::TrainData>, "get_sub_matrix", RUBY_METHOD_FUNC((method<ml_train_data_get_sub_matrix_2356>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::ml::TrainData>, "sub_vector", RUBY_METHOD_FUNC((method<ml_train_data_get_sub_vector_2355>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::ml::TrainData>, "sub_matrix", RUBY_METHOD_FUNC((method<ml_train_data_get_sub_matrix_2356>)), -1);
   protect(rb_define_method, class_of<cv::ml::TrainData>, "initialize", RUBY_METHOD_FUNC((method<ml_train_data_create_2357>)), -1);
   protect(rb_define_method, class_of<cv::ml::StatModel>, "var_count", RUBY_METHOD_FUNC((method<ml_stat_model_get_var_count_2358>)), -1);
   protect(rb_define_method, class_of<cv::ml::StatModel>, "empty?", RUBY_METHOD_FUNC((method<ml_stat_model_empty_2359>)), -1);
@@ -2850,8 +2872,8 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ml::SVM>, "train_auto", RUBY_METHOD_FUNC((method<ml_svm_train_auto_2400>)), -1);
   protect(rb_define_method, class_of<cv::ml::SVM>, "support_vectors", RUBY_METHOD_FUNC((method<ml_svm_get_support_vectors_2401>)), -1);
   protect(rb_define_method, class_of<cv::ml::SVM>, "uncompressed_support_vectors", RUBY_METHOD_FUNC((method<ml_svm_get_uncompressed_support_vectors_2402>)), -1);
-  protect(rb_define_method, class_of<cv::ml::SVM>, "get_decision_function", RUBY_METHOD_FUNC((method<ml_svm_get_decision_function_2403>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::ml::SVM>, "get_default_grid_ptr", RUBY_METHOD_FUNC((method<ml_svm_get_default_grid_ptr_2404>)), -1);
+  protect(rb_define_method, class_of<cv::ml::SVM>, "decision_function", RUBY_METHOD_FUNC((method<ml_svm_get_decision_function_2403>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::ml::SVM>, "default_grid_ptr", RUBY_METHOD_FUNC((method<ml_svm_get_default_grid_ptr_2404>)), -1);
   protect(rb_define_method, class_of<cv::ml::SVM>, "initialize", RUBY_METHOD_FUNC((method<ml_svm_create_2405>)), -1);
   protect(rb_define_singleton_method, class_of<cv::ml::SVM>, "load", RUBY_METHOD_FUNC((method<ml_svm_load_2406>)), -1);
   protect(rb_define_method, class_of<cv::ml::EM>, "clusters_number", RUBY_METHOD_FUNC((method<ml_em_get_clusters_number_2407>)), -1);
@@ -2897,7 +2919,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ml::RTrees>, "term_criteria", RUBY_METHOD_FUNC((method<ml_r_trees_get_term_criteria_2447>)), -1);
   protect(rb_define_method, class_of<cv::ml::RTrees>, "term_criteria=", RUBY_METHOD_FUNC((method<ml_r_trees_set_term_criteria_2448>)), -1);
   protect(rb_define_method, class_of<cv::ml::RTrees>, "var_importance", RUBY_METHOD_FUNC((method<ml_r_trees_get_var_importance_2449>)), -1);
-  protect(rb_define_method, class_of<cv::ml::RTrees>, "get_votes", RUBY_METHOD_FUNC((method<ml_r_trees_get_votes_2450>)), -1);
+  protect(rb_define_method, class_of<cv::ml::RTrees>, "votes", RUBY_METHOD_FUNC((method<ml_r_trees_get_votes_2450>)), -1);
   protect(rb_define_method, class_of<cv::ml::RTrees>, "initialize", RUBY_METHOD_FUNC((method<ml_r_trees_create_2451>)), -1);
   protect(rb_define_singleton_method, class_of<cv::ml::RTrees>, "load", RUBY_METHOD_FUNC((method<ml_r_trees_load_2452>)), -1);
   protect(rb_define_method, class_of<cv::ml::Boost>, "boost_type", RUBY_METHOD_FUNC((method<ml_boost_get_boost_type_2453>)), -1);
@@ -2937,7 +2959,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ml::ANN_MLP>, "anneal_cooling_ratio=", RUBY_METHOD_FUNC((method<ml_ann_mlp_set_anneal_cooling_ratio_2487>)), -1);
   protect(rb_define_method, class_of<cv::ml::ANN_MLP>, "anneal_ite_per_step", RUBY_METHOD_FUNC((method<ml_ann_mlp_get_anneal_ite_per_step_2488>)), -1);
   protect(rb_define_method, class_of<cv::ml::ANN_MLP>, "anneal_ite_per_step=", RUBY_METHOD_FUNC((method<ml_ann_mlp_set_anneal_ite_per_step_2489>)), -1);
-  protect(rb_define_method, class_of<cv::ml::ANN_MLP>, "get_weights", RUBY_METHOD_FUNC((method<ml_ann_mlp_get_weights_2490>)), -1);
+  protect(rb_define_method, class_of<cv::ml::ANN_MLP>, "weights", RUBY_METHOD_FUNC((method<ml_ann_mlp_get_weights_2490>)), -1);
   protect(rb_define_method, class_of<cv::ml::ANN_MLP>, "initialize", RUBY_METHOD_FUNC((method<ml_ann_mlp_create_2491>)), -1);
   protect(rb_define_singleton_method, class_of<cv::ml::ANN_MLP>, "load", RUBY_METHOD_FUNC((method<ml_ann_mlp_load_2492>)), -1);
   protect(rb_define_method, class_of<cv::ml::LogisticRegression>, "learning_rate", RUBY_METHOD_FUNC((method<ml_logistic_regression_get_learning_rate_2493>)), -1);
@@ -3000,6 +3022,7 @@ namespace bgsegm_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE BgSegm_SyntheticSequenceGenerator_NextFrameResult;
 VALUE bgsegm_background_subtractor_mog_apply_2526(Args& args) {
   using namespace cv::bgsegm;  // for default values
   Ref<cv::bgsegm::BackgroundSubtractorMOG> self;
@@ -3741,7 +3764,7 @@ VALUE bgsegm_synthetic_sequence_generator_get_next_frame_2582(Args& args) {
   cv::Mat frame{};
   cv::Mat gtMask{};
   self->getNextFrame(frame, gtMask);
-  return put_list({put(std::move(frame)), put(std::move(gtMask))});
+  return put_result(BgSegm_SyntheticSequenceGenerator_NextFrameResult, {put(std::move(frame)), put(std::move(gtMask))});
 }
 
 VALUE bgsegm_create_synthetic_sequence_generator_2583(Args& args) {
@@ -3794,6 +3817,7 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::bgsegm::SyntheticSequenceGenerator>);
   rb_define_method(class_of<cv::bgsegm::SyntheticSequenceGenerator>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::bgsegm::SyntheticSequenceGenerator>, allocate<Root<cv::bgsegm::SyntheticSequenceGenerator>>);
+  define_result(BgSegm_SyntheticSequenceGenerator_NextFrameResult, class_of<cv::bgsegm::SyntheticSequenceGenerator>, "NextFrameResult", {"frame", "gt_mask"});
   protect(rb_define_const, BgSegm.value(), "LSBP_CAMERA_MOTION_COMPENSATION_NONE", put(static_cast<long long>(cv::bgsegm::LSBP_CAMERA_MOTION_COMPENSATION_NONE)));
   protect(rb_define_const, BgSegm.value(), "LSBP_CAMERA_MOTION_COMPENSATION_LK", put(static_cast<long long>(cv::bgsegm::LSBP_CAMERA_MOTION_COMPENSATION_LK)));
   protect(rb_define_method, class_of<cv::bgsegm::BackgroundSubtractorMOG>, "apply", RUBY_METHOD_FUNC((method<bgsegm_background_subtractor_mog_apply_2526, bgsegm_background_subtractor_mog_apply_2527>)), -1);
@@ -4309,6 +4333,12 @@ namespace ccalib_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Mat_OmnidirProjectPointsResult;
+VALUE Mat_OmnidirInitUndistortRectifyMapResult;
+VALUE OmnidirCalibrateResult;
+VALUE OmnidirStereoCalibrateResult;
+VALUE Mat_OmnidirStereoRectifyResult;
+VALUE Mat_OmnidirStereoReconstructResult;
 VALUE omnidir_project_points_2611(Args& args) {
   using namespace cv::omnidir;  // for default values
   cv::Mat objectPoints;
@@ -4327,7 +4357,7 @@ VALUE omnidir_project_points_2611(Args& args) {
   cv::Mat imagePoints{};
   cv::Mat jacobian{};
   without_gvl([&] { cv::omnidir::projectPoints(objectPoints, imagePoints, rvec, tvec, K, xi, D, jacobian); });
-  return put_list({put(std::move(imagePoints)), put(std::move(jacobian))});
+  return put_result(Mat_OmnidirProjectPointsResult, {put(std::move(imagePoints)), put(std::move(jacobian))});
 }
 
 VALUE omnidir_undistort_points_2612(Args& args) {
@@ -4371,7 +4401,7 @@ VALUE omnidir_init_undistort_rectify_map_2613(Args& args) {
   cv::Mat map2{};
   require(size.width > 0 && size.height > 0, "the size must be positive");
   without_gvl([&] { cv::omnidir::initUndistortRectifyMap(K, D, xi, R, P, size, m1type, map1, map2, flags); });
-  return put_list({put(std::move(map1)), put(std::move(map2))});
+  return put_result(Mat_OmnidirInitUndistortRectifyMapResult, {put(std::move(map1)), put(std::move(map2))});
 }
 
 VALUE omnidir_undistort_image_2614(Args& args) {
@@ -4424,7 +4454,7 @@ VALUE omnidir_calibrate_2615(Args& args) {
   check_criteria(criteria);
   double result{};
   without_gvl([&] { result = cv::omnidir::calibrate(objectPoints, imagePoints, size, K.m, xi.m, D.m, rvecs, tvecs, flags, criteria, idx); }, !NIL_P(K.object) || !NIL_P(xi.object) || !NIL_P(D.object));
-  return put_list({put(std::move(result)), put(K), put(xi), put(D), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(idx))});
+  return put_result(OmnidirCalibrateResult, {put(std::move(result)), put(K), put(xi), put(D), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(idx))});
 }
 
 VALUE omnidir_stereo_calibrate_2616(Args& args) {
@@ -4466,7 +4496,7 @@ VALUE omnidir_stereo_calibrate_2616(Args& args) {
   check_criteria(criteria);
   double result{};
   without_gvl([&] { result = cv::omnidir::stereoCalibrate(objectPoints.mats, imagePoints1.mats, imagePoints2.mats, imageSize1, imageSize2, K1.m, xi1.m, D1.m, K2.m, xi2.m, D2.m, rvec, tvec, rvecsL, tvecsL, flags, criteria, idx); }, !NIL_P(objectPoints.object) || !NIL_P(imagePoints1.object) || !NIL_P(imagePoints2.object) || !NIL_P(K1.object) || !NIL_P(xi1.object) || !NIL_P(D1.object) || !NIL_P(K2.object) || !NIL_P(xi2.object) || !NIL_P(D2.object));
-  return put_list({put(std::move(result)), put(objectPoints), put(imagePoints1), put(imagePoints2), put(K1), put(xi1), put(D1), put(K2), put(xi2), put(D2), put(std::move(rvec)), put(std::move(tvec)), put(std::move(rvecsL)), put(std::move(tvecsL)), put(std::move(idx))});
+  return put_result(OmnidirStereoCalibrateResult, {put(std::move(result)), put(objectPoints), put(imagePoints1), put(imagePoints2), put(K1), put(xi1), put(D1), put(K2), put(xi2), put(D2), put(std::move(rvec)), put(std::move(tvec)), put(std::move(rvecsL)), put(std::move(tvecsL)), put(std::move(idx))});
 }
 
 VALUE omnidir_stereo_rectify_2617(Args& args) {
@@ -4479,7 +4509,7 @@ VALUE omnidir_stereo_rectify_2617(Args& args) {
   cv::Mat R1{};
   cv::Mat R2{};
   without_gvl([&] { cv::omnidir::stereoRectify(R, T, R1, R2); });
-  return put_list({put(std::move(R1)), put(std::move(R2))});
+  return put_result(Mat_OmnidirStereoRectifyResult, {put(std::move(R1)), put(std::move(R2))});
 }
 
 VALUE omnidir_stereo_reconstruct_2618(Args& args) {
@@ -4522,12 +4552,18 @@ VALUE omnidir_stereo_reconstruct_2618(Args& args) {
   cv::Mat image2Rec{};
   cv::Mat pointCloud{};
   without_gvl([&] { cv::omnidir::stereoReconstruct(image1, image2, K1, D1, xi1, K2, D2, xi2, R, T, flag, numDisparities, SADWindowSize, disparity, image1Rec, image2Rec, newSize, Knew, pointCloud, pointType); });
-  return put_list({put(std::move(disparity)), put(std::move(image1Rec)), put(std::move(image2Rec)), put(std::move(pointCloud))});
+  return put_result(Mat_OmnidirStereoReconstructResult, {put(std::move(disparity)), put(std::move(image1Rec)), put(std::move(image2Rec)), put(std::move(pointCloud))});
 }
 
 void init(Rice::Array& names) {
   names.push(Rice::Symbol("ccalib"));
   Rice::Module Omnidir = Rice::define_module_under(rb_mRbCV, "Omnidir");
+  define_result(Mat_OmnidirProjectPointsResult, rb_cMat.value(), "OmnidirProjectPointsResult", {"image_points", "jacobian"});
+  define_result(Mat_OmnidirInitUndistortRectifyMapResult, rb_cMat.value(), "OmnidirInitUndistortRectifyMapResult", {"map1", "map2"});
+  define_result(OmnidirCalibrateResult, rb_mRbCV.value(), "OmnidirCalibrateResult", {"rms", "k", "xi", "d", "rvecs", "tvecs", "idx"});
+  define_result(OmnidirStereoCalibrateResult, rb_mRbCV.value(), "OmnidirStereoCalibrateResult", {"rms", "object_points", "image_points1", "image_points2", "k1", "xi1", "d1", "k2", "xi2", "d2", "rvec", "tvec", "rvecs_l", "tvecs_l", "idx"});
+  define_result(Mat_OmnidirStereoRectifyResult, rb_cMat.value(), "OmnidirStereoRectifyResult", {"r1", "r2"});
+  define_result(Mat_OmnidirStereoReconstructResult, rb_cMat.value(), "OmnidirStereoReconstructResult", {"disparity", "image1_rec", "image2_rec", "point_cloud"});
   protect(rb_define_const, Omnidir.value(), "CALIB_USE_GUESS", put(static_cast<long long>(cv::omnidir::CALIB_USE_GUESS)));
   protect(rb_define_const, Omnidir.value(), "CALIB_FIX_SKEW", put(static_cast<long long>(cv::omnidir::CALIB_FIX_SKEW)));
   protect(rb_define_const, Omnidir.value(), "CALIB_FIX_K1", put(static_cast<long long>(cv::omnidir::CALIB_FIX_K1)));
@@ -4734,6 +4770,9 @@ namespace face_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Face_FaceRecognizer_PredictResult;
+VALUE Face_LoadDatasetListResult;
+VALUE Face_StandardCollector_Prediction;
 VALUE algorithm_write_120(Args& args) {
   Ref<cv::Algorithm> self;
   args.receiver(self);
@@ -4820,7 +4859,7 @@ VALUE face_face_recognizer_predict_2631(Args& args) {
   double confidence{};
   check_lbph(*self, {src});
   without_gvl([&] { self->predict(src, label, confidence); });
-  return put_list({put(std::move(label)), put(std::move(confidence))});
+  return put_result(Face_FaceRecognizer_PredictResult, {put(std::move(label)), put(std::move(confidence))});
 }
 
 VALUE face_face_recognizer_predict_2632(Args& args) {
@@ -5031,7 +5070,7 @@ VALUE face_load_dataset_list_2648(Args& args) {
   bool result{};
   without_gvl([&] { result = cv::face::loadDatasetList(imageList, annotationList, images, annotations); });
   check(result, "cannot read the list", imageList);
-  return put_list({put(std::move(images)), put(std::move(annotations))});
+  return put_result(Face_LoadDatasetListResult, {put(std::move(images)), put(std::move(annotations))});
 }
 
 VALUE face_load_face_points_2649(Args& args) {
@@ -5427,7 +5466,7 @@ VALUE face_standard_collector_get_results_2682(Args& args) {
   args.done();
   std::vector<std::pair<int, double>> result{};
   result = self->getResults(sorted);
-  return put(std::move(result));
+  return put_rows(Face_StandardCollector_Prediction, {put_member(result, &std::pair<int, double>::first), put_member(result, &std::pair<int, double>::second)});
 }
 
 VALUE face_standard_collector_create_2683(Args& args) {
@@ -5501,6 +5540,9 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::face::StandardCollector>);
   rb_define_method(class_of<cv::face::StandardCollector>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::face::StandardCollector>, allocate<Root<cv::face::StandardCollector>>);
+  define_result(Face_FaceRecognizer_PredictResult, class_of<cv::face::FaceRecognizer>, "PredictResult", {"label", "confidence"});
+  define_result(Face_LoadDatasetListResult, Face.value(), "LoadDatasetListResult", {"images", "annotations"});
+  define_result(Face_StandardCollector_Prediction, class_of<cv::face::StandardCollector>, "Prediction", {"label", "confidence"});
   protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "train", RUBY_METHOD_FUNC((method<face_face_recognizer_train_2628>)), -1);
   protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "update", RUBY_METHOD_FUNC((method<face_face_recognizer_update_2629>)), -1);
   protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "predict_label", RUBY_METHOD_FUNC((method<face_face_recognizer_predict_2630>)), -1);
@@ -5509,8 +5551,8 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "write", RUBY_METHOD_FUNC((method<face_face_recognizer_write_2633, algorithm_write_120, algorithm_write_121>)), -1);
   protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "read", RUBY_METHOD_FUNC((method<face_face_recognizer_read_2634, algorithm_read_122>)), -1);
   protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "set_label_info", RUBY_METHOD_FUNC((method<face_face_recognizer_set_label_info_2635>)), -1);
-  protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "get_label_info", RUBY_METHOD_FUNC((method<face_face_recognizer_get_label_info_2636>)), -1);
-  protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "get_labels_by_string", RUBY_METHOD_FUNC((method<face_face_recognizer_get_labels_by_string_2637>)), -1);
+  protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "label_info", RUBY_METHOD_FUNC((method<face_face_recognizer_get_label_info_2636>)), -1);
+  protect(rb_define_method, class_of<cv::face::FaceRecognizer>, "labels_by_string", RUBY_METHOD_FUNC((method<face_face_recognizer_get_labels_by_string_2637>)), -1);
   protect(rb_define_method, class_of<cv::face::BIF>, "num_bands", RUBY_METHOD_FUNC((method<face_bif_get_num_bands_2638>)), -1);
   protect(rb_define_method, class_of<cv::face::BIF>, "num_rotations", RUBY_METHOD_FUNC((method<face_bif_get_num_rotations_2639>)), -1);
   protect(rb_define_method, class_of<cv::face::BIF>, "compute", RUBY_METHOD_FUNC((method<face_bif_compute_2640>)), -1);
@@ -5520,7 +5562,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::face::FacemarkAAM>, "initialize", RUBY_METHOD_FUNC((method<face_create_facemark_aam_2644>)), -1);
   protect(rb_define_method, class_of<cv::face::FacemarkLBF>, "initialize", RUBY_METHOD_FUNC((method<face_create_facemark_lbf_2645>)), -1);
   protect(rb_define_method, class_of<cv::face::FacemarkKazemi>, "initialize", RUBY_METHOD_FUNC((method<face_create_facemark_kazemi_2646>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "get_faces_haar", RUBY_METHOD_FUNC((method<face_get_faces_haar_2647>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "faces_haar", RUBY_METHOD_FUNC((method<face_get_faces_haar_2647>)), -1);
   protect(rb_define_singleton_method, Face.value(), "load_dataset_list", RUBY_METHOD_FUNC((method<face_load_dataset_list_2648>)), -1);
   protect(rb_define_singleton_method, Face.value(), "load_face_points", RUBY_METHOD_FUNC((method<face_load_face_points_2649>)), -1);
   protect(rb_define_method, rb_cMat.value(), "draw_facemarks", RUBY_METHOD_FUNC((method<face_draw_facemarks_2650>)), -1);
@@ -5555,7 +5597,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::face::MACE>, "initialize", RUBY_METHOD_FUNC((method<face_mace_create_2679>)), -1);
   protect(rb_define_method, class_of<cv::face::StandardCollector>, "min_label", RUBY_METHOD_FUNC((method<face_standard_collector_get_min_label_2680>)), -1);
   protect(rb_define_method, class_of<cv::face::StandardCollector>, "min_dist", RUBY_METHOD_FUNC((method<face_standard_collector_get_min_dist_2681>)), -1);
-  protect(rb_define_method, class_of<cv::face::StandardCollector>, "get_results", RUBY_METHOD_FUNC((method<face_standard_collector_get_results_2682>)), -1);
+  protect(rb_define_method, class_of<cv::face::StandardCollector>, "results", RUBY_METHOD_FUNC((method<face_standard_collector_get_results_2682>)), -1);
   protect(rb_define_method, class_of<cv::face::StandardCollector>, "initialize", RUBY_METHOD_FUNC((method<face_standard_collector_create_2683>)), -1);
 }
 
@@ -5579,6 +5621,8 @@ namespace fuzzy_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Mat_Ft02dIterationResult;
+VALUE Mat_Ft12dPolynomialResult;
 VALUE ft_ft02d_components_2684(Args& args) {
   using namespace cv::ft;  // for default values
   cv::Mat matrix;
@@ -5646,7 +5690,7 @@ VALUE ft_ft02d_iteration_2687(Args& args) {
   check_mask(matrix, mask);
   int result{};
   without_gvl([&] { result = cv::ft::FT02D_iteration(matrix, kernel, output, mask, maskOutput, firstStop); });
-  return put_list({put(std::move(result)), put(std::move(output)), put(std::move(maskOutput))});
+  return put_result(Mat_Ft02dIterationResult, {put(std::move(result)), put(std::move(output)), put(std::move(maskOutput))});
 }
 
 VALUE ft_ft02d_fl_process_2688(Args& args) {
@@ -5706,7 +5750,7 @@ VALUE ft_ft12d_polynomial_2691(Args& args) {
   check_fuzzy(matrix, kernel);
   check_mask(matrix, mask);
   without_gvl([&] { cv::ft::FT12D_polynomial(matrix, kernel, c00, c10, c01, components, mask); });
-  return put_list({put(std::move(c00)), put(std::move(c10)), put(std::move(c01)), put(std::move(components))});
+  return put_result(Mat_Ft12dPolynomialResult, {put(std::move(c00)), put(std::move(c10)), put(std::move(c01)), put(std::move(components))});
 }
 
 VALUE ft_ft12d_create_polynom_matrix_vertical_2692(Args& args) {
@@ -5836,6 +5880,8 @@ VALUE ft_filter_2699(Args& args) {
 void init(Rice::Array& names) {
   names.push(Rice::Symbol("fuzzy"));
   Rice::Module FT = Rice::define_module_under(rb_mRbCV, "FT");
+  define_result(Mat_Ft02dIterationResult, rb_cMat.value(), "Ft02dIterationResult", {"undefined_count", "output", "mask_output"});
+  define_result(Mat_Ft12dPolynomialResult, rb_cMat.value(), "Ft12dPolynomialResult", {"c00", "c10", "c01", "components"});
   protect(rb_define_const, FT.value(), "LINEAR", put(static_cast<long long>(cv::ft::LINEAR)));
   protect(rb_define_const, FT.value(), "SINUS", put(static_cast<long long>(cv::ft::SINUS)));
   protect(rb_define_const, FT.value(), "ONE_STEP", put(static_cast<long long>(cv::ft::ONE_STEP)));
@@ -6616,6 +6662,7 @@ namespace line_descriptor_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE LineDescriptor_BinaryDescriptor_ComputeResult;
 VALUE new_line_descriptor_key_line(Args& args) {
   auto result = std::make_shared<cv::line_descriptor::KeyLine>();
   args.optional("angle", result->angle);
@@ -7095,7 +7142,7 @@ VALUE line_descriptor_binary_descriptor_compute_2791(Args& args) {
   check_line_settings(*self);
   check_key_lines(image, keylines);
   without_gvl([&] { self->compute(image, keylines, descriptors, returnFloatDescr); });
-  return put_list({put(std::move(keylines)), put(std::move(descriptors))});
+  return put_result(LineDescriptor_BinaryDescriptor_ComputeResult, {put(std::move(keylines)), put(std::move(descriptors))});
 }
 
 VALUE new_line_descriptor_lsd_param(Args& args) {
@@ -7409,6 +7456,7 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::line_descriptor::DrawLinesMatchesFlags>);
   rb_define_method(class_of<cv::line_descriptor::DrawLinesMatchesFlags>, "initialize_copy", copy<cv::line_descriptor::DrawLinesMatchesFlags>, 1);
   rb_define_alloc_func(class_of<cv::line_descriptor::DrawLinesMatchesFlags>, allocate<Root<cv::line_descriptor::DrawLinesMatchesFlags>>);
+  define_result(LineDescriptor_BinaryDescriptor_ComputeResult, class_of<cv::line_descriptor::BinaryDescriptor>, "ComputeResult", {"keylines", "descriptors"});
   protect(rb_define_method, class_of<cv::line_descriptor::KeyLine>, "initialize", RUBY_METHOD_FUNC((method<new_line_descriptor_key_line>)), -1);
   protect(rb_define_method, class_of<cv::line_descriptor::KeyLine>, "angle", RUBY_METHOD_FUNC((method<line_descriptor_key_line_angle>)), -1);
   protect(rb_define_method, class_of<cv::line_descriptor::KeyLine>, "angle=", RUBY_METHOD_FUNC((method<set_line_descriptor_key_line_angle>)), -1);
@@ -7503,6 +7551,9 @@ namespace optflow_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Mat_CalcMotionGradientResult;
+VALUE Mat_SegmentMotionResult;
+VALUE Mat_CalcOpticalFlowSparseRlofResult;
 VALUE optflow_calc_optical_flow_sf_2815(Args& args) {
   using namespace cv::optflow;  // for default values
   cv::Mat from;
@@ -7952,7 +8003,7 @@ VALUE motempl_calc_motion_gradient_2849(Args& args) {
   cv::Mat mask{};
   cv::Mat orientation{};
   without_gvl([&] { cv::motempl::calcMotionGradient(mhi, mask, orientation, delta1, delta2, apertureSize); });
-  return put_list({put(std::move(mask)), put(std::move(orientation))});
+  return put_result(Mat_CalcMotionGradientResult, {put(std::move(mask)), put(std::move(orientation))});
 }
 
 VALUE motempl_calc_global_orientation_2850(Args& args) {
@@ -7983,7 +8034,7 @@ VALUE motempl_segment_motion_2851(Args& args) {
   cv::Mat segmask{};
   std::vector<cv::Rect> boundingRects{};
   without_gvl([&] { cv::motempl::segmentMotion(mhi, segmask, boundingRects, timestamp, segThresh); });
-  return put_list({put(std::move(segmask)), put(std::move(boundingRects))});
+  return put_result(Mat_SegmentMotionResult, {put(std::move(segmask)), put(std::move(boundingRects))});
 }
 
 VALUE optflow_create_opt_flow_pca_flow_2852(Args& args) {
@@ -8771,7 +8822,7 @@ VALUE optflow_calc_optical_flow_sparse_rlof_2916(Args& args) {
   int points = rlof_points(prevPts, nextPts.m);
   without_gvl([&] { cv::optflow::calcOpticalFlowSparseRLOF(prevImg, nextImg, prevPts, nextPts.m, status, err, rlofParam.pointer(), forwardBackwardThreshold); }, !NIL_P(nextPts.object));
   if (points > 1) nextPts.m = nextPts.m.reshape(2, points);
-  return put_list({put(nextPts), put(std::move(status)), put(std::move(err))});
+  return put_result(Mat_CalcOpticalFlowSparseRlofResult, {put(nextPts), put(std::move(status)), put(std::move(err))});
 }
 
 VALUE optflow_create_opt_flow_dense_rlof_2917(Args& args) {
@@ -8809,6 +8860,9 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::optflow::SparseRLOFOpticalFlow>);
   rb_define_method(class_of<cv::optflow::SparseRLOFOpticalFlow>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::optflow::SparseRLOFOpticalFlow>, allocate<Root<cv::optflow::SparseRLOFOpticalFlow>>);
+  define_result(Mat_CalcMotionGradientResult, rb_cMat.value(), "CalcMotionGradientResult", {"mask", "orientation"});
+  define_result(Mat_SegmentMotionResult, rb_cMat.value(), "SegmentMotionResult", {"segmask", "bounding_rects"});
+  define_result(Mat_CalcOpticalFlowSparseRlofResult, rb_cMat.value(), "CalcOpticalFlowSparseRlofResult", {"next_pts", "status", "err"});
   protect(rb_define_const, Optflow.value(), "SR_FIXED", put(static_cast<long long>(cv::optflow::SR_FIXED)));
   protect(rb_define_const, Optflow.value(), "SR_CROSS", put(static_cast<long long>(cv::optflow::SR_CROSS)));
   protect(rb_define_const, Optflow.value(), "ST_STANDART", put(static_cast<long long>(cv::optflow::ST_STANDART)));
@@ -9439,6 +9493,10 @@ namespace quality_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Quality_QualityGMSD_ComputeResult;
+VALUE Quality_QualityMSE_ComputeResult;
+VALUE Quality_QualityPSNR_ComputeResult;
+VALUE Quality_QualitySSIM_ComputeResult;
 VALUE quality_quality_base_compute_2953(Args& args) {
   using namespace cv::quality;  // for default values
   Ref<cv::quality::QualityBase> self;
@@ -9601,7 +9659,7 @@ VALUE quality_quality_gmsd_compute_2966(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityGMSD::compute(ref, cmp, qualityMap); });
-  return put_list({put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualityGMSD_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
 }
 
 VALUE quality_quality_mse_compute_2967(Args& args) {
@@ -9657,7 +9715,7 @@ VALUE quality_quality_mse_compute_2971(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityMSE::compute(ref, cmp, qualityMap); });
-  return put_list({put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualityMSE_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
 }
 
 VALUE quality_quality_psnr_create_2972(Args& args) {
@@ -9717,7 +9775,7 @@ VALUE quality_quality_psnr_compute_2976(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityPSNR::compute(ref, cmp, qualityMap, maxPixelValue); });
-  return put_list({put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualityPSNR_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
 }
 
 VALUE quality_quality_psnr_get_max_pixel_value_2977(Args& args) {
@@ -9795,7 +9853,7 @@ VALUE quality_quality_ssim_compute_2983(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualitySSIM::compute(ref, cmp, qualityMap); });
-  return put_list({put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualitySSIM_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
 }
 
 void init(Rice::Array& names) {
@@ -9825,6 +9883,10 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::quality::QualitySSIM>);
   rb_define_method(class_of<cv::quality::QualitySSIM>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::quality::QualitySSIM>, allocate<Root<cv::quality::QualitySSIM>>);
+  define_result(Quality_QualityGMSD_ComputeResult, class_of<cv::quality::QualityGMSD>, "ComputeResult", {"value", "quality_map"});
+  define_result(Quality_QualityMSE_ComputeResult, class_of<cv::quality::QualityMSE>, "ComputeResult", {"value", "quality_map"});
+  define_result(Quality_QualityPSNR_ComputeResult, class_of<cv::quality::QualityPSNR>, "ComputeResult", {"value", "quality_map"});
+  define_result(Quality_QualitySSIM_ComputeResult, class_of<cv::quality::QualitySSIM>, "ComputeResult", {"value", "quality_map"});
   protect(rb_define_method, class_of<cv::quality::QualityBase>, "compute", RUBY_METHOD_FUNC((method<quality_quality_base_compute_2953>)), -1);
   protect(rb_define_method, class_of<cv::quality::QualityBase>, "quality_map", RUBY_METHOD_FUNC((method<quality_quality_base_get_quality_map_2954>)), -1);
   protect(rb_define_method, class_of<cv::quality::QualityBase>, "clear", RUBY_METHOD_FUNC((method<quality_quality_base_clear_2955>)), -1);
@@ -9880,6 +9942,12 @@ namespace rapid_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Rapid_ExtractControlPointsResult;
+VALUE Rapid_ExtractLineBundleResult;
+VALUE Mat_FindCorrespondenciesResult;
+VALUE Mat_ConvertCorrespondenciesResult;
+VALUE Mat_RapidResult;
+VALUE Rapid_Tracker_ComputeResult;
 VALUE rapid_draw_correspondencies_2984(Args& args) {
   using namespace cv::rapid;  // for default values
   InOut bundle;
@@ -9957,7 +10025,7 @@ VALUE rapid_extract_control_points_2987(Args& args) {
   check_mesh(pts3d, 3, tris);
   check_control(num, len);
   without_gvl([&] { cv::rapid::extractControlPoints(num, len, pts3d, rvec, tvec, K, imsize, tris, ctl2d, ctl3d); });
-  return put_list({put(std::move(ctl2d)), put(std::move(ctl3d))});
+  return put_result(Rapid_ExtractControlPointsResult, {put(std::move(ctl2d)), put(std::move(ctl3d))});
 }
 
 VALUE rapid_extract_line_bundle_2988(Args& args) {
@@ -9974,7 +10042,7 @@ VALUE rapid_extract_line_bundle_2988(Args& args) {
   check_control(1, len);
   check_points(ctl2d);
   without_gvl([&] { cv::rapid::extractLineBundle(len, ctl2d, img, bundle, srcLocations); });
-  return put_list({put(std::move(bundle)), put(std::move(srcLocations))});
+  return put_result(Rapid_ExtractLineBundleResult, {put(std::move(bundle)), put(std::move(srcLocations))});
 }
 
 VALUE rapid_find_correspondencies_2989(Args& args) {
@@ -9986,7 +10054,7 @@ VALUE rapid_find_correspondencies_2989(Args& args) {
   cv::Mat response{};
   require(bundle.cols >= 3 && bundle.rows > 0, "the bundle is too small");
   without_gvl([&] { cv::rapid::findCorrespondencies(bundle, cols, response); });
-  return put_list({put(std::move(cols)), put(std::move(response))});
+  return put_result(Mat_FindCorrespondenciesResult, {put(std::move(cols)), put(std::move(response))});
 }
 
 VALUE rapid_convert_correspondencies_2990(Args& args) {
@@ -10003,7 +10071,7 @@ VALUE rapid_convert_correspondencies_2990(Args& args) {
   cv::Mat pts2d{};
   check_correspondencies(cols, srcLocations);
   without_gvl([&] { cv::rapid::convertCorrespondencies(cols, srcLocations, pts2d, pts3d.m, mask); }, !NIL_P(pts3d.object));
-  return put_list({put(std::move(pts2d)), put(pts3d)});
+  return put_result(Mat_ConvertCorrespondenciesResult, {put(std::move(pts2d)), put(pts3d)});
 }
 
 VALUE rapid_rapid_2991(Args& args) {
@@ -10031,7 +10099,7 @@ VALUE rapid_rapid_2991(Args& args) {
   check_control(num, len);
   float result{};
   without_gvl([&] { result = cv::rapid::rapid(img, num, len, pts3d, tris, K, rvec.m, tvec.m, &rmsd); }, !NIL_P(rvec.object) || !NIL_P(tvec.object));
-  return put_list({put(std::move(result)), put(rvec), put(tvec), put(std::move(rmsd))});
+  return put_result(Mat_RapidResult, {put(std::move(result)), put(rvec), put(tvec), put(std::move(rmsd))});
 }
 
 VALUE rapid_tracker_compute_2992(Args& args) {
@@ -10056,7 +10124,7 @@ VALUE rapid_tracker_compute_2992(Args& args) {
   check_control(num, len);
   float result{};
   without_gvl([&] { result = self->compute(img, num, len, K, rvec.m, tvec.m, termcrit); }, !NIL_P(rvec.object) || !NIL_P(tvec.object));
-  return put_list({put(std::move(result)), put(rvec), put(tvec)});
+  return put_result(Rapid_Tracker_ComputeResult, {put(std::move(result)), put(rvec), put(tvec)});
 }
 
 VALUE rapid_tracker_clear_state_2993(Args& args) {
@@ -10140,6 +10208,12 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::rapid::GOSTracker>);
   rb_define_method(class_of<cv::rapid::GOSTracker>, "initialize_copy", no_copy, 1);
   rb_undef_alloc_func(class_of<cv::rapid::GOSTracker>);
+  define_result(Rapid_ExtractControlPointsResult, Rapid.value(), "ExtractControlPointsResult", {"ctl2d", "ctl3d"});
+  define_result(Rapid_ExtractLineBundleResult, Rapid.value(), "ExtractLineBundleResult", {"bundle", "src_locations"});
+  define_result(Mat_FindCorrespondenciesResult, rb_cMat.value(), "FindCorrespondenciesResult", {"cols", "response"});
+  define_result(Mat_ConvertCorrespondenciesResult, rb_cMat.value(), "ConvertCorrespondenciesResult", {"pts2d", "pts3d"});
+  define_result(Mat_RapidResult, rb_cMat.value(), "RapidResult", {"ratio", "rvec", "tvec", "rmsd"});
+  define_result(Rapid_Tracker_ComputeResult, class_of<cv::rapid::Tracker>, "ComputeResult", {"ratio", "rvec", "tvec"});
   protect(rb_define_method, rb_cMat.value(), "draw_correspondencies", RUBY_METHOD_FUNC((method<rapid_draw_correspondencies_2984>)), -1);
   protect(rb_define_method, rb_cMat.value(), "draw_search_lines", RUBY_METHOD_FUNC((method<rapid_draw_search_lines_2985>)), -1);
   protect(rb_define_method, rb_cMat.value(), "draw_wireframe", RUBY_METHOD_FUNC((method<rapid_draw_wireframe_2986>)), -1);
@@ -10966,6 +11040,11 @@ namespace rgbd_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE ColoredKinfu_ColoredKinFu_CloudResult;
+VALUE Kinfu_KinFu_CloudResult;
+VALUE LargeKinfu_LargeKinfu_CloudResult;
+VALUE Linemod_Detector_MatchResult;
+VALUE Linemod_Detector_AddTemplateResult;
 VALUE new_colored_kinfu_params(Args& args) {
   auto result = std::make_shared<cv::colored_kinfu::Params>();
   args.optional("frame_size", result->frameSize);
@@ -11547,7 +11626,7 @@ VALUE colored_kinfu_colored_kin_fu_get_cloud_3108(Args& args) {
   cv::Mat normals{};
   cv::Mat colors{};
   self->getCloud(points, normals, colors);
-  return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
+  return put_result(ColoredKinfu_ColoredKinFu_CloudResult, {put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
 }
 
 VALUE colored_kinfu_colored_kin_fu_get_points_3109(Args& args) {
@@ -12349,7 +12428,7 @@ VALUE kinfu_kin_fu_get_cloud_3187(Args& args) {
   cv::Mat points{};
   cv::Mat normals{};
   self->getCloud(points, normals);
-  return put_list({put(std::move(points)), put(std::move(normals))});
+  return put_result(Kinfu_KinFu_CloudResult, {put(std::move(points)), put(std::move(normals))});
 }
 
 VALUE kinfu_kin_fu_get_points_3188(Args& args) {
@@ -12990,7 +13069,7 @@ VALUE large_kinfu_large_kinfu_get_cloud_3251(Args& args) {
   cv::Mat points{};
   cv::Mat normals{};
   self->getCloud(points, normals);
-  return put_list({put(std::move(points)), put(std::move(normals))});
+  return put_result(LargeKinfu_LargeKinfu_CloudResult, {put(std::move(points)), put(std::move(normals))});
 }
 
 VALUE large_kinfu_large_kinfu_get_points_3252(Args& args) {
@@ -13508,7 +13587,7 @@ VALUE linemod_detector_match_3300(Args& args) {
   std::vector<cv::Mat> quantized_images{};
   check_linemod(*self, sources, class_ids, masks);
   without_gvl([&] { self->match(sources, threshold, matches, class_ids, quantized_images, masks); });
-  return put_list({put(std::move(matches)), put(std::move(quantized_images))});
+  return put_result(Linemod_Detector_MatchResult, {put(std::move(matches)), put(std::move(quantized_images))});
 }
 
 VALUE linemod_detector_add_template_3301(Args& args) {
@@ -13526,7 +13605,7 @@ VALUE linemod_detector_add_template_3301(Args& args) {
   check_linemod_sources(*self, sources, {object_mask});
   int result{};
   without_gvl([&] { result = self->addTemplate(sources, class_id, object_mask, &bounding_box); });
-  return put_list({put(std::move(result)), put(std::move(bounding_box))});
+  return put_result(Linemod_Detector_AddTemplateResult, {put(std::move(result)), put(std::move(bounding_box))});
 }
 
 VALUE linemod_detector_add_synthetic_template_3302(Args& args) {
@@ -13761,6 +13840,11 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::linemod::Detector>);
   rb_define_method(class_of<cv::linemod::Detector>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::linemod::Detector>, allocate<Root<cv::linemod::Detector>>);
+  define_result(ColoredKinfu_ColoredKinFu_CloudResult, class_of<cv::colored_kinfu::ColoredKinFu>, "CloudResult", {"points", "normals", "colors"});
+  define_result(Kinfu_KinFu_CloudResult, class_of<cv::kinfu::KinFu>, "CloudResult", {"points", "normals"});
+  define_result(LargeKinfu_LargeKinfu_CloudResult, class_of<cv::large_kinfu::LargeKinfu>, "CloudResult", {"points", "normals"});
+  define_result(Linemod_Detector_MatchResult, class_of<cv::linemod::Detector>, "MatchResult", {"matches", "quantized_images"});
+  define_result(Linemod_Detector_AddTemplateResult, class_of<cv::linemod::Detector>, "AddTemplateResult", {"template_id", "bounding_box"});
   protect(rb_define_method, class_of<cv::colored_kinfu::Params>, "initialize", RUBY_METHOD_FUNC((method<new_colored_kinfu_params, colored_kinfu_params_params_3097, colored_kinfu_params_params_3098>)), -1);
   protect(rb_define_method, class_of<cv::colored_kinfu::Params>, "frame_size", RUBY_METHOD_FUNC((method<colored_kinfu_params_frame_size>)), -1);
   protect(rb_define_method, class_of<cv::colored_kinfu::Params>, "frame_size=", RUBY_METHOD_FUNC((method<set_colored_kinfu_params_frame_size>)), -1);
@@ -13816,7 +13900,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "render", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_render_3106, colored_kinfu_colored_kin_fu_render_3107>)), -1);
   protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "cloud", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_get_cloud_3108>)), -1);
   protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "points", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_get_points_3109>)), -1);
-  protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "get_normals", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_get_normals_3110>)), -1);
+  protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "normals", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_get_normals_3110>)), -1);
   protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "reset", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_reset_3111>)), -1);
   protect(rb_define_method, class_of<cv::colored_kinfu::ColoredKinFu>, "update", RUBY_METHOD_FUNC((method<colored_kinfu_colored_kin_fu_update_3112>)), -1);
   protect(rb_define_method, class_of<cv::kinfu::VolumeParams>, "kind", RUBY_METHOD_FUNC((method<kinfu_volume_params_kind>)), -1);
@@ -13892,7 +13976,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::kinfu::KinFu>, "render", RUBY_METHOD_FUNC((method<kinfu_kin_fu_render_3185, kinfu_kin_fu_render_3186>)), -1);
   protect(rb_define_method, class_of<cv::kinfu::KinFu>, "cloud", RUBY_METHOD_FUNC((method<kinfu_kin_fu_get_cloud_3187>)), -1);
   protect(rb_define_method, class_of<cv::kinfu::KinFu>, "points", RUBY_METHOD_FUNC((method<kinfu_kin_fu_get_points_3188>)), -1);
-  protect(rb_define_method, class_of<cv::kinfu::KinFu>, "get_normals", RUBY_METHOD_FUNC((method<kinfu_kin_fu_get_normals_3189>)), -1);
+  protect(rb_define_method, class_of<cv::kinfu::KinFu>, "normals", RUBY_METHOD_FUNC((method<kinfu_kin_fu_get_normals_3189>)), -1);
   protect(rb_define_method, class_of<cv::kinfu::KinFu>, "reset", RUBY_METHOD_FUNC((method<kinfu_kin_fu_reset_3190>)), -1);
   protect(rb_define_method, class_of<cv::kinfu::KinFu>, "update", RUBY_METHOD_FUNC((method<kinfu_kin_fu_update_3191>)), -1);
   protect(rb_define_method, class_of<cv::large_kinfu::VolumeParams>, "kind", RUBY_METHOD_FUNC((method<large_kinfu_volume_params_kind>)), -1);
@@ -13955,7 +14039,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "render", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_render_3249, large_kinfu_large_kinfu_render_3250>)), -1);
   protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "cloud", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_get_cloud_3251>)), -1);
   protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "points", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_get_points_3252>)), -1);
-  protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "get_normals", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_get_normals_3253>)), -1);
+  protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "normals", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_get_normals_3253>)), -1);
   protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "reset", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_reset_3254>)), -1);
   protect(rb_define_method, class_of<cv::large_kinfu::LargeKinfu>, "update", RUBY_METHOD_FUNC((method<large_kinfu_large_kinfu_update_3255>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Feature>, "initialize", RUBY_METHOD_FUNC((method<new_linemod_feature>)), -1);
@@ -14004,9 +14088,9 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::linemod::Detector>, "add_template", RUBY_METHOD_FUNC((method<linemod_detector_add_template_3301>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Detector>, "add_synthetic_template", RUBY_METHOD_FUNC((method<linemod_detector_add_synthetic_template_3302>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Detector>, "modalities", RUBY_METHOD_FUNC((method<linemod_detector_get_modalities_3303>)), -1);
-  protect(rb_define_method, class_of<cv::linemod::Detector>, "get_t", RUBY_METHOD_FUNC((method<linemod_detector_get_t_3304>)), -1);
+  protect(rb_define_method, class_of<cv::linemod::Detector>, "t", RUBY_METHOD_FUNC((method<linemod_detector_get_t_3304>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Detector>, "pyramid_levels", RUBY_METHOD_FUNC((method<linemod_detector_pyramid_levels_3305>)), -1);
-  protect(rb_define_method, class_of<cv::linemod::Detector>, "get_templates", RUBY_METHOD_FUNC((method<linemod_detector_get_templates_3306>)), -1);
+  protect(rb_define_method, class_of<cv::linemod::Detector>, "templates", RUBY_METHOD_FUNC((method<linemod_detector_get_templates_3306>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Detector>, "num_templates", RUBY_METHOD_FUNC((method<linemod_detector_num_templates_3307, linemod_detector_num_templates_3308>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Detector>, "num_classes", RUBY_METHOD_FUNC((method<linemod_detector_num_classes_3309>)), -1);
   protect(rb_define_method, class_of<cv::linemod::Detector>, "class_ids", RUBY_METHOD_FUNC((method<linemod_detector_class_ids_3310>)), -1);
@@ -14521,6 +14605,8 @@ namespace shape_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE ShapeContextDistanceExtractor_ImagesResult;
+VALUE ShapeTransformer_ApplyTransformationResult;
 VALUE histogram_cost_extractor_build_cost_matrix_3347(Args& args) {
   Ref<cv::HistogramCostExtractor> self;
   args.receiver(self);
@@ -14866,7 +14952,7 @@ VALUE shape_context_distance_extractor_get_images_3378(Args& args) {
   cv::Mat image1{};
   cv::Mat image2{};
   self->getImages(image1, image2);
-  return put_list({put(std::move(image1)), put(std::move(image2))});
+  return put_result(ShapeContextDistanceExtractor_ImagesResult, {put(std::move(image1)), put(std::move(image2))});
 }
 
 VALUE shape_context_distance_extractor_set_iterations_3379(Args& args) {
@@ -15052,7 +15138,7 @@ VALUE shape_transformer_apply_transformation_3394(Args& args) {
   cv::Mat output{};
   float result{};
   without_gvl([&] { result = self->applyTransformation(input, output); });
-  return put_list({put(std::move(result)), put(std::move(output))});
+  return put_result(ShapeTransformer_ApplyTransformationResult, {put(std::move(result)), put(std::move(output))});
 }
 
 VALUE shape_transformer_warp_image_3395(Args& args) {
@@ -15180,6 +15266,8 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::AffineTransformer>);
   rb_define_method(class_of<cv::AffineTransformer>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::AffineTransformer>, allocate<Root<cv::AffineTransformer>>);
+  define_result(ShapeContextDistanceExtractor_ImagesResult, class_of<cv::ShapeContextDistanceExtractor>, "ImagesResult", {"image1", "image2"});
+  define_result(ShapeTransformer_ApplyTransformationResult, class_of<cv::ShapeTransformer>, "ApplyTransformationResult", {"cost", "output"});
   protect(rb_define_method, class_of<cv::HistogramCostExtractor>, "build_cost_matrix", RUBY_METHOD_FUNC((method<histogram_cost_extractor_build_cost_matrix_3347>)), -1);
   protect(rb_define_method, class_of<cv::HistogramCostExtractor>, "n_dummies=", RUBY_METHOD_FUNC((method<histogram_cost_extractor_set_n_dummies_3348>)), -1);
   protect(rb_define_method, class_of<cv::HistogramCostExtractor>, "n_dummies", RUBY_METHOD_FUNC((method<histogram_cost_extractor_get_n_dummies_3349>)), -1);
@@ -15302,6 +15390,8 @@ namespace structured_light_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE StructuredLight_GrayCodePattern_ImagesForShadowMasksResult;
+VALUE StructuredLight_SinusoidalPattern_ComputePhaseMapResult;
 VALUE structured_light_gray_code_pattern_create_3403(Args& args) {
   using namespace cv::structured_light;  // for default values
   int width;
@@ -15359,7 +15449,7 @@ VALUE structured_light_gray_code_pattern_get_images_for_shadow_masks_3407(Args& 
   cv::Mat blackImage{};
   cv::Mat whiteImage{};
   self->getImagesForShadowMasks(blackImage, whiteImage);
-  return put_list({put(std::move(blackImage)), put(std::move(whiteImage))});
+  return put_result(StructuredLight_GrayCodePattern_ImagesForShadowMasksResult, {put(std::move(blackImage)), put(std::move(whiteImage))});
 }
 
 VALUE structured_light_gray_code_pattern_get_proj_pixel_3408(Args& args) {
@@ -15575,7 +15665,7 @@ VALUE structured_light_sinusoidal_pattern_compute_phase_map_3427(Args& args) {
   cv::Mat shadowMask{};
   check_pattern_images(patternImages, 3);
   without_gvl([&] { self->computePhaseMap(patternImages, wrappedPhaseMap, shadowMask, fundamental); });
-  return put_list({put(std::move(wrappedPhaseMap)), put(std::move(shadowMask))});
+  return put_result(StructuredLight_SinusoidalPattern_ComputePhaseMapResult, {put(std::move(wrappedPhaseMap)), put(std::move(shadowMask))});
 }
 
 VALUE structured_light_sinusoidal_pattern_unwrap_phase_map_3428(Args& args) {
@@ -15683,6 +15773,8 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::structured_light::SinusoidalPattern::Params>);
   rb_define_method(class_of<cv::structured_light::SinusoidalPattern::Params>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::structured_light::SinusoidalPattern::Params>, allocate<Root<cv::structured_light::SinusoidalPattern::Params>>);
+  define_result(StructuredLight_GrayCodePattern_ImagesForShadowMasksResult, class_of<cv::structured_light::GrayCodePattern>, "ImagesForShadowMasksResult", {"black_image", "white_image"});
+  define_result(StructuredLight_SinusoidalPattern_ComputePhaseMapResult, class_of<cv::structured_light::SinusoidalPattern>, "ComputePhaseMapResult", {"wrapped_phase_map", "shadow_mask"});
   protect(rb_define_const, StructuredLight.value(), "FTP", put(static_cast<long long>(cv::structured_light::FTP)));
   protect(rb_define_const, StructuredLight.value(), "PSP", put(static_cast<long long>(cv::structured_light::PSP)));
   protect(rb_define_const, StructuredLight.value(), "FAPS", put(static_cast<long long>(cv::structured_light::FAPS)));
@@ -15692,7 +15784,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::structured_light::GrayCodePattern>, "white_threshold=", RUBY_METHOD_FUNC((method<structured_light_gray_code_pattern_set_white_threshold_3405>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::GrayCodePattern>, "black_threshold=", RUBY_METHOD_FUNC((method<structured_light_gray_code_pattern_set_black_threshold_3406>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::GrayCodePattern>, "images_for_shadow_masks", RUBY_METHOD_FUNC((method<structured_light_gray_code_pattern_get_images_for_shadow_masks_3407>)), -1);
-  protect(rb_define_method, class_of<cv::structured_light::GrayCodePattern>, "get_proj_pixel", RUBY_METHOD_FUNC((method<structured_light_gray_code_pattern_get_proj_pixel_3408>)), -1);
+  protect(rb_define_method, class_of<cv::structured_light::GrayCodePattern>, "proj_pixel", RUBY_METHOD_FUNC((method<structured_light_gray_code_pattern_get_proj_pixel_3408>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "initialize", RUBY_METHOD_FUNC((method<new_structured_light_sinusoidal_pattern_params>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "width", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_params_width>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "width=", RUBY_METHOD_FUNC((method<set_structured_light_sinusoidal_pattern_params_width>)), -1);
@@ -15741,6 +15833,7 @@ namespace surface_matching_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE PPFMatch3D_ICP_RegisterModelToSceneResult;
 VALUE ppf_match_3d_icp_icp_3433(Args& args) {
   using namespace cv::ppf_match_3d;  // for default values
   args.done();
@@ -15790,7 +15883,7 @@ VALUE ppf_match_3d_icp_register_model_to_scene_3435(Args& args) {
   int result{};
   without_gvl([&] { result = self->registerModelToScene(srcPC, dstPC, residual, pose); });
   check(result == 0, "the points cannot be registered");
-  return put_list({put(std::move(residual)), put(std::move(pose))});
+  return put_result(PPFMatch3D_ICP_RegisterModelToSceneResult, {put(std::move(residual)), put(std::move(pose))});
 }
 
 VALUE ppf_match_3d_icp_register_model_to_scene_3436(Args& args) {
@@ -16148,6 +16241,7 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::ppf_match_3d::PPF3DDetector>);
   rb_define_method(class_of<cv::ppf_match_3d::PPF3DDetector>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::ppf_match_3d::PPF3DDetector>, allocate<Root<cv::ppf_match_3d::PPF3DDetector>>);
+  define_result(PPFMatch3D_ICP_RegisterModelToSceneResult, class_of<cv::ppf_match_3d::ICP>, "RegisterModelToSceneResult", {"residual", "pose"});
   protect(rb_define_const, class_of<cv::ppf_match_3d::ICP>, "ICP_SAMPLING_TYPE_UNIFORM", put(static_cast<long long>(cv::ppf_match_3d::ICP::ICP_SAMPLING_TYPE_UNIFORM)));
   protect(rb_define_const, class_of<cv::ppf_match_3d::ICP>, "ICP_SAMPLING_TYPE_GELFAND", put(static_cast<long long>(cv::ppf_match_3d::ICP::ICP_SAMPLING_TYPE_GELFAND)));
   protect(rb_define_method, class_of<cv::ppf_match_3d::ICP>, "initialize", RUBY_METHOD_FUNC((method<ppf_match_3d_icp_icp_3434, ppf_match_3d_icp_icp_3433>)), -1);
@@ -16202,6 +16296,9 @@ namespace text_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Mat_DetectTextSwtResult;
+VALUE Text_TextDetector_Detection;
+VALUE Text_TextDetectorCNN_Detection;
 VALUE text_create_er_filter_nm1_3464(Args& args) {
   using namespace cv::text;  // for default values
   Ref<cv::text::ERFilter::Callback> cb;
@@ -16379,7 +16476,7 @@ VALUE text_detect_text_swt_3474(Args& args) {
   cv::Mat chainBBs{};
   check_stroke_width(input);
   without_gvl([&] { cv::text::detectTextSWT(input, result, dark_on_light, draw, chainBBs); });
-  return put_list({put(std::move(result)), put(std::move(draw)), put(std::move(chainBBs))});
+  return put_result(Mat_DetectTextSwtResult, {put(std::move(result)), put(std::move(draw)), put(std::move(chainBBs))});
 }
 
 VALUE text_text_detector_detect_3475(Args& args) {
@@ -16392,7 +16489,7 @@ VALUE text_text_detector_detect_3475(Args& args) {
   std::vector<cv::Rect> Bbox{};
   std::vector<float> confidence{};
   without_gvl([&] { self->detect(inputImage, Bbox, confidence); });
-  return put_list({put(std::move(Bbox)), put(std::move(confidence))});
+  return put_rows(Text_TextDetector_Detection, {put(std::move(Bbox)), put(std::move(confidence))});
 }
 
 VALUE text_text_detector_cnn_detect_3476(Args& args) {
@@ -16405,7 +16502,7 @@ VALUE text_text_detector_cnn_detect_3476(Args& args) {
   std::vector<cv::Rect> Bbox{};
   std::vector<float> confidence{};
   without_gvl([&] { self->detect(inputImage, Bbox, confidence); });
-  return put_list({put(std::move(Bbox)), put(std::move(confidence))});
+  return put_rows(Text_TextDetectorCNN_Detection, {put(std::move(Bbox)), put(std::move(confidence))});
 }
 
 VALUE text_text_detector_cnn_create_3477(Args& args) {
@@ -16441,6 +16538,9 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::text::TextDetectorCNN>);
   rb_define_method(class_of<cv::text::TextDetectorCNN>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::text::TextDetectorCNN>, allocate<Root<cv::text::TextDetectorCNN>>);
+  define_result(Mat_DetectTextSwtResult, rb_cMat.value(), "DetectTextSwtResult", {"rects", "draw", "chains"});
+  define_result(Text_TextDetector_Detection, class_of<cv::text::TextDetector>, "Detection", {"rect", "confidence"});
+  define_result(Text_TextDetectorCNN_Detection, class_of<cv::text::TextDetectorCNN>, "Detection", {"rect", "confidence"});
   protect(rb_define_const, Text.value(), "ERFILTER_NM_RGBLGrad", put(static_cast<long long>(cv::text::ERFILTER_NM_RGBLGrad)));
   protect(rb_define_const, Text.value(), "ERFILTER_NM_IHSGrad", put(static_cast<long long>(cv::text::ERFILTER_NM_IHSGrad)));
   protect(rb_define_const, Text.value(), "ERGROUPING_ORIENTATION_HORIZ", put(static_cast<long long>(cv::text::ERGROUPING_ORIENTATION_HORIZ)));
@@ -16512,6 +16612,7 @@ namespace tracking_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Legacy_MultiTracker_UpdateResult;
 VALUE new_tracker_csrt_params(Args& args) {
   auto result = std::make_shared<cv::TrackerCSRT::Params>();
   args.optional("use_hog", result->use_hog);
@@ -17514,7 +17615,7 @@ VALUE legacy_multi_tracker_update_3575(Args& args) {
   require(!self.state() || self.state() == size_state(image), "the image must have the size of the first one");
   bool result{};
   without_gvl([&] { result = self->update(image, boundingBox); });
-  return put_list({put(std::move(result)), put(std::move(boundingBox))});
+  return put_result(Legacy_MultiTracker_UpdateResult, {put(std::move(result)), put(std::move(boundingBox))});
 }
 
 VALUE legacy_multi_tracker_get_objects_3576(Args& args) {
@@ -17616,6 +17717,7 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::legacy::TrackerCSRT>);
   rb_define_method(class_of<cv::legacy::TrackerCSRT>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::legacy::TrackerCSRT>, allocate<Root<cv::legacy::TrackerCSRT>>);
+  define_result(Legacy_MultiTracker_UpdateResult, class_of<cv::legacy::MultiTracker>, "UpdateResult", {"success", "rects"});
   protect(rb_define_const, class_of<cv::TrackerKCF>, "GRAY", put(static_cast<long long>(cv::TrackerKCF::GRAY)));
   protect(rb_define_const, class_of<cv::TrackerKCF>, "CN", put(static_cast<long long>(cv::TrackerKCF::CN)));
   protect(rb_define_const, class_of<cv::TrackerKCF>, "CUSTOM", put(static_cast<long long>(cv::TrackerKCF::CUSTOM)));
@@ -17743,6 +17845,7 @@ namespace wechat_qrcode_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE WeChatQRCode_WeChatQRCode_DetectAndDecodeResult;
 VALUE wechat_qrcode_we_chat_qr_code_we_chat_qr_code_3580(Args& args) {
   using namespace cv::wechat_qrcode;  // for default values
   std::string detector_model_path = "";
@@ -17766,7 +17869,7 @@ VALUE wechat_qrcode_we_chat_qr_code_detect_and_decode_3581(Args& args) {
   std::vector<cv::Mat> points{};
   std::vector<std::string> result{};
   without_gvl([&] { result = self->detectAndDecode(img, points); });
-  return put_list({put(std::move(result)), put(std::move(points))});
+  return put_result(WeChatQRCode_WeChatQRCode_DetectAndDecodeResult, {put(std::move(result)), put(std::move(points))});
 }
 
 VALUE wechat_qrcode_we_chat_qr_code_set_scale_factor_3582(Args& args) {
@@ -17798,6 +17901,7 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::wechat_qrcode::WeChatQRCode>);
   rb_define_method(class_of<cv::wechat_qrcode::WeChatQRCode>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::wechat_qrcode::WeChatQRCode>, allocate<Root<cv::wechat_qrcode::WeChatQRCode>>);
+  define_result(WeChatQRCode_WeChatQRCode_DetectAndDecodeResult, class_of<cv::wechat_qrcode::WeChatQRCode>, "DetectAndDecodeResult", {"texts", "points"});
   protect(rb_define_method, class_of<cv::wechat_qrcode::WeChatQRCode>, "initialize", RUBY_METHOD_FUNC((method<wechat_qrcode_we_chat_qr_code_we_chat_qr_code_3580>)), -1);
   protect(rb_define_method, class_of<cv::wechat_qrcode::WeChatQRCode>, "detect_and_decode", RUBY_METHOD_FUNC((method<wechat_qrcode_we_chat_qr_code_detect_and_decode_3581>)), -1);
   protect(rb_define_method, class_of<cv::wechat_qrcode::WeChatQRCode>, "scale_factor=", RUBY_METHOD_FUNC((method<wechat_qrcode_we_chat_qr_code_set_scale_factor_3582>)), -1);
@@ -21373,6 +21477,8 @@ namespace ximgproc_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE XImgProc_EdgeBoxes_BoundingBoxesResult;
+VALUE XImgProc_ContourFitting_EstimateTransformationResult;
 VALUE ximgproc_ni_black_threshold_3841(Args& args) {
   using namespace cv::ximgproc;  // for default values
   cv::Mat _src;
@@ -22516,7 +22622,7 @@ VALUE ximgproc_edge_boxes_get_bounding_boxes_3929(Args& args) {
   cv::Mat scores{};
   check_edge_boxes(*self, edge_map, orientation_map);
   without_gvl([&] { self->getBoundingBoxes(edge_map, orientation_map, boxes, scores); });
-  return put_list({put(std::move(boxes)), put(std::move(scores))});
+  return put_result(XImgProc_EdgeBoxes_BoundingBoxesResult, {put(std::move(boxes)), put(std::move(scores))});
 }
 
 VALUE ximgproc_edge_boxes_get_alpha_3930(Args& args) {
@@ -22967,7 +23073,7 @@ VALUE ximgproc_contour_fitting_estimate_transformation_3963(Args& args) {
   cv::Mat alphaPhiST{};
   double dist{};
   without_gvl([&] { self->estimateTransformation(src, dst, alphaPhiST, dist, fdContour); });
-  return put_list({put(std::move(alphaPhiST)), put(std::move(dist))});
+  return put_result(XImgProc_ContourFitting_EstimateTransformationResult, {put(std::move(alphaPhiST)), put(std::move(dist))});
 }
 
 VALUE ximgproc_contour_fitting_set_ctr_size_3964(Args& args) {
@@ -24543,6 +24649,8 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::ximgproc::StructuredEdgeDetection>);
   rb_define_method(class_of<cv::ximgproc::StructuredEdgeDetection>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::ximgproc::StructuredEdgeDetection>, allocate<Root<cv::ximgproc::StructuredEdgeDetection>>);
+  define_result(XImgProc_EdgeBoxes_BoundingBoxesResult, class_of<cv::ximgproc::EdgeBoxes>, "BoundingBoxesResult", {"boxes", "scores"});
+  define_result(XImgProc_ContourFitting_EstimateTransformationResult, class_of<cv::ximgproc::ContourFitting>, "EstimateTransformationResult", {"alpha_phi_st", "dist"});
   protect(rb_define_const, XImgProc.value(), "THINNING_ZHANGSUEN", put(static_cast<long long>(cv::ximgproc::THINNING_ZHANGSUEN)));
   protect(rb_define_const, XImgProc.value(), "THINNING_GUOHALL", put(static_cast<long long>(cv::ximgproc::THINNING_GUOHALL)));
   protect(rb_define_const, XImgProc.value(), "BINARIZATION_NIBLACK", put(static_cast<long long>(cv::ximgproc::BINARIZATION_NIBLACK)));
@@ -24610,7 +24718,7 @@ void init(Rice::Array& names) {
   protect(rb_define_singleton_method, XImgProc.value(), "read_gt", RUBY_METHOD_FUNC((method<ximgproc_read_gt_3866>)), -1);
   protect(rb_define_method, rb_cMat.value(), "compute_mse", RUBY_METHOD_FUNC((method<ximgproc_compute_mse_3867>)), -1);
   protect(rb_define_method, rb_cMat.value(), "compute_bad_pixel_percent", RUBY_METHOD_FUNC((method<ximgproc_compute_bad_pixel_percent_3868>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "get_disparity_vis", RUBY_METHOD_FUNC((method<ximgproc_get_disparity_vis_3869>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "disparity_vis", RUBY_METHOD_FUNC((method<ximgproc_get_disparity_vis_3869>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::EdgeDrawing::Params>, "initialize", RUBY_METHOD_FUNC((method<new_ximgproc_edge_drawing_params>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::EdgeDrawing::Params>, "pf_mode?", RUBY_METHOD_FUNC((method<ximgproc_edge_drawing_params_pf_mode>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::EdgeDrawing::Params>, "pf_mode=", RUBY_METHOD_FUNC((method<set_ximgproc_edge_drawing_params_pf_mode>)), -1);
@@ -24670,7 +24778,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ximgproc::FastGlobalSmootherFilter>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_fast_global_smoother_filter_3926>)), -1);
   protect(rb_define_method, rb_cMat.value(), "fast_global_smoother_filter", RUBY_METHOD_FUNC((method<ximgproc_fast_global_smoother_filter_3927>)), -1);
   protect(rb_define_method, rb_cMat.value(), "l0_smooth", RUBY_METHOD_FUNC((method<ximgproc_l0_smooth_3928>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::EdgeBoxes>, "get_bounding_boxes", RUBY_METHOD_FUNC((method<ximgproc_edge_boxes_get_bounding_boxes_3929>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::EdgeBoxes>, "bounding_boxes", RUBY_METHOD_FUNC((method<ximgproc_edge_boxes_get_bounding_boxes_3929>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::EdgeBoxes>, "alpha", RUBY_METHOD_FUNC((method<ximgproc_edge_boxes_get_alpha_3930>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::EdgeBoxes>, "alpha=", RUBY_METHOD_FUNC((method<ximgproc_edge_boxes_set_alpha_3931>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::EdgeBoxes>, "beta", RUBY_METHOD_FUNC((method<ximgproc_edge_boxes_get_beta_3932>)), -1);
@@ -24718,22 +24826,22 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "number_of_superpixels", RUBY_METHOD_FUNC((method<ximgproc_superpixel_lsc_get_number_of_superpixels_3972>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "iterate", RUBY_METHOD_FUNC((method<ximgproc_superpixel_lsc_iterate_3973>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "labels", RUBY_METHOD_FUNC((method<ximgproc_superpixel_lsc_get_labels_3974>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "get_label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_superpixel_lsc_get_label_contour_mask_3975>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_superpixel_lsc_get_label_contour_mask_3975>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "enforce_label_connectivity", RUBY_METHOD_FUNC((method<ximgproc_superpixel_lsc_enforce_label_connectivity_3976>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelLSC>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_superpixel_lsc_3977>)), -1);
   protect(rb_define_method, rb_cMat.value(), "pei_lin_normalization", RUBY_METHOD_FUNC((method<ximgproc_pei_lin_normalization_3978>)), -1);
   protect(rb_define_method, rb_cMat.value(), "radon_transform", RUBY_METHOD_FUNC((method<ximgproc_radon_transform_3979>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::RidgeDetectionFilter>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_ridge_detection_filter_create_3980>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::RidgeDetectionFilter>, "get_ridge_filtered_image", RUBY_METHOD_FUNC((method<ximgproc_ridge_detection_filter_get_ridge_filtered_image_3981>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::RidgeDetectionFilter>, "ridge_filtered_image", RUBY_METHOD_FUNC((method<ximgproc_ridge_detection_filter_get_ridge_filtered_image_3981>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::ScanSegment>, "number_of_superpixels", RUBY_METHOD_FUNC((method<ximgproc_scan_segment_get_number_of_superpixels_3982>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::ScanSegment>, "iterate", RUBY_METHOD_FUNC((method<ximgproc_scan_segment_iterate_3983>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::ScanSegment>, "labels", RUBY_METHOD_FUNC((method<ximgproc_scan_segment_get_labels_3984>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::ScanSegment>, "get_label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_scan_segment_get_label_contour_mask_3985>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::ScanSegment>, "label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_scan_segment_get_label_contour_mask_3985>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::ScanSegment>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_scan_segment_3986>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSEEDS>, "number_of_superpixels", RUBY_METHOD_FUNC((method<ximgproc_superpixel_seeds_get_number_of_superpixels_3987>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSEEDS>, "iterate", RUBY_METHOD_FUNC((method<ximgproc_superpixel_seeds_iterate_3988>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSEEDS>, "labels", RUBY_METHOD_FUNC((method<ximgproc_superpixel_seeds_get_labels_3989>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSEEDS>, "get_label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_superpixel_seeds_get_label_contour_mask_3990>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSEEDS>, "label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_superpixel_seeds_get_label_contour_mask_3990>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSEEDS>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_superpixel_seeds_3991>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::segmentation::GraphSegmentation>, "process_image", RUBY_METHOD_FUNC((method<ximgproc_segmentation_graph_segmentation_process_image_3992>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::segmentation::GraphSegmentation>, "sigma=", RUBY_METHOD_FUNC((method<ximgproc_segmentation_graph_segmentation_set_sigma_3993>)), -1);
@@ -24765,7 +24873,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "number_of_superpixels", RUBY_METHOD_FUNC((method<ximgproc_superpixel_slic_get_number_of_superpixels_4023>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "iterate", RUBY_METHOD_FUNC((method<ximgproc_superpixel_slic_iterate_4024>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "labels", RUBY_METHOD_FUNC((method<ximgproc_superpixel_slic_get_labels_4025>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "get_label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_superpixel_slic_get_label_contour_mask_4026>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "label_contour_mask", RUBY_METHOD_FUNC((method<ximgproc_superpixel_slic_get_label_contour_mask_4026>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "enforce_label_connectivity", RUBY_METHOD_FUNC((method<ximgproc_superpixel_slic_enforce_label_connectivity_4027>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SuperpixelSLIC>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_superpixel_slic_4028>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::SparseMatchInterpolator>, "interpolate", RUBY_METHOD_FUNC((method<ximgproc_sparse_match_interpolator_interpolate_4029>)), -1);
@@ -24811,7 +24919,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::ximgproc::RICInterpolator>, "fgs_sigma=", RUBY_METHOD_FUNC((method<ximgproc_ric_interpolator_set_fgs_sigma_4069>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::RICInterpolator>, "fgs_sigma", RUBY_METHOD_FUNC((method<ximgproc_ric_interpolator_get_fgs_sigma_4070>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::RICInterpolator>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_ric_interpolator_4071>)), -1);
-  protect(rb_define_method, class_of<cv::ximgproc::RFFeatureGetter>, "get_features", RUBY_METHOD_FUNC((method<ximgproc_rf_feature_getter_get_features_4072>)), -1);
+  protect(rb_define_method, class_of<cv::ximgproc::RFFeatureGetter>, "features", RUBY_METHOD_FUNC((method<ximgproc_rf_feature_getter_get_features_4072>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::RFFeatureGetter>, "initialize", RUBY_METHOD_FUNC((method<ximgproc_create_rf_feature_getter_4073>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::StructuredEdgeDetection>, "detect_edges", RUBY_METHOD_FUNC((method<ximgproc_structured_edge_detection_detect_edges_4074>)), -1);
   protect(rb_define_method, class_of<cv::ximgproc::StructuredEdgeDetection>, "compute_orientation", RUBY_METHOD_FUNC((method<ximgproc_structured_edge_detection_compute_orientation_4075>)), -1);
@@ -24841,6 +24949,12 @@ namespace xobjdetect_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE RectangleGroup;
+VALUE CascadeClassifier_Detection;
+VALUE CascadeClassifier_LeveledDetection;
+VALUE HOGDescriptor_LocationMatch;
+VALUE HOGDescriptor_Detection;
+VALUE HOGDescriptor_ComputeGradientResult;
 VALUE group_rectangles_4079(Args& args) {
   std::vector<cv::Rect> rectList;
   args.required("rect_list", rectList);
@@ -24851,7 +24965,7 @@ VALUE group_rectangles_4079(Args& args) {
   args.done();
   std::vector<int> weights{};
   without_gvl([&] { cv::groupRectangles(rectList, weights, groupThreshold, eps); });
-  return put_list({put(std::move(rectList)), put(std::move(weights))});
+  return put_rows(RectangleGroup, {put(std::move(rectList)), put(std::move(weights))});
 }
 
 VALUE cascade_classifier_cascade_classifier_4080(Args& args) {
@@ -24950,7 +25064,7 @@ VALUE cascade_classifier_detect_multi_scale_4086(Args& args) {
   std::vector<cv::Rect> objects{};
   std::vector<int> numDetections{};
   without_gvl([&] { self->detectMultiScale(image, objects, numDetections, scaleFactor, minNeighbors, flags, minSize, maxSize); });
-  return put_list({put(std::move(objects)), put(std::move(numDetections))});
+  return put_rows(CascadeClassifier_Detection, {put(std::move(objects)), put(std::move(numDetections))});
 }
 
 VALUE cascade_classifier_detect_multi_scale_4087(Args& args) {
@@ -24975,7 +25089,7 @@ VALUE cascade_classifier_detect_multi_scale_4087(Args& args) {
   std::vector<int> rejectLevels{};
   std::vector<double> levelWeights{};
   without_gvl([&] { self->detectMultiScale(image, objects, rejectLevels, levelWeights, scaleFactor, minNeighbors, flags, minSize, maxSize, outputRejectLevels); });
-  return put_list({put(std::move(objects)), put(std::move(rejectLevels)), put(std::move(levelWeights))});
+  return put_rows(CascadeClassifier_LeveledDetection, {put(std::move(objects)), put(std::move(rejectLevels)), put(std::move(levelWeights))});
 }
 
 VALUE cascade_classifier_is_old_format_cascade_4088(Args& args) {
@@ -25265,7 +25379,7 @@ VALUE hog_descriptor_detect_4114(Args& args) {
   std::vector<double> weights{};
   check_hog_call(*self, img, winStride, padding);
   without_gvl([&] { self->detect(img, foundLocations, weights, hitThreshold, winStride, padding, searchLocations); });
-  return put_list({put(std::move(foundLocations)), put(std::move(weights))});
+  return put_rows(HOGDescriptor_LocationMatch, {put(std::move(foundLocations)), put(std::move(weights))});
 }
 
 VALUE hog_descriptor_detect_multi_scale_4115(Args& args) {
@@ -25290,7 +25404,7 @@ VALUE hog_descriptor_detect_multi_scale_4115(Args& args) {
   std::vector<double> foundWeights{};
   check_hog_call(*self, img, winStride, padding);
   without_gvl([&] { self->detectMultiScale(img, foundLocations, foundWeights, hitThreshold, winStride, padding, scale, groupThreshold, useMeanshiftGrouping); });
-  return put_list({put(std::move(foundLocations)), put(std::move(foundWeights))});
+  return put_rows(HOGDescriptor_Detection, {put(std::move(foundLocations)), put(std::move(foundWeights))});
 }
 
 VALUE hog_descriptor_compute_gradient_4116(Args& args) {
@@ -25309,7 +25423,7 @@ VALUE hog_descriptor_compute_gradient_4116(Args& args) {
   args.done();
   check_hog(self->winSize, self->blockSize, self->blockStride, self->cellSize, self->nbins, self->nlevels);
   without_gvl([&] { self->computeGradient(img, grad.m, angleOfs.m, paddingTL, paddingBR); }, !NIL_P(grad.object) || !NIL_P(angleOfs.object));
-  return put_list({put(grad), put(angleOfs)});
+  return put_result(HOGDescriptor_ComputeGradientResult, {put(grad), put(angleOfs)});
 }
 
 VALUE hog_descriptor_get_default_people_detector_4117(Args& args) {
@@ -25336,6 +25450,12 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::HOGDescriptor>);
   rb_define_method(class_of<cv::HOGDescriptor>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::HOGDescriptor>, allocate<Root<cv::HOGDescriptor>>);
+  define_result(RectangleGroup, rb_mRbCV.value(), "RectangleGroup", {"rect", "weight"});
+  define_result(CascadeClassifier_Detection, class_of<cv::CascadeClassifier>, "Detection", {"rect", "detection_count"});
+  define_result(CascadeClassifier_LeveledDetection, class_of<cv::CascadeClassifier>, "LeveledDetection", {"rect", "reject_level", "level_weight"});
+  define_result(HOGDescriptor_LocationMatch, class_of<cv::HOGDescriptor>, "LocationMatch", {"location", "weight"});
+  define_result(HOGDescriptor_Detection, class_of<cv::HOGDescriptor>, "Detection", {"rect", "weight"});
+  define_result(HOGDescriptor_ComputeGradientResult, class_of<cv::HOGDescriptor>, "ComputeGradientResult", {"grad", "angle_ofs"});
   protect(rb_define_const, rb_mRbCV.value(), "CASCADE_DO_CANNY_PRUNING", put(static_cast<long long>(cv::CASCADE_DO_CANNY_PRUNING)));
   protect(rb_define_const, rb_mRbCV.value(), "CASCADE_SCALE_IMAGE", put(static_cast<long long>(cv::CASCADE_SCALE_IMAGE)));
   protect(rb_define_const, rb_mRbCV.value(), "CASCADE_FIND_BIGGEST_OBJECT", put(static_cast<long long>(cv::CASCADE_FIND_BIGGEST_OBJECT)));
@@ -25407,6 +25527,7 @@ namespace xphoto_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+VALUE Mat_Bm3dDenoisingResult;
 VALUE xphoto_bm3d_denoising_4119(Args& args) {
   using namespace cv::xphoto;  // for default values
   cv::Mat src;
@@ -25438,7 +25559,7 @@ VALUE xphoto_bm3d_denoising_4119(Args& args) {
   args.done();
   cv::Mat dstStep2{};
   without_gvl([&] { cv::xphoto::bm3dDenoising(src, dstStep1.m, dstStep2, h, templateWindowSize, searchWindowSize, blockMatchingStep1, blockMatchingStep2, groupSize, slidingStep, beta, normType, step, transformType); }, !NIL_P(dstStep1.object));
-  return put_list({put(dstStep1), put(std::move(dstStep2))});
+  return put_result(Mat_Bm3dDenoisingResult, {put(dstStep1), put(std::move(dstStep2))});
 }
 
 VALUE xphoto_bm3d_denoising_4120(Args& args) {
@@ -25941,6 +26062,7 @@ void init(Rice::Array& names) {
   protect(rb_gc_register_mark_object, class_of<cv::xphoto::LearningBasedWB>);
   rb_define_method(class_of<cv::xphoto::LearningBasedWB>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::xphoto::LearningBasedWB>, allocate<Root<cv::xphoto::LearningBasedWB>>);
+  define_result(Mat_Bm3dDenoisingResult, rb_cMat.value(), "Bm3dDenoisingResult", {"dst_step1", "dst_step2"});
   protect(rb_define_const, XPhoto.value(), "HAAR", put(static_cast<long long>(cv::xphoto::HAAR)));
   protect(rb_define_const, XPhoto.value(), "BM3D_STEPALL", put(static_cast<long long>(cv::xphoto::BM3D_STEPALL)));
   protect(rb_define_const, XPhoto.value(), "BM3D_STEP1", put(static_cast<long long>(cv::xphoto::BM3D_STEP1)));
@@ -26569,7 +26691,7 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "sparse_matches", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_get_sparse_matches_4200>)), -1);
   protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "dense_matches", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_get_dense_matches_4201>)), -1);
   protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "process", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_process_4202>)), -1);
-  protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "get_match", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_get_match_4203>)), -1);
+  protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "match", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_get_match_4203>)), -1);
   protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "disparity", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_get_disparity_4204>)), -1);
   protect(rb_define_method, class_of<cv::stereo::QuasiDenseStereo>, "initialize", RUBY_METHOD_FUNC((method<stereo_quasi_dense_stereo_create_4205>)), -1);
 }

@@ -8,7 +8,7 @@ class TestOperations < Minitest::Test
   # 4x3, value = 10 * y + x
   def grid = Mat.from_binary([0, 1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23].pack("C*"), 3, 4)
   def square = Mat.new(40, 50).rectangle([10, 20], [19, 29], 255, thickness: FILLED)
-  def box(size) = Mat.get_structuring_element(MORPH_RECT, [size, size])
+  def box(size) = Mat.structuring_element(MORPH_RECT, [size, size])
   def white(mat) = mat.to_binary.count("\xFF".b)
 
   def test_pixels
@@ -48,9 +48,9 @@ class TestOperations < Minitest::Test
   end
 
   def test_thresholds
-    value, binary = square.threshold(0, 255, THRESH_BINARY | THRESH_OTSU)
-    assert_includes 0...255, value
-    assert_equal 100, white(binary)
+    binary = square.threshold(0, 255, THRESH_BINARY | THRESH_OTSU)
+    assert_includes 0...255, binary.value
+    assert_equal 100, white(binary.image)
     adaptive = [255, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY]
     assert_equal 0, square.adaptive_threshold(*adaptive, 5, -10)[0, 0].first
     assert_raises(Error) { square.adaptive_threshold(*adaptive, 4, 0) }
@@ -61,8 +61,8 @@ class TestOperations < Minitest::Test
   end
 
   def test_contour_measurements
-    contour = square.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).first.first
-    assert_equal [10, 20, 10, 10], contour.bounding_rect
+    contour = square.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).contours.first
+    assert_equal Rect.new(10, 20, 10, 10), contour.bounding_rect
     assert_in_delta 81.0, contour.area
     assert_in_delta 36.0, contour.arc_length(true)
     assert_in_delta 27.0, contour.arc_length(false)
@@ -80,8 +80,9 @@ class TestOperations < Minitest::Test
   def test_contour_is_enumerable
     points = [[1, 2], [3, 4], [5, 6]]
     contour = Contour.new(points)
-    assert_equal points, contour.to_a
-    assert_equal [1, 3, 5], contour.map(&:first)
+    assert_equal points, contour.map(&:to_a)
+    assert_equal [1, 3, 5], contour.map(&:x)
+    assert_equal contour, Contour.new(contour.to_a)
     assert_equal 3, contour.each.size
     assert_equal contour, Contour.new(points)
     refute_equal contour, Contour.new(points.first(2))

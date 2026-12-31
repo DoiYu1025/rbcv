@@ -9,33 +9,33 @@ class TestCalibration < Minitest::Test
   include FuzzUsual
 
   def test_calibrate_camera
-    error, matrix, _, rotations, = RbCV.calibrate_camera([grid] * 3, views, [80, 60], nil, nil, CALIB_FIX_K3)
+    result = RbCV.calibrate_camera([grid] * 3, views, [80, 60], nil, nil, CALIB_FIX_K3)
 
-    assert_in_delta 0, error, 0.01
-    matrix.to_a.flatten.zip(camera.to_a.flatten) { |got, want| assert_in_delta want, got, 0.5 }
-    assert_equal 3, rotations.size
+    assert_in_delta 0, result.rms, 0.01
+    result.camera_matrix.to_a.flatten.zip(camera.to_a.flatten) { |got, want| assert_in_delta want, got, 0.5 }
+    assert_equal 3, result.rvecs.size
   end
 
   def test_a_given_camera_matrix_is_modified
     given = camera
     result = RbCV.calibrate_camera([grid] * 3, views, [80, 60], given, nil)
 
-    assert_same given, result[1]
+    assert_same given, result.camera_matrix
     assert_raises(FrozenError) { RbCV.calibrate_camera([grid] * 3, views, [80, 60], camera.freeze, nil) }
   end
 
   def test_stereo_calibrate
     lens = [camera, distortion]
-    error, *, translation, _, _ = RbCV.stereo_calibrate([grid] * 3, views, views, *lens, *lens, [80, 60])
+    result = RbCV.stereo_calibrate([grid] * 3, views, views, *lens, *lens, [80, 60])
 
-    assert_in_delta 0, error, 0.01
-    assert_in_delta 0, translation.norm, 0.01
+    assert_in_delta 0, result.rms, 0.01
+    assert_in_delta 0, result.t.norm, 0.01
   end
 
   def test_criteria_without_a_limit_end
     result = RbCV.fisheye_calibrate([grid] * 3, views, [80, 60], camera, distortion, 1, [8, 0, 0.1])
 
-    assert_equal 5, result.size
+    assert_equal 3, result.rvecs.size
   rescue RbCV::Error
     pass
   end
@@ -73,7 +73,7 @@ class TestCalibration < Minitest::Test
   def test_stereo_rectify
     maps = Mat.stereo_rectify(camera, distortion, camera, distortion, [80, 60], identity(3), vector(-1, 0, 0))
 
-    assert_equal [[3, 3], [3, 3], [3, 4], [3, 4], [4, 4]], maps.first(5).map(&:shape)
+    assert_equal [[3, 3], [3, 3], [3, 4], [3, 4], [4, 4]], [maps.r1, maps.r2, maps.p1, maps.p2, maps.q].map(&:shape)
   end
 
   def test_arguments_that_crash_opencv

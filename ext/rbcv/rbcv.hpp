@@ -25,6 +25,7 @@ namespace rbcv {
 using Rice::detail::protect;
 
 extern Rice::Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect, rb_cKeyPoint, rb_cDMatch;
+extern Rice::Class rb_cPoint, rb_cPoint3, rb_cSize, rb_cRect, rb_cTermCriteria, rb_cDetectedFace;
 extern Rice::Module rb_mRbCV;
 
 // Defines everything in generated.cpp and generated_contrib.cpp.
@@ -372,9 +373,15 @@ inline void get(VALUE v, std::vector<uchar>& out) {
   RB_GC_GUARD(s);
 }
 
-// Reads exactly N numbers from an Array.
+inline bool is_a(VALUE v, const Rice::Class& klass) { return RTEST(protect(rb_obj_is_kind_of, v, klass.value())); }
+// The Array for an object of klass, such as a Point. Anything else stays as it is.
+inline VALUE array_of(VALUE v, const Rice::Class& klass) {
+  return is_a(v, klass) ? protect(rb_funcall, v, rb_intern("to_a"), 0) : v;
+}
+// Reads exactly N numbers from an Array, or from an object of klass.
 template <typename T, size_t N>
-void get_numbers(VALUE v, const char* form, T (&out)[N]) {
+void get_numbers(VALUE v, const Rice::Class& klass, const char* form, T (&out)[N]) {
+  v = array_of(v, klass);
   if (!RB_TYPE_P(v, T_ARRAY)) throw Rice::Exception(rb_eTypeError, "expected %s", form);
   Rice::Array a(v);
   if (a.size() != static_cast<long>(N)) throw std::invalid_argument(std::string("expected ") + form);
@@ -383,28 +390,28 @@ void get_numbers(VALUE v, const char* form, T (&out)[N]) {
 template <typename T>
 void get(VALUE v, cv::Point_<T>& out) {
   T n[2];
-  get_numbers(v, "a point: [x, y]", n);
+  get_numbers(v, rb_cPoint, "a Point or [x, y]", n);
   out = {n[0], n[1]};
 }
 inline void get(VALUE v, cv::Point3f& out) {
   float n[3];
-  get_numbers(v, "a point: [x, y, z]", n);
+  get_numbers(v, rb_cPoint3, "a Point3 or [x, y, z]", n);
   out = {n[0], n[1], n[2]};
 }
 template <typename T, int N>
 void get(VALUE v, cv::Vec<T, N>& out) {
-  get_numbers(v, N == 2 ? "2 numbers" : N == 3 ? "3 numbers" : "4 numbers", out.val);
+  get_numbers(v, N == 2 ? rb_cPoint : rb_cPoint3, N == 2 ? "2 numbers" : N == 3 ? "3 numbers" : "4 numbers", out.val);
 }
 template <typename T>
 void get(VALUE v, cv::Size_<T>& out) {
   T n[2];
-  get_numbers(v, "a size: [width, height]", n);
+  get_numbers(v, rb_cSize, "a Size or [width, height]", n);
   out = {n[0], n[1]};
 }
 template <typename T>
 void get(VALUE v, cv::Rect_<T>& out) {
   T n[4];
-  get_numbers(v, "a rectangle: [x, y, width, height]", n);
+  get_numbers(v, rb_cRect, "a Rect or [x, y, width, height]", n);
   // OpenCV adds these without a check, so that a sum which does not fit would count as inside of the image.
   if constexpr (std::is_integral_v<T>) {
     for (int i : {0, 1}) {
@@ -580,7 +587,7 @@ inline void get(VALUE v, cv::Mat& out) {
       std::vector<cv::Point> points;
       Rice::Array a(v);
       for (long i = 0; i < a.size(); ++i) {
-        Rice::Array point(a[i].value());
+        Rice::Array point(array_of(a[i].value(), rb_cPoint));
         for (long j = 0; j < point.size(); ++j)
           if (!RB_INTEGER_TYPE_P(point[j].value()))
             throw std::invalid_argument("points in an Array must be Integers; use Mat.from_array for other types");
@@ -601,6 +608,25 @@ void get(VALUE v, cv::Matx<T, N, N>& out) {
   if (m.dims != 2 || m.size() != cv::Size(N, N) || m.channels() != 1)
     throw std::invalid_argument("expected a " + std::to_string(N) + "x" + std::to_string(N) + " matrix");
   m.convertTo(cv::Mat(N, N, cv::DataType<T>::type, out.val), cv::DataType<T>::type);
+}
+
+// The faces of FaceDetectorYN: one row for each of them, with a rectangle, five points and a score.
+struct Faces : cv::Mat {
+  using cv::Mat::Mat;
+};
+// One of these rows.
+struct Face : cv::Mat {};
+inline void get(VALUE v, Face& out) {
+  if (is_a(v, rb_cDetectedFace)) {
+    std::vector<float> numbers;
+    get(protect(rb_funcall, v, rb_intern("to_a"), 0), numbers);
+    cv::Mat(numbers, true).reshape(1, 1).copyTo(out);
+  } else {
+    get(v, static_cast<cv::Mat&>(out));
+  }
+  // OpenCV reads the points without a check.
+  if (out.dims != 2 || out.type() != CV_32FC1 || out.rows < 1 || out.cols < 14)
+    throw std::invalid_argument("expected a RbCV::DetectedFace");
 }
 
 inline void get(VALUE v, cv::UMat& out) {
@@ -751,30 +777,63 @@ inline VALUE put_list(std::initializer_list<VALUE> values) {
   for (VALUE v : values) a.push(Rice::Object(v));
   return a.value();
 }
-inline VALUE put(const std::pair<int, double>& p) { return put_list({put(p.first), put(p.second)}); }
+// Several results of a method, as an object of klass, which define_result made.
+inline VALUE put_result(VALUE klass, std::initializer_list<VALUE> values) {
+  return protect(rb_funcallv, klass, rb_intern("new"), static_cast<int>(values.size()), values.begin());
+}
+// The same for lists with one value for each object.
+inline VALUE put_rows(VALUE klass, std::initializer_list<VALUE> lists) {
+  Rice::Array result;
+  long size = RARRAY_LEN(*lists.begin());
+  for (long i = 0; i < size; ++i) {
+    VALUE values = protect(rb_ary_new);
+    for (VALUE list : lists) protect(rb_ary_push, values, rb_ary_entry(list, i));  // nil if OpenCV left a list shorter
+    result.push(Rice::Object(protect(rb_apply, klass, rb_intern("new"), values)));
+  }
+  return result.value();
+}
+// Makes a class with Data.define.
+void define_result(VALUE& klass, VALUE owner, const char* name, std::initializer_list<const char*> members);
+template <typename Item, typename T>
+VALUE put_member(const std::vector<Item>& items, T Item::*member) {
+  Rice::Array a;
+  for (const auto& item : items) a.push(Rice::Object(put(item.*member)));
+  return a.value();
+}
 template <typename T, int N, std::enable_if_t<(N > 1), int> = 0>
 VALUE put(const cv::Matx<T, N, N>& m) {
   return put(cv::Mat(m));
 }
 
 template <typename T>
-VALUE put(const cv::Point_<T>& p) { return put_list({put(p.x), put(p.y)}); }
-inline VALUE put(const cv::Point3f& p) { return put_list({put(p.x), put(p.y), put(p.z)}); }
-inline VALUE put(const cv::TermCriteria& c) { return put_list({put(c.type), put(c.maxCount), put(c.epsilon)}); }
+VALUE put(const cv::Point_<T>& p) { return put_result(rb_cPoint.value(), {put(p.x), put(p.y)}); }
+inline VALUE put(const cv::Point3f& p) { return put_result(rb_cPoint3.value(), {put(p.x), put(p.y), put(p.z)}); }
+inline VALUE put(const cv::TermCriteria& c) {
+  return put_result(rb_cTermCriteria.value(), {put(c.type), put(c.maxCount), put(c.epsilon)});
+}
 inline VALUE put(const cv::MatShape& shape) {
   Rice::Array a;
   for (size_t i = 0; i < shape.size(); ++i) a.push(Rice::Object(put(shape[i])));
   return a.value();
 }
 template <typename T>
-VALUE put(const cv::Size_<T>& s) { return put_list({put(s.width), put(s.height)}); }
+VALUE put(const cv::Size_<T>& s) { return put_result(rb_cSize.value(), {put(s.width), put(s.height)}); }
 template <typename T>
-VALUE put(const cv::Rect_<T>& r) { return put_list({put(r.x), put(r.y), put(r.width), put(r.height)}); }
+VALUE put(const cv::Rect_<T>& r) {
+  return put_result(rb_cRect.value(), {put(r.x), put(r.y), put(r.width), put(r.height)});
+}
 template <typename T, int N>
 VALUE put(const cv::Vec<T, N>& v) {
   Rice::Array a;
   for (int i = 0; i < N; ++i) a.push(Rice::Object(put(v[i])));
   return a.value();
+}
+inline VALUE put(const cv::Vec2d& v) { return put(cv::Point2d(v[0], v[1])); }
+inline VALUE put(const cv::Vec3f& v) { return put(cv::Point3f(v[0], v[1], v[2])); }
+// The ends of a line, and the corners of a triangle.
+inline VALUE put(const cv::Vec4f& v) { return put_list({put(cv::Point2f(v[0], v[1])), put(cv::Point2f(v[2], v[3]))}); }
+inline VALUE put(const cv::Vec6f& v) {
+  return put_list({put(cv::Point2f(v[0], v[1])), put(cv::Point2f(v[2], v[3])), put(cv::Point2f(v[4], v[5]))});
 }
 inline VALUE put(const cv::Scalar& s) { return put(static_cast<const cv::Vec4d&>(s)); }
 inline VALUE put(const cv::RotatedRect& r) {
@@ -820,6 +879,17 @@ inline VALUE put(InOut& v) {
   return v.object;
 }
 inline VALUE put(InOutList& v) { return v.object; }
+inline VALUE put(Faces&& faces) {
+  Rice::Array a;
+  for (int i = 0; i < faces.rows; ++i) {
+    const float* n = faces.ptr<float>(i);
+    a.push(Rice::Object(put_result(rb_cDetectedFace.value(), {
+      put(cv::Rect(cvRound(n[0]), cvRound(n[1]), cvRound(n[2]), cvRound(n[3]))), put(cv::Point2f(n[4], n[5])),
+      put(cv::Point2f(n[6], n[7])), put(cv::Point2f(n[8], n[9])), put(cv::Point2f(n[10], n[11])),
+      put(cv::Point2f(n[12], n[13])), put(n[14])})));
+  }
+  return a.value();
+}
 
 // Points with Integer coordinates become a Contour, anything else stays a Mat.
 inline VALUE put_points(cv::Mat&& m) {

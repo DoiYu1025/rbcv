@@ -63,7 +63,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 
 `bin/generate-bindings` で、4 モジュールの関数 344 個（オーバーロード込み）と定数 758 個を生成した。Ruby のメソッドとしては 343 個。
 
-- 名前: `get` / `set` / `is` / `has` / `have` は、引数のないモジュール関数や真偽値を返す関数でだけ外す（`RbCV.tick_count`、`contour.convex?`）。引数を取るものは残す（`Mat.get_structuring_element`）。
+- 名前: `get` / `set` / `is` / `has` / `have` は、引数のないモジュール関数や真偽値を返す関数でだけ外す（`RbCV.tick_count`、`contour.convex?`）。引数を取るものは残す（`Mat.get_structuring_element`）。→ その後、引数を取る `get` も外した（「戻り値のクラス」を参照）。
 - 輪郭用の関数は `Contour` と `Mat` の両方に置いた。整数でない点は `Contour` に入らないため。
 - `RotatedRect` は `Data` で作った（`lib/rbcv.rb`）。
 - `cv::utils`（OpenCV 自身のテスト用がほとんど）は生成しない。クラスや `cv.Error`、`cv.ocl.Device` などの中の定数も、まだ生成していない。
@@ -83,7 +83,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 
 段階 1 の 4 モジュールに features と videoio を加え、クラス 27 個とそのメソッドを生成した。`VideoCapture` も手書きから生成に替えた。
 
-- 名前（決定）: `createCLAHE` と `ORB::create` は `CLAHE.new` と `ORB.new`、`getXi` / `setXi` は `xi` / `xi=`、引数のない真偽値は `?`、`isOpened` / `release` は `open?` / `close`。引数を取る `get` は残す（`Subdiv2D#get_vertex`）。
+- 名前（決定）: `createCLAHE` と `ORB::create` は `CLAHE.new` と `ORB.new`、`getXi` / `setXi` は `xi` / `xi=`、引数のない真偽値は `?`、`isOpened` / `release` は `open?` / `close`。引数を取る `get` は残す（`Subdiv2D#get_vertex`）。→ その後、これも外した。
 - `KeyPoint` と `DMatch` は `Data`（`lib/rbcv.rb`）。
 - 中身は、`cv::Algorithm` の子なら `cv::Algorithm` として、ほかはその型のまま、`Instance` に入れる。`Ref<T>` が型と使用中のスレッドを確かめる（`ext/rbcv/rbcv.hpp`）。
 - 親クラスにある同じ名前のメソッドのオーバーロードは、子クラスにも含める。C++ では隠れるが、Ruby の利用者には区別できないため。
@@ -375,3 +375,14 @@ fuzz は CI では走らせない。引数どおりに何十 GB も計算する�
 | `FacemarkAAM` | 学習済みのモデルが配布されていない。学習は C++ からしかできない |
 | `KeypointsModel`、`DetectionModel`、`TextDetectorCNN`、`XPhoto::LearningBasedWB` のモデルの指定、`BarcodeDetector` の超解像、`MCC` の検出のモデル | 合うモデルで結果を比べていない。前の 2 つは `test/fuzz_usual.rb` の小さな ONNX で動くことだけを確かめた |
 | macOS | モデルを使った比較は Linux だけ |
+
+## 戻り値のクラス
+
+配列で返していた複数の値を、名前の付いた `Data` のオブジェクトに変えた（作り方は `.claude/rules/ruby-api.md`）。同時に、引数を取るメソッドからも `get_` を外した。
+
+- 点、大きさ、四角形、終了条件は `Point`、`Point3`、`Size`、`Rect`、`TermCriteria`。`Subdiv2D#edge_list` は 2 点、`triangle_list` は 3 点の配列の一覧。
+- `FaceDetectorYN#detect` は `DetectedFace` の配列。`FaceRecognizerSF#align_crop` は `DetectedFace` も `Mat` も受け取る。OpenCV は列の数を確かめずに読むので、14 列に足りない `Mat` は拒否する。YuNet と SFace の実物のモデルで、両方の渡し方の結果が同じことを確かめた。
+- `clip_line`、`estimate_affine3d`、`estimate_translation3d` は、見つからなければ `nil`（前は `false` と意味のない値）。
+- 配列のまま残したもの: 画素の値、色（`Scalar`）、`shape`、`Quality` のチャンネルごとの値、`Vec3d` と `Vec4d`（`PPFMatch3D::Pose3D#t` と `q`、`RQDecomp3x3` の角度）、ボクセルの数（`volume_dims`）。同じ種類の数の並びなので。
+- 検出の結果でも、`detect_markers`、`detect_board`、バーコードと QR コードの複数検出は、一覧のまま持つ 1 つのオブジェクトにした。`corners` と `ids` をそのまま次のメソッドに渡すことと、`points` が 1 つの `Mat` であることが理由。
+- 線や円の検出（`hough_lines`、`hough_circles` など）は、今も `Mat` を返す。列の意味は名前から分からないので、改良の余地がある。

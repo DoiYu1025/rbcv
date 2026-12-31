@@ -28,7 +28,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査。追加モジュールの分は `checks_contrib.hpp`、学習済みモデルなどのファイルの分は `checks_models.hpp`
 - `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、初期化）。生成したものと同じ `method<fn>` と `Args` で書く（Rice の `define_method` は `GC.compact` の後に壊れる）
 - `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙。追加モジュールは `contrib` に列挙し、OpenCV にあるものだけを使う
-- `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open` など）。`KeyPoint` などの `Data` は `lib/rbcv/types.rb`
+- `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open` など）。`Point`、`Rect`、`KeyPoint` などの `Data` は `lib/rbcv/types.rb`
 - `sig/rbcv.rbs`: 手書きの部分の型定義
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
@@ -42,8 +42,9 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
   - 対象があるものは、インスタンスのメソッドにする（`image.gaussian_blur([5, 5], 0)`、`contour.area`）。`RbCV.gaussian_blur(image, ...)` のような関数は作らない。
   - 対等な複数の `Mat` を受け取るものと、`Mat` を作るものは、`Mat` のクラスメソッドにする（`Mat.merge([b, g, r])`）。
   - 対象がないものは、`RbCV` のモジュール関数にする（`RbCV.tick_count`、`RbCV.num_threads = 4`）。
-  - OpenCV のクラスは同じ名前のクラスにする。`createXxx` と `create` は `new`、`getXi` / `setXi` は `xi` / `xi=`、`isOpened` と `release` は `open?` と `close` にする。
+  - OpenCV のクラスは同じ名前のクラスにする。`createXxx` と `create` は `new`、`getXi` / `setXi` は `xi` / `xi=`（引数が 2 つ以上の `set_xi` は残す）、`isOpened` と `release` は `open?` と `close` にする。
 - OpenCV の関数の引数は、出力を除いて OpenCV と同じ順番と省略時の値にする。
+- 複数の値は、配列ではなく名前の付いたオブジェクト（`Data`）で返す。点は `Point`、大きさは `Size`、四角形は `Rect`。見つけたものの一覧は、1 件を 1 つのオブジェクトにした配列にする。引数では配列（`[x, y]`）も受け取る。
 - OpenCV の失敗は `RbCV::Error`。OpenCV が落ちる、終わらない引数は、渡す前に拒否する。
 - 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
