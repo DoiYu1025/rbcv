@@ -60,6 +60,11 @@ class TestContrib < Minitest::Test
     superpixels.iterate(3)
     assert_equal superpixels.number_of_superpixels - 1, superpixels.labels.min_max_loc[1]
 
+    # OpenCV erased the lines from the image.
+    edges = Mat.new(100, 100).rectangle([20, 20], [60, 60], 255)
+    before = edges.dup
+    XImgProc::FastLineDetector.new(canny_aperture_size: 0).detect(edges)
+    assert_equal before, edges
     segments = XImgProc::FastLineDetector.new.detect(Mat.new(100, 100).rectangle(*box(20, 20, 40, 255)))
     assert_equal 4, segments.to_a.flatten.each_slice(4).count
   end
@@ -99,12 +104,30 @@ class TestContrib < Minitest::Test
     mask = Mat.new(60, 80).add(255).rectangle(*box(20, 20, 4, 0))
     damaged = Mat.new(60, 80).add(100).rectangle(*box(20, 20, 4, 0))
     assert_equal [100.0], damaged.ft_inpaint(mask, 2, FT::LINEAR, FT::MULTI_STEP)[21, 21]
+    # OpenCV never returned.
+    assert_raises(ArgumentError) { damaged.ft_inpaint(Mat.new(*mask.shape), 2, FT::LINEAR, FT::MULTI_STEP) }
 
     balanced = XPhoto::GrayworldWB.new.balance_white(Mat.new(20, 20, CV_8UC3).add([50, 100, 150]))
     balanced[3, 3].each { |value| assert_in_delta 50, value, 1 }
   end
 
+  needs(:text) do
+    # OpenCV read outside the channel.
+    assert_raises(ArgumentError) { color.er_grouping(texture, [[[1000, 0]]]) }
+    # On ARM, OpenCV never returned, because an edge has no direction.
+    row = [1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1]
+    stripes = Mat.from_array([row.map { |bit| [bit * 255] * 3 }], CV_8UC3)
+    if RUBY_PLATFORM.match?(/arm64|aarch64/)
+      assert_raises(RbCV::Error) { stripes.detect_text_swt(true) }
+    else
+      assert_empty stripes.detect_text_swt(true).first
+    end
+  end
+
   needs(:tracking) do
+    # OpenCV read the first of no features.
+    nothing = TrackerCSRT::Params.new(use_hog: false, use_color_names: false, use_gray: false)
+    assert_raises(ArgumentError) { TrackerCSRT.new(nothing) }
     scene = texture(200, 160).cvt_color(COLOR_GRAY2BGR)
     [TrackerKCF, TrackerCSRT].each do |kind|
       tracker = kind.new
@@ -335,6 +358,48 @@ class TestContrib < Minitest::Test
     assert_equal points.to_a, Optflow::SparseRLOFOpticalFlow.new.calc(color, color, points, nil).first.to_a
     small = Mat.new(39, 30, CV_8UC3)
     assert_raises(RbCV::Error) { small.calc_optical_flow_sparse_rlof(small, points, nil) }
+    # On ARM, OpenCV wrote outside its memory.
+    far = Mat.from_array([[[1e10, 5]]], CV_32FC2)
+    assert_raises(ArgumentError) { color.calc_optical_flow_sparse_rlof(color, far, nil) }
+  end
+
+  # These crashed.
+  needs :face do
+    [Face::FacemarkAAM, Face::FacemarkLBF].each do |kind|
+      facemark = kind.new
+      assert_raises(RbCV::Error) { facemark.load_model("/nonexistent/model.yml") }
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, "other.yml")
+        File.write(path, "%YAML:1.0\n---\nnumber: 1\n")
+        assert_match(/not a model/, assert_raises(RbCV::Error) { facemark.load_model(path) }.message)
+      end
+      assert_raises(RbCV::Error) { facemark.fit(color, Mat.from_array([[1, 1, 20, 20]], CV_32SC1)) }
+    end
+  end
+
+  needs :line_descriptor do
+    # OpenCV wrote outside its memory, and something else crashed later.
+    board = Mat.new(61, 61)
+    (0..60).step(4) { |y| ((y % 8)..60).step(8) { |x| board.rectangle([x, y], [x + 3, y + 3], 255, FILLED) } }
+    detector = LineDescriptor::BinaryDescriptor.new
+    assert_match(/too many edges/, assert_raises(RbCV::Error) { detector.detect(board) }.message)
+    triangle = Mat.new(200, 200).fill_poly([Contour.new([[20, 30], [170, 60], [90, 180]])], 255)
+    assert_equal 3, detector.detect(triangle).size
+  end
+
+  needs :saliency do
+    saliency = Saliency::StaticSaliencySpectralResidual.new
+    saliency.image_height = -1
+    assert_raises(ArgumentError) { saliency.compute_saliency(color) }
+  end
+
+  needs :ximgproc do
+    empty = Mat.new(0, 3, CV_64FC4)
+    [-> { empty.qconj }, -> { empty.qdft(0, true) }, -> { empty.qmultiply(empty) }].each do |call|
+      assert_raises(ArgumentError, &call)
+    end
+    disparity = Mat.new(60, 80, CV_16SC1)
+    assert_raises(ArgumentError) { disparity.compute_bad_pixel_percent(disparity, [(2**31) - 1, 0, 80, 60]) }
   end
 
   needs(*(CONTRIB_MODULES | [:ml])) do

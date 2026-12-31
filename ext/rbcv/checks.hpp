@@ -33,12 +33,17 @@ struct WithoutIpp {
 
 // A kernel size of 0 is computed from sigma. A huge or NaN sigma means a kernel that takes forever or all memory.
 inline void check_auto_kernel(bool automatic, double sigma) {
-  require(!automatic || sigma <= 10000, "sigma is too large; give the kernel size");
+  require(!automatic || sigma <= 10000, "sigma is too large");
 }
 
 inline void check_border(int type) {
   type &= ~cv::BORDER_ISOLATED;
   require(type >= 0 && type <= cv::BORDER_TRANSPARENT, "invalid border type");
+}
+
+// With NaN or infinite distances, OpenCV looks for the farthest point forever.
+inline void check_near(const cv::Mat& points) {
+  require(points.depth() != CV_32F || cv::checkRange(points, true, nullptr, -1e15, 1e15), "the points must be finite and below 1e15");
 }
 
 // The bilateral filter looks up a table by the difference of two pixels, which must be finite.
@@ -55,6 +60,23 @@ inline void check_coordinates(const cv::Mat& points, cv::Point offset = {}) {
   require(min >= -limit && max <= limit && std::abs(static_cast<double>(offset.x)) <= limit &&
               std::abs(static_cast<double>(offset.y)) <= limit,
           "the coordinates are too large");
+}
+
+// OpenCV walks around the hull of the points until their distance from an edge falls by more than 0.00001. When the hull is
+// thinner than that for each corner, it never falls, and OpenCV never returns.
+inline void check_width(const cv::Mat& points) {
+  int count = points.checkVector(2);
+  if (count <= 3 || (points.depth() != CV_32F && points.depth() != CV_32S)) return;
+  std::vector<cv::Point2f> hull;
+  cv::Mat list = points.isContinuous() ? points : points.clone();
+  list.reshape(2, count).convertTo(list, CV_32F);
+  cv::convexHull(list, hull, true);
+  if (hull.size() <= 3) return;
+  cv::Size2f size = cv::minAreaRect(hull).size;
+  // Coordinates of the type float are not exact either.
+  double thin = std::max(2e-5 * static_cast<double>(hull.size()), 1e-6 * cv::norm(points, cv::NORM_INF));
+  require(std::min(size.width, size.height) > thin,
+          "the points are too close to each other or to a line");
 }
 
 // The fast path of the box filter reads outside the image.
@@ -341,8 +363,15 @@ inline double cloud_span(const cv::Mat& points) {
   return span;
 }
 
+// ptcloud turns a list of points into one column with points = points.reshape(3, 1).t(). If it is one already, that reads
+// and writes the same memory, and fails unless OpenCV has IPP, which it has not on ARM. So this gives it one row.
+inline void lay_points(cv::Mat& points) {
+  if (points.channels() != 3 || points.empty()) return;
+  points = (points.isContinuous() ? points : points.clone()).reshape(3, 1);
+}
+
 // OpenCV computes the size of the cube and the number of levels with shifts of an int.
-inline void check_octree(double resolution, const cv::Mat& points) {
+inline void check_octree(double resolution, cv::Mat& points, cv::Mat& colors) {
   require(points.depth() == CV_32F && points.total() * points.channels() % 3 == 0 && !points.empty() &&
               cv::checkRange(points),
           "the points must be finite numbers of the type CV_32FC3");
@@ -350,6 +379,8 @@ inline void check_octree(double resolution, const cv::Mat& points) {
   require(span > 0.5 && span < 1 << 30, "the points must span more than 0.5; multiply them");
   double levels = std::ceil(std::log2(std::exp2(std::ceil(std::log2(span))) / resolution));
   require(levels >= 1 && levels <= 30, "the resolution must be smaller than the points span, but not much smaller");
+  lay_points(points);
+  lay_points(colors);
 }
 
 inline void check_depth_points(const cv::Mat& depth, const cv::Mat& k, const cv::Mat& points) {
@@ -372,7 +403,9 @@ inline cv::Mat one_per_level(const cv::Mat& values, int type) {
   return square;
 }
 
-inline void check_triangles(const cv::Mat& indices, const cv::Mat& vertices) {
+inline void check_triangles(cv::Mat& indices, cv::Mat& vertices) {
+  lay_points(indices);
+  lay_points(vertices);
   if (indices.empty()) return;
   double min, max;
   cv::minMaxLoc(indices.reshape(1), &min, &max);
@@ -491,8 +524,10 @@ inline void check_flann(const cv::flann::Index& index) {
   check(static_cast<const FlannIndex&>(index).index, "the index has not been built");
 }
 // LSH reads 8 bytes at once, also behind the end of shorter rows, and takes up to 30 different bits of a row.
+// The trees of clusters split points forever when the distances are NaN or infinite.
 inline void check_flann_columns(const cv::Mat& features) {
   require(features.empty() || features.depth() != CV_8U || features.cols >= 8, "FLANN needs at least 8 columns of CV_8UC1");
+  require(cv::checkRange(features), "the features must be finite");
 }
 inline void check_flann_columns(const cv::DescriptorMatcher& matcher, const cv::Mat& descriptors) {
   if (dynamic_cast<const cv::FlannBasedMatcher*>(&matcher)) check_flann_columns(descriptors);
@@ -509,6 +544,16 @@ inline void check_animation(const cv::Animation& animation) {
   for (auto& frame : frames)
     require(!frame.empty() && frame.size() == frames[0].size() && frame.type() == frames[0].type(),
             "the frames must have the same size and type");
+}
+
+// OpenCV adds the sizes to the corners as int. ARM rounds a corner far away to INT_MAX, and then the sum is negative.
+inline void check_corner_regions(const cv::Mat& image, const cv::Mat& corners, cv::Size region) {
+  require(region.width >= 0 && region.height >= 0 && region.width <= image.cols && region.height <= image.rows,
+          "the region must fit into the image");
+  for (int i = 0, n = corners.checkVector(2, CV_32F); i < n; ++i) {
+    cv::Point2f p = corners.at<cv::Point2f>(i);
+    require(p.x >= 0 && p.y >= 0 && p.x <= image.cols && p.y <= image.rows, "the corners must be in the image");
+  }
 }
 
 // ---- Stitching ----

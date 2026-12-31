@@ -268,7 +268,7 @@ OpenCV に入っていることは、第三者の特許を使う許可にはな�
 次のファイルは番号を確かめきれないので、信頼できるものだけを使うよう README に書いた。
 
 - `FLANN::Index`、`ANNIndex` の索引: 壊すと約 1% で落ちる。独自のバイナリー形式で、読み込みと検証を分けられない。
-- `Face::Facemark`、`XImgProc::StructuredEdgeDetection`、`DNN` のモデル。
+- `Face::Facemark`（必要な項目があるかだけを確かめる）、`XImgProc::StructuredEdgeDetection`、`DNN` のモデル。
 
 `VideoCapture.new` に渡した文字列は、URL や GStreamer のパイプラインとしても開かれる。OpenCV の機能なので変えず、README に書いた。画像の大きさの上限も OpenCV の既定（2^30 画素）のまま。
 
@@ -295,3 +295,39 @@ OpenCV の `ENABLE_BUILD_HARDENING` は、OpenCV の既定に従って無効の�
 | 手書きのメソッドは、省略できる引数だけがキーワードになる | すべての引数がキーワードになる |
 
 `Mat` の演算子（`+` など）は作らない。飽和するか、行列の積か要素ごとの積かが、書き方から分からないため。
+
+## macOS の CI
+
+段階 6 の後に加えた。GitHub の `macos-26`（Apple シリコン）で、Homebrew の OpenCV 5.1.0 を使い、Ruby 3.3 と 4.1 のビルドとテストを行う。Homebrew の OpenCV は追加モジュールをすべて含み、NONFREE も有効。
+
+| 見つかったもの | 直し方 |
+|---|---|
+| clang でコンパイルできない（`noreturn` の関数を Rice が扱えない） | 間に関数を挟む |
+| FLANN の設定がすべて `bad_any_cast` になる（隠された enum は、macOS では OpenCV のものと別の型になる） | 値を OpenCV の関数に作らせる |
+| 縦に並べた点の `Octree`、`triangle_rasterize` などが失敗する（IPP がないと、OpenCV は同じ行列への転置に失敗する） | 横に並べて渡す |
+| `find4_quad_corner_subpix` と `calc_optical_flow_sparse_rlof` が、遠くの点で落ちる（ARM では、整数にした座標が最大値になり、足し算で桁があふれる） | 点の範囲を調べる |
+
+macOS で `test/fuzz.rb` を約 55 万回走らせ、落ちるもの、終わらないもの、入力を書き換えるものを直した。
+
+| OS | 見つかったもの |
+|---|---|
+| ARM だけ | `detect_text_swt` は、傾きが 0 の輪郭があると終わらない（NaN を整数にすると 0 になり、画像の外に出たと判定されない）。前もって同じ計算をして調べ、`RbCV::Error` にする。x86 では動く |
+| すべて | `ft_inpaint` は使える画素がないと終わらない |
+| すべて | `SIFT` と `GraphSegmentation` は大きすぎる `sigma`、`SIFT` は 0 の `n_octave_layers` で終わらないか、メモリーを使い尽くす |
+| すべて | `approx_poly_dp` と FLANN の索引は、NaN か無限大があると終わらないか、無限に再帰する |
+| すべて | 長方形の `x + 幅` が整数の範囲を超えると、OpenCV の範囲の検査を通り抜けて、メモリの外を読む（`compute_bad_pixel_percent` など）。引数を読むところで拒否する |
+| すべて | `FacemarkAAM#load_model` は、ファイルがなくても、別のファイルでも成功し、`fit` で落ちる |
+| すべて | `qconj` などは空の画像で、`StaticSaliencySpectralResidual` は負の大きさで落ちる |
+| すべて | `BinaryDescriptor#detect` は、小さい市松模様など、大きさの割に輪郭が多い画像で、メモリの外に書く。壊れたメモリは、後で無関係なメソッドが落ちる原因になる。OpenCV と同じ手順で輪郭を数え、入りきらなければ `RbCV::Error` にする |
+| すべて | `min_enclosing_triangle` は、点がほぼ一直線か、ほぼ 1 か所に集まっていると終わらない |
+| すべて | `er_grouping` は画像の外の領域、`StarDetector` は合わない `suppress_nonmax_size`、`TrackerCSRT` は特徴を 1 つも選ばないと、範囲の外を読む |
+| すべて | `FastLineDetector#detect` は、`canny_aperture_size` が 0 だと元の画像から線を消す |
+| すべて | `find_circles_grid` に渡した検出器の設定を調べていなかった |
+
+`calc_optical_flow_dense_rlof` が 1 回だけ落ちたが、原因は確かめられていない。疎な RLOF を直した後は、そのメソッドだけで約 13 万回呼んでも再現しない。同じプロセスで先に動いた疎な RLOF か `BinaryDescriptor#detect` が、メモリーを壊していた可能性がある。
+
+`Octree#radius_nn_search_with_colors` も Linux で 1 回だけ落ち、同じ原因が疑われるが、そのときの記録がなく確かめられていない。
+
+fuzz は CI では走らせない。引数どおりに何十 GB も計算する呼び出し（`KalmanFilter.new(7, 2147483647)` など）が、メモリーを制限できない macOS では時間切れになり、本物の失敗と区別できない。
+
+ウィンドウとトラックバーは、macOS の CI で一時的なスクリプトを走らせて確かめた。Intel の Mac とカメラは確かめていない。

@@ -4950,6 +4950,7 @@ VALUE face_facemark_load_model_2642(Args& args) {
   args.required_path("model", model);
   args.done();
   check_matrix_file(model);
+  check_facemark_file(*self, model);
   without_gvl([&] { self->loadModel(model); });
   return args.self();
 }
@@ -5811,6 +5812,7 @@ VALUE ft_inpaint_2698(Args& args) {
   cv::Mat output{};
   require(radius > 0 && radius <= 1000, "the radius is out of range");
   check_mask(image, mask);
+  require(!mask.empty() && cv::countNonZero(mask) > 0, "the mask must not be 0 everywhere");  // OpenCV never returns
   without_gvl([&] { cv::ft::inpaint(image, mask, output, radius, function, algorithm); });
   return put(std::move(output));
 }
@@ -7070,6 +7072,7 @@ VALUE line_descriptor_binary_descriptor_detect_2790(Args& args) {
   check_line_settings(*self);
   check_lines_image(image, mask);
   require(std::min(image.rows, image.cols) >> (self->getNumOfOctaves() / 2) >= 16, "the image is too small");
+  check_octave_edges(image, self->getNumOfOctaves());
   without_gvl([&] { self->detect(image, keypoints, mask); });
   return put(std::move(keypoints));
 }
@@ -14096,6 +14099,8 @@ VALUE saliency_static_saliency_spectral_residual_compute_saliency_3319(Args& arg
   args.required("image", image);
   args.done();
   cv::Mat saliencyMap{};
+  require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
+          "image_width and image_height must be 1 to 8192");
   bool result{};
   without_gvl([&] { result = self->computeSaliency(image, saliencyMap); });
   check(result, "the saliency cannot be computed");
@@ -16315,6 +16320,7 @@ VALUE text_er_grouping_3471(Args& args) {
   args.done();
   std::vector<cv::Rect> groups_rects{};
   check_text_model(filename);
+  check_regions(channel, regions);
   without_gvl([&] { cv::text::erGrouping(image, channel, regions, groups_rects, method, filename, minProbablity); });
   return put(std::move(groups_rects));
 }
@@ -16366,6 +16372,7 @@ VALUE text_detect_text_swt_3474(Args& args) {
   std::vector<cv::Rect> result{};
   cv::Mat draw{};
   cv::Mat chainBBs{};
+  check_stroke_width(input);
   without_gvl([&] { cv::text::detectTextSWT(input, result, dark_on_light, draw, chainBBs); });
   return put_list({put(std::move(result)), put(std::move(draw)), put(std::move(chainBBs))});
 }
@@ -17050,6 +17057,7 @@ VALUE tracker_csrt_create_3533(Args& args) {
   cv::TrackerCSRT::Params parameters = TrackerCSRT::Params();
   args.optional("parameters", parameters);
   args.done();
+  require(parameters.use_hog || parameters.use_color_names || parameters.use_gray || parameters.use_rgb, "choose at least one feature");
   std::shared_ptr<cv::TrackerCSRT> result;
   without_gvl([&] { result = cv::TrackerCSRT::create(parameters); });
   check(result != nullptr, "OpenCV made no object");
@@ -21431,6 +21439,7 @@ VALUE ximgproc_qconj_3845(Args& args) {
   args.receiver(qimg);
   args.done();
   cv::Mat qcimg{};
+  require(!qimg.empty(), "the image must not be empty");
   without_gvl([&] { cv::ximgproc::qconj(qimg, qcimg); });
   return put(std::move(qcimg));
 }
@@ -21453,6 +21462,7 @@ VALUE ximgproc_qmultiply_3847(Args& args) {
   args.required("src2", src2);
   args.done();
   cv::Mat dst{};
+  require(!src1.empty() && !src2.empty(), "the images must not be empty");
   without_gvl([&] { cv::ximgproc::qmultiply(src1, src2, dst); });
   return put(std::move(dst));
 }
@@ -21467,6 +21477,7 @@ VALUE ximgproc_qdft_3848(Args& args) {
   args.required("side_left", sideLeft);
   args.done();
   cv::Mat qimg{};
+  require(!img.empty(), "the image must not be empty");
   without_gvl([&] { cv::ximgproc::qdft(img, qimg, flags, sideLeft); });
   return put(std::move(qimg));
 }
@@ -22875,6 +22886,7 @@ VALUE ximgproc_fast_line_detector_detect_3959(Args& args) {
   args.required("image", image);
   args.done();
   cv::Mat lines{};
+  image = image.clone();  // OpenCV erases the lines from it when canny_aperture_size is 0
   without_gvl([&] { self->detect(image, lines); });
   return put(std::move(lines));
 }
@@ -23346,6 +23358,7 @@ VALUE ximgproc_segmentation_graph_segmentation_process_image_3992(Args& args) {
   args.required("src", src);
   args.done();
   cv::Mat dst{};
+  check_auto_kernel(true, self->getSigma());
   without_gvl([&] { self->processImage(src, dst); });
   return put(std::move(dst));
 }
@@ -23656,6 +23669,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_add_graph_segmentation
   Ref<cv::ximgproc::segmentation::GraphSegmentation> g;
   args.required("g", g);
   args.done();
+  check_auto_kernel(true, g->getSigma());
   without_gvl([&] { self->addGraphSegmentation(g.pointer()); });
   return args.self();
 }

@@ -111,10 +111,6 @@ RAISE_ON_FALSE = {
     "face.loadTrainingData": "cannot read the training data", "face.loadFacePoints": "cannot read the points",
     "saliency.Saliency.computeSaliency": "the saliency cannot be computed",
     "saliency.StaticSaliency.computeBinaryMap": "the binary map cannot be computed",
-    "saliency.StaticSaliencySpectralResidual.computeSaliency": """
-require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
-        "image_width and image_height must be 1 to 8192");
-""",
     "saliency.MotionSaliencyBinWangApr2014.init": "the image size is not set",
     "structured_light.StructuredLightPattern.generate": "the patterns cannot be generated",
     "structured_light.StructuredLightPattern.decode": "the patterns cannot be decoded with these flags",
@@ -224,6 +220,22 @@ BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecod
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
 # "name(argument)" is for the overload whose first argument has that name.
 CHECKS = {
+    "findCirclesGrid": "if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});",
+    "approxPolyDP": "check_near(curve);",
+    "text.detectTextSWT": "check_stroke_width(input);",
+    "TrackerCSRT.create": """
+require(parameters.use_hog || parameters.use_color_names || parameters.use_gray || parameters.use_rgb, "choose at least one feature");
+""",
+    "ximgproc.FastLineDetector.detect": "image = image.clone();  // OpenCV erases the lines from it when canny_aperture_size is 0",
+    "SIFT.create": """
+require(nOctaveLayers > 0, "n_octave_layers must be positive");
+check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
+""",
+    "SIFT.setNOctaveLayers": 'require(nOctaveLayers > 0, "n_octave_layers must be positive");',
+    "SIFT.setSigma": "check_auto_kernel(true, sigma * 8);",
+    "ximgproc.segmentation.GraphSegmentation.processImage": "check_auto_kernel(true, self->getSigma());",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.addGraphSegmentation": "check_auto_kernel(true, g->getSigma());",
+    "find4QuadCornerSubpix": "check_corner_regions(img, corners.m, region_size);",
     "GaussianBlur": "check_auto_kernel(ksize.width <= 0 || ksize.height <= 0, std::max(sigmaX, sigmaY));",
     "getGaussianKernel": "check_auto_kernel(ksize <= 0, sigma);",
     "bilateralFilter": """
@@ -264,7 +276,7 @@ require(dsize.width > 0 || maxRadius < 30000, "max_radius is too large; give the
 check_hierarchy(hierarchy, contours.size());
 for (const cv::Mat& points : contours) check_coordinates(points, offset);
 """,
-    "minEnclosingTriangle": "check_coordinates(points);",
+    "minEnclosingTriangle": "check_coordinates(points);\ncheck_width(points);",
     "minEnclosingConvexPolygon": 'require(k != 3, "k must be 4 or more; use min_enclosing_triangle for 3");',
     "findContours": 'require(!image.empty(), "the image is empty");',
     "findContoursLinkRuns": 'require(!image.empty(), "the image is empty");',
@@ -417,14 +429,14 @@ require(outputImagePlaneSize.width >= unregisteredDepth.cols && outputImagePlane
 """,
     "OdometrySettings.setIterCounts": "val = one_per_level(val, CV_32S);",
     "OdometrySettings.setMinGradientMagnitudes": "val = one_per_level(val, CV_32F);",
-    "triangleRasterize": "check_triangles(indices, vertices);",
+    "triangleRasterize": "check_triangles(indices, vertices);\nlay_points(colors);",
     "triangleRasterizeDepth": "check_triangles(indices, vertices);",
-    "triangleRasterizeColor": "check_triangles(indices, vertices);",
+    "triangleRasterizeColor": "check_triangles(indices, vertices);\nlay_points(colors);",
     "RgbdNormals.apply": """
 require(points.rows == self->getRows() && points.cols == self->getCols(),
         "the points must have the size given to new");
 """,
-    "Octree.createWithResolution": "check_octree(resolution, pointCloud);",
+    "Octree.createWithResolution": "check_octree(resolution, pointCloud, colors);",
     "Octree.insertPoint": """
 check(!self->empty(), "the octree has been cleared; make a new one");
 check_finite(point);
@@ -525,7 +537,11 @@ dists = cv::Mat(query.rows, knn, query.type(), Scalar::all(query.depth() == CV_3
 CHECKS |= {
     "ft.createKernel(function)": 'require(radius > 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");',
     "ft.createKernel(A)": 'require(chn > 0 && chn <= CV_CN_MAX, "the number of channels is out of range");',
-    "ft.inpaint": 'require(radius > 0 && radius <= 1000, "the radius is out of range");\ncheck_mask(image, mask);',
+    "ft.inpaint": """
+require(radius > 0 && radius <= 1000, "the radius is out of range");
+check_mask(image, mask);
+require(!mask.empty() && cv::countNonZero(mask) > 0, "the mask must not be 0 everywhere");  // OpenCV never returns
+""",
     "line_descriptor.drawLineMatches": """
 if (matchesMask.empty()) matchesMask.assign(matches1to2.size(), 1);
 check_line_matches(keylines1.size(), keylines2.size(), matches1to2, matchesMask);
@@ -546,8 +562,9 @@ for name in ["NormalBayesClassifier", "EM", "DTrees", "RTrees", "Boost", "Logist
 for name in ["KNearest", "SVM", "ANN_MLP"]:
     CHECKS[f"ml.{name}.load"] = f"check_model_file(*ml::{name}::create(), filepath);"
 for name in ["createERFilterNM1(filename, thresholdDelta, minArea, maxArea, minProbability, nonMaxSuppression, minProbabilityDiff)",
-             "createERFilterNM2(filename, minProbability)", "loadClassifierNM1", "loadClassifierNM2", "erGrouping", "detectRegions(er_filter1, er_filter2, method, filename, minProbability)"]:
+             "createERFilterNM2(filename, minProbability)", "loadClassifierNM1", "loadClassifierNM2", "detectRegions(er_filter1, er_filter2, method, filename, minProbability)"]:
     CHECKS[f"text.{name}"] = "check_text_model(filename);"
+CHECKS["text.erGrouping"] = "check_text_model(filename);\ncheck_regions(channel, regions);"
 for name in ["createPolynomMatrixVertical", "createPolynomMatrixHorizontal"]:
     CHECKS[f"ft.FT12D_{name}"] = 'require(radius >= 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");'
 CHECKS |= {
@@ -617,7 +634,7 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
     "face.FaceRecognizer.train": "check_lbph(*self, src);",
     "face.FaceRecognizer.update": "check_lbph(*self, src);",
     "face.MACE.load": "check_matrix_file(filename);",
-    "face.Facemark.loadModel": "check_matrix_file(model);",
+    "face.Facemark.loadModel": "check_matrix_file(model);\ncheck_facemark_file(*self, model);",
     "face.getFacesHAAR": "check_cascade_file(face_cascade_name);",
     "quality.QualityBRISQUE.create(model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
     "quality.QualityBRISQUE.compute(img, model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
@@ -636,6 +653,7 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
 check_line_settings(*self);
 check_lines_image(image, mask);
 require(std::min(image.rows, image.cols) >> (self->getNumOfOctaves() / 2) >= 16, "the image is too small");
+check_octave_edges(image, self->getNumOfOctaves());
 """,
     "line_descriptor.BinaryDescriptor.compute": "check_line_settings(*self);\ncheck_key_lines(image, keylines);",
     "line_descriptor.LSDDetector.detect": """
@@ -889,6 +907,10 @@ check_all_finite(wrappedPhaseMap);
 require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() < 1 << 15 && self->getImageHeight() < 1 << 15,
         "set the size of the images first");
 """,
+    "saliency.StaticSaliencySpectralResidual.computeSaliency": """
+require(self->getImageWidth() > 0 && self->getImageHeight() > 0 && self->getImageWidth() <= 1 << 13 && self->getImageHeight() <= 1 << 13,
+        "image_width and image_height must be 1 to 8192");
+""",
     "saliency.MotionSaliencyBinWangApr2014.computeSaliency": """
 check(self.state(), "init has not been called");
 require(self.state() == size_state(image) && image.type() == CV_8UC1, "the image must be CV_8UC1 and have the size of image_width and image_height");
@@ -1089,6 +1111,9 @@ for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
     "ximgproc.RICInterpolator.setK": "self.state() = -k;",
     "line_descriptor.BinaryDescriptor.setNumOfOctaves": "self->setWidthOfBand(self->getWidthOfBand());",
 }
+CHECKS["ximgproc.qconj"] = 'require(!qimg.empty(), "the image must not be empty");'
+CHECKS["ximgproc.qdft"] = 'require(!img.empty(), "the image must not be empty");'
+CHECKS["ximgproc.qmultiply"] = 'require(!src1.empty() && !src2.empty(), "the images must not be empty");'
 CHECKS["HoughCirclesWithAccumulator"] = CHECKS["HoughCircles"]
 for name in ["goodFeaturesToTrack", "GFTTDetector.create", "GFTTDetector.setMinDistance"]:
     CHECKS[name] = 'require(!(minDistance > 1 << 24), "min_distance is too large");'

@@ -20,6 +20,11 @@ if RUBY_PLATFORM.include?("linux") && !ENV["MALLOC_CHECK_"]
   exec({ "LD_PRELOAD" => heap_check, "MALLOC_CHECK_" => "3" }, RbConfig.ruby, *$LOAD_PATH.first(1).map { |d| "-I#{d}" },
        __FILE__, *ARGV)
 end
+# macOS aborts a process made with fork when it uses OpenCL.
+if RUBY_PLATFORM.include?("darwin") && !ENV["OPENCV_OPENCL_RUNTIME"]
+  exec({ "OPENCV_OPENCL_RUNTIME" => "disabled", "OBJC_DISABLE_INITIALIZE_FORK_SAFETY" => "YES" }, RbConfig.ruby,
+       *$LOAD_PATH.first(1).map { |d| "-I#{d}" }, __FILE__, *ARGV)
+end
 
 # How to make an object of a class: the arguments of new, and calls that change its state.
 FuzzObject = Struct.new(:owner, :arguments, :steps) do
@@ -81,7 +86,7 @@ class FuzzCall
     ["FileNode", :children, false, [""]], ["FileNode", :value, false, [""]],
     ["Contour", :eql?, false, ["Mat"]], ["Contour", :hash, false, [""]], ["Contour", :inspect, false, [""]]
   ].freeze
-  FILES = File.join(Dir.tmpdir, "rbcv-fuzz")
+  FILES = "/tmp/rbcv-fuzz" # FuzzUsual uses it too
   DEPTHS = [CV_8UC1, CV_8UC1, CV_8UC1, CV_32FC1, CV_32FC1, CV_64FC1, *(CV_8UC1..CV_32UC1)].freeze
   CHANNEL_STEP = CV_8UC2 - CV_8UC1
   FIXTURES = File.expand_path("fixtures", __dir__)
@@ -509,7 +514,7 @@ class FuzzWorker
   def child(finish, writer)
     $stderr.reopen("#{@log}.err", "w") # OpenCV warnings and crash reports
     $stdout.reopen(File::NULL)
-    Process.setrlimit(Process::RLIMIT_AS, MEMORY)
+    Process.setrlimit(Process::RLIMIT_AS, MEMORY) if RUBY_PLATFORM.include?("linux") # macOS has no such limit
     Process.setrlimit(Process::RLIMIT_CORE, 0)
     RbCV.num_threads = 1
     FileUtils.mkdir_p(FuzzCall::FILES)
@@ -552,7 +557,7 @@ class FuzzWorker
   def stack
     lines = File.foreach("#{@log}.err", encoding: "BINARY")
     functions = lines.filter_map { |line| line[/libopencv\S*\((_Z\w+)/, 1] }.first(2)
-    functions.empty? ? lines.grep(/Error|BUG/).first.to_s.strip : functions.join(" < ")
+    functions.empty? ? (lines.grep(/Error|BUG/).first || lines.to_a.last).to_s.strip : functions.join(" < ")
   end
 end
 

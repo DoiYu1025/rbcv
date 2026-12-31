@@ -8180,6 +8180,7 @@ VALUE approx_poly_dp_566(Args& args) {
   args.required("closed", closed);
   args.done();
   cv::Mat approxCurve{};
+  check_near(curve);
   without_gvl([&] { cv::approxPolyDP(curve, approxCurve, epsilon, closed); });
   return put_points(std::move(approxCurve));
 }
@@ -8233,6 +8234,7 @@ VALUE min_enclosing_triangle_571(Args& args) {
   args.done();
   cv::Mat triangle{};
   check_coordinates(points);
+  check_width(points);
   double result{};
   without_gvl([&] { result = cv::minEnclosingTriangle(points, triangle); });
   return put_list({put(std::move(result)), put(std::move(triangle))});
@@ -10207,6 +10209,8 @@ VALUE sift_create_706(Args& args) {
   bool enable_precise_upscale = false;
   args.optional("enable_precise_upscale", enable_precise_upscale);
   args.done();
+  require(nOctaveLayers > 0, "n_octave_layers must be positive");
+  check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, enable_precise_upscale); });
   check(result != nullptr, "OpenCV made no object");
@@ -10230,6 +10234,8 @@ VALUE sift_create_707(Args& args) {
   bool enable_precise_upscale = false;
   args.optional("enable_precise_upscale", enable_precise_upscale);
   args.done();
+  require(nOctaveLayers > 0, "n_octave_layers must be positive");
+  check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, descriptorType, enable_precise_upscale); });
   check(result != nullptr, "OpenCV made no object");
@@ -10273,6 +10279,7 @@ VALUE sift_set_n_octave_layers_711(Args& args) {
   int nOctaveLayers;
   args.required("n_octave_layers", nOctaveLayers);
   args.done();
+  require(nOctaveLayers > 0, "n_octave_layers must be positive");
   self->setNOctaveLayers(nOctaveLayers);
   return args.self();
 }
@@ -10333,6 +10340,7 @@ VALUE sift_set_sigma_717(Args& args) {
   double sigma;
   args.required("sigma", sigma);
   args.done();
+  check_auto_kernel(true, sigma * 8);
   self->setSigma(sigma);
   return args.self();
 }
@@ -18985,6 +18993,7 @@ VALUE find4_quad_corner_subpix_1438(Args& args) {
   cv::Size region_size;
   args.required("region_size", region_size);
   args.done();
+  check_corner_regions(img, corners.m, region_size);
   bool result{};
   without_gvl([&] { result = cv::find4QuadCornerSubpix(img, corners.m, region_size); }, !NIL_P(corners.object));
   check(result, "the corners were not found");
@@ -19345,6 +19354,7 @@ VALUE find_circles_grid_1473(Args& args) {
   args.required("parameters", parameters);
   args.done();
   cv::Mat centers{};
+  if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});
   bool result{};
   without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer(), parameters); });
   if (!result) return Qnil;
@@ -19362,6 +19372,7 @@ VALUE find_circles_grid_1474(Args& args) {
   args.optional("blob_detector", blobDetector);
   args.done();
   cv::Mat centers{};
+  if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});
   bool result{};
   without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer()); });
   if (!result) return Qnil;
@@ -24568,6 +24579,7 @@ VALUE triangle_rasterize_1914(Args& args) {
   args.optional("settings", settings);
   args.done();
   check_triangles(indices, vertices);
+  lay_points(colors);
   without_gvl([&] { cv::triangleRasterize(vertices, indices, colors, colorBuf.m, depthBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(colorBuf.object) || !NIL_P(depthBuf.object));
   return put_list({put(colorBuf), put(depthBuf)});
 }
@@ -24616,6 +24628,7 @@ VALUE triangle_rasterize_color_1916(Args& args) {
   args.optional("settings", settings);
   args.done();
   check_triangles(indices, vertices);
+  lay_points(colors);
   without_gvl([&] { cv::triangleRasterizeColor(vertices, indices, colors, colorBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(colorBuf.object));
   return put(colorBuf);
 }
@@ -24628,7 +24641,7 @@ VALUE octree_create_with_resolution_1917(Args& args) {
   cv::Mat colors = cv::Mat();
   args.optional("colors", colors);
   args.done();
-  check_octree(resolution, pointCloud);
+  check_octree(resolution, pointCloud, colors);
   std::shared_ptr<cv::Octree> result;
   without_gvl([&] { result = cv::Octree::createWithResolution(resolution, pointCloud, colors); });
   return wrap<cv::Octree>(std::move(result), class_of<cv::Octree>);

@@ -76,6 +76,12 @@ class TestFlann < Minitest::Test
     assert_raises(ArgumentError) { FLANN::Index.new(data, { algorithm: 0 }).radius_search(data, 1.0, 1) }
   end
 
+  def test_infinite_distances
+    # OpenCV split the points forever.
+    broken = Mat.from_array(Array.new(50) { [Float::NAN] * 8 }, CV_32FC1)
+    assert_raises(ArgumentError) { FLANN::Index.new(broken, { algorithm: FLANN::FLANN_INDEX_KMEANS, branching: 4 }) }
+  end
+
   def test_matcher
     codes = Mat.new(100, 32).randu(0, 256)
     matcher = FlannBasedMatcher.new({ algorithm: FLANN::FLANN_INDEX_LSH, table_number: 6, key_size: 12 },

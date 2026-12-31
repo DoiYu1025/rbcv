@@ -295,10 +295,16 @@ inline Mat& to_mat(VALUE v) {
   return convert<Mat&>(v);
 }
 
+inline void check_frozen(VALUE v) {
+  // Rice cannot take a function that never returns from clang, where that is a part of its type.
+  void (*raise)(VALUE) = rb_error_frozen_object;
+  if (RB_OBJ_FROZEN(v)) protect(raise, v);
+}
+
 // Fails on a frozen Mat.
 inline Mat& writable(VALUE v) {
   Mat& mat = to_mat(v);
-  if (RB_OBJ_FROZEN(v)) protect(rb_error_frozen_object, v);
+  check_frozen(v);
   return mat;
 }
 
@@ -399,6 +405,14 @@ template <typename T>
 void get(VALUE v, cv::Rect_<T>& out) {
   T n[4];
   get_numbers(v, "a rectangle: [x, y, width, height]", n);
+  // OpenCV adds these without a check, so that a sum which does not fit would count as inside of the image.
+  if constexpr (std::is_integral_v<T>) {
+    for (int i : {0, 1}) {
+      long long end = static_cast<long long>(n[i]) + n[i + 2];
+      if (end > std::numeric_limits<T>::max() || end < std::numeric_limits<T>::min())
+        throw std::invalid_argument("the rectangle is too large");
+    }
+  }
   out = {n[0], n[1], n[2], n[3]};
 }
 // 128 or [b, g, r] or [b, g, r, a]
@@ -606,16 +620,15 @@ struct FlannParams {
   operator const cv::Ptr<T>&() const { return object; }
 };
 // Checks the names and the values, because FLANN ignores unknown names and crashes with many values.
-void set_flann_param(cvflann::IndexParams& params, const std::string& name, VALUE value);
+void set_flann_param(cv::flann::IndexParams& params, const std::string& name, VALUE value);
 template <typename T>
 void get(VALUE v, FlannParams<T>& out) {
   if (!RB_TYPE_P(v, T_HASH)) throw Rice::Exception(rb_eTypeError, "expected a Hash");
-  auto& params = *static_cast<cvflann::IndexParams*>(out.object->params);
-  if (std::is_same_v<T, cv::flann::IndexParams>) params.clear();
+  if (std::is_same_v<T, cv::flann::IndexParams>) static_cast<cvflann::IndexParams*>(out.object->params)->clear();
   Rice::Array pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
   for (long i = 0; i < pairs.size(); ++i) {
     Rice::Array pair(pairs[i].value());
-    set_flann_param(params, Rice::String(protect(rb_obj_as_string, pair[0].value())).str(), pair[1].value());
+    set_flann_param(*out.object, Rice::String(protect(rb_obj_as_string, pair[0].value())).str(), pair[1].value());
   }
 }
 
@@ -835,7 +848,7 @@ class Args {
   void receiver(T& out) { get(self_, out); }
   // Before a setter.
   void check_frozen() const {
-    if (RB_OBJ_FROZEN(self_)) protect(rb_error_frozen_object, self_);
+    rbcv::check_frozen(self_);
   }
 
   template <typename T>

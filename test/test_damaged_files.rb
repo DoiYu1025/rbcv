@@ -77,7 +77,7 @@ class TestDamagedFiles < Minitest::Test
         "<_>2 7 16 4 -1.</_>" => "<_>2 7 16 4 -1.</_>" * 4
       }
       assert_damaged("cascade.xml", CASCADE, changes) { |path| detect(path) }
-      changes = { "2 7 16 4 -1." => "2 7 .nan 4 -1.", "2 9 16 2 2." => "2 9 -16 2 2.",
+      changes = { "2 7 16 4 -1." => "2 7 1e308 4 -1.", "2 9 16 2 2." => "2 9 -16 2 2.",
                   "node>1<" => "node>5<", "<left_val>0.1</left_val>" => "<left_node>1</left_node>",
                   "<_>8 4 3 14 -1.</_>" => "<_>8 4 3 14 -1.</_>" * 3 }
       assert_damaged("old.xml", OLD_CASCADE, changes) { |path| detect(path) }

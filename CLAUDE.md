@@ -16,6 +16,7 @@ bin/generate-bindings                          # 生成ファイルの作り直�
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 分）
 ```
 
+CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリコン、Homebrew の OpenCV）で動く。macOS だけの失敗の調べ方は `.claude/rules/extension.md` にある。
 クラウドのセッションでは、SessionStart フックの `bin/cloud-setup` が OpenCV を `/usr/local` に入れるので、`PKG_CONFIG_PATH` は不要。
 `bin/build-opencv` を変えたブランチには、ビルド済みの OpenCV がまだない。CI が作る（PR を開くか main に push）まで、`bin/build-opencv /usr/local && ldconfig` でビルドする。
 

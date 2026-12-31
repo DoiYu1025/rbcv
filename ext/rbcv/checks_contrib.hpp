@@ -101,6 +101,9 @@ inline void check_rlof_images(const cv::Mat& a, const cv::Mat& b, const cv::Ptr<
 // With points in a column, OpenCV writes the result to other memory than it returns: use a row. Returns the number of rows.
 inline int rlof_points(cv::Mat& points, cv::Mat& next) {
   int count = points.checkVector(2, CV_32F, true), rows = points.dims == 2 ? points.rows : 0;
+  // OpenCV adds the size of the window to the points as int. The sum of points far away is negative on ARM.
+  auto near = [](const cv::Mat& list) { return cv::checkRange(list, true, nullptr, -(1 << 24), 1 << 24); };
+  require(near(points) && (next.depth() != CV_32F || near(next)), "the points are too far away");
   if (count <= 0 || rows <= 1) return 0;
   points = points.reshape(2, 1);
   if (next.checkVector(2, CV_32F, true) == count) next = next.reshape(2, 1);
@@ -189,6 +192,42 @@ void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv:
           "the box must not be empty, and must reach into the image");
 #endif
 }
+
+#ifdef RBCV_TEXT
+inline void check_regions(const cv::Mat& image, const std::vector<std::vector<cv::Point>>& regions) {
+  require(!image.empty() && image.type() == CV_8UC1, "the channel must be CV_8UC1");
+  for (auto& region : regions) {
+    require(!region.empty(), "a region is empty");
+    for (auto& p : region) require(p.inside({{}, image.size()}), "the regions must be in the image");
+  }
+}
+
+// OpenCV follows the gradient from every edge. Without a gradient, the next position is NaN. On x86, that is outside the
+// image as int, but on ARM it is 0, and OpenCV never returns. The steps are the same as in detectTextSWT.
+inline void check_stroke_width(const cv::Mat& image) {
+#ifdef __aarch64__
+  if (image.type() != CV_8UC3 || image.empty()) return;
+  bool endless = false;
+  without_gvl([&] {
+    cv::Mat grey, edges, smooth, x, y;
+    cv::cvtColor(image, grey, cv::COLOR_BGR2GRAY);
+    cv::Canny(grey, edges, 175, 320, 3);
+    grey.convertTo(smooth, CV_32FC1, 1. / 255.);
+    cv::GaussianBlur(smooth, smooth, {5, 5}, 0);
+    cv::Scharr(smooth, x, -1, 1, 0);
+    cv::Scharr(smooth, y, -1, 0, 1);
+    cv::GaussianBlur(x, x, {3, 3}, 0);
+    cv::GaussianBlur(y, y, {3, 3}, 0);
+    for (int row = 0; row < edges.rows; ++row)
+      for (int column = 0; column < edges.cols; ++column) {
+        float dx = x.at<float>(row, column), dy = y.at<float>(row, column);
+        endless = endless || (edges.at<uchar>(row, column) && !(dx * dx + dy * dy > 0));
+      }
+  });
+  check(!endless, "an edge has no direction, and OpenCV cannot look for text in such an image on this processor");
+#endif
+}
+#endif
 
 #ifdef RBCV_SURFACE_MATCHING
 inline void check_point_cloud(const cv::Mat& cloud) {
@@ -419,6 +458,97 @@ inline void check_lines_image(const cv::Mat& image, const cv::Mat& mask) {
               image.rows < 1 << 14 && image.cols < 1 << 14,
           "the image must be CV_8UC1 or CV_8UC3 and at least 16x16");
   check_mask(image, mask);
+}
+
+// OpenCV keeps the pixels of edges in arrays of a fifth of the pixels, and writes past their ends when an image has more, as
+// a chessboard with small squares does. This follows the edges in the same way as EDLineDetector::EdgeDrawing, and counts.
+// Returns false where OpenCV stops because there is no edge.
+inline bool check_edges(const cv::Mat& image) {
+  constexpr int up = 1, right = 2, down = 3, left = 4;
+  const char* message = "the image has too many edges for its size; blur it, or add a border";
+  const int width = image.cols, height = image.rows;
+  const size_t room = image.total() / 5, most_edges = room / 20;
+  cv::Mat dx, dy, sum, strength, vertical;
+  cv::Sobel(image, dx, CV_16SC1, 1, 0, 3);
+  cv::Sobel(image, dy, CV_16SC1, 0, 1, 3);
+  dx = cv::abs(dx);
+  dy = cv::abs(dy);
+  cv::add(dy, dx, sum);
+  cv::threshold(sum, strength, 81, 255, cv::THRESH_TOZERO);
+  strength = strength / 4;
+  cv::compare(dx, dy, vertical, cv::CMP_GE);
+  auto at = [&](int x, int y) { return strength.at<short>(y, x); };
+  // OpenCV compares only the lower 8 bits here.
+  auto low = [&](int x, int y) { return static_cast<uchar>(at(x, y)); };
+
+  std::vector<cv::Point> anchors;
+  for (int x = 1; x < width - 1; x += 2) {
+    for (int y = 1; y < height - 1; y += 2) {
+      int i = vertical.at<uchar>(y, x) ? 1 : 0, j = 1 - i;
+      if (at(x, y) >= at(x - i, y - j) + 8 && at(x, y) >= at(x + i, y + j) + 8) anchors.emplace_back(x, y);
+    }
+  }
+  check(anchors.size() <= room, message);
+
+  cv::Mat seen = cv::Mat::zeros(image.size(), CV_8U);
+  size_t first = 0, second = 0, edges = 0;
+  cv::Point last;
+  auto walk = [&](cv::Point p, int direction, size_t& count) {
+    while (at(p.x, p.y) > 0 && !seen.at<uchar>(p)) {
+      seen.at<uchar>(p) = 1;
+      if (first >= room) break;  // OpenCV looks at the first array for both
+      check(count < room, message);
+      ++count;
+      bool sideways = !vertical.at<uchar>(p);
+      if (sideways && (direction == up || direction == down)) direction = p.x > last.x ? right : left;
+      else if (!sideways && (direction == right || direction == left)) direction = p.y > last.y ? down : up;
+      last = p;
+      int step = direction == right || direction == down ? 1 : -1;
+      if (sideways) {
+        if (p.x == (step > 0 ? width - 1 : 0) || p.y == 0 || p.y == height - 1) break;
+        p.x += step;
+        int a = low(p.x, p.y - 1), b = low(p.x, p.y), c = low(p.x, p.y + 1);
+        if (a >= b && a >= c) --p.y;
+        else if (c >= b && c >= a) ++p.y;
+      } else {
+        if (p.y == (step > 0 ? height - 1 : 0) || p.x == 0 || p.x == width - 1) break;
+        p.y += step;
+        int a = low(p.x + 1, p.y), b = low(p.x, p.y), c = low(p.x - 1, p.y);
+        if (a >= b && a >= c) ++p.x;
+        else if (c >= b && c >= a) --p.x;
+      }
+    }
+  };
+  for (cv::Point anchor : anchors) {
+    if (seen.at<uchar>(anchor)) continue;
+    check(edges < most_edges, message);
+    size_t first_start = first, second_start = second;
+    bool sideways = !vertical.at<uchar>(anchor);
+    walk(anchor, sideways ? right : down, first);
+    seen.at<uchar>(anchor) = 0;
+    walk(anchor, sideways ? left : up, second);
+    if (first - first_start + second - second_start < 16) {
+      first = first_start;
+      second = second_start;
+    } else {
+      ++edges;
+    }
+  }
+  check(edges < most_edges, message);
+  return first > 0 && second > 0;
+}
+
+inline void check_octave_edges(const cv::Mat& source, int octaves) {
+  cv::Mat image = source.clone(), blurred;
+  if (image.channels() != 1) cv::cvtColor(source, image, cv::COLOR_BGR2GRAY);
+  float before = 0, now = 1;
+  for (int i = 0; i < octaves; ++i) {
+    cv::GaussianBlur(image, blurred, cv::Size(5, 5), std::sqrt(now - before));
+    if (!check_edges(blurred)) return;
+    cv::resize(blurred, image, cv::Size(), 1.f / std::sqrt(2.0), 1.f / std::sqrt(2.0), cv::INTER_LINEAR_EXACT);
+    before = now;
+    now *= 2;
+  }
 }
 
 inline void check_line_settings(cv::line_descriptor::BinaryDescriptor& d) {
@@ -729,6 +859,8 @@ void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images,
   } else if (auto* surf = dynamic_cast<SURF*>(&detector)) {
     check_scales(surf->getNOctaves(), surf->getNOctaveLayers());
   }
+  auto* star = dynamic_cast<StarDetector*>(&detector);
+  if (star) require(star->getMaxSize() <= 128, "max_size must be at most 128");
   auto* tbmr = dynamic_cast<TBMR*>(&detector);
   if (tbmr) {
     int scales = tbmr->getNScales();
@@ -739,6 +871,14 @@ void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images,
   for (size_t i = 0; i < images.size(); ++i) {
     auto& image = images[i];
     if (image.empty()) continue;
+    if (star) {
+      // It looks for larger values nearby, without a check of the edge. No key point is near the edge, by the largest size.
+      static const int sizes[] = {2, 4, 6, 8, 12, 16, 22, 32, 46, 64, 90, 128};
+      int i = 0;
+      while (i < 11 && sizes[i] < star->getMaxSize() && sizes[i + 1] * 3 / 2 < std::min(image.rows, image.cols)) ++i;
+      require(star->getSuppressNonmaxSize() >= 0 && star->getSuppressNonmaxSize() / 2 <= sizes[i] * 3 / 2,
+              "suppress_nonmax_size is negative, or too large for max_size and the image");
+    }
     // It keeps one value for 4x4 pixels, and writes outside when some pixels are left over.
     require(!tbmr || (image.cols % 4 == 0 && image.rows % 4 == 0), "TBMR needs an image whose width and height are multiples of 4");
     require(image.dims == 2 && image.rows >= smallest && image.cols >= smallest, "the image is too small");
