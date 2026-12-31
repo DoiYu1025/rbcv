@@ -77,9 +77,13 @@ class FuzzCall
     ["RbCV", :create_trackbar, true, ["String String int int"]], ["RbCV", :set_mouse_callback, true, ["String"]],
     ["RbCV", :create_button, true, ["String int? bool?"]], ["Mat", :to_a, false, [""]],
     ["Mat", :to_binary, false, [""]],
-    ["Mat", :clone, false, [""]]
+    ["Mat", :clone, false, [""]], ["Mat", :==, false, ["Mat"]], ["Mat", :inspect, false, [""]],
+    ["FileNode", :children, false, [""]], ["FileNode", :value, false, [""]],
+    ["Contour", :eql?, false, ["Mat"]], ["Contour", :hash, false, [""]], ["Contour", :inspect, false, [""]]
   ].freeze
   FILES = File.join(Dir.tmpdir, "rbcv-fuzz")
+  DEPTHS = [CV_8UC1, CV_8UC1, CV_8UC1, CV_32FC1, CV_32FC1, CV_64FC1, *(CV_8UC1..CV_32UC1)].freeze
+  CHANNEL_STEP = CV_8UC2 - CV_8UC1
   FIXTURES = File.expand_path("fixtures", __dir__)
   YAML_FILE = "%YAML:1.0\n---\nnumber: 1\nreal: 1.5\ntext: abc\nlist: [1, 2, [3, x]]\nmap: {a: 1, b: {c: 2}}\n" \
               "mat: !!opencv-matrix\n   rows: 1\n   cols: 2\n   dt: f\n   data: [1., 2.]\n"
@@ -106,6 +110,7 @@ class FuzzCall
     SKIPPED.include?(name) || SLOW.include?(name) || owner == "Viz3D" || owner == "DNN::Tokenizer" ||
       (%w[RbCV Mat].include?(owner) && name.match?(WINDOWS) && name != :create_hanning_window)
   end.freeze
+  MODIFYING = ALL.select { |_, _, _, overloads| overloads.any?(/InOut/) }.map { |signature| signature[1] }.freeze
   ONLY = Regexp.new(ENV.fetch("FUZZ_ONLY", ""))
   SIGNATURES = ALL.select { |owner, name| "#{owner}##{name}".match?(ONLY) }.freeze
   CALLS = FuzzUsual::CALLS + (RbCV::CONTRIB_MODULES.empty? ? [] : FuzzUsual::CONTRIB_CALLS)
@@ -157,11 +162,6 @@ class FuzzCall
   end
 
   private
-
-  DEPTHS = [CV_8UC1, CV_8UC1, CV_8UC1, CV_32FC1, CV_32FC1, CV_64FC1, *(CV_8UC1..CV_32UC1)].freeze
-  CHANNEL_STEP = CV_8UC2 - CV_8UC1
-
-  MODIFYING = ALL.select { |_, _, _, overloads| overloads.any?(/InOut/) }.map { |signature| signature[1] }.freeze
 
   def pixels(target, arguments)
     return [] if MODIFYING.include?(@name)

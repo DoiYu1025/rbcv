@@ -24,10 +24,10 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 �
 - `bin/generate-bindings`: ヘッダーから下のファイルを作る。contrib を含む OpenCV で実行する。メソッドの置き場所、例外にする戻り値などの個別の指定は、この先頭にまとめてある
   - `ext/rbcv/generated.cpp`（本体）、`ext/rbcv/generated_contrib.cpp`（追加モジュール）、`ext/rbcv/generated.hpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`（どれも手で編集しない）
 - `ext/rbcv/rbcv.hpp`: 共通部品（`Mat` と `Contour`、クラスの入れ物、型の変換、引数の読み取り、GVL）
-- `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査。追加モジュールの分は `checks_contrib.hpp`
-- `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、初期化）。Rice で書く
+- `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査。追加モジュールの分は `checks_contrib.hpp`、学習済みモデルなどのファイルの分は `checks_models.hpp`
+- `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、初期化）。生成したものと同じ `method<fn>` と `Args` で書く（Rice の `define_method` は `GC.compact` の後に壊れる）
 - `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙。追加モジュールは `contrib` に列挙し、OpenCV にあるものだけを使う
-- `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open`、`KeyPoint` などの `Data` など）
+- `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open` など）。`KeyPoint` などの `Data` は `lib/rbcv/types.rb`
 - `sig/rbcv.rbs`: 手書きの部分の型定義
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
@@ -65,8 +65,9 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 �
 - 座標は常に x, y の順。点は `[x, y]`、大きさは `[幅, 高さ]`、色は BGR 順の数値の配列か、数値 1 つ。
 - 整数の点の集まりは `Contour`、それ以外は `Mat`。
 - OpenCV の失敗は `RbCV::Error`。`nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。
+- `Mat#==` は、形、型、画素の値がすべて同じかを返す。
 - 検出するメソッドは、見つからなければ `nil` か空の結果を返す。
 - クラスのオブジェクトは、同時に 2 つのスレッドから使うと `RbCV::Error`。`dup` できるのは値だけのクラス（`SimpleBlobDetector::Params` など）。
-- 引数は、位置でもキーワードでも渡せる。手書きの部分でキーワードにできるのは、省略できる引数だけ。
+- 引数は、位置でもキーワードでも渡せる。
 
 メソッドの追加には `add-opencv-binding` スキルを使う。

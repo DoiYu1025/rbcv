@@ -1,26 +1,28 @@
 # frozen_string_literal: true
 
 require_relative "rbcv/version"
-
-module RbCV
-  # A rotated rectangle: center is [x, y], size is [width, height] and angle is in degrees, clockwise.
-  # The extension adds methods to it.
-  RotatedRect = Data.define(:center, :size, :angle)
-
-  # A point that Feature2D#detect finds: pt is [x, y], size is its diameter and angle is in degrees, or -1.
-  KeyPoint = Data.define(:pt, :size, :angle, :response, :octave, :class_id) do
-    def initialize(pt:, size:, angle: -1, response: 0, octave: 0, class_id: -1) = super
-  end
-
-  # Two similar descriptors, as found by DescriptorMatcher: their positions, and the distance between them.
-  DMatch = Data.define(:query_idx, :train_idx, :img_idx, :distance)
-end
-
+require_relative "rbcv/types" # the extension uses them
 require "rbcv/rbcv"
 
+# OpenCV 5 for Ruby. Most methods are defined by the extension.
 module RbCV
+  # Like Object#clone, for the classes of the extension, which define dup.
+  module CloneFromDup
+    def clone(freeze: nil)
+      freeze = frozen? if freeze.nil?
+      freeze ? dup.freeze : dup
+    end
+  end
+  private_constant :CloneFromDup
+
+  # An image or a matrix.
+  class Mat
+    include CloneFromDup
+  end
+
   # The outline of a shape, as returned by Mat#find_contours. Its points are Integers.
   class Contour
+    include CloneFromDup
     include Enumerable
 
     # Yields each point as [x, y].
@@ -32,6 +34,9 @@ module RbCV
     end
 
     def ==(other) = other.is_a?(Contour) && to_a == other.to_a
+    alias eql? ==
+    def hash = to_a.hash
+    def inspect = "#<#{self.class} #{to_a}>"
   end
 
   # Like File.open: with a block, closes the object afterwards.
@@ -74,6 +79,7 @@ module RbCV
   # Writes a video file.
   class VideoWriter
     extend OpenWithBlock
+
     alias << write
   end
 
@@ -81,18 +87,41 @@ module RbCV
   class FileStorage
     extend OpenWithBlock
   end
-end
 
-# Only if OpenCV has the module ml.
-if RbCV.const_defined?(:ML)
-  RbCV::ML::DTrees.class_eval do
+  # A value in a file: a number, a string, a matrix, a list or a map.
+  class FileNode
+    include Enumerable
+
+    # Yields the nodes of a list or a map. Those of a map have a name.
+    def each(&block)
+      return to_enum { size } unless block
+
+      children.each(&block)
+      self
+    end
+  end
+
+  if const_defined?(:ML)
     # OpenCV crashes when it writes trees that it does not have.
-    %i[save write].each do |name|
-      define_method(name) do |*args, **options|
-        raise RbCV::Error, "the model is not trained" unless trained?
+    module CheckTrained
+      def save(...)
+        check_trained
+        super
+      end
 
-        super(*args, **options)
+      def write(...)
+        check_trained
+        super
+      end
+
+      private
+
+      def check_trained
+        raise Error, "the model is not trained" unless trained?
       end
     end
+    private_constant :CheckTrained
+
+    ML::DTrees.prepend CheckTrained
   end
 end

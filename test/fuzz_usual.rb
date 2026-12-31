@@ -49,7 +49,7 @@ module FuzzUsual
   def chessboard
     board = Mat.new(100, 120)
     board.rectangle([0, 0], [120, 100], 255, FILLED)
-    5.times { |y| (y % 2...6).step(2) { |x| square(board, 20 + (x * 14), 15 + (y * 14)) } }
+    5.times { |y| ((y % 2)...6).step(2) { |x| square(board, 20 + (x * 14), 15 + (y * 14)) } }
     board.resize([360, 300])
   end
 
@@ -141,7 +141,7 @@ module FuzzUsual
     find_chessboard_corners: -> { [chessboard, [[5, 4], 3]] },
     find_chessboard_corners_sb: -> { [chessboard, [[5, 4], 0]] },
     find_chessboard_corners_sb_with_meta: -> { [chessboard, [[5, 4], 0]] },
-    check_chessboard: -> { [chessboard, [[5, 4]]] },
+    chessboard?: -> { [chessboard, [[5, 4]]] },
     find4_quad_corner_subpix: -> { [chessboard, [views.first, [3, 3]]] },
     estimate_chessboard_sharpness: -> { [chessboard, [[5, 4], views.first, 0.8, false]] },
     draw_chessboard_corners: -> { [color, [[5, 4], views.first, true]] },

@@ -236,6 +236,11 @@ class TestClasses < Minitest::Test
           assert_equal matrix.to_a, file["matrix"].mat.to_a
           assert_equal [["deep"], (2**40).to_f], [file["nested"].keys, file["nested"]["deep"].real]
           assert_predicate file["missing"], :empty?
+          assert_equal([3, 0.5, "aあ"], %w[count rate name].map { |name| file[name].value })
+          assert_equal %w[x y], file["names"].map(&:value)
+          assert_equal [2**40], file["nested"].children.map(&:value)
+          [-> { file["name"].real }, -> { file["count"].string }, -> { file["count"].mat }, -> { file["names"].value },
+           -> { file["missing"].value }].each { |call| assert_raises(Error, &call) }
           file["nested"]
         end
         assert_raises(Error) { escaped.keys }

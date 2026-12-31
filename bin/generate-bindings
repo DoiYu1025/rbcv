@@ -315,6 +315,16 @@ instance<cv::ANNIndex>(args.self()).size = dim;
 check_index(self.state() == INDEX_NEW, self.state(), "the file must be set first");
 self.state() = INDEX_BROKEN;
 """,
+    "FileNode.mat": 'check(self->isMap(), "the node is no matrix");\ncheck_matrix(*self);',
+    "FileNode.real": 'check(self->isInt() || self->isReal(), "the node is no number");',
+    "FileNode.string": 'check(self->isString(), "the node is no string");',
+    "Feature2D.read(fileName)": "check_matrix_file(fileName);",
+    "DescriptorMatcher.read(fileName)": "check_matrix_file(fileName);",
+    "CascadeClassifier.CascadeClassifier(filename)": "check_cascade_file(filename);",
+    "CascadeClassifier.load": "check_cascade_file(filename);",
+    "CascadeClassifier.read": "check_cascade(*node);",
+    "CascadeClassifier.convert": "check_cascade_file(oldcascade);",
+    "Algorithm.read": "check_contrib_model(*self, *fn);",
     "ANNIndex.load": """
 check_index(self.state() == INDEX_NEW, self.state(), "the index is not empty");
 self.state() = INDEX_BROKEN;
@@ -329,6 +339,9 @@ self.state() = INDEX_BROKEN;
 check_index(self.state() == INDEX_BUILT, self.state(), "the index is not built");
 self.state() = INDEX_BROKEN;
 """,
+    "loadPointCloud": "check_ply_header(filename);",
+    "loadMesh": "check_ply_header(filename);",
+    "loadGaussianSplats": "check_ply_header(filename);",
     "savePointCloud": "check_writable(filename, vertices);",
     "saveMesh": "check_writable(filename, vertices);",
     # OpenCV makes a warped image of an invalid type when there is none to warp.
@@ -528,6 +541,13 @@ for name in ["FT02D_inverseFT", "FT12D_inverseFT"]:
     CHECKS[f"ft.{name}"] = "check_fuzzy(components, kernel);\ncheck_picture_size({width, height});"
 for name in ["FL_process", "FL_process_float"]:
     CHECKS[f"ft.FT02D_{name}"] = 'require(radius > 0 && radius <= 1000, "the radius is out of range");\nrequire(matrix.depth() == CV_8U, "expected 8-bit numbers");'
+for name in ["NormalBayesClassifier", "EM", "DTrees", "RTrees", "Boost", "LogisticRegression", "SVMSGD"]:
+    CHECKS[f"ml.{name}.load"] = f"check_model_file(*ml::{name}::create(), filepath, nodeName);"
+for name in ["KNearest", "SVM", "ANN_MLP"]:
+    CHECKS[f"ml.{name}.load"] = f"check_model_file(*ml::{name}::create(), filepath);"
+for name in ["createERFilterNM1(filename, thresholdDelta, minArea, maxArea, minProbability, nonMaxSuppression, minProbabilityDiff)",
+             "createERFilterNM2(filename, minProbability)", "loadClassifierNM1", "loadClassifierNM2", "erGrouping", "detectRegions(er_filter1, er_filter2, method, filename, minProbability)"]:
+    CHECKS[f"text.{name}"] = "check_text_model(filename);"
 for name in ["createPolynomMatrixVertical", "createPolynomMatrixHorizontal"]:
     CHECKS[f"ft.FT12D_{name}"] = 'require(radius >= 0 && radius <= 1000 && chn > 0 && chn <= CV_CN_MAX, "the radius or the number of channels is out of range");'
 CHECKS |= {
@@ -540,6 +560,11 @@ require(!trainData->getResponses().empty() || dynamic_cast<ml::EM*>(&*self), "th
 auto* network = dynamic_cast<ml::ANN_MLP*>(&*self);
 check(!network || !network->getLayerSizes().empty(), "the network has no layers");
 if (auto* em = dynamic_cast<ml::EM*>(&*self)) check_em(*em);
+if (auto* trees = dynamic_cast<ml::DTrees*>(&*self)) check_tree_flags(*trees, flags);
+""",
+    "ml.RTrees.getVotes": """
+require(samples.type() == CV_32FC1 && samples.cols == self->getVarCount(), "the samples must be CV_32FC1 with one column for each variable");
+check_tree_flags(*self, flags);
 """,
     "ml.EM.predict": "check_em(*self);",
     "ml.EM.predict2": "check_em(*self);",
@@ -591,6 +616,12 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
     # face
     "face.FaceRecognizer.train": "check_lbph(*self, src);",
     "face.FaceRecognizer.update": "check_lbph(*self, src);",
+    "face.MACE.load": "check_matrix_file(filename);",
+    "face.Facemark.loadModel": "check_matrix_file(model);",
+    "face.getFacesHAAR": "check_cascade_file(face_cascade_name);",
+    "quality.QualityBRISQUE.create(model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
+    "quality.QualityBRISQUE.compute(img, model_file_path, range_file_path)": "check_brisque_files(model_file_path, range_file_path);",
+    "face.FaceRecognizer.read": "check_model_file(*self, filename);",
     "face.FaceRecognizer.predict": "check_lbph(*self, {src});",
     "face.LBPHFaceRecognizer.create": "check_lbph(radius, neighbors, grid_x, grid_y);",
     "face.LBPHFaceRecognizer.setGridX": 'require(val > 0 && val <= 256, "the grid must be 1 to 256");',
@@ -1227,7 +1258,7 @@ OVERLOAD_NAMES |= {("CascadeClassifier.detectMultiScale", 8): "detectMultiScaleW
                    ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels"}
 RENAMED = {("face.FaceRecognizer.predict", 1): "predictLabel", ("face.FaceRecognizer.predict", 2): "predictCollect",
            ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels"}
-MEMBER_NAMES = {"isOpened": "open?", "release": "close", "releaseAndGetString": "close_and_get_string",
+MEMBER_NAMES = {"isOpened": "open?", "checkChessboard": "chessboard?", "release": "close", "releaseAndGetString": "close_and_get_string",
                 "operator[]": "[]", "getkNNSamples": "knn_samples", "setkNNSamples": "knn_samples=",
                 "initialize": "prepare", "compute2": "compute", "wait_for": "wait_for", "operator ()": "apply"}
 CLASS_CHECKS = {
@@ -1594,7 +1625,7 @@ def place(short, overload, constant):
     if overload.receiver:
         if overload.receiver.type in ("RotatedRect", "Moments", "Animation"):
             return [(overload.receiver.type, ruby, False)], overload
-        ruby = {"is_contour_convex": "contour_convex?"}.get(snake(name), ruby)
+        ruby = {"is_contour_convex": "contour_convex?", "check_chessboard": "chessboard?"}.get(snake(name), ruby)
         places = [("Mat", ruby, False)]
         if name in CONTOUR:
             places.append(("Contour", CONTOUR[name] or ruby, False))
@@ -1671,6 +1702,8 @@ def emit(function, call_path, overload, order):
     for arg in overload.inputs:
         if cpp_type(arg) in CHECKED_ENUMS:
             lines.append(f"  require({arg.name} >= 0 && {arg.name} <= {CHECKED_ENUMS[cpp_type(arg)]}, \"invalid {arg.ruby}\");")
+    if overload.cpp != "Algorithm.read":  # its check does more
+        lines += [f"  check_matrices(*{a.name});" for a in overload.inputs if a.type == "FileNode"]
     names = [a.name for a in overload.inputs]
     for key in dict.fromkeys([overload.cpp, f"{overload.cpp}({names[0] if names else ''})", f"{overload.cpp}({', '.join(names)})"]):
         if key in CHECKS:

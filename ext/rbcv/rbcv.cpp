@@ -82,50 +82,121 @@ size_t checked_bytes(int rows, int cols, int type) {
   return pixels * elem;
 }
 
-Mat mat_new(int rows, int cols, int type) {
+const cv::Mat& self_mat(const Args& args) { return to_mat(args.self()).m; }
+
+VALUE mat_new(Args& args) {
+  int rows, cols, type = CV_8UC1;
+  args.required("rows", rows);
+  args.required("cols", cols);
+  args.optional("type", type);
+  args.done();
   size_t bytes = checked_bytes(rows, cols, type);
   cv::Mat m(rows, cols, type);
   if (bytes) std::memset(m.data, 0, bytes);  // setTo() rejects more than 4 channels
-  return Mat(std::move(m));
+  return put(std::move(m));
 }
 
-Mat mat_from_binary(String data, int rows, int cols, int type) {
+VALUE mat_from_binary(Args& args) {
+  Object data;
+  int rows, cols, type = CV_8UC1;
+  args.required("data", data);
+  args.required("rows", rows);
+  args.required("cols", cols);
+  args.optional("type", type);
+  args.done();
   size_t bytes = checked_bytes(rows, cols, type);
-  VALUE s = data.value();
+  VALUE s = String(data).value();
   size_t given = RSTRING_LEN(s);
   if (given != bytes)
     throw std::invalid_argument("expected " + std::to_string(bytes) + " bytes, got " + std::to_string(given));
   cv::Mat m(rows, cols, type);
   if (bytes) std::memcpy(m.data, RSTRING_PTR(s), bytes);
   RB_GC_GUARD(s);
-  return Mat(std::move(m));
+  return put(std::move(m));
 }
 
-Object mat_to_binary(const Mat& self) {
-  cv::Mat m = self.m.isContinuous() ? self.m : self.m.clone();
-  return Object(detail::protect(rb_str_new, reinterpret_cast<const char*>(m.data),
-                                static_cast<long>(m.total() * m.elemSize())));
+VALUE mat_to_binary(Args& args) {
+  args.done();
+  const cv::Mat& self = self_mat(args);
+  cv::Mat m = self.isContinuous() ? self : self.clone();
+  return protect(rb_str_new, reinterpret_cast<const char*>(m.data), static_cast<long>(m.total() * m.elemSize()));
 }
 
 // Copies the pixels, so the result does not share memory with self.
-Mat mat_crop(const Mat& self, int x, int y, int width, int height) {
+VALUE mat_crop(Args& args) {
+  int x, y, width, height;
+  args.required("x", x);
+  args.required("y", y);
+  args.required("width", width);
+  args.required("height", height);
+  args.done();
+  const cv::Mat& m = self_mat(args);
   // OpenCV's own check overflows on huge sizes, so compare by subtracting.
-  if (x < 0 || y < 0 || width <= 0 || height <= 0 || width > self.m.cols - x || height > self.m.rows - y)
+  if (x < 0 || y < 0 || width <= 0 || height <= 0 || width > m.cols - x || height > m.rows - y)
     throw std::invalid_argument("crop area is outside the image");
-  return Mat(self.m(cv::Rect(x, y, width, height)).clone());
+  return put(m(cv::Rect(x, y, width, height)).clone());
+}
+
+VALUE mat_dup(Args& args) {
+  args.done();
+  return put(self_mat(args).clone());
+}
+
+// Compares the bytes: a NaN equals itself, and 0.0 does not equal -0.0.
+VALUE mat_equal(Args& args) {
+  Object other;
+  args.required("other", other);
+  args.done();
+  if (!Data_Type<Mat>::is_descendant(other)) return Qfalse;
+  const cv::Mat &a = self_mat(args), &b = to_mat(other).m;
+  if (a.type() != b.type() || a.size != b.size) return Qfalse;
+  if (a.empty()) return Qtrue;
+  const cv::Mat* mats[] = {&a, &b, nullptr};
+  uchar* data[2];
+  cv::NAryMatIterator rows(mats, data);
+  for (size_t i = 0; i < rows.nplanes; ++i, ++rows)
+    if (std::memcmp(data[0], data[1], rows.size * a.elemSize()) != 0) return Qfalse;
+  return Qtrue;
+}
+
+VALUE mat_inspect(Args& args) {
+  args.done();
+  const cv::Mat& m = self_mat(args);
+  std::string text = std::string("#<") + rb_obj_classname(args.self()) + " ";
+  for (int i = 0; i < m.dims; ++i) text += (i ? "x" : "") + std::to_string(m.size[i]);
+  return put(text + (m.dims ? " " : "") + cv::typeToString(m.type()) + ">");
+}
+
+template <int (*read)(const cv::Mat&)>
+VALUE mat_number(Args& args) {
+  args.done();
+  return put(read(self_mat(args)));
+}
+int rows(const cv::Mat& m) { return m.rows; }
+int cols(const cv::Mat& m) { return m.cols; }
+int channels(const cv::Mat& m) { return m.channels(); }
+int type(const cv::Mat& m) { return m.type(); }
+
+VALUE mat_empty(Args& args) {
+  args.done();
+  return put(self_mat(args).empty());
 }
 
 // ---- Pixels: mat[x, y] => one number per channel ----
 
 template <typename T>
-Array numbers(const cv::Mat& pixel) {
+VALUE numbers(const cv::Mat& pixel) {
   Array result;
   for (int i = 0; i < pixel.channels(); ++i) result.push(pixel.ptr<T>()[i]);
-  return result;
+  return result.value();
 }
 
-Array mat_at(const Mat& self, int x, int y) {
-  const cv::Mat& m = self.m;
+VALUE mat_at(Args& args) {
+  int x, y;
+  args.required("x", x);
+  args.required("y", y);
+  args.done();
+  const cv::Mat& m = self_mat(args);
   if (x < 0 || y < 0 || x >= m.cols || y >= m.rows)
     throw std::out_of_range("pixel is outside the image");
   cv::Mat pixel = m(cv::Rect(x, y, 1, 1)), wide;
@@ -141,10 +212,12 @@ Array mat_at(const Mat& self, int x, int y) {
   }
 }
 
-Array mat_shape(const Mat& self) {
+VALUE mat_shape(Args& args) {
+  args.done();
+  const cv::Mat& m = self_mat(args);
   Array result;
-  for (int i = 0; i < self.m.dims; ++i) result.push(self.m.size[i]);
-  return result;
+  for (int i = 0; i < m.dims; ++i) result.push(m.size[i]);
+  return result.value();
 }
 
 // wide: CV_64F, CV_64S or CV_64U
@@ -168,17 +241,24 @@ VALUE nested(const cv::Mat& wide, const uchar* p, int dim) {
   for (int i = 0; i < wide.size[dim]; ++i) a.push(Object(nested(wide, p + wide.step[dim] * i, dim + 1)));
   return a.value();
 }
-Object mat_to_a(const Mat& self) {
-  int depth = self.m.depth();
+VALUE mat_to_a(Args& args) {
+  args.done();
+  cv::Mat wide = self_mat(args);
+  int depth = wide.depth();
   bool real = depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F;
-  cv::Mat wide = self.m;
-  if (wide.empty()) return Array();
-  if (depth != CV_64S && depth != CV_64U) self.m.convertTo(wide, real ? CV_64F : CV_64S);
-  return Object(nested(wide, wide.data, 0));
+  if (wide.empty()) return Array().value();
+  if (depth != CV_64S && depth != CV_64U) cv::Mat(wide).convertTo(wide, real ? CV_64F : CV_64S);
+  return nested(wide, wide.data, 0);
 }
 
 // Rows of numbers, or of one Array per element if type has several channels.
-Mat mat_from_array(Array rows, int type) {
+VALUE mat_from_array(Args& args) {
+  Object list;
+  int type;
+  args.required("rows", list);
+  args.required("type", type);
+  args.done();
+  Array rows(list);
   checked_bytes(0, 0, type);
   int height = static_cast<int>(rows.size()), width = height ? static_cast<int>(Array(rows[0]).size()) : 0;
   int cn = CV_MAT_CN(type), depth = CV_MAT_DEPTH(type);
@@ -189,33 +269,72 @@ Mat mat_from_array(Array rows, int type) {
     Array row(rows[y]);
     if (row.size() != width) throw std::invalid_argument("every row must have the same size");
     for (int x = 0; x < width; ++x) {
-      std::vector<VALUE> numbers{row[x].value()};
-      if (cn > 1) {
-        Array pixel(row[x]);
-        if (pixel.size() != cn) throw std::invalid_argument("expected " + std::to_string(cn) + " numbers per element");
-        numbers.clear();
-        for (int i = 0; i < cn; ++i) numbers.push_back(pixel[i].value());
-      }
+      Object element(row[x].value());
+      if (cn > 1 && Array(element).size() != cn)
+        throw std::invalid_argument("expected " + std::to_string(cn) + " numbers per element");
       for (int i = 0; i < cn; ++i) {
-        if (real) wide.ptr<double>(y, x)[i] = convert<double>(numbers[i]);
-        else wide.ptr<int64_t>(y, x)[i] = convert<int64_t>(numbers[i]);
+        VALUE number = cn > 1 ? Array(element)[i].value() : element.value();
+        if (real) wide.ptr<double>(y, x)[i] = convert<double>(number);
+        else wide.ptr<int64_t>(y, x)[i] = convert<int64_t>(number);
       }
     }
   }
   wide.convertTo(result, depth);
   if (result.empty()) result.create(height, width, type);
-  return Mat(std::move(result));
+  return put(std::move(result));
 }
 
 // ---- Contours ----
 
-Contour contour_new(Array points) {
+VALUE contour_new(Args& args) {
   Contour result;
-  get(points.value(), result.points);
-  return result;
+  args.required("points", result.points);
+  args.done();
+  return put(std::move(result));
 }
 
-Object contour_to_a(const Contour& self) { return Object(put(std::vector<cv::Point>(self.points))); }
+const Contour& self_contour(const Args& args) { return convert<Contour&>(args.self()); }
+
+VALUE contour_dup(Args& args) {
+  args.done();
+  return put(Contour(self_contour(args)));
+}
+
+VALUE contour_to_a(Args& args) {
+  args.done();
+  return put(std::vector<cv::Point>(self_contour(args).points));
+}
+
+VALUE contour_size(Args& args) {
+  args.done();
+  return put(self_contour(args).points.size());
+}
+
+// ---- Files ----
+
+VALUE file_node_value(Args& args) {
+  Ref<cv::FileNode> self;
+  args.receiver(self);
+  args.done();
+  if (self->isInt()) return put(static_cast<int64_t>(*self));
+  if (self->isReal()) return put(self->real());
+  if (self->isString()) return put(self->string());
+  throw Exception(rb_eError, "the node is no number and no string");
+}
+
+// The nodes in a list or a map. Reading them with [] would start from the first one each time.
+VALUE file_node_children(Args& args) {
+  Ref<cv::FileNode> self;
+  args.receiver(self);
+  args.done();
+  Array result;
+  for (const auto& child : *self) {
+    Object node(wrap(std::make_shared<cv::FileNode>(child)));
+    instance<cv::FileNode>(node).storage = self.storage();
+    result.push(node);
+  }
+  return result.value();
+}
 
 // ---- Windows ----
 
@@ -317,29 +436,8 @@ void init() {
       rb_mRbCV.const_set("CV_" + std::string(name) + "C" + std::to_string(cn),
                          detail::to_ruby(CV_MAKETYPE(depth, cn)));
 
-  // Enumerable and == are in lib/rbcv.rb.
-  rb_cContour = define_class_under<Contour>(rb_mRbCV, "Contour")
-    .define_singleton_function("new", &contour_new, Arg("points"))
-    .define_method("to_a", &contour_to_a)
-    .define_method("size", [](const Contour& s) { return s.points.size(); });
-
-  rb_cMat = define_class_under<Mat>(rb_mRbCV, "Mat")
-    .define_singleton_function("new", &mat_new, Arg("rows"), Arg("cols"), Arg("type") = static_cast<int>(CV_8UC1))
-    .define_singleton_function("from_binary", &mat_from_binary, Arg("data"), Arg("rows"), Arg("cols"),
-                               Arg("type") = static_cast<int>(CV_8UC1))
-    .define_singleton_function("from_array", &mat_from_array, Arg("rows"), Arg("type"))
-    .define_method("rows", [](const Mat& s) { return s.m.rows; })
-    .define_method("cols", [](const Mat& s) { return s.m.cols; })
-    .define_method("shape", &mat_shape)
-    .define_method("channels", [](const Mat& s) { return s.m.channels(); })
-    .define_method("type", [](const Mat& s) { return s.m.type(); })
-    .define_method("empty?", [](const Mat& s) { return s.m.empty(); })
-    .define_method("clone", [](const Mat& s) { return Mat(s.m.clone()); })
-    .define_method("dup", [](const Mat& s) { return Mat(s.m.clone()); })
-    .define_method("to_binary", &mat_to_binary)
-    .define_method("to_a", &mat_to_a)
-    .define_method("crop", &mat_crop, Arg("x"), Arg("y"), Arg("width"), Arg("height"))
-    .define_method("[]", &mat_at, Arg("x"), Arg("y"));
+  rb_cContour = define_class_under<Contour>(rb_mRbCV, "Contour");
+  rb_cMat = define_class_under<Mat>(rb_mRbCV, "Mat");
 
   // Defined in lib/rbcv.rb.
   rb_cRotatedRect = Class(rb_mRbCV.const_get("RotatedRect"));
@@ -347,11 +445,26 @@ void init() {
   rb_cDMatch = Class(rb_mRbCV.const_get("DMatch"));
   init_generated();
 
-  const std::pair<const char*, VALUE (*)(int, VALUE*, VALUE)> windows[] = {
-    {"set_mouse_callback", method<set_mouse_callback>}, {"create_trackbar", method<create_trackbar>},
-    {"create_button", method<create_button>}};
-  for (auto& [name, function] : windows)
-    detail::protect(rb_define_singleton_method, rb_mRbCV.value(), name, RUBY_METHOD_FUNC(function), -1);
+  // Not with define_method of Rice: it finds methods by the address of their class, which GC.compact can change.
+  using Methods = std::initializer_list<std::pair<const char*, VALUE (*)(int, VALUE*, VALUE)>>;
+  auto define = [](VALUE owner, Methods class_methods, Methods methods) {
+    for (auto& [name, function] : class_methods)
+      protect(rb_define_singleton_method, owner, name, RUBY_METHOD_FUNC(function), -1);
+    for (auto& [name, function] : methods) protect(rb_define_method, owner, name, RUBY_METHOD_FUNC(function), -1);
+  };
+  // lib/rbcv.rb has more.
+  define(rb_cContour, {{"new", method<contour_new>}},
+         {{"to_a", method<contour_to_a>}, {"size", method<contour_size>}, {"dup", method<contour_dup>}});
+  define(rb_cMat,
+         {{"new", method<mat_new>}, {"from_binary", method<mat_from_binary>}, {"from_array", method<mat_from_array>}},
+         {{"rows", method<mat_number<rows>>}, {"cols", method<mat_number<cols>>}, {"shape", method<mat_shape>},
+          {"channels", method<mat_number<channels>>}, {"type", method<mat_number<type>>}, {"empty?", method<mat_empty>},
+          {"dup", method<mat_dup>}, {"==", method<mat_equal>}, {"inspect", method<mat_inspect>},
+          {"to_binary", method<mat_to_binary>}, {"to_a", method<mat_to_a>}, {"crop", method<mat_crop>},
+          {"[]", method<mat_at>}});
+  define(class_of<cv::FileNode>, {}, {{"children", method<file_node_children>}, {"value", method<file_node_value>}});
+  define(rb_mRbCV, {{"set_mouse_callback", method<set_mouse_callback>}, {"create_trackbar", method<create_trackbar>},
+                    {"create_button", method<create_button>}}, {});
 }
 
 }  // namespace rbcv

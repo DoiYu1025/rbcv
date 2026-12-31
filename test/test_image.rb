@@ -9,7 +9,7 @@ class TestImage < Minitest::Test
   include RbCV
 
   def canvas(type = CV_8UC3) = Mat.new(100, 120, type)
-  def pixel(mat, x, y) = mat.to_binary.byteslice((y * mat.cols + x) * mat.channels, mat.channels).bytes
+  def pixel(mat, x, y) = mat.to_binary.byteslice(((y * mat.cols) + x) * mat.channels, mat.channels).bytes
 
   def test_file_round_trip
     m = canvas.rectangle([10, 10], [50, 50], [1, 2, 3], thickness: FILLED)

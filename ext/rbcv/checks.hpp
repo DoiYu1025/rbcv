@@ -15,6 +15,7 @@
 #include <opencv2/stitching/detail/timelapsers.hpp>
 #include <opencv2/videoio.hpp>
 #include <fstream>
+#include <sstream>
 
 namespace rbcv {
 
@@ -143,6 +144,68 @@ inline void check_vertex(const cv::Subdiv2D& s, int vertex) {
   require(vertex >= 0 && static_cast<size_t>(vertex) < SubdivSize::vertices(s), "there is no such vertex");
 }
 
+// OpenCV 5 takes the size of a matrix from a file as it is. A negative or a very large one makes it write outside the memory.
+inline void check_matrix(const cv::FileNode& node) {
+  if (!node.isMap() || !node["dt"].isString()) return;  // OpenCV raises
+  double total = 1;
+  auto multiply = [&](const cv::FileNode& size) {
+    int64_t n = size.isInt() ? static_cast<int64_t>(size) : -1;
+    check(n >= 0 && n <= INT_MAX, "the size of a matrix is damaged");
+    total *= static_cast<double>(n);
+  };
+  if (!node["rows"].empty()) {
+    multiply(node["rows"]);
+    multiply(node["cols"]);
+  } else {
+    for (const auto& size : node["sizes"]) multiply(size);
+  }
+  check(total <= static_cast<double>(node["data"].size()), "the size of a matrix is damaged");
+}
+
+// Checks all matrices in the node.
+inline void check_matrices(const cv::FileNode& node, int depth = 0) {
+  check(depth < 100, "the file is nested too deeply");
+  if (!node.isMap() && !node.isSeq()) return;
+  if (node.isMap() && !node["dt"].empty() && (!node["rows"].empty() || !node["sizes"].empty())) return check_matrix(node);
+  for (const auto& child : node) {
+    if (node.isSeq() && !child.isMap() && !child.isSeq()) return;  // a list of numbers, which may be long
+    check_matrices(child, depth + 1);
+  }
+}
+
+// Calls the block with the file, unless OpenCV cannot read it and will raise.
+template <typename Check>
+void check_file(const std::string& path, Check check_storage) {
+  cv::FileStorage file;
+  try {
+    if (!file.open(path, cv::FileStorage::READ)) return;
+  } catch (const cv::Exception&) {
+    return;
+  }
+  check_storage(file);
+}
+
+inline void check_matrix_file(const std::string& path) {
+  check_file(path, [](const cv::FileStorage& file) { check_matrices(file.root()); });
+}
+
+// OpenCV makes room for as many points and faces as the header of a PLY file says.
+inline void check_ply_header(const std::string& path) {
+  if (path.size() < 4 || (path.compare(path.size() - 4, 4, ".ply") != 0 && path.compare(path.size() - 4, 4, ".PLY") != 0)) return;
+  std::ifstream file(path, std::ios::binary);
+  if (!file || !file.seekg(0, std::ios::end)) return;
+  auto size = static_cast<unsigned long long>(file.tellg());
+  file.seekg(0);
+  std::string line;
+  while (std::getline(file, line) && line.compare(0, 10, "end_header") != 0) {
+    std::istringstream words(line);
+    std::string element, name;
+    unsigned long long count = 0;
+    if (line.compare(0, 7, "element") != 0 || !(words >> element >> name)) continue;
+    check((words >> count) && count <= size, "the file has fewer elements than its header says", path);
+  }
+}
+
 // ANNIndex mixes up its memory and its files when it is not used in this order.
 enum IndexState { INDEX_NEW, INDEX_ON_DISK, INDEX_FILLED, INDEX_FILLED_ON_DISK, INDEX_BUILT, INDEX_BROKEN };
 
@@ -173,8 +236,8 @@ inline void check_photo(const cv::Mat& image, float sigma_s, float sigma_r) {
   require(sigma_s > 0 && sigma_s < 1e6 && sigma_r > 0 && sigma_r < 1e6, "sigma is out of range");
 }
 
-// For small images, OpenCV chooses the scales from the width alone. The patches then reach out of flat images.
-// In checks_contrib.hpp.
+// In checks_contrib.hpp and checks_models.hpp.
+void check_contrib_model(const cv::Algorithm& object, const cv::FileNode& model);
 void check_contrib_flow(cv::DenseOpticalFlow& flow, const cv::Mat& a, const cv::Mat& b);
 int check_contrib_flow(cv::SparseOpticalFlow& flow, const cv::Mat& a, const cv::Mat& b, cv::Mat& points, cv::Mat& next);
 void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks,
@@ -185,6 +248,7 @@ bool is_upgraded(cv::Tracker& tracker);
 void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv::Rect& box);
 inline bool is_contrib(const cv::Feature2D& detector) { return std::strstr(typeid(detector).name(), "xfeatures2d"); }
 
+// For small images, OpenCV chooses the scales from the width alone. The patches then reach out of flat images.
 inline void check_dis(cv::DenseOpticalFlow& flow, const cv::Mat& image) {
   auto* dis = dynamic_cast<cv::DISOpticalFlow*>(&flow);
   if (!dis || image.empty() || image.dims != 2) return;
