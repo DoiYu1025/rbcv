@@ -76,6 +76,18 @@ contours.each do |contour|
 end
 ```
 
+Find circles and lines, and draw them:
+
+```ruby
+gray = image.cvt_color(RbCV::COLOR_BGR2GRAY).gaussian_blur([5, 5], 0)
+gray.hough_circles(RbCV::HOUGH_GRADIENT, 1, 20, param2: 30).each do |circle|
+  image.circle(circle.center.round, circle.radius.round, [0, 255, 0], thickness: 2)
+end
+gray.canny(50, 150).hough_lines_p(1, Math::PI / 180, 50, min_line_length: 50).each do |line|
+  image.line(line.pt1, line.pt2, [0, 0, 255], thickness: 2)
+end
+```
+
 Read a video. The source is a file, a URL or a camera number:
 
 ```ruby

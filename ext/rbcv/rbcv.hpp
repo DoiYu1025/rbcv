@@ -26,6 +26,7 @@ using Rice::detail::protect;
 
 extern Rice::Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect, rb_cKeyPoint, rb_cDMatch;
 extern Rice::Class rb_cPoint, rb_cPoint3, rb_cSize, rb_cRect, rb_cTermCriteria, rb_cDetectedFace;
+extern Rice::Class rb_cLineSegment, rb_cConnectedComponent;
 extern Rice::Module rb_mRbCV;
 
 // Defines everything in generated.cpp and generated_contrib.cpp.
@@ -629,6 +630,29 @@ inline void get(VALUE v, Face& out) {
     throw std::invalid_argument("expected a RbCV::DetectedFace");
 }
 
+// Lines with two ends: one row of four numbers for each of them.
+struct LineSegments : cv::Mat {
+  using cv::Mat::Mat;
+};
+// Takes LineSegments, or objects that have one, as LineSegmentDetector finds them.
+inline void get(VALUE v, LineSegments& out) {
+  if (!RB_TYPE_P(v, T_ARRAY)) return get(v, static_cast<cv::Mat&>(out));
+  std::vector<cv::Vec4f> lines;
+  Rice::Array a(v);
+  for (long i = 0; i < a.size(); ++i) {
+    VALUE line = a[i].value();
+    if (!is_a(line, rb_cLineSegment) && protect(rb_respond_to, line, rb_intern("line")))
+      line = protect(rb_funcall, line, rb_intern("line"), 0);
+    if (!is_a(line, rb_cLineSegment)) throw Rice::Exception(rb_eTypeError, "expected RbCV::LineSegment objects");
+    cv::Point2f pt1, pt2;
+    get(protect(rb_funcall, line, rb_intern("pt1"), 0), pt1);
+    get(protect(rb_funcall, line, rb_intern("pt2"), 0), pt2);
+    lines.emplace_back(pt1.x, pt1.y, pt2.x, pt2.y);
+  }
+  if (lines.empty()) out.create(0, 1, CV_32FC4);
+  else cv::Mat(lines).copyTo(out);
+}
+
 inline void get(VALUE v, cv::UMat& out) {
   cv::Mat m;
   get(v, m);
@@ -787,7 +811,8 @@ inline VALUE put_rows(VALUE klass, std::initializer_list<VALUE> lists) {
   long size = RARRAY_LEN(*lists.begin());
   for (long i = 0; i < size; ++i) {
     VALUE values = protect(rb_ary_new);
-    for (VALUE list : lists) protect(rb_ary_push, values, rb_ary_entry(list, i));  // nil if OpenCV left a list shorter
+    // nil if this method has no such list, or OpenCV left it shorter.
+    for (VALUE list : lists) protect(rb_ary_push, values, NIL_P(list) ? Qnil : rb_ary_entry(list, i));
     result.push(Rice::Object(protect(rb_apply, klass, rb_intern("new"), values)));
   }
   return result.value();
@@ -830,8 +855,13 @@ VALUE put(const cv::Vec<T, N>& v) {
 }
 inline VALUE put(const cv::Vec2d& v) { return put(cv::Point2d(v[0], v[1])); }
 inline VALUE put(const cv::Vec3f& v) { return put(cv::Point3f(v[0], v[1], v[2])); }
-// The ends of a line, and the corners of a triangle.
-inline VALUE put(const cv::Vec4f& v) { return put_list({put(cv::Point2f(v[0], v[1])), put(cv::Point2f(v[2], v[3]))}); }
+template <typename T>
+VALUE put_line(const cv::Point_<T>& pt1, const cv::Point_<T>& pt2) {
+  return put_result(rb_cLineSegment.value(), {put(pt1), put(pt2)});
+}
+inline VALUE put(const cv::Vec4f& v) { return put_line(cv::Point2f(v[0], v[1]), cv::Point2f(v[2], v[3])); }
+inline VALUE put(const cv::Vec4i& v) { return put_line(cv::Point(v[0], v[1]), cv::Point(v[2], v[3])); }
+// The corners of a triangle.
 inline VALUE put(const cv::Vec6f& v) {
   return put_list({put(cv::Point2f(v[0], v[1])), put(cv::Point2f(v[2], v[3])), put(cv::Point2f(v[4], v[5]))});
 }
@@ -887,6 +917,60 @@ inline VALUE put(Faces&& faces) {
       put(cv::Rect(cvRound(n[0]), cvRound(n[1]), cvRound(n[2]), cvRound(n[3]))), put(cv::Point2f(n[4], n[5])),
       put(cv::Point2f(n[6], n[7])), put(cv::Point2f(n[8], n[9])), put(cv::Point2f(n[10], n[11])),
       put(cv::Point2f(n[12], n[13])), put(n[14])})));
+  }
+  return a.value();
+}
+
+// A list with what convert makes from the numbers of each element of m.
+template <typename F>
+VALUE put_each(const cv::Mat& m, F convert) {
+  Rice::Array a;
+  if (m.empty()) return a.value();
+  cv::Mat rows;
+  m.reshape(1, static_cast<int>(m.total())).convertTo(rows, CV_64F);
+  for (int i = 0; i < rows.rows; ++i) a.push(Rice::Object(convert(rows.ptr<double>(i))));
+  return a.value();
+}
+template <typename T = double>
+VALUE put_column(const cv::Mat& m, int column, double divisor = 1) {
+  return put_each(m, [=](const double* n) { return put(static_cast<T>(n[column] / divisor)); });
+}
+// Points, of which x is in this column and y in the next one.
+inline VALUE put_points_at(const cv::Mat& m, int column) {
+  return put_each(m, [=](const double* n) { return put(cv::Point2d(n[column], n[column + 1])); });
+}
+inline VALUE put(LineSegments&& lines) {
+  bool integers = lines.depth() == CV_32S;
+  return put_each(lines, [=](const double* n) {
+    return integers ? put(cv::Vec4i(cvRound(n[0]), cvRound(n[1]), cvRound(n[2]), cvRound(n[3])))
+                    : put(cv::Vec4f(cv::Vec4d(n[0], n[1], n[2], n[3])));
+  });
+}
+// OpenCV gives half of the lengths of the axes, and RotatedRect has all of them.
+inline VALUE put_ellipse(double x, double y, double a, double b, double degrees) {
+  return put(cv::RotatedRect(cv::Point2d(x, y), cv::Size2d(2 * a, 2 * b), static_cast<float>(degrees)));
+}
+// The center, the axes, the score and the angle in radians.
+inline VALUE put_found_ellipses(const cv::Mat& m) {
+  return put_each(m, [](const double* n) { return put_ellipse(n[0], n[1], n[2], n[3], n[5] * 180 / CV_PI); });
+}
+// The center, the radius of a circle or 0, and the axes and the angle of an ellipse or 0.
+inline VALUE put_drawn_ellipses(const cv::Mat& m) {
+  return put_each(m, [](const double* n) { return put_ellipse(n[0], n[1], n[2] + n[3], n[2] + n[4], n[5]); });
+}
+// The first or the second half of the numbers, as a point in an image or in space.
+inline VALUE put_half(const cv::Mat& m, int half) {
+  int size = static_cast<int>(m.total()) / 2;
+  const float* n = m.ptr<float>() + half * size;
+  return size == 3 ? put(cv::Point3f(n[0], n[1], n[2])) : put(cv::Point2f(n[0], n[1]));
+}
+inline VALUE put_components(const cv::Mat& stats, const cv::Mat& centroids) {
+  Rice::Array a;
+  for (int i = 0; i < stats.rows; ++i) {
+    const int* n = stats.ptr<int>(i);
+    a.push(Rice::Object(put_result(rb_cConnectedComponent.value(), {
+      put(cv::Rect(n[cv::CC_STAT_LEFT], n[cv::CC_STAT_TOP], n[cv::CC_STAT_WIDTH], n[cv::CC_STAT_HEIGHT])),
+      put(n[cv::CC_STAT_AREA]), put(cv::Point2d(centroids.at<double>(i, 0), centroids.at<double>(i, 1)))})));
   }
   return a.value();
 }

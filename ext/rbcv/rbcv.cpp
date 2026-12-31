@@ -9,6 +9,7 @@ namespace rbcv {
 
 Class rb_eError, rb_cMat, rb_cContour, rb_cRotatedRect, rb_cKeyPoint, rb_cDMatch;
 Class rb_cPoint, rb_cPoint3, rb_cSize, rb_cRect, rb_cTermCriteria, rb_cDetectedFace;
+Class rb_cLineSegment, rb_cConnectedComponent;
 Module rb_mRbCV;
 
 VALUE dispatch(int argc, const VALUE* argv, VALUE self, const Function* overloads, size_t count) {
@@ -484,6 +485,8 @@ void init() {
   rb_cRect = Class(rb_mRbCV.const_get("Rect"));
   rb_cTermCriteria = Class(rb_mRbCV.const_get("TermCriteria"));
   rb_cDetectedFace = Class(rb_mRbCV.const_get("DetectedFace"));
+  rb_cLineSegment = Class(rb_mRbCV.const_get("LineSegment"));
+  rb_cConnectedComponent = Class(rb_mRbCV.const_get("ConnectedComponent"));
   rb_cRotatedRect = Class(rb_mRbCV.const_get("RotatedRect"));
   rb_cKeyPoint = Class(rb_mRbCV.const_get("KeyPoint"));
   rb_cDMatch = Class(rb_mRbCV.const_get("DMatch"));

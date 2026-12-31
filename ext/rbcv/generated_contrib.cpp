@@ -21478,6 +21478,7 @@ using namespace cv;  // for default values
 using rbcv::Mat;
 
 VALUE XImgProc_EdgeBoxes_BoundingBoxesResult;
+VALUE Mat_DetectedEllipse;
 VALUE XImgProc_ContourFitting_EstimateTransformationResult;
 VALUE ximgproc_ni_black_threshold_3841(Args& args) {
   using namespace cv::ximgproc;  // for default values
@@ -22199,7 +22200,7 @@ VALUE ximgproc_edge_drawing_detect_lines_3904(Args& args) {
   Ref<cv::ximgproc::EdgeDrawing> self;
   args.receiver(self);
   args.done();
-  cv::Mat lines{};
+  LineSegments lines{};
   check_edge_drawing(self->params);
   without_gvl([&] { self->detectLines(lines); });
   return put(std::move(lines));
@@ -22213,7 +22214,7 @@ VALUE ximgproc_edge_drawing_detect_ellipses_3905(Args& args) {
   cv::Mat ellipses{};
   check_edge_drawing(self->params);
   without_gvl([&] { self->detectEllipses(ellipses); });
-  return put(std::move(ellipses));
+  return put_drawn_ellipses(ellipses);
 }
 
 VALUE ximgproc_edge_drawing_set_params_3906(Args& args) {
@@ -22996,7 +22997,7 @@ VALUE ximgproc_fast_line_detector_detect_3959(Args& args) {
   cv::Mat image;
   args.required("image", image);
   args.done();
-  cv::Mat lines{};
+  LineSegments lines{};
   image = image.clone();  // OpenCV erases the lines from it when canny_aperture_size is 0
   without_gvl([&] { self->detect(image, lines); });
   return put(std::move(lines));
@@ -23008,7 +23009,7 @@ VALUE ximgproc_fast_line_detector_draw_segments_3960(Args& args) {
   args.receiver(self);
   InOut image;
   args.required("image", image);
-  cv::Mat lines;
+  LineSegments lines;
   args.required("lines", lines);
   bool draw_arrow = false;
   args.optional("draw_arrow", draw_arrow);
@@ -23056,7 +23057,7 @@ VALUE ximgproc_find_ellipses_3962(Args& args) {
   args.done();
   cv::Mat ellipses{};
   without_gvl([&] { cv::ximgproc::findEllipses(image, ellipses, scoreThreshold, reliabilityThreshold, centerDistanceThreshold); });
-  return put(std::move(ellipses));
+  return put_rows(Mat_DetectedEllipse, {put_found_ellipses(ellipses), put_column(ellipses, 4)});
 }
 
 VALUE ximgproc_contour_fitting_estimate_transformation_3963(Args& args) {
@@ -24650,6 +24651,7 @@ void init(Rice::Array& names) {
   rb_define_method(class_of<cv::ximgproc::StructuredEdgeDetection>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::ximgproc::StructuredEdgeDetection>, allocate<Root<cv::ximgproc::StructuredEdgeDetection>>);
   define_result(XImgProc_EdgeBoxes_BoundingBoxesResult, class_of<cv::ximgproc::EdgeBoxes>, "BoundingBoxesResult", {"boxes", "scores"});
+  define_result(Mat_DetectedEllipse, rb_cMat.value(), "DetectedEllipse", {"box", "score"});
   define_result(XImgProc_ContourFitting_EstimateTransformationResult, class_of<cv::ximgproc::ContourFitting>, "EstimateTransformationResult", {"alpha_phi_st", "dist"});
   protect(rb_define_const, XImgProc.value(), "THINNING_ZHANGSUEN", put(static_cast<long long>(cv::ximgproc::THINNING_ZHANGSUEN)));
   protect(rb_define_const, XImgProc.value(), "THINNING_GUOHALL", put(static_cast<long long>(cv::ximgproc::THINNING_GUOHALL)));

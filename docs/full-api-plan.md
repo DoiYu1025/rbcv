@@ -380,9 +380,15 @@ fuzz は CI では走らせない。引数どおりに何十 GB も計算する�
 
 配列で返していた複数の値を、名前の付いた `Data` のオブジェクトに変えた（作り方は `.claude/rules/ruby-api.md`）。同時に、引数を取るメソッドからも `get_` を外した。
 
-- 点、大きさ、四角形、終了条件は `Point`、`Point3`、`Size`、`Rect`、`TermCriteria`。`Subdiv2D#edge_list` は 2 点、`triangle_list` は 3 点の配列の一覧。
+- 点、大きさ、四角形、終了条件は `Point`、`Point3`、`Size`、`Rect`、`TermCriteria`。`Subdiv2D#edge_list` は `LineSegment` の一覧、`triangle_list` は 3 点の配列の一覧。
 - `FaceDetectorYN#detect` は `DetectedFace` の配列。`FaceRecognizerSF#align_crop` は `DetectedFace` も `Mat` も受け取る。OpenCV は列の数を確かめずに読むので、14 列に足りない `Mat` は拒否する。YuNet と SFace の実物のモデルで、両方の渡し方の結果が同じことを確かめた。
 - `clip_line`、`estimate_affine3d`、`estimate_translation3d` は、見つからなければ `nil`（前は `false` と意味のない値）。
 - 配列のまま残したもの: 画素の値、色（`Scalar`）、`shape`、`Quality` のチャンネルごとの値、`Vec3d` と `Vec4d`（`PPFMatch3D::Pose3D#t` と `q`、`RQDecomp3x3` の角度）、ボクセルの数（`volume_dims`）。同じ種類の数の並びなので。
 - 検出の結果でも、`detect_markers`、`detect_board`、バーコードと QR コードの複数検出は、一覧のまま持つ 1 つのオブジェクトにした。`corners` と `ids` をそのまま次のメソッドに渡すことと、`points` が 1 つの `Mat` であることが理由。
-- 線や円の検出（`hough_lines`、`hough_circles` など）は、今も `Mat` を返す。列の意味は名前から分からないので、改良の余地がある。
+- 列ごとに意味の違う `Mat` を返していた検出も、1 件を 1 つのオブジェクトにした（`bin/generate-bindings` の `SPLIT_OUTPUTS`）。公式の Python 版に同じ画像を渡し、値が同じことを確かめた。
+  - 両端のある線は `LineSegment`（`hough_lines_p`、`LineSegmentDetector`、`FastLineDetector`、`EdgeDrawing`、`clip_line`、`hough_point_to_line`）。`draw_segments` と `compare_segments` は、検出の結果も `Mat` も受け取る。
+  - 直線は `Mat::HoughLine`、円は `Mat::Circle`。`votes` は、`_with_accumulator` の付くものと `hough_lines_point_set` にだけ入り、ほかは `nil`。`hough_lines_point_set` の列は、ほかと違って votes が先頭。
+  - 楕円は、描画に渡せる `RotatedRect` にそろえた。`find_ellipses` は軸の半分とラジアン、`EdgeDrawing#detect_ellipses` は軸の半分と度で、`Mat` のときは単位も違った。`find_ellipses` の 5 列目は score、6 列目が角度（ヘッダーの説明は逆）。
+  - ほかに `convexity_defects`（`depth` は 256 で割った画素数）、`fit_line`、`GeneralizedHough#detect`、`connected_components_with_stats`（`components` の添え字が `labels` の値。0 は背景）。
+- `Mat` のまま残したもの: `compute_correspond_epilines`（係数）、`find_non_zero`、`QRCodeDetector#detect` の四隅など、列の意味が座標や係数だけのもの。
+- `LineSegmentDetector#compare_segments` は、画像を省略すると必ず失敗していた。省略したら新しい画像に描く。

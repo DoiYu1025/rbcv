@@ -368,6 +368,7 @@ class FuzzCall
     when "Rect", "Rect2d", "Rect2f" then either(Rect, near, near, small, small)
     when /\APoint/ then either(Point, *point)
     when "Face" then pick([face, mat])
+    when "LineSegments" then pick([Array.new(rand(0..3)) { LineSegment.new([float, near], [near, near]) }, mat])
     when "Scalar" then Array.new(rand(1..4)) { float }
     when "Range" then rand(-2..3)..rand(-2..3)
     when "TermCriteria" then either(TermCriteria, rand(0..3), rand(-1..20), float)
