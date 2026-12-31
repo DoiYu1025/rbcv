@@ -203,6 +203,8 @@ for name in ["cornerHarris", "cornerMinEigenVal", "cornerEigenValsAndVecs"]:
     CHECKS[name] = 'require(blockSize > 0, "the block size must be positive");'
 for name in ["remap", "warpAffine", "warpPerspective"]:
     CHECKS[name] = "check_border(borderMode);\n"
+# OpenCV takes two maps in the same memory for one with x and y in turns, and reads outside it.
+CHECKS["remap"] += "if (map1.data == map2.data) map2 = map2.clone();\n"
 for name in ["remap", "warpAffine", "warpPerspective", "warpPolar", "undistort", "undistortImage"]:
     CHECKS[name] = CHECKS.get(name, "") + "WithoutIpp without_ipp;"
 

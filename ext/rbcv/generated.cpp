@@ -5481,6 +5481,7 @@ VALUE remap_375(Args& args) {
   args.done();
   cv::Mat dst{};
   check_border(borderMode);
+  if (map1.data == map2.data) map2 = map2.clone();
   WithoutIpp without_ipp;
   without_gvl([&] { cv::remap(src, dst, map1, map2, interpolation, borderMode, borderValue, hint); });
   return put(std::move(dst));

@@ -218,13 +218,21 @@ class TestGenerated < Minitest::Test
     assert_equal before, IPP.use_ipp?
   end
 
-  # Each of these crashed OpenCV 5.1.0, or never finished.
+  def test_remap_with_the_same_map_twice
+    image = f32(Array.new(40) { |y| Array.new(40) { |x| (y * 40) + x } })
+    map = f32(Array.new(40) { Array.new(40) { |x| x } })
+    [INTER_NEAREST, INTER_LINEAR].each do |method|
+      assert_equal Array.new(40) { |x| x * 41.0 }, image.remap(map, map, method).to_a[3]
+    end
+  end
+
   def test_undistort_points_always_finishes
     camera = Mat.from_array([[50, 0, 20], [0, 50, 20], [0, 0, 1]], CV_64FC1)
     points = Mat.from_array([[[25, 20]], [[60, 80]]], CV_32FC2)
     assert_equal [2, 1], points.undistort_image_points(camera, [0, 0, 2, 0.5], [TERM_CRITERIA_EPS, 0, 0]).shape
   end
 
+  # Each of these crashed OpenCV 5.1.0, or never finished.
   def test_dangerous_arguments_raise
     huge = Contour.new([[0, 0], [5, -(2**31)], [9, 9]])
     m = Mat.new(9, 9)
