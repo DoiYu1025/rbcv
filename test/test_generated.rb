@@ -219,6 +219,12 @@ class TestGenerated < Minitest::Test
   end
 
   # Each of these crashed OpenCV 5.1.0, or never finished.
+  def test_undistort_points_always_finishes
+    camera = Mat.from_array([[50, 0, 20], [0, 50, 20], [0, 0, 1]], CV_64FC1)
+    points = Mat.from_array([[[25, 20]], [[60, 80]]], CV_32FC2)
+    assert_equal [2, 1], points.undistort_image_points(camera, [0, 0, 2, 0.5], [TERM_CRITERIA_EPS, 0, 0]).shape
+  end
+
   def test_dangerous_arguments_raise
     huge = Contour.new([[0, 0], [5, -(2**31)], [9, 9]])
     m = Mat.new(9, 9)
@@ -228,6 +234,8 @@ class TestGenerated < Minitest::Test
       -> { m.gaussian_blur([0, 0], 1e308) }, -> { m.gaussian_blur([0, 0], 1e6) },
       -> { m.gaussian_blur([0, 0], Float::NAN) }, -> { m.bilateral_filter(0, 3, Float::NAN) },
       -> { m.fill_poly([huge], 1) }, -> { m.fill_convex_poly(huge, 1) }, -> { m.draw_contours([huge], -1, 1, FILLED) },
+      -> { huge.min_enclosing_triangle }, -> { float.corner_harris(-(2**31), 3, 0.5) },
+      -> { m.good_features_to_track(3, 0.5, Float::INFINITY) }, -> { GFTTDetector.new(3, 0.5, 1e10) },
       -> { f32([[1, Float::NAN, 2]]).bilateral_filter(5, 1, 1, BORDER_WRAP) },
       -> { f32([[1, Float::INFINITY, 2]]).bilateral_filter(5, 1, 1, BORDER_WRAP) },
       -> { Mat.get_gabor_kernel([0, 0], 1e308, 3, 1, 1) }, -> { float.blur([5, 5], [7, 25]) },

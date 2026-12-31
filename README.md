@@ -1,6 +1,6 @@
 # RbCV
 
-Lightweight OpenCV 5 bindings for Ruby. Covers the functions of OpenCV's core, imgproc, geometry and imgcodecs modules, and video input.
+Lightweight OpenCV 5 bindings for Ruby. Covers OpenCV's core, imgproc, geometry, features, imgcodecs and videoio modules.
 
 ## Installation
 
@@ -19,7 +19,7 @@ bin/build-opencv ~/.local/opencv5
 export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
 ```
 
-Before building, install the FFmpeg development packages. Without them only Motion JPEG `.avi` files can be read:
+Before building, install the FFmpeg development packages. Without them only Motion JPEG `.avi` files can be read and written:
 
 ```bash
 sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
@@ -71,6 +71,26 @@ RbCV::VideoCapture.open("in.mp4") do |video|
 end
 ```
 
+Write a video:
+
+```ruby
+codec = RbCV::VideoWriter.fourcc(*"mp4v".chars)
+RbCV::VideoWriter.open("out.mp4", codec, 30, [640, 480]) do |video|
+  60.times { |i| video << RbCV::Mat.new(480, 640, RbCV::CV_8UC3).circle([i * 10, 240], 20, [0, 0, 255], RbCV::FILLED) }
+end
+```
+
+Find the same points in two images:
+
+```ruby
+orb = RbCV::ORB.new(nfeatures: 1000)
+points1, descriptors1 = orb.detect_and_compute(image1, nil)
+points2, descriptors2 = orb.detect_and_compute(image2, nil)
+matches = RbCV::BFMatcher.new(RbCV::NORM_HAMMING, true).match(descriptors1, descriptors2).min_by(50, &:distance)
+
+RbCV::Mat.draw_matches(image1, points1, image2, points2, matches).imwrite("matches.png")
+```
+
 ### From OpenCV to Ruby
 
 [OpenCV's documentation](https://docs.opencv.org/5.x/) applies, with these differences:
@@ -81,6 +101,9 @@ end
 | `cv::contourArea(contour)` | `contour.area` (`mat.contour_area` for points in a `Mat`) |
 | `cv::merge(channels, dst)` | `RbCV::Mat.merge(channels)` |
 | `cv::getTickCount()`, `cv::setNumThreads(4)` | `RbCV.tick_count`, `RbCV.num_threads = 4` |
+| `cv::createCLAHE(2.0)`, `cv::ORB::create(1000)` | `RbCV::CLAHE.new(2.0)`, `RbCV::ORB.new(1000)` |
+| `clahe->getClipLimit()`, `clahe->setClipLimit(3)` | `clahe.clip_limit`, `clahe.clip_limit = 3` |
+| `writer.isOpened()`, `writer.release()` | `writer.open?`, `writer.close` |
 | `cv::ocl::useOpenCL()`, `cv::fisheye::undistortImage(...)` | `RbCV::OCL.use_opencl?`, `mat.fisheye_undistort_image(...)` |
 
 - Arguments are in OpenCV's order, without the outputs. All can also be given as keywords: `gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_WRAP)`.
@@ -94,10 +117,11 @@ end
 - `mat[x, y]` returns one number per channel. Coordinates are always x, then y.
 - Pixels and colors are in BGR order, as in OpenCV.
 - Filters return a new `Mat`. Methods that OpenCV documents as modifying an argument, such as drawing, modify it here too; drawing returns the receiver. Use `dup` to keep the original.
-- Close videos, or use the block form of `VideoCapture.open`; an open one holds a lot of memory until GC.
+- Close videos, or use the block form of `open`; an open `VideoCapture` holds a lot of memory until GC, and a video is not complete until its `VideoWriter` is closed. `FileStorage` works the same way.
 - `VideoCapture` includes `Enumerable`. Use `lazy` or `each` for long videos; methods like `to_a` keep every frame in memory.
 - Failures raise `RbCV::Error`, including an unreadable file in `imread`.
 - Methods that do not modify a `Mat` release the GVL. Do not draw on a `Mat` while another thread is processing it.
+- Other objects, such as `ORB` and `VideoCapture`, raise `RbCV::Error` when two threads use one at the same time. Make one for each thread.
 - `Mat#to_binary` and `Mat.from_binary` exchange raw pixels, for example with Numo::NArray.
 
 See [sig/generated.rbs](sig/generated.rbs) and [sig/rbcv.rbs](sig/rbcv.rbs) for every method and constant.

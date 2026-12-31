@@ -6,6 +6,14 @@ module RbCV
   # A rotated rectangle: center is [x, y], size is [width, height] and angle is in degrees, clockwise.
   # The extension adds methods to it.
   RotatedRect = Data.define(:center, :size, :angle)
+
+  # A point that Feature2D#detect finds: pt is [x, y], size is its diameter and angle is in degrees, or -1.
+  KeyPoint = Data.define(:pt, :size, :angle, :response, :octave, :class_id) do
+    def initialize(pt:, size:, angle: -1, response: 0, octave: 0, class_id: -1) = super
+  end
+
+  # Two similar descriptors, as found by DescriptorMatcher: their positions, and the distance between them.
+  DMatch = Data.define(:query_idx, :train_idx, :img_idx, :distance)
 end
 
 require "rbcv/rbcv"
@@ -26,21 +34,25 @@ module RbCV
     def ==(other) = other.is_a?(Contour) && to_a == other.to_a
   end
 
-  # Reads frames from a video file, a URL or a camera.
-  class VideoCapture
-    include Enumerable
-
-    # Like File.open: with a block, closes the video afterwards.
-    def self.open(source)
-      video = new(source)
-      return video unless block_given?
+  # Like File.open: with a block, closes the object afterwards.
+  module OpenWithBlock
+    def open(...)
+      object = new(...)
+      return object unless block_given?
 
       begin
-        yield video
+        yield object
       ensure
-        video.close
+        object.close
       end
     end
+  end
+  private_constant :OpenWithBlock
+
+  # Reads frames from a video file, a URL or a camera.
+  class VideoCapture
+    extend OpenWithBlock
+    include Enumerable
 
     # Yields the remaining frames.
     def each
@@ -57,5 +69,16 @@ module RbCV
     def fps = get(CAP_PROP_FPS)
     # An estimate for some formats, and not positive for cameras.
     def frame_count = get(CAP_PROP_FRAME_COUNT).to_i
+  end
+
+  # Writes a video file.
+  class VideoWriter
+    extend OpenWithBlock
+    alias << write
+  end
+
+  # Reads and writes numbers and matrices in XML, YAML and JSON files.
+  class FileStorage
+    extend OpenWithBlock
   end
 end

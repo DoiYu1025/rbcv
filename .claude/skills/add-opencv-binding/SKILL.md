@@ -17,6 +17,7 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
 
 4. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。
    - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成された 3 ファイルの差分を見る
+   - クラス: 生成で作る。作らないもの、`Data` にするもの、`close` するものなどは `bin/generate-bindings` の「Classes」で指定する。`cv::Algorithm` の子は自動で親子関係がつく。準備の呼び出しが要るクラスは `test/fuzz.rb` の `setup` に足す
    - 生成できないもの: `ext/rbcv/rbcv.cpp` に書き、`init` で登録する。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。型は `sig/rbcv.rbs`、fuzz の引数は `test/fuzz.rb` の `HANDWRITTEN` に足す
 
 5. **一緒に更新する。**
@@ -31,6 +32,8 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
    rbs -I sig validate
    bundle exec ruby -Ilib test/fuzz.rb
    ```
+   新しいクラスは、`test/fuzz.rb` の写しで `SIGNATURES` をそのクラスに絞り、集中して試す（全体の実行では回数が足りない）。
+   ヒープの破壊は valgrind で場所を探す。`bundle exec` 経由だと rbenv のシェルだけを調べてしまうので、`ruby` の実体を直接渡す。valgrind は AVX-512 の経路を通らない。
    fuzz で落ちたら、`test/fuzz.rb replay SEED` で単独で再現するか確かめ、`test_dangerous_arguments_raise` に足してから直す。
    新しいソースファイルを足したときは `bundle exec rake clobber` をしてからビルドする（Makefile に載らないため）。
    README に例を足したら、その例も実際に動かす。`extconf.rb` や gemspec を変えたら、空の `GEM_HOME` に `gem install` して読み込めるか確かめる。

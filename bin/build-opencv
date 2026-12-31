@@ -15,7 +15,7 @@ curl -fsSL "https://github.com/opencv/opencv/archive/refs/tags/$version.tar.gz" 
   tar xz -C "$work/src" --strip-components=1
 cmake -S "$work/src" -B "$work/build" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIBDIR=lib \
-  -DBUILD_LIST=core,imgproc,imgcodecs,videoio -DOPENCV_GENERATE_PKGCONFIG=ON \
+  -DBUILD_LIST=core,imgproc,features,imgcodecs,videoio -DOPENCV_GENERATE_PKGCONFIG=ON \
   -DBUILD_TESTS=OFF -DBUILD_PERF_TESTS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_opencv_apps=OFF \
   -DBUILD_JAVA=OFF -DBUILD_opencv_python3=OFF
 cmake --build "$work/build" -j "${JOBS:-4}"

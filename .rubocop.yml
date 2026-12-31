@@ -16,7 +16,7 @@ Metrics:
     - "test/**/*"
 
 Naming/MethodParameterName:
-  AllowedNames: [x, y]
+  AllowedNames: [x, y, pt]
 
 # mkmf is configured through globals.
 Style/GlobalVars:

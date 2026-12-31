@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "tmpdir"
 
 class TestVideo < Minitest::Test
   include RbCV
@@ -44,8 +45,41 @@ class TestVideo < Minitest::Test
     assert_raises(Error) { VideoCapture.new("missing.mp4") }
     assert_raises(Error) { VideoCapture.new(__FILE__) }
     assert_raises(Error) { VideoCapture.new(99) }
+    assert_raises(ArgumentError) { VideoCapture.new(-1) }
     assert_raises(TypeError) { VideoCapture.new(nil) }
     assert_raises(ArgumentError) { VideoCapture.new("#{MP4}\0") }
+  end
+
+  def test_write
+    Dir.mktmpdir do |dir|
+      path = "#{dir}/out.avi"
+      codec = VideoWriter.fourcc(*"MJPG".chars)
+      VideoWriter.open(path, codec, 5, [64, 48]) do |video|
+        4.times { |i| video << Mat.new(48, 64, CV_8UC3).add([i * 20] * 3) }
+        assert_raises(Error) { video.write(Mat.new(10, 10, CV_8UC3)) }
+      end
+      VideoCapture.open(path, CAP_FFMPEG) do |video|
+        assert_equal [64, 48, 5.0, "FFMPEG"], [video.width, video.height, video.fps, video.backend_name]
+        assert_equal [0, 1, 2, 3], levels(video)
+      end
+      closed = VideoWriter.new(path, codec, 5, [64, 48], is_color: false)
+      closed.close
+      assert_raises(Error) { closed.write(Mat.new(48, 64)) }
+      assert_raises(Error) { VideoWriter.new("#{dir}/missing/out.avi", codec, 5, [64, 48]) }
+      assert_raises(ArgumentError) { VideoWriter.new(path, codec, Float::INFINITY, [64, 48]) }
+      assert_raises(ArgumentError) { VideoWriter.new(path, codec, 5, [4, 48]) }
+    end
+    assert_includes VideoIORegistry.backends, CAP_FFMPEG
+  end
+
+  def test_grab
+    video = VideoCapture.new(MP4)
+    assert video.grab
+    assert video.grab
+    assert_equal [1], levels([video.retrieve])
+    video.close
+    assert_raises(Error) { video.grab }
+    assert_raises(Error) { VideoCapture.wait_any([video]) }
   end
 
   def test_threads_cannot_corrupt_a_shared_video
@@ -61,7 +95,7 @@ class TestVideo < Minitest::Test
       end
     end.flat_map(&:value)
     errors = results.grep(Error)
-    assert_empty errors.map(&:message).uniq - ["video is in use by another thread"]
+    assert_empty errors.map(&:message).uniq - ["the object is in use by another thread"]
     refute_empty results.grep(Mat)
   end
 end
