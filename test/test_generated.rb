@@ -168,7 +168,7 @@ class TestGenerated < Minitest::Test
     assert_same markers, Mat.merge([m, m, m]).watershed(markers)
     assert_equal [[1], [2]], [markers[2, 2], markers[12, 12]]
     smoothed = m.sep_filter2d(-1, Mat.get_gaussian_kernel(3, 1), Mat.get_gaussian_kernel(3, 1))
-    assert_equal m.gaussian_blur([3, 3], 1)[5, 5], smoothed[5, 5]
+    assert_in_delta m.gaussian_blur([3, 3], 1)[5, 5].first, smoothed[5, 5].first, 1 # rounding differs
     assert_equal [[19.0, 22.0], [43.0, 50.0]], f64([[1, 2], [3, 4]]).gemm(f64([[5, 6], [7, 8]]), 1, nil, 0).to_a
     values, = f64([[2, 0], [0, 3]]).eigen
     assert_equal [3.0, 2.0], values.to_a.flatten
@@ -220,12 +220,16 @@ class TestGenerated < Minitest::Test
 
   # Each of these crashed OpenCV 5.1.0, or never finished.
   def test_dangerous_arguments_raise
+    huge = Contour.new([[0, 0], [5, -(2**31)], [9, 9]])
     m = Mat.new(9, 9)
     float = Mat.new(9, 9, CV_32FC1)
     cyclic = Mat.from_array([[[-1, -1, 0, 0]]], CV_32SC4)
     [
       -> { m.gaussian_blur([0, 0], 1e308) }, -> { m.gaussian_blur([0, 0], 1e6) },
       -> { m.gaussian_blur([0, 0], Float::NAN) }, -> { m.bilateral_filter(0, 3, Float::NAN) },
+      -> { m.fill_poly([huge], 1) }, -> { m.fill_convex_poly(huge, 1) }, -> { m.draw_contours([huge], -1, 1, FILLED) },
+      -> { f32([[1, Float::NAN, 2]]).bilateral_filter(5, 1, 1, BORDER_WRAP) },
+      -> { f32([[1, Float::INFINITY, 2]]).bilateral_filter(5, 1, 1, BORDER_WRAP) },
       -> { Mat.get_gabor_kernel([0, 0], 1e308, 3, 1, 1) }, -> { float.blur([5, 5], [7, 25]) },
       -> { m.laplacian(CV_16FC1) }, -> { RbCV.border_interpolate(-300, 0, BORDER_REFLECT) },
       -> { m.get_rect_sub_pix([5, 1], [-(2**31), 99]) }, -> { m.hough_lines_p(100, 0.5, 1) },

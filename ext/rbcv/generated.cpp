@@ -2585,6 +2585,7 @@ VALUE bilateral_filter_155(Args& args) {
   cv::Mat dst{};
   check_auto_kernel(d <= 0, sigmaSpace);
   require(d <= 10000, "d is too large");
+  check_finite_range(src);
   without_gvl([&] { cv::bilateralFilter(src, dst, d, sigmaColor, sigmaSpace, borderType); });
   return put(std::move(dst));
 }
@@ -4049,6 +4050,7 @@ VALUE fill_convex_poly_240(Args& args) {
   int shift = 0;
   args.optional("shift", shift);
   args.done();
+  check_coordinates(points);
   cv::fillConvexPoly(img.m, points, color, lineType, shift);
   put(img);
   return args.self();
@@ -4068,6 +4070,7 @@ VALUE fill_poly_241(Args& args) {
   cv::Point offset = Point();
   args.optional("offset", offset);
   args.done();
+  for (const cv::Mat& points : pts) check_coordinates(points, offset);
   cv::fillPoly(img.m, pts, color, lineType, shift, offset);
   put(img);
   return args.self();
@@ -4115,6 +4118,7 @@ VALUE draw_contours_243(Args& args) {
   args.optional("offset", offset);
   args.done();
   check_hierarchy(hierarchy, contours.size());
+  for (const cv::Mat& points : contours) check_coordinates(points, offset);
   cv::drawContours(image.m, contours, contourIdx, color, thickness, lineType, hierarchy, maxLevel, offset);
   put(image);
   return args.self();

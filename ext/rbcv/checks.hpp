@@ -28,6 +28,22 @@ inline void check_border(int type) {
   require(type >= 0 && type <= cv::BORDER_TRANSPARENT, "invalid border type");
 }
 
+// The bilateral filter looks up a table by the difference of two pixels, which must be finite.
+inline void check_finite_range(const cv::Mat& image) {
+  require(image.depth() != CV_32F || cv::checkRange(image, true, nullptr, -5e37, 5e37),
+          "the image has NaN, infinite or huge values");
+}
+
+// Filling visits every row between the points, also outside the image.
+inline void check_coordinates(const cv::Mat& points, cv::Point offset = {}) {
+  constexpr double limit = 1 << 24;
+  double min = 0, max = 0;
+  if (!points.empty()) cv::minMaxLoc(points.reshape(1), &min, &max);
+  require(min >= -limit && max <= limit && std::abs(static_cast<double>(offset.x)) <= limit &&
+              std::abs(static_cast<double>(offset.y)) <= limit,
+          "the coordinates are too large");
+}
+
 // The fast path of the box filter reads outside the image.
 inline void check_anchor(cv::Size ksize, cv::Point anchor) {
   require(anchor.x >= -1 && anchor.y >= -1 && anchor.x < ksize.width && anchor.y < ksize.height,

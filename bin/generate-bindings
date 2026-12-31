@@ -66,6 +66,7 @@ CHECKS = {
     "bilateralFilter": """
 check_auto_kernel(d <= 0, sigmaSpace);
 require(d <= 10000, "d is too large");
+check_finite_range(src);
 """,
     "getGaborKernel": "check_auto_kernel(ksize.width <= 0 || ksize.height <= 0, sigma * std::max(1.0, 1 / gamma));",
     "blur": "check_anchor(ksize, anchor);",
@@ -94,7 +95,12 @@ require(dsize.width > 0 || maxRadius < 30000, "max_radius is too large; give the
 """,
     "rotate": 'require(rotateCode >= 0 && rotateCode <= ROTATE_90_COUNTERCLOCKWISE, "invalid rotate code");',
     "circle": 'require(radius <= 1 << 24, "the radius is too large");',
-    "drawContours": "check_hierarchy(hierarchy, contours.size());",
+    "fillPoly": "for (const cv::Mat& points : pts) check_coordinates(points, offset);",
+    "fillConvexPoly": "check_coordinates(points);",
+    "drawContours": """
+check_hierarchy(hierarchy, contours.size());
+for (const cv::Mat& points : contours) check_coordinates(points, offset);
+""",
     "minEnclosingConvexPolygon": 'require(k != 3, "k must be 4 or more; use min_enclosing_triangle for 3");',
     "findContours": 'require(!image.empty(), "the image is empty");',
     "findContoursLinkRuns": 'require(!image.empty(), "the image is empty");',
