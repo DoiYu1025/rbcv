@@ -81,7 +81,7 @@ class FuzzCall
     ["FileNode", :children, false, [""]], ["FileNode", :value, false, [""]],
     ["Contour", :eql?, false, ["Mat"]], ["Contour", :hash, false, [""]], ["Contour", :inspect, false, [""]]
   ].freeze
-  FILES = File.join(Dir.tmpdir, "rbcv-fuzz")
+  FILES = "/tmp/rbcv-fuzz" # FuzzUsual uses it too
   DEPTHS = [CV_8UC1, CV_8UC1, CV_8UC1, CV_32FC1, CV_32FC1, CV_64FC1, *(CV_8UC1..CV_32UC1)].freeze
   CHANNEL_STEP = CV_8UC2 - CV_8UC1
   FIXTURES = File.expand_path("fixtures", __dir__)
@@ -509,7 +509,7 @@ class FuzzWorker
   def child(finish, writer)
     $stderr.reopen("#{@log}.err", "w") # OpenCV warnings and crash reports
     $stdout.reopen(File::NULL)
-    Process.setrlimit(Process::RLIMIT_AS, MEMORY)
+    Process.setrlimit(Process::RLIMIT_AS, MEMORY) if RUBY_PLATFORM.include?("linux") # macOS has no such limit
     Process.setrlimit(Process::RLIMIT_CORE, 0)
     RbCV.num_threads = 1
     FileUtils.mkdir_p(FuzzCall::FILES)

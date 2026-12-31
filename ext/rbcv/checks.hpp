@@ -341,8 +341,15 @@ inline double cloud_span(const cv::Mat& points) {
   return span;
 }
 
+// ptcloud turns a list of points into one column with points = points.reshape(3, 1).t(). If it is one already, that reads
+// and writes the same memory, and fails unless OpenCV has IPP, which it has not on ARM. So this gives it one row.
+inline void lay_points(cv::Mat& points) {
+  if (points.channels() != 3 || points.empty()) return;
+  points = (points.isContinuous() ? points : points.clone()).reshape(3, 1);
+}
+
 // OpenCV computes the size of the cube and the number of levels with shifts of an int.
-inline void check_octree(double resolution, const cv::Mat& points) {
+inline void check_octree(double resolution, cv::Mat& points, cv::Mat& colors) {
   require(points.depth() == CV_32F && points.total() * points.channels() % 3 == 0 && !points.empty() &&
               cv::checkRange(points),
           "the points must be finite numbers of the type CV_32FC3");
@@ -350,6 +357,8 @@ inline void check_octree(double resolution, const cv::Mat& points) {
   require(span > 0.5 && span < 1 << 30, "the points must span more than 0.5; multiply them");
   double levels = std::ceil(std::log2(std::exp2(std::ceil(std::log2(span))) / resolution));
   require(levels >= 1 && levels <= 30, "the resolution must be smaller than the points span, but not much smaller");
+  lay_points(points);
+  lay_points(colors);
 }
 
 inline void check_depth_points(const cv::Mat& depth, const cv::Mat& k, const cv::Mat& points) {
@@ -372,7 +381,9 @@ inline cv::Mat one_per_level(const cv::Mat& values, int type) {
   return square;
 }
 
-inline void check_triangles(const cv::Mat& indices, const cv::Mat& vertices) {
+inline void check_triangles(cv::Mat& indices, cv::Mat& vertices) {
+  lay_points(indices);
+  lay_points(vertices);
   if (indices.empty()) return;
   double min, max;
   cv::minMaxLoc(indices.reshape(1), &min, &max);

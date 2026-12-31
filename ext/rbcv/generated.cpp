@@ -24568,6 +24568,7 @@ VALUE triangle_rasterize_1914(Args& args) {
   args.optional("settings", settings);
   args.done();
   check_triangles(indices, vertices);
+  lay_points(colors);
   without_gvl([&] { cv::triangleRasterize(vertices, indices, colors, colorBuf.m, depthBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(colorBuf.object) || !NIL_P(depthBuf.object));
   return put_list({put(colorBuf), put(depthBuf)});
 }
@@ -24616,6 +24617,7 @@ VALUE triangle_rasterize_color_1916(Args& args) {
   args.optional("settings", settings);
   args.done();
   check_triangles(indices, vertices);
+  lay_points(colors);
   without_gvl([&] { cv::triangleRasterizeColor(vertices, indices, colors, colorBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(colorBuf.object));
   return put(colorBuf);
 }
@@ -24628,7 +24630,7 @@ VALUE octree_create_with_resolution_1917(Args& args) {
   cv::Mat colors = cv::Mat();
   args.optional("colors", colors);
   args.done();
-  check_octree(resolution, pointCloud);
+  check_octree(resolution, pointCloud, colors);
   std::shared_ptr<cv::Octree> result;
   without_gvl([&] { result = cv::Octree::createWithResolution(resolution, pointCloud, colors); });
   return wrap<cv::Octree>(std::move(result), class_of<cv::Octree>);

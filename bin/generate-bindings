@@ -417,14 +417,14 @@ require(outputImagePlaneSize.width >= unregisteredDepth.cols && outputImagePlane
 """,
     "OdometrySettings.setIterCounts": "val = one_per_level(val, CV_32S);",
     "OdometrySettings.setMinGradientMagnitudes": "val = one_per_level(val, CV_32F);",
-    "triangleRasterize": "check_triangles(indices, vertices);",
+    "triangleRasterize": "check_triangles(indices, vertices);\nlay_points(colors);",
     "triangleRasterizeDepth": "check_triangles(indices, vertices);",
-    "triangleRasterizeColor": "check_triangles(indices, vertices);",
+    "triangleRasterizeColor": "check_triangles(indices, vertices);\nlay_points(colors);",
     "RgbdNormals.apply": """
 require(points.rows == self->getRows() && points.cols == self->getCols(),
         "the points must have the size given to new");
 """,
-    "Octree.createWithResolution": "check_octree(resolution, pointCloud);",
+    "Octree.createWithResolution": "check_octree(resolution, pointCloud, colors);",
     "Octree.insertPoint": """
 check(!self->empty(), "the octree has been cleared; make a new one");
 check_finite(point);

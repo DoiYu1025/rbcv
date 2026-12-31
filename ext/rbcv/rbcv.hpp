@@ -1,6 +1,11 @@
 // Shared by rbcv.cpp (written by hand) and the files that bin/generate-bindings writes.
 #pragma once
 #include <rice/rice.hpp>
+// FLANN compares the types of its settings with typeid. macOS only finds that they are the same as in the library of
+// OpenCV if they are visible, and extconf.rb hides everything.
+#pragma GCC visibility push(default)
+#include <opencv2/flann/defines.h>
+#pragma GCC visibility pop
 #include <ruby/thread.h>
 #include <opencv2/core.hpp>
 #include <opencv2/dnn.hpp>
