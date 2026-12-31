@@ -1,6 +1,6 @@
 # RbCV
 
-OpenCV 5 の Ruby バインディング（gem 名 `rbcv`、モジュール名 `RbCV`）。Rice で書いた C++ 拡張 1 ファイルが本体。
+OpenCV 5 の Ruby バインディング（gem 名 `rbcv`、モジュール名 `RbCV`）。C++ 拡張が本体で、OpenCV の関数と定数の大部分はヘッダーから自動生成する。
 
 ## コマンド
 
@@ -12,6 +12,7 @@ bundle exec rake compile                       # ビルドだけ
 bundle exec ruby -Itest test/test_mat.rb       # 1 ファイルだけテスト（先に compile）
 bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）
 rbs -I sig validate                            # 型定義の検証
+bin/generate-bindings                          # 生成ファイルの作り直し（Python 3 が必要。利用者には不要）
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分）
 ```
 
@@ -20,10 +21,14 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 
 ## 構成
 
-- `ext/rbcv/rbcv.cpp`: バインディング本体
+- `bin/generate-bindings`: ヘッダーから下の 3 つを作る。メソッドの置き場所、例外にする戻り値などの個別の指定は、この先頭にまとめてある
+  - `ext/rbcv/generated.cpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`（どれも手で編集しない）
+- `ext/rbcv/rbcv.hpp`: 共通部品（`Mat` と `Contour`、型の変換、引数の読み取り、GVL）
+- `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査
+- `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、`VideoCapture`、初期化）。Rice で書く
 - `ext/rbcv/extconf.rb`: pkg-config で `opencv5` を探す。リンクするモジュールは `modules` に列挙
 - `lib/rbcv.rb`: Ruby で書いたほうが短い部分（`Enumerable`、ブロック付き `open` など）
-- `sig/rbcv.rbs`: 公開 API の一覧を兼ねた型定義
+- `sig/rbcv.rbs`: 手書きの部分の型定義
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
@@ -31,7 +36,12 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 ## 決まりごと
 
 - OpenCV の全 API への対応を目指す。
-- 機能はクラスのインスタンスのメソッドとして呼び出す（`image.gaussian_blur(5)`、`contour.area`）。`RbCV.gaussian_blur(image, ...)` のように、対象を引数に渡すモジュール関数は作らない。
+- Ruby の一般的な書き方に沿う。
+  - 対象があるものは、インスタンスのメソッドにする（`image.gaussian_blur([5, 5], 0)`、`contour.area`）。`RbCV.gaussian_blur(image, ...)` のような関数は作らない。
+  - 対等な複数の `Mat` を受け取るものと、`Mat` を作るものは、`Mat` のクラスメソッドにする（`Mat.merge([b, g, r])`）。
+  - 対象がないものは、`RbCV` のモジュール関数にする（`RbCV.tick_count`、`RbCV.num_threads = 4`）。
+- OpenCV の関数の引数は、出力を除いて OpenCV と同じ順番と省略時の値にする。
+- 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
 - 対応は OpenCV 5 だけ。4 系との互換コードは入れない。Ubuntu の `libopencv-dev` は 4 系なので使えない。
 - 雛形は `bundle gem` の標準に従う。
@@ -43,8 +53,10 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 今のコードがこうなっているという説明で、変更できない決定ではない。
 
 - 加工は新しい `Mat` を返す。描画は自身を書き換えて `self` を返す。
-- 座標は常に x, y の順。点は `[x, y]`、色は BGR 順の数値の配列か、数値 1 つ。
+- 戻り値と出力が複数あれば、配列で返す（`threshold` は `[値, Mat]`）。
+- 座標は常に x, y の順。点は `[x, y]`、大きさは `[幅, 高さ]`、色は BGR 順の数値の配列か、数値 1 つ。
+- 整数の点の集まりは `Contour`、それ以外は `Mat`。
 - OpenCV の失敗は `RbCV::Error`。`nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。
-- 省略できる引数は、位置でもキーワードでも渡せる（Rice の `Arg` が両方に対応する）。
+- 引数は、位置でもキーワードでも渡せる。手書きの部分でキーワードにできるのは、省略できる引数だけ。
 
 メソッドの追加には `add-opencv-binding` スキルを使う。

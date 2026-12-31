@@ -6,7 +6,9 @@ OpenCV 5 の全 API を、ヘッダーからの自動生成で実装するため
 
 - OpenCV の全 API への対応を目指す。対応は OpenCV 5 だけ。
 - 追加モジュール（opencv_contrib）も実装する。C++ 専用の機能（テンプレートなど）は不要。
-- 機能はクラスのインスタンスのメソッドとして呼び出す。対象を引数に渡すモジュール関数は作らない。
+- Ruby の一般的な書き方に沿う。詳しくは `CLAUDE.md` の「決まりごと」。
+- 引数は OpenCV と同じ順番にする。手書きだった短い呼び方（`gaussian_blur(5)` など）は残さない。
+- 生成した C++ をリポジトリと gem に含め、利用者に Python を求めない。
 
 ## 調べて分かったこと（5.1.0）
 
@@ -43,7 +45,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 
 順番は提案で、ユーザーの指示があれば変える。
 
-1. **土台と関数**: 自動生成の仕組みと共通部品（型の変換、例外、GVL、GC）を作り、core、imgproc、geometry、imgcodecs の関数を Ruby から呼べるようにする
+1. **土台と関数**（完了。下の「段階 1 の結果」を参照）: 自動生成の仕組みと共通部品（型の変換、例外、GVL、GC）を作り、core、imgproc、geometry、imgcodecs の関数を Ruby から呼べるようにする
 2. **クラス**: `VideoWriter`、`CLAHE`、特徴点など
 3. **残りのモジュール**: dnn、objdetect、video、calib、stereo、photo など
 4. **特殊な型**: ここまでで生成できなかったもの
@@ -56,8 +58,32 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 - `bundle exec rake`、`rbs -I sig validate`、`test/fuzz.rb` を通してから PR を作る。
 - 終わったら、この文書に結果と次の段階への引き継ぎを書く。
 
+## 段階 1 の結果
+
+`bin/generate-bindings` で、4 モジュールの関数 344 個（オーバーロード込み）と定数 758 個を生成した。Ruby のメソッドとしては 343 個。
+
+- 名前: `get` / `set` / `is` / `has` / `have` は、引数のないモジュール関数や真偽値を返す関数でだけ外す（`RbCV.tick_count`、`contour.convex?`）。引数を取るものは残す（`Mat.get_structuring_element`）。
+- 輪郭用の関数は `Contour` と `Mat` の両方に置いた。整数でない点は `Contour` に入らないため。
+- `RotatedRect` は `Data` で作った（`lib/rbcv.rb`）。
+- `cv::utils`（OpenCV 自身のテスト用がほとんど）は生成しない。クラスや `cv.Error`、`cv.ocl.Device` などの中の定数も、まだ生成していない。
+- fuzz で、OpenCV 5.1.0 が落ちる、または終わらない引数が約 20 種見つかった。`ext/rbcv/checks.hpp` と `CHECKS` で拒否している。`remap` と `warp` 系は Intel IPP に欠陥があるので、呼び出し中だけ IPP を切る。
+- SIGABRT は、前の呼び出しが壊したヒープを後の無関係な呼び出しが見つけただけのことが多い。`test/fuzz.rb` は glibc の検査を有効にして、壊した呼び出しで止める。
+- fuzz では、約 50 個のメソッドが一度も成功していない（`solve_pnp`、`calc_hist`、`get_perspective_transform` など、形の決まった入力が要るもの）。よく使うものは `test/test_generated.rb` で正しい入力を確かめたが、残りは引数の検査までしか試していない。
+
+段階 4 に回した関数（使う型）:
+
+- `Moments`: `moments`、`HuMoments`
+- `UsacParams`: `findHomography`、`solvePnPRansac`、`findFundamentalMat`、`findEssentialMat`、`estimateAffine2D` の、これを受け取るオーバーロード
+- `Animation`: `imreadanimation`、`imdecodeanimation`、`imwriteanimation`、`imencodeanimation`
+- `FontFace`: `putText`、`getTextSize` の、これを受け取るオーバーロード
+- その他: `EMD`（`Ptr<float>`）、`buildMST`（`MSTEdge`）、`reduce`（`ReduceParams`）と `filter2D`（`Filter2DParams`）のオーバーロード
+
+段階 2 への引き継ぎ:
+
+- `createCLAHE`、`createLineSegmentDetector`、`createGeneralizedHoughBallard`、`createGeneralizedHoughGuil` は、クラスを返すので段階 2 で作る。
+- パーサーはクラスのメソッドも返す。`parse` で読み飛ばしているので、そこから始める。
+- 状態を持つ OpenCV のオブジェクトは、`VideoCapture` の `InUse` のように、複数のスレッドから守る必要がある。
+
 ## 未決定（提案）
 
-- 生成した C++ を gem に含め、利用者に Python を求めない。
 - `getXi` / `setXi` は `xi` / `xi=`、`createCLAHE` は `CLAHE.new` にする。
-- 今ある手書きのメソッドは使い方を変えない。

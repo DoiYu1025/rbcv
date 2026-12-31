@@ -1,5 +1,9 @@
 AllCops:
   TargetRubyVersion: 3.3
+  Exclude:
+    - "test/fuzz_signatures.rb" # generated
+    - "tmp/**/*"
+    - "vendor/**/*"
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes

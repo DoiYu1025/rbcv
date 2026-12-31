@@ -7,25 +7,30 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
 
 1. **宣言を確認する。** `$(pkg-config --variable=includedir opencv5)/opencv2` のヘッダーで、5 系での宣言と所属モジュールを見る。記憶や 4 系の資料に頼らない（輪郭の計測は 5 系で imgproc から geometry に移った）。
 
-2. **モジュールが足りなければ増やす。** 次の 3 か所をそろえ、OpenCV をビルドし直す（約 7 分、バックグラウンドで）。
+2. **すでに生成されていないか確かめる。** `sig/generated.rbs` を探す。なければ `bin/generate-bindings` を実行し、最後に出る「Unsupported types」を見る。
+
+3. **モジュールが足りなければ増やす。** 次の 4 か所をそろえ、OpenCV をビルドし直す（約 7 分、バックグラウンドで）。
    - `bin/build-opencv` の `BUILD_LIST`
    - `ext/rbcv/extconf.rb` の `modules`
+   - `bin/generate-bindings` の `MODULES`
    - 外部ライブラリーが要るなら、README と `bin/install-opencv` の apt パッケージ
 
-3. **実装する。** `ext/rbcv/rbcv.cpp` に関数を書き、`Init_rbcv` で登録する。注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。
+4. **実装する。** 注意点は `.claude/rules/extension.md`、API の形は `CLAUDE.md` に従う。
+   - 関数: 生成で作る。足りない型は `TYPES` と `ext/rbcv/rbcv.hpp` の `get` / `put` に足す。置き場所や失敗の扱いは `bin/generate-bindings` の先頭で指定する。`bin/generate-bindings` を実行し、生成された 3 ファイルの差分を見る
+   - 生成できないもの: `ext/rbcv/rbcv.cpp` に書き、`init` で登録する。Ruby で書いたほうが短ければ `lib/rbcv.rb` に書く。型は `sig/rbcv.rbs`、fuzz の引数は `test/fuzz.rb` の `HANDWRITTEN` に足す
 
-4. **一緒に更新する。**
-   - `sig/rbcv.rbs`: メソッドと定数
+5. **一緒に更新する。**
    - `test/`: 正常系は画素や座標の値まで確かめる。異常系は例外の種類を確かめる
-   - `test/fuzz.rb` の `ARGS`: 引数の作り方。`Mat` と `Contour` のメソッドは、漏れていると実行時にエラーになる。それ以外のクラスは対象外なので、テストで補う
+   - `test/fuzz.rb` の `argument`: 新しい型の引数の作り方
    - `CHANGELOG.md`。代表的な機能なら README の例も
 
-5. **確認する。**
+6. **確認する。**
    ```sh
    git add -A   # gemspec が git ls-files を使うため
    bundle exec rake
    rbs -I sig validate
    bundle exec ruby -Ilib test/fuzz.rb
    ```
-   fuzz で落ちたら、表示された呼び出しをそのまま再現テストにしてから直す。
+   fuzz で落ちたら、`test/fuzz.rb replay SEED` で単独で再現するか確かめ、`test_dangerous_arguments_raise` に足してから直す。
+   新しいソースファイルを足したときは `bundle exec rake clobber` をしてからビルドする（Makefile に載らないため）。
    README に例を足したら、その例も実際に動かす。`extconf.rb` や gemspec を変えたら、空の `GEM_HOME` に `gem install` して読み込めるか確かめる。

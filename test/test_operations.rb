@@ -8,6 +8,7 @@ class TestOperations < Minitest::Test
   # 4x3, value = 10 * y + x
   def grid = Mat.from_binary([0, 1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23].pack("C*"), 3, 4)
   def square = Mat.new(40, 50).rectangle([10, 20], [19, 29], 255, thickness: FILLED)
+  def box(size) = Mat.get_structuring_element(MORPH_RECT, [size, size])
   def white(mat) = mat.to_binary.count("\xFF".b)
 
   def test_pixels
@@ -36,22 +37,23 @@ class TestOperations < Minitest::Test
 
   def test_morphology
     assert_equal 100, white(square)
-    assert_equal 64, white(square.erode(3))
-    assert_equal 144, white(square.dilate(3))
-    assert_equal 196, white(square.dilate(3, iterations: 2))
+    assert_equal 64, white(square.erode(box(3)))
+    assert_equal 144, white(square.dilate(box(3)))
+    assert_equal 196, white(square.dilate(box(3), iterations: 2))
     noisy = square.line([1, 1], [1, 1], 255)
     assert_equal 101, white(noisy)
-    assert_equal 100, white(noisy.morphology(MORPH_OPEN, 3))
-    assert_raises(Error) { square.erode(0) }
+    assert_equal 100, white(noisy.morphology_ex(MORPH_OPEN, box(3)))
+    assert_raises(Error) { square.erode(box(3), iterations: -(2**31), border_type: 99) }
     assert_raises(Error) { square.median_blur(2) }
   end
 
   def test_thresholds
-    value = square.otsu_threshold
+    value, binary = square.threshold(0, 255, THRESH_BINARY | THRESH_OTSU)
     assert_includes 0...255, value
-    assert_equal 100, white(square.threshold(value))
-    assert_equal 0, square.adaptive_threshold(5, -10)[0, 0].first
-    assert_raises(Error) { square.adaptive_threshold(4, 0) }
+    assert_equal 100, white(binary)
+    adaptive = [255, ADAPTIVE_THRESH_MEAN_C, THRESH_BINARY]
+    assert_equal 0, square.adaptive_threshold(*adaptive, 5, -10)[0, 0].first
+    assert_raises(Error) { square.adaptive_threshold(*adaptive, 4, 0) }
     assert_equal [0, 255, 255, 0], grid.in_range(11, 12).to_binary.bytes[4, 4]
     color = Mat.new(1, 1, CV_8UC3)
     assert_equal [255], color.in_range([0, 0, 0], [1, 1, 1])[0, 0]
@@ -59,14 +61,14 @@ class TestOperations < Minitest::Test
   end
 
   def test_contour_measurements
-    contour = square.find_contours.first
+    contour = square.find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).first.first
     assert_equal [10, 20, 10, 10], contour.bounding_rect
     assert_in_delta 81.0, contour.area
-    assert_in_delta 36.0, contour.arc_length
-    assert_in_delta 27.0, contour.arc_length(closed: false)
+    assert_in_delta 36.0, contour.arc_length(true)
+    assert_in_delta 27.0, contour.arc_length(false)
     bumpy = Contour.new([[0, 0], [50, 1], [100, 0], [100, 100], [0, 100]])
-    assert_equal 4, bumpy.approx_poly(5).size
-    assert_raises(Error) { bumpy.approx_poly(-1) }
+    assert_equal 4, bumpy.approx_poly_dp(5, true).size
+    assert_raises(Error) { bumpy.approx_poly_dp(-1, true) }
   end
 
   def test_contour_is_enumerable
@@ -77,7 +79,7 @@ class TestOperations < Minitest::Test
     assert_equal 3, contour.each.size
     assert_equal contour, Contour.new(points)
     refute_equal contour, Contour.new(points.first(2))
-    drawn = [contour, points].map { |c| Mat.new(9, 9).draw_contours([c], 255).to_binary }
+    drawn = [contour, points].map { |c| Mat.new(9, 9).draw_contours([c], -1, 255).to_binary }
     assert_equal(*drawn)
     assert_raises(TypeError) { Contour.new([1]) }
     assert_raises(ArgumentError) { Contour.new([[1, 2, 3]]) }
