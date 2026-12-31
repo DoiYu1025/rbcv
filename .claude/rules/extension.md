@@ -11,8 +11,9 @@ paths:
 
 - OpenCV 自体が segfault することがある。例: 空の画像に `findContours` の `CHAIN_LINK_RUNS`（4.10）、`Rect` の `x + width` が int を超える切り抜き（5.1）。
 - `CV_DbgAssert` の検査は、配布用のビルドでは消える（`Subdiv2D` の辺と頂点の番号）。
-- 状態に順番があるクラスは、順番を外すと落ちるか、別のファイルを壊す（`ANNIndex`、`FileStorage`）。`Ref` の `state()` に段階を記録して検査する。
+- 状態に順番があるクラスは、順番を外すと落ちるか、別のファイルを壊す（`ANNIndex`、`FileStorage`、`Tracker`、`BackgroundSubtractor`、`Stitcher`）。`Ref` の `state()` に段階を記録して検査する。
 - 範囲は足し算ではなく引き算で比べる（`width > cols - x`）。
+- 検査は宣言したクラスの名前で付く。派生クラスで宣言し直されたメソッド（`BackgroundSubtractorMOG2.apply`）には、別に付ける。
 - OpenCV を落とす引数は `ext/rbcv/checks.hpp` と `bin/generate-bindings` の `CHECKS` で拒否する。原因を OpenCV のソースで確かめてから条件を書く。
 - 空の `Mat`、5 チャンネル以上、`CV_32U` などの新しい型も渡される前提で書く。`cv::Scalar` は 4 チャンネルまでなので、`setTo` は 5 チャンネル以上で失敗する。
 
@@ -29,6 +30,7 @@ paths:
 - `cv::Mat` は必ず `Mat` 構造体で包んで返す。画素のメモリ量を GC に伝えるため。
 - `rb_gc_adjust_memory_usage` は数えるだけで GC を起動しない。`Mat` のコンストラクターにある `ruby_xmalloc(1)` は消さない。
 - 他の `Mat` とメモリを共有する `Mat` を返さない。`copyTo` か `clone` で複製する。`put(cv::Mat&&)` は共有を見つけて複製する。
+- 入力の `Mat` を書き換えない。`convertTo` は、書き込み先が同じ大きさと型なら同じメモリに書く（`m.convertTo(m, ...)` は利用者の画素を変える）。OpenCV にも入力を書き換える関数がある（`seamlessClone` のマスク）ので、`CHECKS` で複製する。fuzz はこれも調べる。
 
 ## Rice
 

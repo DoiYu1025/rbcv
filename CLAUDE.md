@@ -10,7 +10,7 @@ bin/setup                                      # 依存 gem のインストー�
 bundle exec rake                               # clobber + ビルド + テスト + RuboCop（約 30 秒）
 bundle exec rake compile                       # ビルドだけ
 bundle exec ruby -Itest test/test_mat.rb       # 1 ファイルだけテスト（先に compile）
-bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）
+bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）。FUZZ_ONLY='^DNN' で絞れる
 rbs -I sig validate                            # 型定義の検証
 bin/generate-bindings                          # 生成ファイルの作り直し（Python 3 が必要。利用者には不要）
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分）
@@ -31,6 +31,7 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 - `sig/rbcv.rbs`: 手書きの部分の型定義
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
+- `test/fuzz_usual.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 
 ## 決まりごと
@@ -58,6 +59,7 @@ JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 7 分
 - 座標は常に x, y の順。点は `[x, y]`、大きさは `[幅, 高さ]`、色は BGR 順の数値の配列か、数値 1 つ。
 - 整数の点の集まりは `Contour`、それ以外は `Mat`。
 - OpenCV の失敗は `RbCV::Error`。`nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。
+- 検出するメソッドは、見つからなければ `nil` か空の結果を返す。
 - クラスのオブジェクトは、同時に 2 つのスレッドから使うと `RbCV::Error`。`dup` できるのは値だけのクラス（`SimpleBlobDetector::Params` など）。
 - 引数は、位置でもキーワードでも渡せる。手書きの部分でキーワードにできるのは、省略できる引数だけ。
 

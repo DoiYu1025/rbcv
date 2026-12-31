@@ -4,11 +4,13 @@
 # instead of raising. Not part of `rake`: run it after changing the extension.
 # Usage: bundle exec ruby -Ilib test/fuzz.rb [SECONDS] [PROCESSES]
 #        bundle exec ruby -Ilib test/fuzz.rb replay SEED
+# FUZZ_ONLY=REGEXP limits the calls to the methods whose "Class#name" matches.
 require "rbcv"
 require "tmpdir"
 require "fileutils"
 require "timeout"
 require_relative "fuzz_signatures"
+require_relative "fuzz_usual"
 
 # glibc then aborts when a buffer that was written past its end is freed.
 heap_check = "libc_malloc_debug.so.0"
@@ -19,6 +21,10 @@ end
 
 # How to make an object of a class: the arguments of new, and calls that change its state.
 FuzzObject = Struct.new(:owner, :arguments, :steps) do
+  # Called with the class and the name of every method before it runs.
+  singleton_class.attr_accessor :before
+  self.before = ->(_owner, _name) {}
+
   def self.build(value)
     case value
     when FuzzObject then value.build
@@ -30,7 +36,9 @@ FuzzObject = Struct.new(:owner, :arguments, :steps) do
   def build
     object = FuzzObject.build(first)
     steps.each do |name, arguments|
-      object.public_send(name, *FuzzObject.build(arguments))
+      arguments = FuzzObject.build(arguments)
+      FuzzObject.before.call(object.class, name)
+      object.public_send(name, *arguments)
     rescue StandardError, NoMemoryError
       next
     end
@@ -39,9 +47,18 @@ FuzzObject = Struct.new(:owner, :arguments, :steps) do
 
   private
 
-  # A FileNode comes from a FileStorage.
+  # Some classes have no new.
   def first
-    owner == "FileNode" ? arguments.first.build.root : RbCV.const_get(owner).new(*FuzzObject.build(arguments))
+    given = FuzzObject.build(arguments)
+    case owner
+    when "FileNode" then given.first.root
+    when "DNN::Net" then FuzzUsual.net
+    when "DNN::Layer" then FuzzUsual.prepared_net.get_layer("Flatten")
+    when "Octree" then RbCV::Octree.create_with_resolution(*given)
+    else
+      FuzzObject.before.call(RbCV.const_get(owner), :new)
+      RbCV.const_get(owner).new(*given)
+    end
   end
 end
 
@@ -62,17 +79,28 @@ class FuzzCall
   # They change settings of the whole process, or read files.
   SKIPPED = %i[num_threads= use_optimized= use_opencl= use_ipp= use_ipp_not_exact= set_parallel_for_backend
                find_file find_file_or_keep add_samples_data_search_path add_samples_data_search_sub_directory].freeze
+  # Finding many markers that differ enough takes minutes.
+  SLOW = %i[extend_dictionary].freeze
+  # They wait for a window, or open one.
+  WINDOWS = /window|trackbar|wait_key|poll_key|imshow|select_roi|display_|current_ui|add_text\z/
   # They run as many iterations as they are told to.
-  ITERATING = %i[kmeans solve_poly build].freeze
+  ITERATING = /\A(Mat#(kmeans|solve_poly|denoise_tvl1)|ANNIndex#build|\w+(OpticalFlow|Refinement|Robertson)#)/
   FUZZ_CLASSES = [*FUZZ_PARENTS.flatten, *FUZZ_SIGNATURES.filter_map { |owner, name| owner if name == :new },
-                  "FileNode"].uniq.freeze
-  SIGNATURES = (FUZZ_SIGNATURES + HANDWRITTEN).reject { |_, name| SKIPPED.include?(name) }.freeze
+                  "FileNode", "Octree", "DNN::Layer"].uniq.freeze
+  ALL = (FUZZ_SIGNATURES + HANDWRITTEN).reject do |owner, name|
+    SKIPPED.include?(name) || SLOW.include?(name) || owner == "Viz3D" || owner == "DNN::Tokenizer" ||
+      (%w[RbCV Mat].include?(owner) && name.match?(WINDOWS) && name != :create_hanning_window)
+  end.freeze
+  ONLY = Regexp.new(ENV.fetch("FUZZ_ONLY", ""))
+  SIGNATURES = ALL.select { |owner, name| "#{owner}##{name}".match?(ONLY) }.freeze
+  USUAL = FuzzUsual::CALLS.select { |name, _| SIGNATURES.any? { |_, n| n == name } }.freeze
 
   attr_reader :name
 
   def initialize(seed)
     @random = Random.new(seed)
-    @owner, @name, @class_method, overloads = pick(SIGNATURES)
+    @usual = USUAL.empty? || rand(4).positive? ? nil : pick(USUAL)
+    @owner, @name, @class_method, overloads = @usual ? ["Mat", @usual.first, false, [""]] : pick(SIGNATURES)
     @types = pick(overloads).split
     # Half of the calls look like normal use, to get past the first checks.
     @hostile = rand(2).zero?
@@ -82,11 +110,24 @@ class FuzzCall
     @real = pick([CV_32FC1, CV_64FC1])
   end
 
+  # False when the call changed a Mat that it should only read.
   def run
     prepare
-    FuzzObject.build(@target).public_send(@name, *FuzzObject.build(@arguments))
+    target = FuzzObject.build(@target)
+    arguments = FuzzObject.build(@arguments)
+    before = pixels(target, arguments)
+    FuzzObject.before.call(target.is_a?(Module) ? target : target.class, @name)
+    begin
+      result = target.public_send(@name, *arguments)
+    rescue StandardError, NoMemoryError
+      # Raising is the correct answer to bad arguments.
+      result = target
+    end
+    after = pixels(target, arguments)
+    # Methods that draw return self.
+    before == after || (result.equal?(target) && before.drop(1) == after.drop(1))
   rescue StandardError, NoMemoryError
-    # Raising is the correct answer to bad arguments.
+    true
   ensure
     # Free the buffers now, so that the heap check blames this call.
     @target = @arguments = nil
@@ -103,15 +144,75 @@ class FuzzCall
   DEPTHS = [CV_8UC1, CV_8UC1, CV_8UC1, CV_32FC1, CV_32FC1, CV_64FC1, *(CV_8UC1..CV_32UC1)].freeze
   CHANNEL_STEP = CV_8UC2 - CV_8UC1
 
+  MODIFYING = ALL.select { |_, _, _, overloads| overloads.any?(/InOut/) }.map { |signature| signature[1] }.freeze
+
+  def pixels(target, arguments)
+    return [] if MODIFYING.include?(@name)
+
+    [target, *arguments.flatten].map { |value| value.to_binary if value.is_a?(Mat) }
+  end
+
   def rand(...) = @random.rand(...)
   def pick(list) = list[rand(list.size)]
 
   def prepare
     return if @target
+    return prepare_usual if @usual
 
     @target = @class_method ? owner_module : receiver
     useful = @name == :new && @owner =~ /Video|FileS/ && rand(2).zero?
     @arguments = useful ? new_arguments(@owner) : given(@types).map { |type| argument(type) }
+  end
+
+  # A call that would succeed, but for one or two changes.
+  def prepare_usual
+    FileUtils.mkdir_p(FILES)
+    @target, @arguments = FuzzUsual.instance_exec(&@usual.last)
+    return @target = mutate(@target) if @target.is_a?(Mat) && rand(5).zero?
+
+    rand(1..2).times do
+      index = rand(@arguments.size + 1)
+      @arguments[index] = mutate(@arguments[index]) if index < @arguments.size
+    end
+  end
+
+  def mutate(value)
+    case value
+    when Integer then pick([int, value + pick([-1, 1]), 0])
+    when Float then float
+    when true, false then !value
+    when nil then pick([mat, matrix, noise(@depth)])
+    when Mat then mutate_mat(value)
+    when Array then mutate_list(value)
+    when Hash then value.transform_values { |v| rand(2).zero? ? v : mutate(v) }
+    else value
+    end
+  end
+
+  def mutate_list(list)
+    return [] if list.empty? || rand(5).zero?
+
+    index = rand(list.size)
+    case rand(3)
+    when 0 then list.dup.tap { |l| l.delete_at(index) }
+    when 1 then list + [list[index]]
+    else list.dup.tap { |l| l[index] = mutate(l[index]) }
+    end
+  end
+
+  def mutate_mat(value)
+    case rand(8)
+    when 0 then mat
+    when 1 then matrix
+    when 2 then Mat.new(0, 0, value.type)
+    when 3 then value.reshape(1)
+    when 4 then value.resize([rand(1..40), rand(1..40)])
+    when 5 then value.crop(0, 0, rand(1..value.cols), rand(1..value.rows))
+    when 6 then value.multiply(pick([0.0, -1.0, 1e30, Float::NAN]))
+    else value.add(0, nil, pick(DEPTHS))
+    end
+  rescue RbCV::Error
+    value.transpose
   end
 
   def owner_module
@@ -131,14 +232,15 @@ class FuzzCall
   end
 
   def ancestors(owner) = owner ? [owner, *ancestors(FUZZ_PARENTS[owner])] : []
-  def signatures(owner, name) = SIGNATURES.find { |o, n, _| o == owner && n == name }&.last
+  def signatures(owner, name) = ALL.find { |o, n, _| o == owner && n == name }&.last
 
   # An object of the class or of a subclass, in some state.
   def object(owner, steps = 0)
     return FuzzObject.new(owner, [object("FileStorage")], []) if owner == "FileNode"
 
-    concrete = pick(SIGNATURES.filter_map { |o, name, _| o if name == :new && ancestors(o).include?(owner) })
-    methods = SIGNATURES.select { |o, _, static| !static && ancestors(concrete).include?(o) }
+    children = ALL.filter_map { |o, name, _| o if name == :new && ancestors(o).include?(owner) }
+    concrete = pick(children.empty? ? [owner] : children)
+    methods = ALL.select { |o, _, static| !static && ancestors(concrete).include?(o) }
     steps = Array.new(steps) { pick(methods) }.map do |_, name, _, overloads|
       [name, given(pick(overloads).split).map { |type| argument(type) }]
     end
@@ -151,6 +253,11 @@ class FuzzCall
     when "ANNIndex" then [[:add_items, [noise(CV_32FC1)]], [:build, [3]]]
     when /GeneralizedHough/ then [[:set_template, [noise(CV_8UC1)]]]
     when /Matcher/ then [[:add, [[noise(CV_32FC1)]]], [:train, []]]
+    when "DNN::Net" then [[:set_input, [FuzzUsual.image.blob_from_image]]]
+    when /DNN.*Model/ then [[:input_size=, [[8, 8]]]]
+    when "KalmanFilter" then [[:predict, []]]
+    when "Tracker", "TrackerMIL" then [[:init, [noise(CV_8UC1), [1, 1, 5, 5]]]]
+    when "Volume" then [[:integrate, [FuzzUsual.depth, FuzzUsual.identity(4)]]]
     else []
     end
   end
@@ -169,9 +276,19 @@ class FuzzCall
     when "DescriptorMatcher" then [rand(1..6)]
     when "ANNIndex" then [@size.last, pick([0, 0, 0, 1, 2, 3, 4])]
     when "Subdiv2D" then [[0, 0, 100, 100]]
+    when "DNN::Net", "DNN::Layer" then []
+    when "Octree" then pick([[0.1, FuzzUsual.cloud], [0.1, FuzzUsual.cloud, FuzzUsual.cloud]])
+    when /\ADNN::.*Model/ then [object("DNN::Net")]
+    when "Volume" then volume_arguments
+    when "Aruco::CharucoDetector" then [FuzzUsual.board]
     else
       rand(3).zero? ? [] : given(pick(signatures(owner, :new)).split).map { |type| argument(type) }
     end
+  end
+
+  def volume_arguments
+    type = pick([VOLUME_TYPE_TSDF, VOLUME_TYPE_HASH_TSDF, VOLUME_TYPE_COLOR_TSDF])
+    [type, FuzzUsual.volume_settings(type)]
   end
 
   # Always the same few files, so that the disk does not fill up.
@@ -188,8 +305,10 @@ class FuzzCall
 
   def argument(type)
     case type
+    when "vector_uchar" then pick([Onnx.channel_means, Random.new(rand(99)).bytes(rand(0..200))])
     when /\Avector_(.*)/ then Array.new(rand(0..4)) { argument(Regexp.last_match(1)) }
     when "Mat" then plain_input || (rand(8).zero? ? nil : any_input(type))
+    when "MatRows" then rand(2).zero? ? mat : Array.new(rand(0..4)) { mat }
     when "InOutList" then Array.new(rand(0..4)) { mat }
     when "InOut" then rand(8).zero? ? nil : any_input(type)
     when "bool" then pick([true, false])
@@ -197,7 +316,12 @@ class FuzzCall
     when "uchar" then rand(0..255)
     when "char" then pick([*"a".."z"])
     when "float", "double" then float
-    when "Size" then [small, small]
+    when "Size", "Size2f" then [small, small]
+    when "Vec2f" then [float, float]
+    when "Vec3f", "Point3f" then [float, float, float]
+    when "Matx33f" then matrix
+    when "MatShape" then rand(3).zero? ? Array.new(rand(0..5)) { int } : [1, 3, 8, 8]
+    when "LayerParams" then { num_output: int, kernel_size: small, blobs: Array.new(rand(0..2)) { matrix } }
     when "Rect", "Rect2d", "Rect2f" then [near, near, small, small]
     when /\APoint/ then point
     when "Scalar" then Array.new(rand(1..4)) { float }
@@ -236,7 +360,7 @@ class FuzzCall
   def int
     return rand(-1..8) unless @hostile && rand(3).zero?
 
-    pick(ITERATING.include?(@name) ? INTS[..-2] : INTS)
+    pick("#{@owner}##{@name}".match?(ITERATING) ? INTS[..-2] : INTS)
   end
 
   def small = pick(@hostile ? [-1, 0, 1, 2, 3, 5, 7, 31, 50] : [1, 3, 5, 7, 9])
@@ -295,6 +419,8 @@ class FuzzWorker
   MEMORY = 3 * (2**30)
   # Seconds before a call counts as endless.
   PATIENCE = 5
+  # The exit status of a worker after a call that changed its arguments.
+  CHANGED = 9
 
   attr_reader :calls, :failures
 
@@ -315,7 +441,8 @@ class FuzzWorker
       reader.close
       next if status == :ok
 
-      @failures << [File.read("#{@log}.seed").to_i, status, stack]
+      seed, method = File.read("#{@log}.seed").split
+      @failures << [seed.to_i, status, stack, method]
     end
   end
 
@@ -330,13 +457,18 @@ class FuzzWorker
     Process.setrlimit(Process::RLIMIT_CORE, 0)
     RbCV.num_threads = 1
     calls = 0
-    known = @failures.map { |failed, _| FuzzCall.new(failed).name }
+    seed = 0
+    FuzzObject.before = lambda do |owner, name|
+      method = "#{owner}##{name}"
+      # Do not run into the same failure again.
+      raise "known" if @failures.any? { |*, failed| failed == method }
+
+      File.write("#{@log}.seed", "#{seed} #{method}")
+    end
     while now < finish
       seed = Random.rand(2**40)
-      next if known.include?(FuzzCall.new(seed).name)
-
-      File.write("#{@log}.seed", seed)
-      FuzzCall.new(seed).run
+      File.write("#{@log}.seed", "#{seed} prepare")
+      exit!(CHANGED) unless FuzzCall.new(seed).run
       calls += 1
     end
     writer.write(calls)
@@ -347,6 +479,7 @@ class FuzzWorker
   def watch(pid)
     loop do
       _, status = Process.wait2(pid, Process::WNOHANG)
+      return "changed its arguments" if status&.exitstatus == CHANGED
       return status.success? ? :ok : "crashed (#{status.to_s.sub(/pid \d+ /, "")})" if status
 
       if Time.now - File.mtime("#{@log}.seed") > PATIENCE
@@ -368,7 +501,7 @@ if ARGV[0] == "replay"
   call = FuzzCall.new(Integer(ARGV[1]))
   puts call
   $stdout.flush
-  call.run
+  puts "changed its arguments" unless call.run
   exit
 end
 
@@ -376,7 +509,7 @@ covered = (FUZZ_SIGNATURES + FuzzCall::HANDWRITTEN).map { |signature| signature.
 trivial = %i[rows cols shape channels type empty? dup size each ==]
 missing = [RbCV::Mat, RbCV::Contour].flat_map do |owner|
   names = owner.instance_methods(false) - trivial - (owner == RbCV::Contour ? %i[to_a] : [])
-  names.reject { |name| covered.include?([owner.name.split("::").last, name]) }
+  names.reject { |name| covered.include?([owner.name.delete_prefix("RbCV::"), name]) }
 end
 abort "Add these methods to HANDWRITTEN in #{__FILE__}: #{missing.join(", ")}" unless missing.empty?
 
@@ -389,7 +522,7 @@ workers = Dir.mktmpdir do |dir|
 end
 FileUtils.rm_rf(FuzzCall::FILES)
 puts "#{workers.sum(&:calls)} calls finished"
-failures = workers.flat_map(&:failures).group_by { |seed, status, _| [FuzzCall.new(seed).name, status] }
+failures = workers.flat_map(&:failures).group_by { |_, status, _, method| [method, status] }
 failures.sort_by { |key, _| key.map(&:to_s) }.each do |(name, status), list|
   seed, _, stack = list.first
   puts "#{name} #{status} #{list.size} times, replay #{seed}", "  #{FuzzCall.new(seed)}"[0, 400], "  #{stack}"

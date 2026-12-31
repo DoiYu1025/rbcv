@@ -8,7 +8,9 @@ cflags = pkg_config("opencv5", "cflags") or abort <<~MSG
     Linux: build it from source, see https://github.com/DoiYu1025/rbcv#installation
   If it is installed, add the directory of opencv5.pc to PKG_CONFIG_PATH.
 MSG
-modules = %w[core geometry imgproc features imgcodecs videoio]
+modules = %w[
+  core geometry imgproc features imgcodecs videoio video photo stereo calib objdetect dnn ptcloud stitching highgui
+]
 incdirs = cflags.scan(/-I(\S+)/).flatten
 missing = modules.reject { |mod| incdirs.any? { |dir| File.exist?("#{dir}/opencv2/#{mod}.hpp") } }
 unless missing.empty?

@@ -3,6 +3,7 @@
 #include <rice/rice.hpp>
 #include <ruby/thread.h>
 #include <opencv2/core.hpp>
+#include <opencv2/dnn.hpp>
 #include <cmath>
 #include <cstdint>
 #include <exception>
@@ -75,6 +76,13 @@ void without_gvl(F f) {
   if (error) std::rethrow_exception(error);
 }
 
+// hold: whether other threads can see what f changes.
+template <typename F>
+void without_gvl(F f, bool hold) {
+  if (hold) f();
+  else without_gvl(f);
+}
+
 // ---- Classes of OpenCV, such as CLAHE and VideoCapture ----
 
 // True for the classes that generated.cpp binds.
@@ -83,16 +91,30 @@ inline constexpr bool is_bound = false;
 template <typename T>
 inline VALUE class_of = Qnil;
 
-// A method of Feature2D also gets a SIFT, so all algorithms are stored as cv::Algorithm.
+// A method of Feature2D also gets a SIFT, so objects are stored as the first class they inherit from.
 template <typename T>
-using Root = std::conditional_t<std::is_base_of_v<cv::Algorithm, T>, cv::Algorithm, T>;
+struct RootOf {
+  using type = std::conditional_t<std::is_base_of_v<cv::Algorithm, T>, cv::Algorithm, T>;
+};
+template <typename T>
+using Root = typename RootOf<T>::type;
+
+// OpenCV's objects are not thread-safe, and calls release the GVL. Tells which thread uses an object.
+// Guarded by the GVL.
+struct Busy {
+  VALUE thread = Qnil;
+  int calls = 0;                 // a thread can pass the same object twice
+  std::shared_ptr<Busy> parent;  // set when objects start to use each other
+};
+inline std::shared_ptr<Busy> root(std::shared_ptr<Busy>& busy) {
+  while (busy->parent) busy = busy->parent;
+  return busy;
+}
 
 template <typename R>
 struct Instance {
   std::shared_ptr<R> object;  // empty until initialize
-  // OpenCV's objects are not thread-safe, and calls release the GVL. Guarded by the GVL.
-  // Shared by objects that use each other.
-  std::shared_ptr<bool> busy = std::make_shared<bool>(false);
+  std::shared_ptr<Busy> busy = std::make_shared<Busy>();
   std::shared_ptr<cv::FileStorage> storage;  // where a FileNode points into
   int state = 0, size = 0;                   // for the checks in checks.hpp
 };
@@ -119,18 +141,30 @@ Instance<Root<T>>& instance(VALUE v) {
 }
 
 template <typename T>
-VALUE initialize(VALUE self, std::shared_ptr<T> object, std::shared_ptr<bool> busy = nullptr) {
+VALUE initialize(VALUE self, std::shared_ptr<T> object) {
   Instance<Root<T>>& i = instance<T>(self);
   if (i.object) throw Rice::Exception(rb_eTypeError, "already initialized");
   if (!object) throw Rice::Exception(rb_eError, "OpenCV did not create the object");
   i.object = std::move(object);
-  if (busy) i.busy = std::move(busy);
   return self;
 }
 
-template <typename T>
-VALUE wrap(std::shared_ptr<T> object, VALUE klass = class_of<T>) {
-  return initialize<T>(protect(&allocate<Root<T>>, klass), std::move(object));
+// From now on, only one thread at a time can use the two objects.
+template <typename A, typename B>
+void share(Instance<A>& a, Instance<B>& b) {
+  auto from = root(a.busy), to = root(b.busy);
+  if (from == to) return;
+  if (from->calls) to->thread = from->thread;
+  to->calls += from->calls;
+  from->parent = to;
+}
+
+// owner: the object that keeps using the new one.
+template <typename T, typename R = Root<T>>
+VALUE wrap(std::shared_ptr<T> object, VALUE klass = class_of<T>, Instance<R>* owner = nullptr) {
+  VALUE result = initialize<T>(protect(&allocate<Root<T>>, klass), std::move(object));
+  if (owner) share(instance<T>(result), *owner);
+  return result;
 }
 
 // An object that a call uses. No other thread can use it until the call ends.
@@ -138,19 +172,28 @@ template <typename T>
 class Ref {
  public:
   Ref() = default;
+  // For default values.
+  Ref(const cv::Ptr<T>& object) : object_(object) {}
+  template <typename U = T, std::enable_if_t<is_bound<U> && std::is_copy_constructible_v<U>, int> = 0>
+  Ref(U&& object) : object_(std::make_shared<T>(std::move(object))) {}
   Ref(Ref&& o) noexcept : instance_(std::exchange(o.instance_, nullptr)), object_(o.object_) {}
-  ~Ref() { if (instance_) *instance_->busy = false; }
+  ~Ref() { if (instance_) --root(instance_->busy)->calls; }
 
   void lock(VALUE v) {
     Instance<Root<T>>& i = instance<T>(v);
     if (!i.object) throw Rice::Exception(rb_eTypeError, "uninitialized %s", rb_obj_classname(v));
     if constexpr (std::is_same_v<Root<T>, T>) object_ = i.object;
-    else object_ = std::dynamic_pointer_cast<T>(i.object);
+    else if constexpr (std::is_polymorphic_v<Root<T>>) object_ = std::dynamic_pointer_cast<T>(i.object);
+    else if (RTEST(protect(rb_obj_is_kind_of, v, class_of<T>))) object_ = std::static_pointer_cast<T>(i.object);
     if (!object_)
       throw Rice::Exception(rb_eTypeError, "expected a %s, got %s", rb_class2name(class_of<T>), rb_obj_classname(v));
     if (i.storage && !i.storage->isOpened()) throw Rice::Exception(rb_eError, "the file is closed");
-    if (*i.busy) throw Rice::Exception(rb_eError, "the object is in use by another thread");
-    *i.busy = true;
+    auto busy = root(i.busy);
+    VALUE thread = rb_thread_current();
+    if (busy->calls && busy->thread != thread)
+      throw Rice::Exception(rb_eError, "the object is in use by another thread");
+    busy->thread = thread;
+    ++busy->calls;
     instance_ = &i;
   }
 
@@ -159,7 +202,11 @@ class Ref {
   cv::Ptr<T> pointer() const { return cv::Ptr<T>(object_); }
   int& state() const { return instance_->state; }
   int size() const { return instance_->size; }
-  std::shared_ptr<bool> busy() const { return instance_->busy; }
+  Instance<Root<T>>* holder() const { return instance_; }
+  template <typename R>
+  void share(Instance<R>& other) const {
+    if (instance_) rbcv::share(*instance_, other);
+  }
   std::shared_ptr<cv::FileStorage> storage() const {
     if constexpr (std::is_same_v<T, cv::FileStorage>) return object_;
     else return instance_->storage;
@@ -175,6 +222,13 @@ template <typename T>
 std::vector<T> objects(const std::vector<Ref<T>>& refs) {
   std::vector<T> result;
   for (auto& ref : refs) result.push_back(*ref);
+  return result;
+}
+
+template <typename T>
+std::vector<cv::Ptr<T>> pointers(const std::vector<Ref<T>>& refs) {
+  std::vector<cv::Ptr<T>> result;
+  for (auto& ref : refs) result.push_back(ref.pointer());
   return result;
 }
 
@@ -265,6 +319,13 @@ inline void get_bytes(VALUE v, cv::Mat& out) {
   RB_GC_GUARD(s);
 }
 
+// The content of a file that OpenCV takes as a vector.
+inline void get(VALUE v, std::vector<uchar>& out) {
+  VALUE s = Rice::String(v).value();
+  out.assign(RSTRING_PTR(s), RSTRING_PTR(s) + RSTRING_LEN(s));
+  RB_GC_GUARD(s);
+}
+
 // Reads exactly N numbers from an Array.
 template <typename T, size_t N>
 void get_numbers(VALUE v, const char* form, T (&out)[N]) {
@@ -278,6 +339,15 @@ void get(VALUE v, cv::Point_<T>& out) {
   T n[2];
   get_numbers(v, "a point: [x, y]", n);
   out = {n[0], n[1]};
+}
+inline void get(VALUE v, cv::Point3f& out) {
+  float n[3];
+  get_numbers(v, "a point: [x, y, z]", n);
+  out = {n[0], n[1], n[2]};
+}
+template <typename T, int N>
+void get(VALUE v, cv::Vec<T, N>& out) {
+  get_numbers(v, N == 2 ? "2 numbers" : "3 numbers", out.val);
 }
 template <typename T>
 void get(VALUE v, cv::Size_<T>& out) {
@@ -356,6 +426,7 @@ void get(VALUE v, T& out) {
 }
 
 inline void get(VALUE v, cv::Mat& out);
+inline void get(VALUE v, cv::MatShape& out);
 
 template <typename T>
 void get(VALUE v, std::vector<T>& out) {
@@ -401,6 +472,79 @@ inline void get(VALUE v, cv::Mat& out) {
   }
 }
 
+inline void get(VALUE v, cv::Matx33f& out) {
+  cv::Mat m;
+  get(v, m);
+  if (m.size() != cv::Size(3, 3) || m.channels() != 1) throw std::invalid_argument("expected a 3x3 matrix");
+  m.convertTo(m, CV_32F);
+  out = cv::Matx33f(m.ptr<float>());
+}
+
+// The sizes of all dimensions.
+// A list of Mats, or a Mat with one element in each row.
+struct MatRows : std::vector<cv::Mat> {};
+inline void get(VALUE v, MatRows& out) {
+  if (RB_TYPE_P(v, T_ARRAY)) return get(v, static_cast<std::vector<cv::Mat>&>(out));
+  cv::Mat points;
+  get(v, points);
+  if (points.dims > 2 || points.rows > 0 && !points.isContinuous()) throw std::invalid_argument("points must be a list");
+  if (points.cols > 1) points = points.reshape(0, static_cast<int>(points.total()));
+  for (int i = 0; i < points.rows; ++i) out.push_back(points.row(i));
+}
+
+inline void get(VALUE v, cv::MatShape& out) {
+  std::vector<int> sizes;
+  get(v, sizes);
+  if (sizes.size() > cv::MatShape::MAX_DIMS) throw std::invalid_argument("too many dimensions");
+  out = cv::MatShape(sizes);
+}
+
+// A value in the settings of a layer.
+inline cv::dnn::DictValue dict_value(VALUE v) {
+  if (v == Qtrue || v == Qfalse) return cv::dnn::DictValue(v == Qtrue);
+  if (RB_INTEGER_TYPE_P(v)) return cv::dnn::DictValue(static_cast<int64_t>(convert<long long>(v)));
+  if (RB_FLOAT_TYPE_P(v)) return cv::dnn::DictValue(convert<double>(v));
+  if (!RB_TYPE_P(v, T_ARRAY)) return cv::dnn::DictValue(Rice::String(v).str());
+  Rice::Array a(v);
+  if (a.size() == 0) throw std::invalid_argument("a setting is an empty Array");
+  auto list = [&](auto item) {
+    std::vector<decltype(item)> items;
+    get(v, items);
+    return items;
+  };
+  if (RB_TYPE_P(a[0].value(), T_STRING)) {
+    auto items = list(std::string());
+    return cv::dnn::DictValue::arrayString(items.begin(), static_cast<int>(items.size()));
+  }
+  for (long i = 0; i < a.size(); ++i)
+    if (!RB_INTEGER_TYPE_P(a[i].value())) {
+      auto items = list(double());
+      return cv::dnn::DictValue::arrayReal(items.begin(), static_cast<int>(items.size()));
+    }
+  auto items = list(int64_t());
+  return cv::dnn::DictValue::arrayInt(items.begin(), static_cast<int>(items.size()));
+}
+
+// The settings of a layer. blobs: its weights, as Mats.
+inline void get(VALUE v, cv::dnn::LayerParams& out) {
+  if (!RB_TYPE_P(v, T_HASH)) throw Rice::Exception(rb_eTypeError, "expected a Hash");
+  Rice::Array pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
+  for (long i = 0; i < pairs.size(); ++i) {
+    Rice::Array pair(pairs[i].value());
+    std::string name = Rice::String(protect(rb_obj_as_string, pair[0].value())).str();
+    if (name == "blobs") {
+      get(pair[1].value(), out.blobs);
+      for (auto& blob : out.blobs) blob = blob.clone();
+    } else {
+      out.set(name, dict_value(pair[1].value()));
+    }
+  }
+}
+
+// OpenCV may write into these. Leaves the pixels of the caller alone.
+inline void detach(cv::Mat& m) { m = m.clone(); }
+inline void detach(std::vector<cv::Mat>& mats) { for (auto& m : mats) detach(m); }
+
 // A Mat that the function modifies. nil starts from an empty Mat.
 struct InOut {
   VALUE object = Qnil;
@@ -444,6 +588,8 @@ inline VALUE put(cv::Mat&& m) {
 }
 inline VALUE put(Contour&& c) { return Rice::detail::To_Ruby<Contour>().convert(std::move(c)); }
 
+inline VALUE put(cv::Matx44d&& m) { return put(cv::Mat(m)); }
+
 inline VALUE put_list(std::initializer_list<VALUE> values) {
   Rice::Array a;
   for (VALUE v : values) a.push(Rice::Object(v));
@@ -451,6 +597,13 @@ inline VALUE put_list(std::initializer_list<VALUE> values) {
 }
 template <typename T>
 VALUE put(const cv::Point_<T>& p) { return put_list({put(p.x), put(p.y)}); }
+inline VALUE put(const cv::Point3f& p) { return put_list({put(p.x), put(p.y), put(p.z)}); }
+inline VALUE put(const cv::TermCriteria& c) { return put_list({put(c.type), put(c.maxCount), put(c.epsilon)}); }
+inline VALUE put(const cv::MatShape& shape) {
+  Rice::Array a;
+  for (size_t i = 0; i < shape.size(); ++i) a.push(Rice::Object(put(shape[i])));
+  return a.value();
+}
 template <typename T>
 VALUE put(const cv::Size_<T>& s) { return put_list({put(s.width), put(s.height)}); }
 template <typename T>
@@ -477,6 +630,8 @@ inline VALUE put(const cv::DMatch& m) {
 }
 template <typename T, std::enable_if_t<is_bound<T>, int> = 0>
 VALUE put(T&& object) { return wrap<T>(std::make_shared<T>(std::move(object))); }
+template <typename T>
+VALUE put(cv::Ptr<T>&& object) { return wrap<T>(std::move(object)); }
 // The result of a method of a FileStorage or FileNode.
 template <typename T>
 VALUE put_node(cv::FileNode&& node, const Ref<T>& self) {

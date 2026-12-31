@@ -1,6 +1,6 @@
 # RbCV
 
-Lightweight OpenCV 5 bindings for Ruby. Covers OpenCV's core, imgproc, geometry, features, imgcodecs and videoio modules.
+OpenCV 5 bindings for Ruby. Covers all main modules of OpenCV: image processing, video, features, neural networks (dnn), detection of QR codes, markers and faces (objdetect), calibration, stereo, motion and tracking, photo, point clouds and stitching. The modules of opencv_contrib are not covered yet.
 
 ## Installation
 
@@ -25,7 +25,7 @@ Before building, install the FFmpeg development packages. Without them only Moti
 sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
 ```
 
-Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4).
+Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4). The build takes about 7 minutes with 4 jobs, and the result about 95 MB.
 
 The gem is not on RubyGems.org yet. Install it from git:
 
@@ -91,6 +91,21 @@ matches = RbCV::BFMatcher.new(RbCV::NORM_HAMMING, true).match(descriptors1, desc
 RbCV::Mat.draw_matches(image1, points1, image2, points2, matches).imwrite("matches.png")
 ```
 
+Run a neural network, here a classifier in an ONNX file:
+
+```ruby
+model = RbCV::DNN::ClassificationModel.new("classifier.onnx")
+model.set_input_params(1 / 255.0, [224, 224], [0, 0, 0], true)
+label, confidence = model.classify(image)
+```
+
+Read a QR code:
+
+```ruby
+text, corners, = RbCV::QRCodeDetector.new.detect_and_decode(image)
+puts text unless text.empty?
+```
+
 ### From OpenCV to Ruby
 
 [OpenCV's documentation](https://docs.opencv.org/5.x/) applies, with these differences:
@@ -119,7 +134,8 @@ RbCV::Mat.draw_matches(image1, points1, image2, points2, matches).imwrite("match
 - Filters return a new `Mat`. Methods that OpenCV documents as modifying an argument, such as drawing, modify it here too; drawing returns the receiver. Use `dup` to keep the original.
 - Close videos, or use the block form of `open`; an open `VideoCapture` holds a lot of memory until GC, and a video is not complete until its `VideoWriter` is closed. `FileStorage` works the same way.
 - `VideoCapture` includes `Enumerable`. Use `lazy` or `each` for long videos; methods like `to_a` keep every frame in memory.
-- Failures raise `RbCV::Error`, including an unreadable file in `imread`.
+- Failures raise `RbCV::Error`, including an unreadable file in `imread`. Detectors that find nothing return `nil` or empty results.
+- Windows (`imshow` and others) need an OpenCV with a GUI, such as Homebrew's. The one from `bin/build-opencv` has none, and they raise `RbCV::Error`.
 - Methods that do not modify a `Mat` release the GVL. Do not draw on a `Mat` while another thread is processing it.
 - Other objects, such as `ORB` and `VideoCapture`, raise `RbCV::Error` when two threads use one at the same time. Make one for each thread.
 - `Mat#to_binary` and `Mat.from_binary` exchange raw pixels, for example with Numo::NArray.
