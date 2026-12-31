@@ -25,7 +25,7 @@ Before building, install the FFmpeg development packages. Without them only Moti
 sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
 ```
 
-Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4). The build takes about 10 minutes with 4 jobs, and the result about 100 MB.
+Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4). The build takes about 15 minutes with 4 jobs, and the result about 100 MB.
 
 The gem is not on RubyGems.org yet. Install it from git:
 
