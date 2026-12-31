@@ -653,6 +653,7 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
 check_line_settings(*self);
 check_lines_image(image, mask);
 require(std::min(image.rows, image.cols) >> (self->getNumOfOctaves() / 2) >= 16, "the image is too small");
+check_octave_edges(image, self->getNumOfOctaves());
 """,
     "line_descriptor.BinaryDescriptor.compute": "check_line_settings(*self);\ncheck_key_lines(image, keylines);",
     "line_descriptor.LSDDetector.detect": """

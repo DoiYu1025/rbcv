@@ -7072,6 +7072,7 @@ VALUE line_descriptor_binary_descriptor_detect_2790(Args& args) {
   check_line_settings(*self);
   check_lines_image(image, mask);
   require(std::min(image.rows, image.cols) >> (self->getNumOfOctaves() / 2) >= 16, "the image is too small");
+  check_octave_edges(image, self->getNumOfOctaves());
   without_gvl([&] { self->detect(image, keypoints, mask); });
   return put(std::move(keypoints));
 }

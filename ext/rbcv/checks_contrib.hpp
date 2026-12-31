@@ -460,6 +460,97 @@ inline void check_lines_image(const cv::Mat& image, const cv::Mat& mask) {
   check_mask(image, mask);
 }
 
+// OpenCV keeps the pixels of edges in arrays of a fifth of the pixels, and writes past their ends when an image has more, as
+// a chessboard with small squares does. This follows the edges in the same way as EDLineDetector::EdgeDrawing, and counts.
+// Returns false where OpenCV stops because there is no edge.
+inline bool check_edges(const cv::Mat& image) {
+  constexpr int up = 1, right = 2, down = 3, left = 4;
+  const char* message = "the image has too many edges for its size; blur it, or add a border";
+  const int width = image.cols, height = image.rows;
+  const size_t room = image.total() / 5, most_edges = room / 20;
+  cv::Mat dx, dy, sum, strength, vertical;
+  cv::Sobel(image, dx, CV_16SC1, 1, 0, 3);
+  cv::Sobel(image, dy, CV_16SC1, 0, 1, 3);
+  dx = cv::abs(dx);
+  dy = cv::abs(dy);
+  cv::add(dy, dx, sum);
+  cv::threshold(sum, strength, 81, 255, cv::THRESH_TOZERO);
+  strength = strength / 4;
+  cv::compare(dx, dy, vertical, cv::CMP_GE);
+  auto at = [&](int x, int y) { return strength.at<short>(y, x); };
+  // OpenCV compares only the lower 8 bits here.
+  auto low = [&](int x, int y) { return static_cast<uchar>(at(x, y)); };
+
+  std::vector<cv::Point> anchors;
+  for (int x = 1; x < width - 1; x += 2) {
+    for (int y = 1; y < height - 1; y += 2) {
+      int i = vertical.at<uchar>(y, x) ? 1 : 0, j = 1 - i;
+      if (at(x, y) >= at(x - i, y - j) + 8 && at(x, y) >= at(x + i, y + j) + 8) anchors.emplace_back(x, y);
+    }
+  }
+  check(anchors.size() <= room, message);
+
+  cv::Mat seen = cv::Mat::zeros(image.size(), CV_8U);
+  size_t first = 0, second = 0, edges = 0;
+  cv::Point last;
+  auto walk = [&](cv::Point p, int direction, size_t& count) {
+    while (at(p.x, p.y) > 0 && !seen.at<uchar>(p)) {
+      seen.at<uchar>(p) = 1;
+      if (first >= room) break;  // OpenCV looks at the first array for both
+      check(count < room, message);
+      ++count;
+      bool sideways = !vertical.at<uchar>(p);
+      if (sideways && (direction == up || direction == down)) direction = p.x > last.x ? right : left;
+      else if (!sideways && (direction == right || direction == left)) direction = p.y > last.y ? down : up;
+      last = p;
+      int step = direction == right || direction == down ? 1 : -1;
+      if (sideways) {
+        if (p.x == (step > 0 ? width - 1 : 0) || p.y == 0 || p.y == height - 1) break;
+        p.x += step;
+        int a = low(p.x, p.y - 1), b = low(p.x, p.y), c = low(p.x, p.y + 1);
+        if (a >= b && a >= c) --p.y;
+        else if (c >= b && c >= a) ++p.y;
+      } else {
+        if (p.y == (step > 0 ? height - 1 : 0) || p.x == 0 || p.x == width - 1) break;
+        p.y += step;
+        int a = low(p.x + 1, p.y), b = low(p.x, p.y), c = low(p.x - 1, p.y);
+        if (a >= b && a >= c) ++p.x;
+        else if (c >= b && c >= a) --p.x;
+      }
+    }
+  };
+  for (cv::Point anchor : anchors) {
+    if (seen.at<uchar>(anchor)) continue;
+    check(edges < most_edges, message);
+    size_t first_start = first, second_start = second;
+    bool sideways = !vertical.at<uchar>(anchor);
+    walk(anchor, sideways ? right : down, first);
+    seen.at<uchar>(anchor) = 0;
+    walk(anchor, sideways ? left : up, second);
+    if (first - first_start + second - second_start < 16) {
+      first = first_start;
+      second = second_start;
+    } else {
+      ++edges;
+    }
+  }
+  check(edges < most_edges, message);
+  return first > 0 && second > 0;
+}
+
+inline void check_octave_edges(const cv::Mat& source, int octaves) {
+  cv::Mat image = source.clone(), blurred;
+  if (image.channels() != 1) cv::cvtColor(source, image, cv::COLOR_BGR2GRAY);
+  float before = 0, now = 1;
+  for (int i = 0; i < octaves; ++i) {
+    cv::GaussianBlur(image, blurred, cv::Size(5, 5), std::sqrt(now - before));
+    if (!check_edges(blurred)) return;
+    cv::resize(blurred, image, cv::Size(), 1.f / std::sqrt(2.0), 1.f / std::sqrt(2.0), cv::INTER_LINEAR_EXACT);
+    before = now;
+    now *= 2;
+  }
+}
+
 inline void check_line_settings(cv::line_descriptor::BinaryDescriptor& d) {
   require(d.getNumOfOctaves() > 0 && d.getNumOfOctaves() <= 8 && d.getReductionRatio() > 0 && d.getReductionRatio() <= 8 &&
               d.getWidthOfBand() > 0 && d.getWidthOfBand() <= 100,

@@ -318,12 +318,15 @@ macOS で `test/fuzz.rb` を約 55 万回走らせ、落ちるもの、終わら
 | すべて | 長方形の `x + 幅` が整数の範囲を超えると、OpenCV の範囲の検査を通り抜けて、メモリの外を読む（`compute_bad_pixel_percent` など）。引数を読むところで拒否する |
 | すべて | `FacemarkAAM#load_model` は、ファイルがなくても、別のファイルでも成功し、`fit` で落ちる |
 | すべて | `qconj` などは空の画像で、`StaticSaliencySpectralResidual` は負の大きさで落ちる |
+| すべて | `BinaryDescriptor#detect` は、小さい市松模様など、大きさの割に輪郭が多い画像で、メモリの外に書く。壊れたメモリは、後で無関係なメソッドが落ちる原因になる。OpenCV と同じ手順で輪郭を数え、入りきらなければ `RbCV::Error` にする |
 | すべて | `min_enclosing_triangle` は、点がほぼ一直線か、ほぼ 1 か所に集まっていると終わらない |
 | すべて | `er_grouping` は画像の外の領域、`StarDetector` は合わない `suppress_nonmax_size`、`TrackerCSRT` は特徴を 1 つも選ばないと、範囲の外を読む |
 | すべて | `FastLineDetector#detect` は、`canny_aperture_size` が 0 だと元の画像から線を消す |
 | すべて | `find_circles_grid` に渡した検出器の設定を調べていなかった |
 
-`calc_optical_flow_dense_rlof` が 1 回だけ落ちたが、原因は確かめられていない。疎な RLOF を直した後は、そのメソッドだけで約 13 万回呼んでも再現しない。同じプロセスで先に動いた疎な RLOF が、メモリーを壊していた可能性がある。
+`calc_optical_flow_dense_rlof` が 1 回だけ落ちたが、原因は確かめられていない。疎な RLOF を直した後は、そのメソッドだけで約 13 万回呼んでも再現しない。同じプロセスで先に動いた疎な RLOF か `BinaryDescriptor#detect` が、メモリーを壊していた可能性がある。
+
+`Octree#radius_nn_search_with_colors` も Linux で 1 回だけ落ち、同じ原因が疑われるが、そのときの記録がなく確かめられていない。
 
 fuzz は CI では走らせない。引数どおりに何十 GB も計算する呼び出し（`KalmanFilter.new(7, 2147483647)` など）が、メモリーを制限できない macOS では時間切れになり、本物の失敗と区別できない。
 
