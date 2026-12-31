@@ -32,7 +32,8 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
    rbs -I sig validate
    bundle exec ruby -Ilib test/fuzz.rb
    ```
-   新しいクラスは、`test/fuzz.rb` の写しで `SIGNATURES` をそのクラスに絞り、集中して試す（全体の実行では回数が足りない）。
+   新しいクラスや関数は、`FUZZ_ONLY='^(Tracker|Kalman)' bundle exec ruby -Ilib test/fuzz.rb 60 4` のように絞って集中して試す（全体の実行では回数が足りない）。`replay` のときも同じ `FUZZ_ONLY` を付ける。
+   形の決まった入力が要るものは、`test/fuzz_usual.rb` に正しい呼び出しを足す。ないと引数の検査までしか試されない。
    ヒープの破壊は valgrind で場所を探す。`bundle exec` 経由だと rbenv のシェルだけを調べてしまうので、`ruby` の実体を直接渡す。valgrind は AVX-512 の経路を通らない。
    fuzz で落ちたら、`test/fuzz.rb replay SEED` で単独で再現するか確かめ、`test_dangerous_arguments_raise` に足してから直す。
    新しいソースファイルを足したときは `bundle exec rake clobber` をしてからビルドする（Makefile に載らないため）。

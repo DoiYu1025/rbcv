@@ -47,7 +47,7 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 
 1. **土台と関数**（完了。下の「段階 1 の結果」を参照）: 自動生成の仕組みと共通部品（型の変換、例外、GVL、GC）を作り、core、imgproc、geometry、imgcodecs の関数を Ruby から呼べるようにする
 2. **クラス**（完了。下の「段階 2 の結果」を参照）: `VideoWriter`、`CLAHE`、特徴点など
-3. **残りのモジュール**: dnn、objdetect、video、calib、stereo、photo など
+3. **残りのモジュール**（完了。下の「段階 3 の結果」を参照）: dnn、objdetect、video、calib、stereo、photo など
 4. **特殊な型**: ここまでで生成できなかったもの
 5. **追加モジュール**: opencv_contrib
 
@@ -104,3 +104,31 @@ Rice のテンプレートを関数ごとに展開せず、Ruby の C API を使
 - クラスは、`MODULES` に足せばそのまま生成される見込み。まず `bin/generate-bindings` の最後に出る「Unsupported types」を見る。
 - 長く回すと、段階 1 の関数にも落ちる引数がまだ見つかる（この段階でも 4 種を直した）。
 - fuzz は、クラスごとに絞って走らせると見つかる数が大きく増える。全体で 5 万回走らせても出なかった欠陥が、絞ると数千回で出た。
+
+## 段階 3 の結果
+
+dnn、objdetect、video、calib、stereo、photo、ptcloud、stitching、highgui を加えた。合計で関数 2,020 個（オーバーロード込み）、クラス 118 個、Ruby のメソッド 1,933 個、定数 1,606 個。
+
+- OpenCV のビルドは 4 並列で約 7 分、`.so` の合計は 63MB から 88MB になった（増えた分の多くは dnn の 17MB）。拡張の `.so` は 8.8MB。
+- 名前空間は `RbCV::DNN`、`RbCV::Aruco`、`RbCV::Barcode`、`RbCV::MCC`、`RbCV::CCM`、`RbCV::Segmentation`、`RbCV::SLAM`、`RbCV::Viz3D` のモジュールにした。
+- 見つからないことが普通に起こる検出は、`nil`（`Mat#find_chessboard_corners`、`QRCodeDetector#detect`、`CCheckerDetector#best_color_checker`）か、OpenCV と同じ空の結果（`detect_and_decode`、`detect_markers`）を返す。ファイルの読み書きの失敗は `RbCV::Error`。
+- 他のオブジェクトを抱えるもの（`DNN::Model` と `DNN::Net`、`CharucoDetector` と `Board`）は、使用中フラグを共有する。
+- `bin/build-opencv` の OpenCV には GUI がないので、`imshow` などと `Viz3D` は `RbCV::Error` になる。表示そのものは試していない。
+- 学習済みのモデルが要るもの（`FaceDetectorYN`、`TrackerNano`、`TrackerVit`、`ALIKED`、`DISK`、`XFeat`、`LightGlueMatcher`、`DNN::Tokenizer`）は、読み込みの失敗だけを試した。推論の結果は確かめていない。dnn の本体は `test/onnx.rb` で作る小さな ONNX で確かめた。
+- `test/fuzz_usual.rb` に正しい呼び出しを約 110 個置き、fuzz がその引数を崩す。段階 1 の「一度も成功していないメソッド」の問題に効き、見つかる欠陥が大きく増えた。
+- fuzz は、読むだけのはずの引数が書き換わっていないかも調べるようになった。
+
+OpenCV 5.1.0 の欠陥で、利用者にも関わるもの:
+
+- `removeStatisticalOutliers` と `removeRadiusOutliers` は、点群の幅が 0.25〜0.5 だと終わらない。座標を 2 の累乗倍して呼び、結果を戻している。
+- `Octree::createWithResolution` も幅が 0.5 以下だと壊れるので、`ArgumentError` にした（座標を後の検索でも使うため、拡大できない）。`createWithDepth` は、点群を渡すと必ず失敗し、渡さないと半径の検索が動かないので作っていない。点群なしの `createWithResolution` も、検索で落ちるので作っていない。
+- `seamlessClone`、`colorChange`、`illuminationChange`、`textureFlattening` は、渡されたマスクを書き換える。複製を渡している。
+- `AlignMTB` は、縦か横が 64 くらいより小さい画像で失敗することがある（`max_bits` を下げれば動く）。
+- `Tracker` の `update` を `init` の前に、`Stitcher` の `compose_panorama` を `estimate_transform` の前に呼ぶと落ちる。段階を記録して `RbCV::Error` にした。
+
+段階 4 に回したもの:
+
+- 段階 1 と 2 で回したもの
+- `Net#forwardAsync`（`AsyncArray`）、`Stitcher#cameras` と `stitching/detail` のクラス（`CameraParams` など）、`flann::Index`
+- `Octree` の検索で色も返すオーバーロード。引数が同じで区別できないので、返す形を決める必要がある（`KNNSearch` の色は、OpenCV の欠陥でいつも 0）
+- ブロックを受け取る形になる highgui の `createTrackbar` と `setMouseCallback`

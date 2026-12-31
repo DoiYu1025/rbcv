@@ -1188,6 +1188,164 @@ module RbCV
   CAP_PROP_OBSENSOR_COLOR_DISTORTION_K6: Integer
   CAP_PROP_OBSENSOR_COLOR_DISTORTION_P1: Integer
   CAP_PROP_OBSENSOR_COLOR_DISTORTION_P2: Integer
+  OPTFLOW_USE_INITIAL_FLOW: Integer
+  OPTFLOW_LK_GET_MIN_EIGENVALS: Integer
+  OPTFLOW_FARNEBACK_GAUSSIAN: Integer
+  MOTION_TRANSLATION: Integer
+  MOTION_EUCLIDEAN: Integer
+  MOTION_AFFINE: Integer
+  MOTION_HOMOGRAPHY: Integer
+  INPAINT_NS: Integer
+  INPAINT_TELEA: Integer
+  LDR_SIZE: Integer
+  NORMAL_CLONE: Integer
+  MIXED_CLONE: Integer
+  MONOCHROME_TRANSFER: Integer
+  NORMAL_CLONE_WIDE: Integer
+  MIXED_CLONE_WIDE: Integer
+  MONOCHROME_TRANSFER_WIDE: Integer
+  RECURS_FILTER: Integer
+  NORMCONV_FILTER: Integer
+  STEREO_ZERO_DISPARITY: Integer
+  CALIB_MODEL_PINHOLE: Integer
+  CALIB_MODEL_FISHEYE: Integer
+  CALIB_USE_INTRINSIC_GUESS: Integer
+  CALIB_FIX_ASPECT_RATIO: Integer
+  CALIB_FIX_PRINCIPAL_POINT: Integer
+  CALIB_ZERO_TANGENT_DIST: Integer
+  CALIB_FIX_FOCAL_LENGTH: Integer
+  CALIB_FIX_K1: Integer
+  CALIB_FIX_K2: Integer
+  CALIB_FIX_K3: Integer
+  CALIB_FIX_K4: Integer
+  CALIB_FIX_K5: Integer
+  CALIB_FIX_K6: Integer
+  CALIB_RATIONAL_MODEL: Integer
+  CALIB_THIN_PRISM_MODEL: Integer
+  CALIB_FIX_S1_S2_S3_S4: Integer
+  CALIB_TILTED_MODEL: Integer
+  CALIB_FIX_TAUX_TAUY: Integer
+  CALIB_USE_QR: Integer
+  CALIB_FIX_TANGENT_DIST: Integer
+  CALIB_FIX_INTRINSIC: Integer
+  CALIB_SAME_FOCAL_LENGTH: Integer
+  CALIB_ZERO_DISPARITY: Integer
+  CALIB_USE_LU: Integer
+  CALIB_DISABLE_SCHUR_COMPLEMENT: Integer
+  CALIB_USE_EXTRINSIC_GUESS: Integer
+  CALIB_RECOMPUTE_EXTRINSIC: Integer
+  CALIB_CHECK_COND: Integer
+  CALIB_FIX_SKEW: Integer
+  CALIB_STEREO_REGISTRATION: Integer
+  CALIB_HAND_EYE_TSAI: Integer
+  CALIB_HAND_EYE_PARK: Integer
+  CALIB_HAND_EYE_HORAUD: Integer
+  CALIB_HAND_EYE_ANDREFF: Integer
+  CALIB_HAND_EYE_DANIILIDIS: Integer
+  CALIB_ROBOT_WORLD_HAND_EYE_SHAH: Integer
+  CALIB_ROBOT_WORLD_HAND_EYE_LI: Integer
+  FISHEYE_CALIB_USE_INTRINSIC_GUESS: Integer
+  FISHEYE_CALIB_RECOMPUTE_EXTRINSIC: Integer
+  FISHEYE_CALIB_CHECK_COND: Integer
+  FISHEYE_CALIB_FIX_SKEW: Integer
+  FISHEYE_CALIB_FIX_K1: Integer
+  FISHEYE_CALIB_FIX_K2: Integer
+  FISHEYE_CALIB_FIX_K3: Integer
+  FISHEYE_CALIB_FIX_K4: Integer
+  FISHEYE_CALIB_FIX_INTRINSIC: Integer
+  FISHEYE_CALIB_FIX_PRINCIPAL_POINT: Integer
+  FISHEYE_CALIB_ZERO_DISPARITY: Integer
+  FISHEYE_CALIB_FIX_FOCAL_LENGTH: Integer
+  CALIB_CB_ADAPTIVE_THRESH: Integer
+  CALIB_CB_NORMALIZE_IMAGE: Integer
+  CALIB_CB_FILTER_QUADS: Integer
+  CALIB_CB_FAST_CHECK: Integer
+  CALIB_CB_EXHAUSTIVE: Integer
+  CALIB_CB_ACCURACY: Integer
+  CALIB_CB_LARGER: Integer
+  CALIB_CB_MARKER: Integer
+  CALIB_CB_PLAIN: Integer
+  CALIB_CB_SYMMETRIC_GRID: Integer
+  CALIB_CB_ASYMMETRIC_GRID: Integer
+  CALIB_CB_CLUSTERING: Integer
+  GAUSSIAN_SPLAT_STRIDE: Integer
+  GAUSSIAN_SPLAT_POS: Integer
+  GAUSSIAN_SPLAT_COV: Integer
+  GAUSSIAN_SPLAT_RGB: Integer
+  GAUSSIAN_SPLAT_ALPHA: Integer
+  RASTERIZE_SHADING_WHITE: Integer
+  RASTERIZE_SHADING_FLAT: Integer
+  RASTERIZE_SHADING_SHADED: Integer
+  RASTERIZE_CULLING_NONE: Integer
+  RASTERIZE_CULLING_CW: Integer
+  RASTERIZE_CULLING_CCW: Integer
+  RASTERIZE_COMPAT_DISABLED: Integer
+  RASTERIZE_COMPAT_INVDEPTH: Integer
+  RGBD_PLANE_METHOD_DEFAULT: Integer
+  ODOMETRY_TYPE_DEPTH: Integer
+  ODOMETRY_TYPE_RGB: Integer
+  ODOMETRY_TYPE_RGB_DEPTH: Integer
+  ODOMETRY_ALGO_TYPE_COMMON: Integer
+  ODOMETRY_ALGO_TYPE_FAST: Integer
+  PYR_IMAGE: Integer
+  PYR_DEPTH: Integer
+  PYR_MASK: Integer
+  PYR_CLOUD: Integer
+  PYR_DIX: Integer
+  PYR_DIY: Integer
+  PYR_TEXMASK: Integer
+  PYR_NORM: Integer
+  PYR_NORMMASK: Integer
+  N_PYRAMIDS: Integer
+  VOLUME_TYPE_TSDF: Integer
+  VOLUME_TYPE_HASH_TSDF: Integer
+  VOLUME_TYPE_COLOR_TSDF: Integer
+  VOLUME_TYPE_COLOR_HASH_TSDF: Integer
+  WINDOW_NORMAL: Integer
+  WINDOW_AUTOSIZE: Integer
+  WINDOW_OPENGL: Integer
+  WINDOW_FULLSCREEN: Integer
+  WINDOW_FREERATIO: Integer
+  WINDOW_KEEPRATIO: Integer
+  WINDOW_GUI_EXPANDED: Integer
+  WINDOW_GUI_NORMAL: Integer
+  WND_PROP_FULLSCREEN: Integer
+  WND_PROP_AUTOSIZE: Integer
+  WND_PROP_ASPECT_RATIO: Integer
+  WND_PROP_OPENGL: Integer
+  WND_PROP_VISIBLE: Integer
+  WND_PROP_TOPMOST: Integer
+  WND_PROP_VSYNC: Integer
+  EVENT_MOUSEMOVE: Integer
+  EVENT_LBUTTONDOWN: Integer
+  EVENT_RBUTTONDOWN: Integer
+  EVENT_MBUTTONDOWN: Integer
+  EVENT_LBUTTONUP: Integer
+  EVENT_RBUTTONUP: Integer
+  EVENT_MBUTTONUP: Integer
+  EVENT_LBUTTONDBLCLK: Integer
+  EVENT_RBUTTONDBLCLK: Integer
+  EVENT_MBUTTONDBLCLK: Integer
+  EVENT_MOUSEWHEEL: Integer
+  EVENT_MOUSEHWHEEL: Integer
+  EVENT_FLAG_LBUTTON: Integer
+  EVENT_FLAG_RBUTTON: Integer
+  EVENT_FLAG_MBUTTON: Integer
+  EVENT_FLAG_CTRLKEY: Integer
+  EVENT_FLAG_SHIFTKEY: Integer
+  EVENT_FLAG_ALTKEY: Integer
+  QT_FONT_LIGHT: Integer
+  QT_FONT_NORMAL: Integer
+  QT_FONT_DEMIBOLD: Integer
+  QT_FONT_BOLD: Integer
+  QT_FONT_BLACK: Integer
+  QT_STYLE_NORMAL: Integer
+  QT_STYLE_ITALIC: Integer
+  QT_STYLE_OBLIQUE: Integer
+  QT_PUSH_BUTTON: Integer
+  QT_CHECKBOX: Integer
+  QT_RADIOBOX: Integer
+  QT_NEW_BUTTONBAR: Integer
   def self.border_interpolate: (Integer p, Integer len, Integer border_type) -> Integer
   def self.get_optimal_dft_size: (Integer vecsize) -> Integer
   def self.rng_seed=: (Integer seed) -> void
@@ -1218,6 +1376,48 @@ module RbCV
   def self.imcount: (path filename, ?Integer pos_flags, ?flags: Integer) -> Integer
   def self.image_reader?: (path filename) -> bool
   def self.image_writer?: (path filename) -> bool
+  def self.load_chromatic_aberration_params: (FileNode node) -> [Mat, size, Integer]
+  def self.get_valid_disparity_roi: (rect roi1, rect roi2, Integer min_disparity, Integer number_of_disparities, Integer block_size) -> rect
+  def self.init_camera_matrix2d: (Array[input] object_points, Array[input] image_points, size image_size, ?Numeric pos_aspect_ratio, ?aspect_ratio: Numeric) -> Mat
+  def self.calibrate_camera_extended: (Array[input] object_points, Array[input] image_points, size image_size, Mat? camera_matrix, Mat? dist_coeffs, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Array[Mat], Array[Mat], Mat, Mat, Mat]
+  def self.calibrate_camera: (Array[input] object_points, Array[input] image_points, size image_size, Mat? camera_matrix, Mat? dist_coeffs, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Array[Mat], Array[Mat]]
+  def self.calibrate_camera_ro_extended: (Array[input] object_points, Array[input] image_points, size image_size, Integer i_fixed_point, Mat? camera_matrix, Mat? dist_coeffs, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Array[Mat], Array[Mat], Mat, Mat, Mat, Mat, Mat]
+  def self.calibrate_camera_ro: (Array[input] object_points, Array[input] image_points, size image_size, Integer i_fixed_point, Mat? camera_matrix, Mat? dist_coeffs, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Array[Mat], Array[Mat], Mat]
+  def self.stereo_calibrate_extended: (Array[input] object_points, Array[input] image_points1, Array[input] image_points2, Mat? camera_matrix1, Mat? dist_coeffs1, Mat? camera_matrix2, Mat? dist_coeffs2, size image_size, Mat? r, Mat? t, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Mat, Mat, Mat, Mat, Mat, Mat, Array[Mat], Array[Mat], Mat]
+  def self.stereo_calibrate: (Array[input] object_points, Array[input] image_points1, Array[input] image_points2, Mat? camera_matrix1, Mat? dist_coeffs1, Mat? camera_matrix2, Mat? dist_coeffs2, size image_size, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Mat, Mat, Mat, Mat, Mat, Mat]
+                           | (Array[input] object_points, Array[input] image_points1, Array[input] image_points2, Mat? camera_matrix1, Mat? dist_coeffs1, Mat? camera_matrix2, Mat? dist_coeffs2, size image_size, Mat? r, Mat? t, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Mat, Mat, Mat, Mat, Mat, Mat, Mat]
+  def self.register_cameras_extended: (Array[input] object_points1, Array[input] object_points2, Array[input] image_points1, Array[input] image_points2, input camera_matrix1, input dist_coeffs1, Integer camera_model1, input camera_matrix2, input dist_coeffs2, Integer camera_model2, Mat? r, Mat? t, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Mat, Mat, Array[Mat], Array[Mat], Mat]
+  def self.register_cameras: (Array[input] object_points1, Array[input] object_points2, Array[input] image_points1, Array[input] image_points2, input camera_matrix1, input dist_coeffs1, Integer camera_model1, input camera_matrix2, input dist_coeffs2, Integer camera_model2, Mat? r, Mat? t, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Mat, Mat, Mat]
+  def self.calibrate_multiview_extended: (Array[input] obj_points, Array[Array[input]] image_points, Array[size] image_size, input detection_mask, input models, Array[input] ks, Array[input] distortions, Array[input] rs, Array[input] ts, ?input pos_flags_for_intrinsics, ?Integer pos_flags, ?criteria pos_criteria, ?flags_for_intrinsics: input, ?flags: Integer, ?criteria: criteria) -> [Float, Array[Mat], Array[Mat], Array[Mat], Array[Mat], Mat, Array[Mat], Array[Mat], Mat]
+  def self.calibrate_multiview: (Array[input] obj_points, Array[Array[input]] image_points, Array[size] image_size, input detection_mask, input models, Array[input] ks, Array[input] distortions, Array[input] rs, Array[input] ts, ?input pos_flags_for_intrinsics, ?Integer pos_flags, ?criteria pos_criteria, ?flags_for_intrinsics: input, ?flags: Integer, ?criteria: criteria) -> [Float, Array[Mat], Array[Mat], Array[Mat], Array[Mat]]
+  def self.calibrate_hand_eye: (Array[input] r_gripper2base, Array[input] t_gripper2base, Array[input] r_target2cam, Array[input] t_target2cam, ?Integer pos_method, ?method: Integer) -> [Mat, Mat]
+  def self.calibrate_robot_world_hand_eye: (Array[input] r_world2cam, Array[input] t_world2cam, Array[input] r_base2gripper, Array[input] t_base2gripper, ?Integer pos_method, ?method: Integer) -> [Mat, Mat, Mat, Mat]
+  def self.fisheye_calibrate: (Array[input] object_points, Array[input] image_points, size image_size, Mat? k, Mat? d, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Array[Mat], Array[Mat]]
+  def self.fisheye_stereo_calibrate: (Array[input] object_points, Array[input] image_points1, Array[input] image_points2, Mat? k1, Mat? d1, Mat? k2, Mat? d2, size image_size, ?Integer pos_flags, ?criteria pos_criteria, ?flags: Integer, ?criteria: criteria) -> [Float, Mat, Mat, Mat, Mat, Mat, Mat, Array[Mat], Array[Mat]]
+  def self.gaussian_splat_ply_prop_names: () -> Array[String]
+  def self.named_window: (String winname, ?Integer pos_flags, ?flags: Integer) -> void
+  def self.destroy_window: (String winname) -> void
+  def self.destroy_all_windows: () -> void
+  def self.current_ui_framework: () -> String
+  def self.start_window_thread: () -> Integer
+  def self.wait_key_ex: (?Integer pos_delay, ?delay: Integer) -> Integer
+  def self.wait_key: (?Integer pos_delay, ?delay: Integer) -> Integer
+  def self.poll_key: () -> Integer
+  def self.resize_window: (String winname, Integer width, Integer height) -> void
+                        | (String winname, size size) -> void
+  def self.move_window: (String winname, Integer x, Integer y) -> void
+  def self.set_window_property: (String winname, Integer prop_id, Numeric prop_value) -> void
+  def self.set_window_title: (String winname, String title) -> void
+  def self.get_window_property: (String winname, Integer prop_id) -> Float
+  def self.get_window_image_rect: (String winname) -> rect
+  def self.get_trackbar_pos: (String trackbarname, String winname) -> Integer
+  def self.set_trackbar_pos: (String trackbarname, String winname, Integer pos) -> void
+  def self.set_trackbar_max: (String trackbarname, String winname, Integer maxval) -> void
+  def self.set_trackbar_min: (String trackbarname, String winname, Integer minval) -> void
+  def self.display_overlay: (String winname, String text, ?Integer pos_delayms, ?delayms: Integer) -> void
+  def self.display_status_bar: (String winname, String text, ?Integer pos_delayms, ?delayms: Integer) -> void
+  def self.save_window_parameters: (String window_name) -> void
+  def self.load_window_parameters: (String window_name) -> void
 
   class Mat
     def copy_make_border: (Integer top, Integer bottom, Integer left, Integer right, Integer border_type, ?color pos_value, ?value: color) -> Mat
@@ -1521,6 +1721,91 @@ module RbCV
     def imencode: (String ext, ?Array[Integer] pos_params, ?params: Array[Integer]) -> String
     def imencode_with_metadata: (String ext, Array[Integer] metadata_types, Array[input] metadata, ?Array[Integer] pos_params, ?params: Array[Integer]) -> String
     def self.imencodemulti: (String ext, Array[input] imgs, ?Array[Integer] pos_params, ?params: Array[Integer]) -> String
+    def cam_shift: (rect window, criteria criteria) -> [RotatedRect, rect]
+    def mean_shift: (rect window, criteria criteria) -> [Integer, rect]
+    def build_optical_flow_pyramid: (size win_size, Integer max_level, ?bool pos_with_derivatives, ?Integer pos_pyr_border, ?Integer pos_deriv_border, ?bool pos_try_reuse_input_image, ?with_derivatives: bool, ?pyr_border: Integer, ?deriv_border: Integer, ?try_reuse_input_image: bool) -> [Integer, Array[Mat]]
+    def calc_optical_flow_pyr_lk: (input next_img, input prev_pts, Mat? next_pts, ?size pos_win_size, ?Integer pos_max_level, ?criteria pos_criteria, ?Integer pos_flags, ?Numeric pos_min_eig_threshold, ?win_size: size, ?max_level: Integer, ?criteria: criteria, ?flags: Integer, ?min_eig_threshold: Numeric) -> [Mat, Mat, Mat]
+    def calc_optical_flow_farneback: (input next, Mat? flow, Numeric pyr_scale, Integer levels, Integer winsize, Integer iterations, Integer poly_n, Numeric poly_sigma, Integer flags) -> Mat
+    def compute_ecc: (input input_image, ?input pos_input_mask, ?input_mask: input) -> Float
+    def find_transform_ecc: (input input_image, Mat? warp_matrix, Integer motion_type, criteria criteria, input input_mask, Integer gauss_filt_size) -> [Float, Mat]
+                          | (input input_image, Mat? warp_matrix, ?Integer pos_motion_type, ?criteria pos_criteria, ?input pos_input_mask, ?motion_type: Integer, ?criteria: criteria, ?input_mask: input) -> [Float, Mat]
+    def find_transform_ecc_with_mask: (input input_image, input template_mask, input input_mask, Mat? warp_matrix, ?Integer pos_motion_type, ?criteria pos_criteria, ?Integer pos_gauss_filt_size, ?motion_type: Integer, ?criteria: criteria, ?gauss_filt_size: Integer) -> [Float, Mat]
+    def find_transform_ecc_multi_scale: (input sample, Mat? warp_matrix, ?ECCParameters pos_ecc_params, ?input pos_reference_mask, ?input pos_sample_mask, ?ecc_params: ECCParameters, ?reference_mask: input, ?sample_mask: input) -> [Float, Mat]
+    def self.read_optical_flow: (path path) -> Mat
+    def write_optical_flow: (path path) -> self
+    def inpaint: (input inpaint_mask, Numeric inpaint_radius, Integer flags) -> Mat
+    def fast_nl_means_denoising: (?Numeric pos_h, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?h: Numeric, ?template_window_size: Integer, ?search_window_size: Integer) -> Mat
+                               | (Array[Numeric] h, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?Integer pos_norm_type, ?template_window_size: Integer, ?search_window_size: Integer, ?norm_type: Integer) -> Mat
+    def fast_nl_means_denoising_colored: (?Numeric pos_h, ?Numeric pos_h_color, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?h: Numeric, ?h_color: Numeric, ?template_window_size: Integer, ?search_window_size: Integer) -> Mat
+    def self.fast_nl_means_denoising_multi: (Array[input] src_imgs, Integer img_to_denoise_index, Integer temporal_window_size, ?Numeric pos_h, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?h: Numeric, ?template_window_size: Integer, ?search_window_size: Integer) -> Mat
+                                          | (Array[input] src_imgs, Integer img_to_denoise_index, Integer temporal_window_size, Array[Numeric] h, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?Integer pos_norm_type, ?template_window_size: Integer, ?search_window_size: Integer, ?norm_type: Integer) -> Mat
+    def self.fast_nl_means_denoising_colored_multi: (Array[input] src_imgs, Integer img_to_denoise_index, Integer temporal_window_size, ?Numeric pos_h, ?Numeric pos_h_color, ?Integer pos_template_window_size, ?Integer pos_search_window_size, ?h: Numeric, ?h_color: Numeric, ?template_window_size: Integer, ?search_window_size: Integer) -> Mat
+    def self.denoise_tvl1: (Array[input] observations, ?Numeric pos_lambda, ?Integer pos_niters, ?lambda: Numeric, ?niters: Integer) -> Mat
+    def decolor: () -> [Mat, Mat]
+    def seamless_clone: (input dst, input mask, point p, Integer flags) -> Mat
+    def color_change: (input mask, ?Numeric pos_red_mul, ?Numeric pos_green_mul, ?Numeric pos_blue_mul, ?red_mul: Numeric, ?green_mul: Numeric, ?blue_mul: Numeric) -> Mat
+    def illumination_change: (input mask, ?Numeric pos_alpha, ?Numeric pos_beta, ?alpha: Numeric, ?beta: Numeric) -> Mat
+    def texture_flattening: (input mask, ?Numeric pos_low_threshold, ?Numeric pos_high_threshold, ?Integer pos_kernel_size, ?low_threshold: Numeric, ?high_threshold: Numeric, ?kernel_size: Integer) -> Mat
+    def edge_preserving_filter: (?Integer pos_flags, ?Numeric pos_sigma_s, ?Numeric pos_sigma_r, ?flags: Integer, ?sigma_s: Numeric, ?sigma_r: Numeric) -> Mat
+    def detail_enhance: (?Numeric pos_sigma_s, ?Numeric pos_sigma_r, ?sigma_s: Numeric, ?sigma_r: Numeric) -> Mat
+    def pencil_sketch: (?Numeric pos_sigma_s, ?Numeric pos_sigma_r, ?Numeric pos_shade_factor, ?sigma_s: Numeric, ?sigma_r: Numeric, ?shade_factor: Numeric) -> [Mat, Mat]
+    def stylization: (?Numeric pos_sigma_s, ?Numeric pos_sigma_r, ?sigma_s: Numeric, ?sigma_r: Numeric) -> Mat
+    def correct_chromatic_aberration: (input coefficients, size image_size, Integer calib_degree, ?Integer pos_bayer_pattern, ?bayer_pattern: Integer) -> Mat
+    def gamma_correction: (Numeric gamma) -> Mat
+    def self.stereo_rectify: (input camera_matrix1, input dist_coeffs1, input camera_matrix2, input dist_coeffs2, size image_size, input r, input t, ?Integer pos_flags, ?Numeric pos_alpha, ?size pos_new_image_size, ?flags: Integer, ?alpha: Numeric, ?new_image_size: size) -> [Mat, Mat, Mat, Mat, Mat, rect, rect]
+    def stereo_rectify_uncalibrated: (input points2, input f, size img_size, ?Numeric pos_threshold, ?threshold: Numeric) -> [Mat, Mat]
+    def self.fisheye_stereo_rectify: (input k1, input d1, input k2, input d2, size image_size, input r, input tvec, Integer flags, ?size pos_new_image_size, ?Numeric pos_balance, ?Numeric pos_fov_scale, ?new_image_size: size, ?balance: Numeric, ?fov_scale: Numeric) -> [Mat, Mat, Mat, Mat, Mat]
+    def filter_speckles: (Numeric new_val, Integer max_speckle_size, Numeric max_diff) -> self
+    def validate_disparity: (input cost, Integer min_disparity, Integer number_of_disparities, ?Integer pos_disp12_max_disp, ?disp12_max_disp: Integer) -> self
+    def reproject_image_to3d: (input q, ?bool pos_handle_missing_values, ?Integer pos_ddepth, ?handle_missing_values: bool, ?ddepth: Integer) -> Mat
+    def find_chessboard_corners: (size pattern_size, ?Integer pos_flags, ?flags: Integer) -> Mat?
+    def check_chessboard: (size size) -> bool
+    def find_chessboard_corners_sb_with_meta: (size pattern_size, Integer flags) -> [Mat, Mat]?
+    def find_chessboard_corners_sb: (size pattern_size, ?Integer pos_flags, ?flags: Integer) -> Mat?
+    def estimate_chessboard_sharpness: (size pattern_size, input corners, ?Numeric pos_rise_distance, ?bool pos_vertical, ?rise_distance: Numeric, ?vertical: bool) -> [[Float, Float, Float, Float], Mat]
+    def find4_quad_corner_subpix: (Mat? corners, size region_size) -> Mat
+    def draw_chessboard_corners: (size pattern_size, input corners, bool pattern_was_found) -> self
+    def find_circles_grid: (size pattern_size, Integer flags, Feature2D blob_detector, CirclesGridFinderParameters parameters) -> Mat?
+                         | (size pattern_size, ?Integer pos_flags, ?Feature2D pos_blob_detector, ?flags: Integer, ?blob_detector: Feature2D) -> Mat?
+    def draw_detected_markers: (Array[input] corners, ?input pos_ids, ?color pos_border_color, ?ids: input, ?border_color: color) -> self
+    def draw_detected_corners_charuco: (input charuco_corners, ?input pos_charuco_ids, ?color pos_corner_color, ?charuco_ids: input, ?corner_color: color) -> self
+    def draw_detected_diamonds: (Array[input] diamond_corners, ?input pos_diamond_ids, ?color pos_border_color, ?diamond_ids: input, ?border_color: color) -> self
+    def self.read_tensor_from_onnx: (path path) -> Mat
+    def blob_from_image: (?Numeric pos_scalefactor, ?size pos_size, ?color pos_mean, ?bool pos_swap_rb, ?bool pos_crop, ?Integer pos_ddepth, ?Integer pos_interpolation, ?scalefactor: Numeric, ?size: size, ?mean: color, ?swap_rb: bool, ?crop: bool, ?ddepth: Integer, ?interpolation: Integer) -> Mat
+    def self.blob_from_images: (Array[input] images, ?Numeric pos_scalefactor, ?size pos_size, ?color pos_mean, ?bool pos_swap_rb, ?bool pos_crop, ?Integer pos_ddepth, ?Integer pos_interpolation, ?scalefactor: Numeric, ?size: size, ?mean: color, ?swap_rb: bool, ?crop: bool, ?ddepth: Integer, ?interpolation: Integer) -> Mat
+    def blob_from_image_with_params: (?DNN::Image2BlobParams pos_param, ?param: DNN::Image2BlobParams) -> Mat
+    def self.blob_from_images_with_params: (Array[input] images, ?DNN::Image2BlobParams pos_param, ?param: DNN::Image2BlobParams) -> Mat
+    def images_from_blob: () -> Array[Mat]
+    def self.load_point_cloud: (path filename) -> [Mat, Mat, Mat]
+    def save_point_cloud: (path filename, ?input pos_normals, ?input pos_rgb, ?normals: input, ?rgb: input) -> self
+    def remove_statistical_outliers: (?Integer pos_mean_k, ?Numeric pos_stddev_mul_thresh, ?mean_k: Integer, ?stddev_mul_thresh: Numeric) -> [Mat, Mat]
+    def remove_radius_outliers: (Numeric radius, ?Integer pos_min_neighbors, ?min_neighbors: Integer) -> [Mat, Mat]
+    def orient_normals: (Mat? normals, point3f viewpoint) -> Mat
+    def orient_normals_consistent: (Mat? normals, ?Integer pos_k, ?k: Integer) -> Mat
+    def estimate_median_spacing: () -> Float
+    def create_mesh_bpa: (input normals, ?input pos_radii, ?radii: input) -> [Mat, Mat]
+    def bounding_box3d: () -> [Mat, Mat]
+    def oriented_bounding_box3d: () -> [Mat, Mat, Mat]
+    def approx_enclosing_sphere3d: () -> [Float, Mat]
+    def decode_gaussian_splats: () -> Mat
+    def decode_gaussian_splats_packed: () -> Mat
+    def self.load_gaussian_splats: (path filename, ?Array[String] pos_ply_properties, ?ply_properties: Array[String]) -> Mat
+    def self.load_mesh: (path filename) -> [Mat, Array[Mat], Mat, Mat, Mat]
+    def save_mesh: (path filename, Array[input] indices, ?input pos_normals, ?input pos_colors, ?input pos_tex_coords, ?normals: input, ?colors: input, ?tex_coords: input) -> self
+    def triangle_rasterize: (input indices, input colors, Mat? color_buf, Mat? depth_buf, input world2cam, Numeric fov_y, Numeric z_near, Numeric z_far, ?TriangleRasterizeSettings pos_settings, ?settings: TriangleRasterizeSettings) -> [Mat, Mat]
+    def triangle_rasterize_depth: (input indices, Mat? depth_buf, input world2cam, Numeric fov_y, Numeric z_near, Numeric z_far, ?TriangleRasterizeSettings pos_settings, ?settings: TriangleRasterizeSettings) -> Mat
+    def triangle_rasterize_color: (input indices, input colors, Mat? color_buf, input world2cam, Numeric fov_y, Numeric z_near, Numeric z_far, ?TriangleRasterizeSettings pos_settings, ?settings: TriangleRasterizeSettings) -> Mat
+    def register_depth: (input registered_camera_matrix, input registered_dist_coeffs, input rt, input unregistered_depth, size output_image_plane_size, ?bool pos_depth_dilation, ?depth_dilation: bool) -> Mat
+    def depth_to3d_sparse: (input in_k, input in_points) -> Mat
+    def depth_to3d: (input k, ?input pos_mask, ?mask: input) -> Mat
+    def rescale_depth: (Integer type, ?Numeric pos_depth_factor, ?depth_factor: Numeric) -> Mat
+    def warp_frame: (input image, input mask, input rt, input camera_matrix) -> [Mat, Mat, Mat]
+    def find_planes: (input normals, ?Integer pos_block_size, ?Integer pos_min_size, ?Numeric pos_threshold, ?Numeric pos_sensor_error_a, ?Numeric pos_sensor_error_b, ?Numeric pos_sensor_error_c, ?Integer pos_method, ?block_size: Integer, ?min_size: Integer, ?threshold: Numeric, ?sensor_error_a: Numeric, ?sensor_error_b: Numeric, ?sensor_error_c: Numeric, ?method: Integer) -> [Mat, Mat]
+    def imshow: (String winname) -> self
+    def select_roi: (String window_name, ?bool pos_show_crosshair, ?bool pos_from_center, ?bool pos_print_notice, ?show_crosshair: bool, ?from_center: bool, ?print_notice: bool) -> rect
+                  | (?bool pos_show_crosshair, ?bool pos_from_center, ?bool pos_print_notice, ?show_crosshair: bool, ?from_center: bool, ?print_notice: bool) -> rect
+    def select_rois: (String window_name, ?bool pos_show_crosshair, ?bool pos_from_center, ?bool pos_print_notice, ?show_crosshair: bool, ?from_center: bool, ?print_notice: bool) -> Array[rect]
+    def add_text: (String text, point org, String name_font, ?Integer pos_point_size, ?color pos_color, ?Integer pos_weight, ?Integer pos_style, ?Integer pos_spacing, ?point_size: Integer, ?color: color, ?weight: Integer, ?style: Integer, ?spacing: Integer) -> self
   end
 
   class Contour
@@ -1584,7 +1869,7 @@ module RbCV
   module Samples
     def self.find_file: (String relative_path, ?bool pos_required, ?bool pos_silent_mode, ?required: bool, ?silent_mode: bool) -> String
     def self.find_file_or_keep: (String relative_path, ?bool pos_silent_mode, ?silent_mode: bool) -> String
-    def self.add_samples_data_search_path: (String path) -> void
+    def self.add_samples_data_search_path: (path path) -> void
     def self.add_samples_data_search_sub_directory: (String subdir) -> void
   end
 
@@ -1606,6 +1891,193 @@ module RbCV
     def self.get_stream_buffered_backend_plugin_version: (Integer api) -> [String, Integer, Integer]
     def self.get_writer_backend_plugin_version: (Integer api) -> [String, Integer, Integer]
     def self.enumerate_devices: (?Integer pos_api_preference, ?api_preference: Integer) -> Array[VideoDeviceInfo]
+  end
+
+  module DNN
+    DNN_BACKEND_DEFAULT: Integer
+    DNN_BACKEND_INFERENCE_ENGINE: Integer
+    DNN_BACKEND_OPENCV: Integer
+    DNN_BACKEND_VKCOM: Integer
+    DNN_BACKEND_CUDA: Integer
+    DNN_BACKEND_WEBNN: Integer
+    DNN_BACKEND_TIMVX: Integer
+    DNN_BACKEND_CANN: Integer
+    DNN_TARGET_CPU: Integer
+    DNN_TARGET_OPENCL: Integer
+    DNN_TARGET_OPENCL_FP16: Integer
+    DNN_TARGET_MYRIAD: Integer
+    DNN_TARGET_VULKAN: Integer
+    DNN_TARGET_FPGA: Integer
+    DNN_TARGET_CUDA: Integer
+    DNN_TARGET_CUDA_FP16: Integer
+    DNN_TARGET_HDDL: Integer
+    DNN_TARGET_NPU: Integer
+    DNN_TARGET_CPU_FP16: Integer
+    DNN_TRACE_NONE: Integer
+    DNN_TRACE_ALL: Integer
+    DNN_TRACE_OP: Integer
+    DNN_PROFILE_NONE: Integer
+    DNN_PROFILE_SUMMARY: Integer
+    DNN_PROFILE_DETAILED: Integer
+    DNN_MODEL_GENERIC: Integer
+    DNN_MODEL_ONNX: Integer
+    DNN_MODEL_TFLITE: Integer
+    ENGINE_AUTO: Integer
+    ENGINE_OPENCV: Integer
+    ENGINE_ORT: Integer
+    DNN_PMODE_NULL: Integer
+    DNN_PMODE_CROP_CENTER: Integer
+    DNN_PMODE_LETTERBOX: Integer
+    SOFT_NMS_METHOD_SOFTNMS_LINEAR: Integer
+    SOFT_NMS_METHOD_SOFTNMS_GAUSSIAN: Integer
+    def self.get_available_targets: (Integer be) -> Array[Integer]
+    def self.read_net_from_tflite: (path model, ?Integer pos_engine, ?engine: Integer) -> DNN::Net
+    def self.read_net_from_tflite_buffer: (String buffer_model, ?Integer pos_engine, ?engine: Integer) -> DNN::Net
+    def self.read_net: (path model, ?path pos_config, ?String pos_framework, ?Integer pos_engine, ?config: path, ?framework: String, ?engine: Integer) -> DNN::Net
+    def self.read_net_buffer: (String framework, String buffer_model, ?String pos_buffer_config, ?Integer pos_engine, ?buffer_config: String, ?engine: Integer) -> DNN::Net
+    def self.read_net_from_model_optimizer: (path xml, ?path pos_bin, ?bin: path) -> DNN::Net
+    def self.read_net_from_model_optimizer_buffer: (String buffer_model_config, String buffer_weights) -> DNN::Net
+    def self.read_net_from_onnx: (path onnx_file, ?Integer pos_engine, ?engine: Integer) -> DNN::Net
+                               | (path onnx_file, Integer engine, bool map_external_data) -> DNN::Net
+    def self.read_net_from_onnx_buffer: (String buffer, ?Integer pos_engine, ?engine: Integer) -> DNN::Net
+    def self.nms_boxes: (Array[[Numeric, Numeric, Numeric, Numeric]] bboxes, Array[Numeric] scores, Numeric score_threshold, Numeric nms_threshold, ?Numeric pos_eta, ?Integer pos_top_k, ?eta: Numeric, ?top_k: Integer) -> Array[Integer]
+    def self.nms_boxes_rotated: (Array[RotatedRect] bboxes, Array[Numeric] scores, Numeric score_threshold, Numeric nms_threshold, ?Numeric pos_eta, ?Integer pos_top_k, ?eta: Numeric, ?top_k: Integer) -> Array[Integer]
+    def self.nms_boxes_batched: (Array[[Numeric, Numeric, Numeric, Numeric]] bboxes, Array[Numeric] scores, Array[Integer] class_ids, Numeric score_threshold, Numeric nms_threshold, ?Numeric pos_eta, ?Integer pos_top_k, ?eta: Numeric, ?top_k: Integer) -> Array[Integer]
+    def self.soft_nms_boxes: (Array[rect] bboxes, Array[Numeric] scores, Numeric score_threshold, Numeric nms_threshold, ?Integer pos_top_k, ?Numeric pos_sigma, ?Integer pos_method, ?top_k: Integer, ?sigma: Numeric, ?method: Integer) -> [Array[Float], Array[Integer]]
+  end
+
+  module Aruco
+    CORNER_REFINE_NONE: Integer
+    CORNER_REFINE_SUBPIX: Integer
+    CORNER_REFINE_CONTOUR: Integer
+    CORNER_REFINE_APRILTAG: Integer
+    DICT_4X4_50: Integer
+    DICT_4X4_100: Integer
+    DICT_4X4_250: Integer
+    DICT_4X4_1000: Integer
+    DICT_5X5_50: Integer
+    DICT_5X5_100: Integer
+    DICT_5X5_250: Integer
+    DICT_5X5_1000: Integer
+    DICT_6X6_50: Integer
+    DICT_6X6_100: Integer
+    DICT_6X6_250: Integer
+    DICT_6X6_1000: Integer
+    DICT_7X7_50: Integer
+    DICT_7X7_100: Integer
+    DICT_7X7_250: Integer
+    DICT_7X7_1000: Integer
+    DICT_ARUCO_ORIGINAL: Integer
+    DICT_APRILTAG_16h5: Integer
+    DICT_APRILTAG_25h9: Integer
+    DICT_APRILTAG_36h10: Integer
+    DICT_APRILTAG_36h11: Integer
+    DICT_ARUCO_MIP_36h12: Integer
+    def self.get_predefined_dictionary: (Integer dict) -> Aruco::Dictionary
+    def self.extend_dictionary: (Integer n_markers, Integer marker_size, ?Aruco::Dictionary pos_base_dictionary, ?Integer pos_random_seed, ?base_dictionary: Aruco::Dictionary, ?random_seed: Integer) -> Aruco::Dictionary
+  end
+
+  module Barcode
+  end
+
+  module MCC
+    MCC24: Integer
+    SG140: Integer
+    VINYL18: Integer
+  end
+
+  module CCM
+    CCM_LINEAR: Integer
+    CCM_AFFINE: Integer
+    INITIAL_METHOD_WHITE_BALANCE: Integer
+    INITIAL_METHOD_LEAST_SQUARE: Integer
+    COLORCHECKER_MACBETH: Integer
+    COLORCHECKER_VINYL: Integer
+    COLORCHECKER_DIGITAL_SG: Integer
+    COLOR_SPACE_SRGB: Integer
+    COLOR_SPACE_SRGBL: Integer
+    COLOR_SPACE_ADOBE_RGB: Integer
+    COLOR_SPACE_ADOBE_RGBL: Integer
+    COLOR_SPACE_WIDE_GAMUT_RGB: Integer
+    COLOR_SPACE_WIDE_GAMUT_RGBL: Integer
+    COLOR_SPACE_PRO_PHOTO_RGB: Integer
+    COLOR_SPACE_PRO_PHOTO_RGBL: Integer
+    COLOR_SPACE_DCI_P3_RGB: Integer
+    COLOR_SPACE_DCI_P3_RGBL: Integer
+    COLOR_SPACE_APPLE_RGB: Integer
+    COLOR_SPACE_APPLE_RGBL: Integer
+    COLOR_SPACE_REC_709_RGB: Integer
+    COLOR_SPACE_REC_709_RGBL: Integer
+    COLOR_SPACE_REC_2020_RGB: Integer
+    COLOR_SPACE_REC_2020_RGBL: Integer
+    COLOR_SPACE_XYZ_D65_2: Integer
+    COLOR_SPACE_XYZ_D50_2: Integer
+    COLOR_SPACE_XYZ_D65_10: Integer
+    COLOR_SPACE_XYZ_D50_10: Integer
+    COLOR_SPACE_XYZ_A_2: Integer
+    COLOR_SPACE_XYZ_A_10: Integer
+    COLOR_SPACE_XYZ_D55_2: Integer
+    COLOR_SPACE_XYZ_D55_10: Integer
+    COLOR_SPACE_XYZ_D75_2: Integer
+    COLOR_SPACE_XYZ_D75_10: Integer
+    COLOR_SPACE_XYZ_E_2: Integer
+    COLOR_SPACE_XYZ_E_10: Integer
+    COLOR_SPACE_LAB_D65_2: Integer
+    COLOR_SPACE_LAB_D50_2: Integer
+    COLOR_SPACE_LAB_D65_10: Integer
+    COLOR_SPACE_LAB_D50_10: Integer
+    COLOR_SPACE_LAB_A_2: Integer
+    COLOR_SPACE_LAB_A_10: Integer
+    COLOR_SPACE_LAB_D55_2: Integer
+    COLOR_SPACE_LAB_D55_10: Integer
+    COLOR_SPACE_LAB_D75_2: Integer
+    COLOR_SPACE_LAB_D75_10: Integer
+    COLOR_SPACE_LAB_E_2: Integer
+    COLOR_SPACE_LAB_E_10: Integer
+    LINEARIZATION_IDENTITY: Integer
+    LINEARIZATION_GAMMA: Integer
+    LINEARIZATION_COLORPOLYFIT: Integer
+    LINEARIZATION_COLORLOGPOLYFIT: Integer
+    LINEARIZATION_GRAYPOLYFIT: Integer
+    LINEARIZATION_GRAYLOGPOLYFIT: Integer
+    DISTANCE_CIE76: Integer
+    DISTANCE_CIE94_GRAPHIC_ARTS: Integer
+    DISTANCE_CIE94_TEXTILES: Integer
+    DISTANCE_CIE2000: Integer
+    DISTANCE_CMC_1TO1: Integer
+    DISTANCE_CMC_2TO1: Integer
+    DISTANCE_RGB: Integer
+    DISTANCE_RGBL: Integer
+  end
+
+  module Segmentation
+  end
+
+  module SLAM
+    NOT_INITIALIZED: Integer
+    INITIALIZING: Integer
+    TRACKING: Integer
+  end
+
+  module Viz3D
+    RENDER_SIMPLE: Integer
+    RENDER_SHADING: Integer
+    RENDER_WIREFRAME: Integer
+    def self.set_perspective: (String win_name, Numeric fov, Numeric z_near, Numeric z_far) -> void
+    def self.set_grid_visible: (String win_name, bool visible) -> void
+    def self.set_sun: (String win_name, point3f direction, point3f ambient, point3f diffuse) -> void
+    def self.set_sky: (String win_name, point3f color) -> void
+    def self.show_box: (String win_name, String obj_name, point3f size, point3f color, ?Integer pos_mode, ?mode: Integer) -> void
+    def self.show_plane: (String win_name, String obj_name, point2f size, point3f color, ?Integer pos_mode, ?mode: Integer) -> void
+    def self.show_sphere: (String win_name, String obj_name, Numeric radius, point3f color, ?Integer pos_mode, ?Integer pos_divs, ?mode: Integer, ?divs: Integer) -> void
+    def self.show_mesh2: (String win_name, String obj_name, input verts) -> void
+    def self.show_points: (String win_name, String obj_name, input points) -> void
+    def self.show_gaussian_splats: (String win_name, String obj_name, input splats) -> void
+    def self.show_rgbd: (String win_name, String obj_name, input img, input intrinsics, ?Numeric pos_scale, ?scale: Numeric) -> void
+    def self.show_lines: (String win_name, String obj_name, input points) -> void
+    def self.set_object_position: (String win_name, String obj_name, point3f position) -> void
+    def self.set_object_rotation: (String win_name, String obj_name, point3f rotation) -> void
+    def self.destroy_object: (String win_name, String obj_name) -> void
   end
 
   class Algorithm
@@ -2048,6 +2520,30 @@ module RbCV
     def default_name: () -> String
   end
 
+  class DISK < Feature2D
+    def initialize: (path model_path, ?Integer pos_max_keypoints, ?Numeric pos_score_threshold, ?size pos_image_size, ?Integer pos_backend_id, ?Integer pos_target_id, ?max_keypoints: Integer, ?score_threshold: Numeric, ?image_size: size, ?backend_id: Integer, ?target_id: Integer) -> void
+    def self.create_from_memory: (String buffer_model, ?Integer pos_max_keypoints, ?Numeric pos_score_threshold, ?size pos_image_size, ?Integer pos_backend_id, ?Integer pos_target_id, ?max_keypoints: Integer, ?score_threshold: Numeric, ?image_size: size, ?backend_id: Integer, ?target_id: Integer) -> DISK
+    def max_keypoints=: (Integer max_keypoints) -> self
+    def max_keypoints: () -> Integer
+    def score_threshold=: (Numeric threshold) -> self
+    def score_threshold: () -> Float
+    def image_size=: (size size) -> self
+    def image_size: () -> size
+    def default_name: () -> String
+  end
+
+  class XFeat < Feature2D
+    def initialize: (path model_path, ?Integer pos_max_keypoints, ?Numeric pos_score_threshold, ?size pos_input_size, ?Integer pos_backend_id, ?Integer pos_target_id, ?max_keypoints: Integer, ?score_threshold: Numeric, ?input_size: size, ?backend_id: Integer, ?target_id: Integer) -> void
+    def self.create_from_memory: (String buffer_model, ?Integer pos_max_keypoints, ?Numeric pos_score_threshold, ?size pos_input_size, ?Integer pos_backend_id, ?Integer pos_target_id, ?max_keypoints: Integer, ?score_threshold: Numeric, ?input_size: size, ?backend_id: Integer, ?target_id: Integer) -> XFeat
+    def max_keypoints=: (Integer max_keypoints) -> self
+    def max_keypoints: () -> Integer
+    def score_threshold=: (Numeric threshold) -> self
+    def score_threshold: () -> Float
+    def input_size=: (size input_size) -> self
+    def input_size: () -> size
+    def default_name: () -> String
+  end
+
   class SimpleBlobDetector < Feature2D
     def initialize: (?SimpleBlobDetector::Params pos_parameters, ?parameters: SimpleBlobDetector::Params) -> void
     def params=: (SimpleBlobDetector::Params params) -> self
@@ -2100,6 +2596,24 @@ module RbCV
     def collect_contours=: (bool collect_contours) -> self
   end
 
+  class ALIKED < Feature2D
+    def initialize: (path model_path, ?ALIKED::Params pos_params, ?params: ALIKED::Params) -> void
+  end
+
+  class ALIKED::Params
+    def initialize: (?size pos_input_size, ?bool pos_normalize_descriptors, ?Integer pos_engine, ?Integer pos_backend, ?Integer pos_target, ?input_size: size, ?normalize_descriptors: bool, ?engine: Integer, ?backend: Integer, ?target: Integer) -> void
+    def input_size: () -> size
+    def input_size=: (size input_size) -> self
+    def normalize_descriptors?: () -> bool
+    def normalize_descriptors=: (bool normalize_descriptors) -> self
+    def engine: () -> Integer
+    def engine=: (Integer engine) -> self
+    def backend: () -> Integer
+    def backend=: (Integer backend) -> self
+    def target: () -> Integer
+    def target=: (Integer target) -> self
+  end
+
   class DescriptorMatcher < Algorithm
     FLANNBASED: Integer
     BRUTEFORCE: Integer
@@ -2136,6 +2650,16 @@ module RbCV
 
   class FlannBasedMatcher < DescriptorMatcher
     def initialize: () -> void
+  end
+
+  class LightGlueMatcher < DescriptorMatcher
+    def initialize: (path model_path, ?Numeric pos_score_threshold, ?Integer pos_backend, ?Integer pos_target, ?Integer pos_type, ?score_threshold: Numeric, ?backend: Integer, ?target: Integer, ?type: Integer) -> void
+    def self.create_from_memory: (String model_data, ?Numeric pos_score_threshold, ?Integer pos_backend, ?Integer pos_target, ?Integer pos_type, ?score_threshold: Numeric, ?backend: Integer, ?target: Integer, ?type: Integer) -> LightGlueMatcher
+    def set_pair_info: (input query_kpts, input train_kpts, ?size pos_query_image_size, ?size pos_train_image_size, ?query_image_size: size, ?train_image_size: size) -> self
+    def clear_pair_info: () -> self
+    def keypoint_normalization=: (Integer normalization) -> self
+    def keypoint_normalization: () -> Integer
+    def set_image_pair_info: (Array[KeyPoint] query_kpts, Array[KeyPoint] train_kpts, ?size pos_query_image_size, ?size pos_train_image_size, ?query_image_size: size, ?train_image_size: size) -> self
   end
 
   class ANNIndex
@@ -2196,5 +2720,1340 @@ module RbCV
     def get: (Integer prop_id) -> Float
     def self.fourcc: (String c1, String c2, String c3, String c4) -> Integer
     def backend_name: () -> String
+  end
+
+  class BackgroundSubtractor < Algorithm
+    def apply: (input image, ?Numeric pos_learning_rate, ?learning_rate: Numeric) -> Mat
+             | (input image, input known_foreground_mask, ?Numeric pos_learning_rate, ?learning_rate: Numeric) -> Mat
+    def background_image: () -> Mat
+  end
+
+  class BackgroundSubtractorMOG2 < BackgroundSubtractor
+    def history: () -> Integer
+    def history=: (Integer history) -> self
+    def n_mixtures: () -> Integer
+    def n_mixtures=: (Integer nmixtures) -> self
+    def background_ratio: () -> Float
+    def background_ratio=: (Numeric ratio) -> self
+    def var_threshold: () -> Float
+    def var_threshold=: (Numeric var_threshold) -> self
+    def var_threshold_gen: () -> Float
+    def var_threshold_gen=: (Numeric var_threshold_gen) -> self
+    def var_init: () -> Float
+    def var_init=: (Numeric var_init) -> self
+    def var_min: () -> Float
+    def var_min=: (Numeric var_min) -> self
+    def var_max: () -> Float
+    def var_max=: (Numeric var_max) -> self
+    def complexity_reduction_threshold: () -> Float
+    def complexity_reduction_threshold=: (Numeric ct) -> self
+    def detect_shadows?: () -> bool
+    def detect_shadows=: (bool detect_shadows) -> self
+    def shadow_value: () -> Integer
+    def shadow_value=: (Integer value) -> self
+    def shadow_threshold: () -> Float
+    def shadow_threshold=: (Numeric threshold) -> self
+    def apply: (input image, ?Numeric pos_learning_rate, ?learning_rate: Numeric) -> Mat
+             | (input image, input known_foreground_mask, ?Numeric pos_learning_rate, ?learning_rate: Numeric) -> Mat
+    def initialize: (?Integer pos_history, ?Numeric pos_var_threshold, ?bool pos_detect_shadows, ?history: Integer, ?var_threshold: Numeric, ?detect_shadows: bool) -> void
+  end
+
+  class BackgroundSubtractorKNN < BackgroundSubtractor
+    def history: () -> Integer
+    def history=: (Integer history) -> self
+    def n_samples: () -> Integer
+    def n_samples=: (Integer n_n) -> self
+    def dist2_threshold: () -> Float
+    def dist2_threshold=: (Numeric dist2_threshold) -> self
+    def knn_samples: () -> Integer
+    def knn_samples=: (Integer nk_nn) -> self
+    def detect_shadows?: () -> bool
+    def detect_shadows=: (bool detect_shadows) -> self
+    def shadow_value: () -> Integer
+    def shadow_value=: (Integer value) -> self
+    def shadow_threshold: () -> Float
+    def shadow_threshold=: (Numeric threshold) -> self
+    def initialize: (?Integer pos_history, ?Numeric pos_dist2_threshold, ?bool pos_detect_shadows, ?history: Integer, ?dist2_threshold: Numeric, ?detect_shadows: bool) -> void
+  end
+
+  class ECCParameters
+    def initialize: (?Integer pos_motion_type, ?criteria pos_criteria, ?Array[Integer] pos_iters_per_level, ?Integer pos_gauss_filt_size, ?Integer pos_nlevels, ?Integer pos_interpolation, ?motion_type: Integer, ?criteria: criteria, ?iters_per_level: Array[Integer], ?gauss_filt_size: Integer, ?nlevels: Integer, ?interpolation: Integer) -> void
+    def motion_type: () -> Integer
+    def motion_type=: (Integer motion_type) -> self
+    def criteria: () -> [Integer, Integer, Float]
+    def criteria=: (criteria criteria) -> self
+    def iters_per_level: () -> Array[Integer]
+    def iters_per_level=: (Array[Integer] iters_per_level) -> self
+    def gauss_filt_size: () -> Integer
+    def gauss_filt_size=: (Integer gauss_filt_size) -> self
+    def nlevels: () -> Integer
+    def nlevels=: (Integer nlevels) -> self
+    def interpolation: () -> Integer
+    def interpolation=: (Integer interpolation) -> self
+  end
+
+  class KalmanFilter
+    def state_pre: () -> Mat
+    def state_pre=: (input state_pre) -> self
+    def state_post: () -> Mat
+    def state_post=: (input state_post) -> self
+    def transition_matrix: () -> Mat
+    def transition_matrix=: (input transition_matrix) -> self
+    def control_matrix: () -> Mat
+    def control_matrix=: (input control_matrix) -> self
+    def measurement_matrix: () -> Mat
+    def measurement_matrix=: (input measurement_matrix) -> self
+    def process_noise_cov: () -> Mat
+    def process_noise_cov=: (input process_noise_cov) -> self
+    def measurement_noise_cov: () -> Mat
+    def measurement_noise_cov=: (input measurement_noise_cov) -> self
+    def error_cov_pre: () -> Mat
+    def error_cov_pre=: (input error_cov_pre) -> self
+    def gain: () -> Mat
+    def gain=: (input gain) -> self
+    def error_cov_post: () -> Mat
+    def error_cov_post=: (input error_cov_post) -> self
+    def initialize: (Integer dynam_params, Integer measure_params, ?Integer pos_control_params, ?Integer pos_type, ?control_params: Integer, ?type: Integer) -> void
+    def predict: (?input pos_control, ?control: input) -> Mat
+    def correct: (input measurement) -> Mat
+  end
+
+  class DenseOpticalFlow < Algorithm
+    def calc: (input i0, input i1, Mat? flow) -> Mat
+    def collect_garbage: () -> self
+  end
+
+  class SparseOpticalFlow < Algorithm
+    def calc: (input prev_img, input next_img, input prev_pts, Mat? next_pts) -> [Mat, Mat, Mat]
+  end
+
+  class FarnebackOpticalFlow < DenseOpticalFlow
+    def num_levels: () -> Integer
+    def num_levels=: (Integer num_levels) -> self
+    def pyr_scale: () -> Float
+    def pyr_scale=: (Numeric pyr_scale) -> self
+    def fast_pyramids?: () -> bool
+    def fast_pyramids=: (bool fast_pyramids) -> self
+    def win_size: () -> Integer
+    def win_size=: (Integer win_size) -> self
+    def num_iters: () -> Integer
+    def num_iters=: (Integer num_iters) -> self
+    def poly_n: () -> Integer
+    def poly_n=: (Integer poly_n) -> self
+    def poly_sigma: () -> Float
+    def poly_sigma=: (Numeric poly_sigma) -> self
+    def flags: () -> Integer
+    def flags=: (Integer flags) -> self
+    def initialize: (?Integer pos_num_levels, ?Numeric pos_pyr_scale, ?bool pos_fast_pyramids, ?Integer pos_win_size, ?Integer pos_num_iters, ?Integer pos_poly_n, ?Numeric pos_poly_sigma, ?Integer pos_flags, ?num_levels: Integer, ?pyr_scale: Numeric, ?fast_pyramids: bool, ?win_size: Integer, ?num_iters: Integer, ?poly_n: Integer, ?poly_sigma: Numeric, ?flags: Integer) -> void
+  end
+
+  class VariationalRefinement < DenseOpticalFlow
+    def calc_uv: (input i0, input i1, Mat? flow_u, Mat? flow_v) -> [Mat, Mat]
+    def fixed_point_iterations: () -> Integer
+    def fixed_point_iterations=: (Integer val) -> self
+    def sor_iterations: () -> Integer
+    def sor_iterations=: (Integer val) -> self
+    def omega: () -> Float
+    def omega=: (Numeric val) -> self
+    def alpha: () -> Float
+    def alpha=: (Numeric val) -> self
+    def delta: () -> Float
+    def delta=: (Numeric val) -> self
+    def gamma: () -> Float
+    def gamma=: (Numeric val) -> self
+    def epsilon: () -> Float
+    def epsilon=: (Numeric val) -> self
+    def initialize: () -> void
+  end
+
+  class DISOpticalFlow < DenseOpticalFlow
+    PRESET_ULTRAFAST: Integer
+    PRESET_FAST: Integer
+    PRESET_MEDIUM: Integer
+    def finest_scale: () -> Integer
+    def finest_scale=: (Integer val) -> self
+    def coarsest_scale=: (Integer val) -> self
+    def coarsest_scale: () -> Integer
+    def patch_size: () -> Integer
+    def patch_size=: (Integer val) -> self
+    def patch_stride: () -> Integer
+    def patch_stride=: (Integer val) -> self
+    def gradient_descent_iterations: () -> Integer
+    def gradient_descent_iterations=: (Integer val) -> self
+    def variational_refinement_iterations: () -> Integer
+    def variational_refinement_iterations=: (Integer val) -> self
+    def variational_refinement_alpha: () -> Float
+    def variational_refinement_alpha=: (Numeric val) -> self
+    def variational_refinement_delta: () -> Float
+    def variational_refinement_delta=: (Numeric val) -> self
+    def variational_refinement_gamma: () -> Float
+    def variational_refinement_gamma=: (Numeric val) -> self
+    def variational_refinement_epsilon: () -> Float
+    def variational_refinement_epsilon=: (Numeric val) -> self
+    def use_mean_normalization?: () -> bool
+    def use_mean_normalization=: (bool val) -> self
+    def use_spatial_propagation?: () -> bool
+    def use_spatial_propagation=: (bool val) -> self
+    def initialize: (?Integer pos_preset, ?preset: Integer) -> void
+  end
+
+  class SparsePyrLKOpticalFlow < SparseOpticalFlow
+    def win_size: () -> size
+    def win_size=: (size win_size) -> self
+    def max_level: () -> Integer
+    def max_level=: (Integer max_level) -> self
+    def term_criteria: () -> [Integer, Integer, Float]
+    def term_criteria=: (criteria crit) -> self
+    def flags: () -> Integer
+    def flags=: (Integer flags) -> self
+    def min_eig_threshold: () -> Float
+    def min_eig_threshold=: (Numeric min_eig_threshold) -> self
+    def initialize: (?size pos_win_size, ?Integer pos_max_level, ?criteria pos_crit, ?Integer pos_flags, ?Numeric pos_min_eig_threshold, ?win_size: size, ?max_level: Integer, ?crit: criteria, ?flags: Integer, ?min_eig_threshold: Numeric) -> void
+  end
+
+  class Tracker
+    def init: (input image, rect bounding_box) -> self
+    def update: (input image) -> rect?
+    def tracking_score: () -> Float
+  end
+
+  class TrackerMIL < Tracker
+    def initialize: (?TrackerMIL::Params pos_parameters, ?parameters: TrackerMIL::Params) -> void
+  end
+
+  class TrackerMIL::Params
+    def initialize: (?Numeric pos_sampler_init_in_radius, ?Integer pos_sampler_init_max_neg_num, ?Numeric pos_sampler_search_win_size, ?Numeric pos_sampler_track_in_radius, ?Integer pos_sampler_track_max_pos_num, ?Integer pos_sampler_track_max_neg_num, ?Integer pos_feature_set_num_features, ?sampler_init_in_radius: Numeric, ?sampler_init_max_neg_num: Integer, ?sampler_search_win_size: Numeric, ?sampler_track_in_radius: Numeric, ?sampler_track_max_pos_num: Integer, ?sampler_track_max_neg_num: Integer, ?feature_set_num_features: Integer) -> void
+    def sampler_init_in_radius: () -> Float
+    def sampler_init_in_radius=: (Numeric sampler_init_in_radius) -> self
+    def sampler_init_max_neg_num: () -> Integer
+    def sampler_init_max_neg_num=: (Integer sampler_init_max_neg_num) -> self
+    def sampler_search_win_size: () -> Float
+    def sampler_search_win_size=: (Numeric sampler_search_win_size) -> self
+    def sampler_track_in_radius: () -> Float
+    def sampler_track_in_radius=: (Numeric sampler_track_in_radius) -> self
+    def sampler_track_max_pos_num: () -> Integer
+    def sampler_track_max_pos_num=: (Integer sampler_track_max_pos_num) -> self
+    def sampler_track_max_neg_num: () -> Integer
+    def sampler_track_max_neg_num=: (Integer sampler_track_max_neg_num) -> self
+    def feature_set_num_features: () -> Integer
+    def feature_set_num_features=: (Integer feature_set_num_features) -> self
+  end
+
+  class TrackerDaSiamRPN < Tracker
+    def initialize: (?TrackerDaSiamRPN::Params pos_parameters, ?parameters: TrackerDaSiamRPN::Params) -> void
+                  | (DNN::Net siam_rpn, DNN::Net kernel_cls1, DNN::Net kernel_r1) -> void
+  end
+
+  class TrackerDaSiamRPN::Params
+    def initialize: (?String pos_model, ?String pos_kernel_cls1, ?String pos_kernel_r1, ?Integer pos_backend, ?Integer pos_target, ?model: String, ?kernel_cls1: String, ?kernel_r1: String, ?backend: Integer, ?target: Integer) -> void
+    def model: () -> String
+    def model=: (String model) -> self
+    def kernel_cls1: () -> String
+    def kernel_cls1=: (String kernel_cls1) -> self
+    def kernel_r1: () -> String
+    def kernel_r1=: (String kernel_r1) -> self
+    def backend: () -> Integer
+    def backend=: (Integer backend) -> self
+    def target: () -> Integer
+    def target=: (Integer target) -> self
+  end
+
+  class TrackerNano < Tracker
+    def initialize: (?TrackerNano::Params pos_parameters, ?parameters: TrackerNano::Params) -> void
+                  | (DNN::Net backbone, DNN::Net neckhead) -> void
+  end
+
+  class TrackerNano::Params
+    def initialize: (?String pos_backbone, ?String pos_neckhead, ?Integer pos_backend, ?Integer pos_target, ?backbone: String, ?neckhead: String, ?backend: Integer, ?target: Integer) -> void
+    def backbone: () -> String
+    def backbone=: (String backbone) -> self
+    def neckhead: () -> String
+    def neckhead=: (String neckhead) -> self
+    def backend: () -> Integer
+    def backend=: (Integer backend) -> self
+    def target: () -> Integer
+    def target=: (Integer target) -> self
+  end
+
+  class TrackerVit < Tracker
+    def initialize: (?TrackerVit::Params pos_parameters, ?parameters: TrackerVit::Params) -> void
+                  | (DNN::Net model, ?color pos_meanvalue, ?color pos_stdvalue, ?Numeric pos_tracking_score_threshold, ?meanvalue: color, ?stdvalue: color, ?tracking_score_threshold: Numeric) -> void
+  end
+
+  class TrackerVit::Params
+    def initialize: (?String pos_net, ?Integer pos_backend, ?Integer pos_target, ?color pos_meanvalue, ?color pos_stdvalue, ?Numeric pos_tracking_score_threshold, ?net: String, ?backend: Integer, ?target: Integer, ?meanvalue: color, ?stdvalue: color, ?tracking_score_threshold: Numeric) -> void
+    def net: () -> String
+    def net=: (String net) -> self
+    def backend: () -> Integer
+    def backend=: (Integer backend) -> self
+    def target: () -> Integer
+    def target=: (Integer target) -> self
+    def meanvalue: () -> [Float, Float, Float, Float]
+    def meanvalue=: (color meanvalue) -> self
+    def stdvalue: () -> [Float, Float, Float, Float]
+    def stdvalue=: (color stdvalue) -> self
+    def tracking_score_threshold: () -> Float
+    def tracking_score_threshold=: (Numeric tracking_score_threshold) -> self
+  end
+
+  class Tonemap < Algorithm
+    def process: (input src) -> Mat
+    def gamma: () -> Float
+    def gamma=: (Numeric gamma) -> self
+    def initialize: (?Numeric pos_gamma, ?gamma: Numeric) -> void
+  end
+
+  class TonemapDrago < Tonemap
+    def saturation: () -> Float
+    def saturation=: (Numeric saturation) -> self
+    def bias: () -> Float
+    def bias=: (Numeric bias) -> self
+    def initialize: (?Numeric pos_gamma, ?Numeric pos_saturation, ?Numeric pos_bias, ?gamma: Numeric, ?saturation: Numeric, ?bias: Numeric) -> void
+  end
+
+  class TonemapReinhard < Tonemap
+    def intensity: () -> Float
+    def intensity=: (Numeric intensity) -> self
+    def light_adaptation: () -> Float
+    def light_adaptation=: (Numeric light_adapt) -> self
+    def color_adaptation: () -> Float
+    def color_adaptation=: (Numeric color_adapt) -> self
+    def initialize: (?Numeric pos_gamma, ?Numeric pos_intensity, ?Numeric pos_light_adapt, ?Numeric pos_color_adapt, ?gamma: Numeric, ?intensity: Numeric, ?light_adapt: Numeric, ?color_adapt: Numeric) -> void
+  end
+
+  class TonemapMantiuk < Tonemap
+    def scale: () -> Float
+    def scale=: (Numeric scale) -> self
+    def saturation: () -> Float
+    def saturation=: (Numeric saturation) -> self
+    def initialize: (?Numeric pos_gamma, ?Numeric pos_scale, ?Numeric pos_saturation, ?gamma: Numeric, ?scale: Numeric, ?saturation: Numeric) -> void
+  end
+
+  class AlignExposures < Algorithm
+    def process: (Array[input] src, input times, input response) -> Array[Mat]
+  end
+
+  class AlignMTB < AlignExposures
+    def process: (Array[input] src, input times, input response) -> Array[Mat]
+               | (Array[input] src) -> Array[Mat]
+    def calculate_shift: (input img0, input img1) -> point
+    def shift_mat: (input src, point shift) -> Mat
+    def compute_bitmaps: (input img) -> [Mat, Mat]
+    def max_bits: () -> Integer
+    def max_bits=: (Integer max_bits) -> self
+    def exclude_range: () -> Integer
+    def exclude_range=: (Integer exclude_range) -> self
+    def cut?: () -> bool
+    def cut=: (bool value) -> self
+    def initialize: (?Integer pos_max_bits, ?Integer pos_exclude_range, ?bool pos_cut, ?max_bits: Integer, ?exclude_range: Integer, ?cut: bool) -> void
+  end
+
+  class CalibrateCRF < Algorithm
+    def process: (Array[input] src, input times) -> Mat
+  end
+
+  class CalibrateDebevec < CalibrateCRF
+    def lambda: () -> Float
+    def lambda=: (Numeric lambda) -> self
+    def samples: () -> Integer
+    def samples=: (Integer samples) -> self
+    def random?: () -> bool
+    def random=: (bool random) -> self
+    def initialize: (?Integer pos_samples, ?Numeric pos_lambda, ?bool pos_random, ?samples: Integer, ?lambda: Numeric, ?random: bool) -> void
+  end
+
+  class CalibrateRobertson < CalibrateCRF
+    def max_iter: () -> Integer
+    def max_iter=: (Integer max_iter) -> self
+    def threshold: () -> Float
+    def threshold=: (Numeric threshold) -> self
+    def radiance: () -> Mat
+    def initialize: (?Integer pos_max_iter, ?Numeric pos_threshold, ?max_iter: Integer, ?threshold: Numeric) -> void
+  end
+
+  class MergeExposures < Algorithm
+    def process: (Array[input] src, input times, input response) -> Mat
+  end
+
+  class MergeDebevec < MergeExposures
+    def process: (Array[input] src, input times, input response) -> Mat
+               | (Array[input] src, input times) -> Mat
+    def initialize: () -> void
+  end
+
+  class MergeMertens < MergeExposures
+    def process: (Array[input] src, input times, input response) -> Mat
+               | (Array[input] src) -> Mat
+    def contrast_weight: () -> Float
+    def contrast_weight=: (Numeric contrast_weiht) -> self
+    def saturation_weight: () -> Float
+    def saturation_weight=: (Numeric saturation_weight) -> self
+    def exposure_weight: () -> Float
+    def exposure_weight=: (Numeric exposure_weight) -> self
+    def initialize: (?Numeric pos_contrast_weight, ?Numeric pos_saturation_weight, ?Numeric pos_exposure_weight, ?contrast_weight: Numeric, ?saturation_weight: Numeric, ?exposure_weight: Numeric) -> void
+  end
+
+  class MergeRobertson < MergeExposures
+    def process: (Array[input] src, input times, input response) -> Mat
+               | (Array[input] src, input times) -> Mat
+    def initialize: () -> void
+  end
+
+  class CCM::ColorCorrectionModel
+    def initialize: () -> void
+                  | (input src, Integer const_color) -> void
+                  | (input src, input colors, Integer ref_color_space) -> void
+                  | (input src, input colors, Integer ref_color_space, input colored_patches_mask) -> void
+    def color_space=: (Integer cs) -> self
+    def ccm_type=: (Integer ccm_type) -> self
+    def distance=: (Integer distance) -> self
+    def linearization=: (Integer linearization_type) -> self
+    def linearization_gamma=: (Numeric gamma) -> self
+    def linearization_degree=: (Integer deg) -> self
+    def set_saturated_threshold: (Numeric lower, Numeric upper) -> self
+    def weights_list=: (input weights_list) -> self
+    def weight_coeff=: (Numeric weights_coeff) -> self
+    def initial_method=: (Integer initial_method_type) -> self
+    def max_count=: (Integer max_count) -> self
+    def epsilon=: (Numeric epsilon) -> self
+    def rgb=: (bool rgb) -> self
+    def compute: () -> Mat
+    def color_correction_matrix: () -> Mat
+    def loss: () -> Float
+    def src_linear_rgb: () -> Mat
+    def ref_linear_rgb: () -> Mat
+    def mask: () -> Mat
+    def weights: () -> Mat
+    def correct_image: (input src, ?bool pos_islinear, ?islinear: bool) -> Mat
+    def write: (FileStorage fs) -> self
+    def read: (FileNode node) -> self
+  end
+
+  class Segmentation::IntelligentScissorsMB
+    def initialize: () -> void
+    def set_weights: (Numeric weight_non_edge, Numeric weight_gradient_direction, Numeric weight_gradient_magnitude) -> self
+    def gradient_magnitude_max_limit=: (?Numeric pos_gradient_magnitude_threshold_max, ?gradient_magnitude_threshold_max: Numeric) -> self
+    def edge_feature_zero_crossing_parameters=: (?Numeric pos_gradient_magnitude_min_value, ?gradient_magnitude_min_value: Numeric) -> self
+    def set_edge_feature_canny_parameters: (Numeric threshold1, Numeric threshold2, ?Integer pos_aperture_size, ?bool pos_l2gradient, ?aperture_size: Integer, ?l2gradient: bool) -> self
+    def apply_image: (input image) -> self
+    def apply_image_features: (input non_edge, input gradient_direction, input gradient_magnitude, ?input pos_image, ?image: input) -> self
+    def build_map: (point source_pt) -> self
+    def get_contour: (point target_pt, ?bool pos_backward, ?backward: bool) -> (Contour | Mat)
+  end
+
+  class StereoMatcher < Algorithm
+    DISP_SHIFT: Integer
+    DISP_SCALE: Integer
+    def compute: (input left, input right) -> Mat
+    def min_disparity: () -> Integer
+    def min_disparity=: (Integer min_disparity) -> self
+    def num_disparities: () -> Integer
+    def num_disparities=: (Integer num_disparities) -> self
+    def block_size: () -> Integer
+    def block_size=: (Integer block_size) -> self
+    def speckle_window_size: () -> Integer
+    def speckle_window_size=: (Integer speckle_window_size) -> self
+    def speckle_range: () -> Integer
+    def speckle_range=: (Integer speckle_range) -> self
+    def disp12_max_diff: () -> Integer
+    def disp12_max_diff=: (Integer disp12_max_diff) -> self
+  end
+
+  class StereoBM < StereoMatcher
+    PREFILTER_NORMALIZED_RESPONSE: Integer
+    PREFILTER_XSOBEL: Integer
+    def pre_filter_type: () -> Integer
+    def pre_filter_type=: (Integer pre_filter_type) -> self
+    def pre_filter_size: () -> Integer
+    def pre_filter_size=: (Integer pre_filter_size) -> self
+    def pre_filter_cap: () -> Integer
+    def pre_filter_cap=: (Integer pre_filter_cap) -> self
+    def texture_threshold: () -> Integer
+    def texture_threshold=: (Integer texture_threshold) -> self
+    def uniqueness_ratio: () -> Integer
+    def uniqueness_ratio=: (Integer uniqueness_ratio) -> self
+    def smaller_block_size: () -> Integer
+    def smaller_block_size=: (Integer block_size) -> self
+    def roi1: () -> rect
+    def roi1=: (rect roi1) -> self
+    def roi2: () -> rect
+    def roi2=: (rect roi2) -> self
+    def initialize: (?Integer pos_num_disparities, ?Integer pos_block_size, ?num_disparities: Integer, ?block_size: Integer) -> void
+  end
+
+  class StereoSGBM < StereoMatcher
+    MODE_SGBM: Integer
+    MODE_HH: Integer
+    MODE_SGBM_3WAY: Integer
+    MODE_HH4: Integer
+    def pre_filter_cap: () -> Integer
+    def pre_filter_cap=: (Integer pre_filter_cap) -> self
+    def uniqueness_ratio: () -> Integer
+    def uniqueness_ratio=: (Integer uniqueness_ratio) -> self
+    def p1: () -> Integer
+    def p1=: (Integer p1) -> self
+    def p2: () -> Integer
+    def p2=: (Integer p2) -> self
+    def mode: () -> Integer
+    def mode=: (Integer mode) -> self
+    def initialize: (?Integer pos_min_disparity, ?Integer pos_num_disparities, ?Integer pos_block_size, ?Integer pos_p1, ?Integer pos_p2, ?Integer pos_disp12_max_diff, ?Integer pos_pre_filter_cap, ?Integer pos_uniqueness_ratio, ?Integer pos_speckle_window_size, ?Integer pos_speckle_range, ?Integer pos_mode, ?min_disparity: Integer, ?num_disparities: Integer, ?block_size: Integer, ?p1: Integer, ?p2: Integer, ?disp12_max_diff: Integer, ?pre_filter_cap: Integer, ?uniqueness_ratio: Integer, ?speckle_window_size: Integer, ?speckle_range: Integer, ?mode: Integer) -> void
+  end
+
+  class QRCodeEncoder
+    MODE_AUTO: Integer
+    MODE_NUMERIC: Integer
+    MODE_ALPHANUMERIC: Integer
+    MODE_BYTE: Integer
+    MODE_ECI: Integer
+    MODE_KANJI: Integer
+    MODE_STRUCTURED_APPEND: Integer
+    CORRECT_LEVEL_L: Integer
+    CORRECT_LEVEL_M: Integer
+    CORRECT_LEVEL_Q: Integer
+    CORRECT_LEVEL_H: Integer
+    ECI_SHIFT_JIS: Integer
+    ECI_UTF8: Integer
+    def initialize: (?QRCodeEncoder::Params pos_parameters, ?parameters: QRCodeEncoder::Params) -> void
+    def encode: (String encoded_info) -> Mat
+    def encode_structured_append: (String encoded_info) -> Array[Mat]
+  end
+
+  class QRCodeEncoder::Params
+    def initialize: (?Integer pos_version, ?Integer pos_correction_level, ?Integer pos_mode, ?Integer pos_structure_number, ?version: Integer, ?correction_level: Integer, ?mode: Integer, ?structure_number: Integer) -> void
+    def version: () -> Integer
+    def version=: (Integer version) -> self
+    def correction_level: () -> Integer
+    def correction_level=: (Integer correction_level) -> self
+    def mode: () -> Integer
+    def mode=: (Integer mode) -> self
+    def structure_number: () -> Integer
+    def structure_number=: (Integer structure_number) -> self
+  end
+
+  class QRCodeDetector < GraphicalCodeDetector
+    def initialize: () -> void
+    def eps_x=: (Numeric eps_x) -> self
+    def eps_y=: (Numeric eps_y) -> self
+    def use_alignment_markers=: (bool use_alignment_markers) -> self
+    def decode_curved: (input img, input points) -> [String, Mat]
+    def detect_and_decode_curved: (input img) -> [String, Mat, Mat]
+    def get_encoding: (?Integer pos_code_idx, ?code_idx: Integer) -> Integer
+  end
+
+  class QRCodeDetectorAruco < GraphicalCodeDetector
+    def initialize: () -> void
+                  | (QRCodeDetectorAruco::Params params) -> void
+    def detector_parameters: () -> QRCodeDetectorAruco::Params
+    def detector_parameters=: (QRCodeDetectorAruco::Params params) -> self
+    def aruco_parameters: () -> Aruco::DetectorParameters
+    def aruco_parameters=: (Aruco::DetectorParameters params) -> self
+  end
+
+  class QRCodeDetectorAruco::Params
+    def initialize: (?Numeric pos_min_module_size_in_pyramid, ?Numeric pos_max_rotation, ?Numeric pos_max_module_size_mismatch, ?Numeric pos_max_timing_pattern_mismatch, ?Numeric pos_max_penalties, ?Numeric pos_max_colors_mismatch, ?Numeric pos_scale_timing_pattern_score, ?min_module_size_in_pyramid: Numeric, ?max_rotation: Numeric, ?max_module_size_mismatch: Numeric, ?max_timing_pattern_mismatch: Numeric, ?max_penalties: Numeric, ?max_colors_mismatch: Numeric, ?scale_timing_pattern_score: Numeric) -> void
+    def min_module_size_in_pyramid: () -> Float
+    def min_module_size_in_pyramid=: (Numeric min_module_size_in_pyramid) -> self
+    def max_rotation: () -> Float
+    def max_rotation=: (Numeric max_rotation) -> self
+    def max_module_size_mismatch: () -> Float
+    def max_module_size_mismatch=: (Numeric max_module_size_mismatch) -> self
+    def max_timing_pattern_mismatch: () -> Float
+    def max_timing_pattern_mismatch=: (Numeric max_timing_pattern_mismatch) -> self
+    def max_penalties: () -> Float
+    def max_penalties=: (Numeric max_penalties) -> self
+    def max_colors_mismatch: () -> Float
+    def max_colors_mismatch=: (Numeric max_colors_mismatch) -> self
+    def scale_timing_pattern_score: () -> Float
+    def scale_timing_pattern_score=: (Numeric scale_timing_pattern_score) -> self
+  end
+
+  class CirclesGridFinderParameters
+    SYMMETRIC_GRID: Integer
+    ASYMMETRIC_GRID: Integer
+    def initialize: (?point2f pos_density_neighborhood_size, ?Numeric pos_min_density, ?Integer pos_kmeans_attempts, ?Integer pos_min_distance_to_add_keypoint, ?Integer pos_keypoint_scale, ?Numeric pos_min_graph_confidence, ?Numeric pos_vertex_gain, ?Numeric pos_vertex_penalty, ?Numeric pos_existing_vertex_gain, ?Numeric pos_edge_gain, ?Numeric pos_edge_penalty, ?Numeric pos_convex_hull_factor, ?Numeric pos_min_rng_edge_switch_dist, ?Integer pos_grid_type, ?Numeric pos_square_size, ?Numeric pos_max_rectified_distance, ?density_neighborhood_size: point2f, ?min_density: Numeric, ?kmeans_attempts: Integer, ?min_distance_to_add_keypoint: Integer, ?keypoint_scale: Integer, ?min_graph_confidence: Numeric, ?vertex_gain: Numeric, ?vertex_penalty: Numeric, ?existing_vertex_gain: Numeric, ?edge_gain: Numeric, ?edge_penalty: Numeric, ?convex_hull_factor: Numeric, ?min_rng_edge_switch_dist: Numeric, ?grid_type: Integer, ?square_size: Numeric, ?max_rectified_distance: Numeric) -> void
+    def density_neighborhood_size: () -> [Float, Float]
+    def density_neighborhood_size=: (point2f density_neighborhood_size) -> self
+    def min_density: () -> Float
+    def min_density=: (Numeric min_density) -> self
+    def kmeans_attempts: () -> Integer
+    def kmeans_attempts=: (Integer kmeans_attempts) -> self
+    def min_distance_to_add_keypoint: () -> Integer
+    def min_distance_to_add_keypoint=: (Integer min_distance_to_add_keypoint) -> self
+    def keypoint_scale: () -> Integer
+    def keypoint_scale=: (Integer keypoint_scale) -> self
+    def min_graph_confidence: () -> Float
+    def min_graph_confidence=: (Numeric min_graph_confidence) -> self
+    def vertex_gain: () -> Float
+    def vertex_gain=: (Numeric vertex_gain) -> self
+    def vertex_penalty: () -> Float
+    def vertex_penalty=: (Numeric vertex_penalty) -> self
+    def existing_vertex_gain: () -> Float
+    def existing_vertex_gain=: (Numeric existing_vertex_gain) -> self
+    def edge_gain: () -> Float
+    def edge_gain=: (Numeric edge_gain) -> self
+    def edge_penalty: () -> Float
+    def edge_penalty=: (Numeric edge_penalty) -> self
+    def convex_hull_factor: () -> Float
+    def convex_hull_factor=: (Numeric convex_hull_factor) -> self
+    def min_rng_edge_switch_dist: () -> Float
+    def min_rng_edge_switch_dist=: (Numeric min_rng_edge_switch_dist) -> self
+    def grid_type: () -> Integer
+    def grid_type=: (Integer grid_type) -> self
+    def square_size: () -> Float
+    def square_size=: (Numeric square_size) -> self
+    def max_rectified_distance: () -> Float
+    def max_rectified_distance=: (Numeric max_rectified_distance) -> self
+  end
+
+  class Aruco::Board
+    def initialize: (Array[input] obj_points, Aruco::Dictionary dictionary, input ids) -> void
+    def dictionary: () -> Aruco::Dictionary
+    def obj_points: () -> Array[Array[[Float, Float, Float]]]
+    def ids: () -> Array[Integer]
+    def right_bottom_corner: () -> [Float, Float, Float]
+    def match_image_points: (Array[input] | Mat detected_corners, input detected_ids) -> [Mat, Mat]
+    def generate_image: (size out_size, ?Integer pos_margin_size, ?Integer pos_border_bits, ?margin_size: Integer, ?border_bits: Integer) -> Mat
+  end
+
+  class Aruco::GridBoard < Aruco::Board
+    def initialize: (size size, Numeric marker_length, Numeric marker_separation, Aruco::Dictionary dictionary, ?input pos_ids, ?ids: input) -> void
+    def grid_size: () -> size
+    def marker_length: () -> Float
+    def marker_separation: () -> Float
+  end
+
+  class Aruco::CharucoBoard < Aruco::Board
+    def initialize: (size size, Numeric square_length, Numeric marker_length, Aruco::Dictionary dictionary, ?input pos_ids, ?ids: input) -> void
+    def legacy_pattern=: (bool legacy_pattern) -> self
+    def legacy_pattern?: () -> bool
+    def chessboard_size: () -> size
+    def square_length: () -> Float
+    def marker_length: () -> Float
+    def chessboard_corners: () -> Array[[Float, Float, Float]]
+    def charuco_corners_collinear?: (input charuco_ids) -> bool
+  end
+
+  class Aruco::DetectorParameters
+    def initialize: (?Integer pos_adaptive_thresh_win_size_min, ?Integer pos_adaptive_thresh_win_size_max, ?Integer pos_adaptive_thresh_win_size_step, ?Numeric pos_adaptive_thresh_constant, ?Numeric pos_min_marker_perimeter_rate, ?Numeric pos_max_marker_perimeter_rate, ?Numeric pos_polygonal_approx_accuracy_rate, ?Numeric pos_min_corner_distance_rate, ?Integer pos_min_distance_to_border, ?Numeric pos_min_marker_distance_rate, ?Numeric pos_min_group_distance, ?Integer pos_corner_refinement_method, ?Integer pos_corner_refinement_win_size, ?Numeric pos_relative_corner_refinment_win_size, ?Integer pos_corner_refinement_max_iterations, ?Numeric pos_corner_refinement_min_accuracy, ?Integer pos_marker_border_bits, ?Integer pos_perspective_remove_pixel_per_cell, ?Numeric pos_perspective_remove_ignored_margin_per_cell, ?Numeric pos_max_erroneous_bits_in_border_rate, ?Numeric pos_min_otsu_std_dev, ?Numeric pos_error_correction_rate, ?Numeric pos_april_tag_quad_decimate, ?Numeric pos_april_tag_quad_sigma, ?Integer pos_april_tag_min_cluster_pixels, ?Integer pos_april_tag_max_nmaxima, ?Numeric pos_april_tag_critical_rad, ?Numeric pos_april_tag_max_line_fit_mse, ?Integer pos_april_tag_min_white_black_diff, ?Integer pos_april_tag_deglitch, ?bool pos_detect_inverted_marker, ?bool pos_use_aruco3detection, ?Integer pos_min_side_length_canonical_img, ?Numeric pos_min_marker_length_ratio_original_img, ?Numeric pos_valid_bit_id_threshold, ?adaptive_thresh_win_size_min: Integer, ?adaptive_thresh_win_size_max: Integer, ?adaptive_thresh_win_size_step: Integer, ?adaptive_thresh_constant: Numeric, ?min_marker_perimeter_rate: Numeric, ?max_marker_perimeter_rate: Numeric, ?polygonal_approx_accuracy_rate: Numeric, ?min_corner_distance_rate: Numeric, ?min_distance_to_border: Integer, ?min_marker_distance_rate: Numeric, ?min_group_distance: Numeric, ?corner_refinement_method: Integer, ?corner_refinement_win_size: Integer, ?relative_corner_refinment_win_size: Numeric, ?corner_refinement_max_iterations: Integer, ?corner_refinement_min_accuracy: Numeric, ?marker_border_bits: Integer, ?perspective_remove_pixel_per_cell: Integer, ?perspective_remove_ignored_margin_per_cell: Numeric, ?max_erroneous_bits_in_border_rate: Numeric, ?min_otsu_std_dev: Numeric, ?error_correction_rate: Numeric, ?april_tag_quad_decimate: Numeric, ?april_tag_quad_sigma: Numeric, ?april_tag_min_cluster_pixels: Integer, ?april_tag_max_nmaxima: Integer, ?april_tag_critical_rad: Numeric, ?april_tag_max_line_fit_mse: Numeric, ?april_tag_min_white_black_diff: Integer, ?april_tag_deglitch: Integer, ?detect_inverted_marker: bool, ?use_aruco3detection: bool, ?min_side_length_canonical_img: Integer, ?min_marker_length_ratio_original_img: Numeric, ?valid_bit_id_threshold: Numeric) -> void
+    def adaptive_thresh_win_size_min: () -> Integer
+    def adaptive_thresh_win_size_min=: (Integer adaptive_thresh_win_size_min) -> self
+    def adaptive_thresh_win_size_max: () -> Integer
+    def adaptive_thresh_win_size_max=: (Integer adaptive_thresh_win_size_max) -> self
+    def adaptive_thresh_win_size_step: () -> Integer
+    def adaptive_thresh_win_size_step=: (Integer adaptive_thresh_win_size_step) -> self
+    def adaptive_thresh_constant: () -> Float
+    def adaptive_thresh_constant=: (Numeric adaptive_thresh_constant) -> self
+    def min_marker_perimeter_rate: () -> Float
+    def min_marker_perimeter_rate=: (Numeric min_marker_perimeter_rate) -> self
+    def max_marker_perimeter_rate: () -> Float
+    def max_marker_perimeter_rate=: (Numeric max_marker_perimeter_rate) -> self
+    def polygonal_approx_accuracy_rate: () -> Float
+    def polygonal_approx_accuracy_rate=: (Numeric polygonal_approx_accuracy_rate) -> self
+    def min_corner_distance_rate: () -> Float
+    def min_corner_distance_rate=: (Numeric min_corner_distance_rate) -> self
+    def min_distance_to_border: () -> Integer
+    def min_distance_to_border=: (Integer min_distance_to_border) -> self
+    def min_marker_distance_rate: () -> Float
+    def min_marker_distance_rate=: (Numeric min_marker_distance_rate) -> self
+    def min_group_distance: () -> Float
+    def min_group_distance=: (Numeric min_group_distance) -> self
+    def corner_refinement_method: () -> Integer
+    def corner_refinement_method=: (Integer corner_refinement_method) -> self
+    def corner_refinement_win_size: () -> Integer
+    def corner_refinement_win_size=: (Integer corner_refinement_win_size) -> self
+    def relative_corner_refinment_win_size: () -> Float
+    def relative_corner_refinment_win_size=: (Numeric relative_corner_refinment_win_size) -> self
+    def corner_refinement_max_iterations: () -> Integer
+    def corner_refinement_max_iterations=: (Integer corner_refinement_max_iterations) -> self
+    def corner_refinement_min_accuracy: () -> Float
+    def corner_refinement_min_accuracy=: (Numeric corner_refinement_min_accuracy) -> self
+    def marker_border_bits: () -> Integer
+    def marker_border_bits=: (Integer marker_border_bits) -> self
+    def perspective_remove_pixel_per_cell: () -> Integer
+    def perspective_remove_pixel_per_cell=: (Integer perspective_remove_pixel_per_cell) -> self
+    def perspective_remove_ignored_margin_per_cell: () -> Float
+    def perspective_remove_ignored_margin_per_cell=: (Numeric perspective_remove_ignored_margin_per_cell) -> self
+    def max_erroneous_bits_in_border_rate: () -> Float
+    def max_erroneous_bits_in_border_rate=: (Numeric max_erroneous_bits_in_border_rate) -> self
+    def min_otsu_std_dev: () -> Float
+    def min_otsu_std_dev=: (Numeric min_otsu_std_dev) -> self
+    def error_correction_rate: () -> Float
+    def error_correction_rate=: (Numeric error_correction_rate) -> self
+    def april_tag_quad_decimate: () -> Float
+    def april_tag_quad_decimate=: (Numeric april_tag_quad_decimate) -> self
+    def april_tag_quad_sigma: () -> Float
+    def april_tag_quad_sigma=: (Numeric april_tag_quad_sigma) -> self
+    def april_tag_min_cluster_pixels: () -> Integer
+    def april_tag_min_cluster_pixels=: (Integer april_tag_min_cluster_pixels) -> self
+    def april_tag_max_nmaxima: () -> Integer
+    def april_tag_max_nmaxima=: (Integer april_tag_max_nmaxima) -> self
+    def april_tag_critical_rad: () -> Float
+    def april_tag_critical_rad=: (Numeric april_tag_critical_rad) -> self
+    def april_tag_max_line_fit_mse: () -> Float
+    def april_tag_max_line_fit_mse=: (Numeric april_tag_max_line_fit_mse) -> self
+    def april_tag_min_white_black_diff: () -> Integer
+    def april_tag_min_white_black_diff=: (Integer april_tag_min_white_black_diff) -> self
+    def april_tag_deglitch: () -> Integer
+    def april_tag_deglitch=: (Integer april_tag_deglitch) -> self
+    def detect_inverted_marker?: () -> bool
+    def detect_inverted_marker=: (bool detect_inverted_marker) -> self
+    def use_aruco3detection?: () -> bool
+    def use_aruco3detection=: (bool use_aruco3detection) -> self
+    def min_side_length_canonical_img: () -> Integer
+    def min_side_length_canonical_img=: (Integer min_side_length_canonical_img) -> self
+    def min_marker_length_ratio_original_img: () -> Float
+    def min_marker_length_ratio_original_img=: (Numeric min_marker_length_ratio_original_img) -> self
+    def valid_bit_id_threshold: () -> Float
+    def valid_bit_id_threshold=: (Numeric valid_bit_id_threshold) -> self
+    def read_detector_parameters: (FileNode fn) -> self
+    def write_detector_parameters: (FileStorage fs, ?String pos_name, ?name: String) -> self
+  end
+
+  class Aruco::RefineParameters
+    def initialize: (?Numeric pos_min_rep_distance, ?Numeric pos_error_correction_rate, ?bool pos_check_all_orders, ?min_rep_distance: Numeric, ?error_correction_rate: Numeric, ?check_all_orders: bool) -> void
+    def min_rep_distance: () -> Float
+    def min_rep_distance=: (Numeric min_rep_distance) -> self
+    def error_correction_rate: () -> Float
+    def error_correction_rate=: (Numeric error_correction_rate) -> self
+    def check_all_orders?: () -> bool
+    def check_all_orders=: (bool check_all_orders) -> self
+    def read_refine_parameters: (FileNode fn) -> self
+    def write_refine_parameters: (FileStorage fs, ?String pos_name, ?name: String) -> self
+  end
+
+  class Aruco::ArucoDetector < Algorithm
+    def initialize: (?Aruco::Dictionary pos_dictionary, ?Aruco::DetectorParameters pos_detector_params, ?Aruco::RefineParameters pos_refine_params, ?dictionary: Aruco::Dictionary, ?detector_params: Aruco::DetectorParameters, ?refine_params: Aruco::RefineParameters) -> void
+                  | (Array[Aruco::Dictionary] dictionaries, ?Aruco::DetectorParameters pos_detector_params, ?Aruco::RefineParameters pos_refine_params, ?detector_params: Aruco::DetectorParameters, ?refine_params: Aruco::RefineParameters) -> void
+    def detect_markers: (input image) -> [Array[Mat], Mat, Array[Mat]]
+    def detect_markers_with_confidence: (input image) -> [Array[Mat], Mat, Mat, Array[Mat]]
+    def refine_detected_markers: (input image, Aruco::Board board, Array[input] detected_corners, input detected_ids, Array[input] rejected_corners, ?input pos_camera_matrix, ?input pos_dist_coeffs, ?camera_matrix: input, ?dist_coeffs: input) -> [Array[Mat], Mat, Array[Mat], Mat]
+    def detect_markers_multi_dict: (input image) -> [Array[Mat], Mat, Array[Mat], Mat]
+    def dictionary: () -> Aruco::Dictionary
+    def dictionary=: (Aruco::Dictionary dictionary) -> self
+    def dictionaries: () -> Array[Aruco::Dictionary]
+    def dictionaries=: (Array[Aruco::Dictionary] dictionaries) -> self
+    def detector_parameters: () -> Aruco::DetectorParameters
+    def detector_parameters=: (Aruco::DetectorParameters detector_parameters) -> self
+    def refine_parameters: () -> Aruco::RefineParameters
+    def refine_parameters=: (Aruco::RefineParameters refine_parameters) -> self
+    def write: (FileStorage fs, String name) -> self
+             | (FileStorage fs) -> self
+    def read: (FileNode fn) -> self
+  end
+
+  class Aruco::Dictionary
+    def initialize: (?input pos_bytes_list, ?Integer pos_marker_size, ?Integer pos_max_correction_bits, ?bytes_list: input, ?marker_size: Integer, ?max_correction_bits: Integer) -> void
+    def bytes_list: () -> Mat
+    def bytes_list=: (input bytes_list) -> self
+    def marker_size: () -> Integer
+    def marker_size=: (Integer marker_size) -> self
+    def max_correction_bits: () -> Integer
+    def max_correction_bits=: (Integer max_correction_bits) -> self
+    def read_dictionary: (FileNode fn) -> self
+    def write_dictionary: (FileStorage fs, ?String pos_name, ?name: String) -> self
+    def identify: (input only_bits, Numeric max_correction_rate) -> [Integer, Integer]?
+                | (input only_cell_pixel_ratio, Numeric max_correction_rate, Numeric valid_bit_id_threshold) -> [Integer, Integer]?
+    def get_distance_to_id: (input bits, Integer id, ?bool pos_all_rotations, ?all_rotations: bool) -> Integer
+                          | (input only_cell_pixel_ratio, Integer id, bool all_rotations, Numeric valid_bit_id_threshold) -> Integer
+    def generate_image_marker: (Integer id, Integer side_pixels, ?Integer pos_border_bits, ?border_bits: Integer) -> Mat
+    def self.get_byte_list_from_bits: (input bits) -> Mat
+    def self.get_bits_from_byte_list: (input byte_list, Integer marker_size, ?Integer pos_rotation_id, ?rotation_id: Integer) -> Mat
+    def get_marker_bits: (Integer marker_id, ?Integer pos_rotation_id, ?rotation_id: Integer) -> Mat
+  end
+
+  class Barcode::BarcodeDetector < GraphicalCodeDetector
+    def initialize: () -> void
+                  | (path super_resolution_model_path) -> void
+    def decode_with_type: (input img, input points) -> [Array[String], Array[String]]?
+    def detect_and_decode_with_type: (input img) -> [Array[String], Array[String], Mat]?
+    def downsampling_threshold: () -> Float
+    def downsampling_threshold=: (Numeric thresh) -> self
+    def detector_scales: () -> Array[Float]
+    def detector_scales=: (Array[Numeric] sizes) -> self
+    def gradient_threshold: () -> Float
+    def gradient_threshold=: (Numeric thresh) -> self
+  end
+
+  class Aruco::CharucoParameters
+    def initialize: (?input pos_camera_matrix, ?input pos_dist_coeffs, ?Integer pos_min_markers, ?bool pos_try_refine_markers, ?bool pos_check_markers, ?camera_matrix: input, ?dist_coeffs: input, ?min_markers: Integer, ?try_refine_markers: bool, ?check_markers: bool) -> void
+    def camera_matrix: () -> Mat
+    def camera_matrix=: (input camera_matrix) -> self
+    def dist_coeffs: () -> Mat
+    def dist_coeffs=: (input dist_coeffs) -> self
+    def min_markers: () -> Integer
+    def min_markers=: (Integer min_markers) -> self
+    def try_refine_markers?: () -> bool
+    def try_refine_markers=: (bool try_refine_markers) -> self
+    def check_markers?: () -> bool
+    def check_markers=: (bool check_markers) -> self
+  end
+
+  class Aruco::CharucoDetector < Algorithm
+    def initialize: (Aruco::CharucoBoard board, ?Aruco::CharucoParameters pos_charuco_params, ?Aruco::DetectorParameters pos_detector_params, ?Aruco::RefineParameters pos_refine_params, ?charuco_params: Aruco::CharucoParameters, ?detector_params: Aruco::DetectorParameters, ?refine_params: Aruco::RefineParameters) -> void
+    def board: () -> Aruco::CharucoBoard
+    def board=: (Aruco::CharucoBoard board) -> self
+    def charuco_parameters: () -> Aruco::CharucoParameters
+    def charuco_parameters=: (Aruco::CharucoParameters charuco_parameters) -> self
+    def detector_parameters: () -> Aruco::DetectorParameters
+    def detector_parameters=: (Aruco::DetectorParameters detector_parameters) -> self
+    def refine_parameters: () -> Aruco::RefineParameters
+    def refine_parameters=: (Aruco::RefineParameters refine_parameters) -> self
+    def detect_board: (input image, ?Array[input] pos_marker_corners, ?input pos_marker_ids, ?marker_corners: Array[input], ?marker_ids: input) -> [Mat, Mat, Array[Mat], Mat]
+    def detect_diamonds: (input image, ?Array[input] pos_marker_corners, ?input pos_marker_ids, ?marker_corners: Array[input], ?marker_ids: input) -> [Array[Mat], Mat, Array[Mat], Mat]
+  end
+
+  class FaceDetectorYN
+    def input_size=: (size input_size) -> self
+    def input_size: () -> size
+    def score_threshold=: (Numeric score_threshold) -> self
+    def score_threshold: () -> Float
+    def nms_threshold=: (Numeric nms_threshold) -> self
+    def nms_threshold: () -> Float
+    def top_k=: (Integer top_k) -> self
+    def top_k: () -> Integer
+    def detect: (input image) -> [Integer, Mat]
+    def initialize: (path model, path config, size input_size, ?Numeric pos_score_threshold, ?Numeric pos_nms_threshold, ?Integer pos_top_k, ?Integer pos_backend_id, ?Integer pos_target_id, ?score_threshold: Numeric, ?nms_threshold: Numeric, ?top_k: Integer, ?backend_id: Integer, ?target_id: Integer) -> void
+                  | (String framework, String buffer_model, String buffer_config, size input_size, ?Numeric pos_score_threshold, ?Numeric pos_nms_threshold, ?Integer pos_top_k, ?Integer pos_backend_id, ?Integer pos_target_id, ?score_threshold: Numeric, ?nms_threshold: Numeric, ?top_k: Integer, ?backend_id: Integer, ?target_id: Integer) -> void
+  end
+
+  class FaceRecognizerSF
+    FR_COSINE: Integer
+    FR_NORM_L2: Integer
+    def align_crop: (input src_img, input face_box) -> Mat
+    def feature: (input aligned_img) -> Mat
+    def match: (input face_feature1, input face_feature2, ?Integer pos_dis_type, ?dis_type: Integer) -> Float
+    def initialize: (path model, path config, ?Integer pos_backend_id, ?Integer pos_target_id, ?backend_id: Integer, ?target_id: Integer) -> void
+                  | (String framework, String buffer_model, String buffer_config, ?Integer pos_backend_id, ?Integer pos_target_id, ?backend_id: Integer, ?target_id: Integer) -> void
+  end
+
+  class GraphicalCodeDetector
+    def detect: (input img) -> Mat?
+    def decode: (input img, input points) -> [String, Mat]
+    def detect_and_decode: (input img) -> [String, Mat, Mat]
+    def detect_multi: (input img) -> Mat?
+    def decode_multi: (input img, input points) -> [Array[String], Array[Mat]]?
+    def detect_and_decode_multi: (input img) -> [Array[String], Mat, Array[Mat]]?
+  end
+
+  class MCC::CChecker < Algorithm
+    def initialize: () -> void
+    def target=: (Integer target) -> self
+    def box=: (Array[point2f] box) -> self
+    def charts_rgb=: (input charts_rgb) -> self
+    def charts_y_cb_cr=: (input charts_y_cb_cr) -> self
+    def cost=: (Numeric cost) -> self
+    def center=: (point2f center) -> self
+    def target: () -> Integer
+    def box: () -> Array[[Float, Float]]
+    def color_charts: () -> Array[[Float, Float]]
+    def get_charts_rgb: (?bool pos_get_stats, ?get_stats: bool) -> Mat
+    def charts_y_cb_cr: () -> Mat
+    def cost: () -> Float
+    def center: () -> [Float, Float]
+  end
+
+  class MCC::DetectorParametersMCC
+    def initialize: (?Integer pos_adaptive_thresh_win_size_min, ?Integer pos_adaptive_thresh_win_size_max, ?Integer pos_adaptive_thresh_win_size_step, ?Numeric pos_adaptive_thresh_constant, ?Numeric pos_min_contours_area_rate, ?Numeric pos_min_contours_area, ?Numeric pos_confidence_threshold, ?Numeric pos_min_contour_solidity, ?Numeric pos_find_candidates_approx_poly_dp_eps_multiplier, ?Integer pos_border_width, ?Numeric pos_b0factor, ?Numeric pos_max_error, ?Integer pos_min_contour_points_allowed, ?Integer pos_min_contour_length_allowed, ?Integer pos_min_inter_contour_distance, ?Integer pos_min_inter_checker_distance, ?Integer pos_min_image_size, ?Integer pos_min_group_size, ?adaptive_thresh_win_size_min: Integer, ?adaptive_thresh_win_size_max: Integer, ?adaptive_thresh_win_size_step: Integer, ?adaptive_thresh_constant: Numeric, ?min_contours_area_rate: Numeric, ?min_contours_area: Numeric, ?confidence_threshold: Numeric, ?min_contour_solidity: Numeric, ?find_candidates_approx_poly_dp_eps_multiplier: Numeric, ?border_width: Integer, ?b0factor: Numeric, ?max_error: Numeric, ?min_contour_points_allowed: Integer, ?min_contour_length_allowed: Integer, ?min_inter_contour_distance: Integer, ?min_inter_checker_distance: Integer, ?min_image_size: Integer, ?min_group_size: Integer) -> void
+    def adaptive_thresh_win_size_min: () -> Integer
+    def adaptive_thresh_win_size_min=: (Integer adaptive_thresh_win_size_min) -> self
+    def adaptive_thresh_win_size_max: () -> Integer
+    def adaptive_thresh_win_size_max=: (Integer adaptive_thresh_win_size_max) -> self
+    def adaptive_thresh_win_size_step: () -> Integer
+    def adaptive_thresh_win_size_step=: (Integer adaptive_thresh_win_size_step) -> self
+    def adaptive_thresh_constant: () -> Float
+    def adaptive_thresh_constant=: (Numeric adaptive_thresh_constant) -> self
+    def min_contours_area_rate: () -> Float
+    def min_contours_area_rate=: (Numeric min_contours_area_rate) -> self
+    def min_contours_area: () -> Float
+    def min_contours_area=: (Numeric min_contours_area) -> self
+    def confidence_threshold: () -> Float
+    def confidence_threshold=: (Numeric confidence_threshold) -> self
+    def min_contour_solidity: () -> Float
+    def min_contour_solidity=: (Numeric min_contour_solidity) -> self
+    def find_candidates_approx_poly_dp_eps_multiplier: () -> Float
+    def find_candidates_approx_poly_dp_eps_multiplier=: (Numeric find_candidates_approx_poly_dp_eps_multiplier) -> self
+    def border_width: () -> Integer
+    def border_width=: (Integer border_width) -> self
+    def b0factor: () -> Float
+    def b0factor=: (Numeric b0factor) -> self
+    def max_error: () -> Float
+    def max_error=: (Numeric max_error) -> self
+    def min_contour_points_allowed: () -> Integer
+    def min_contour_points_allowed=: (Integer min_contour_points_allowed) -> self
+    def min_contour_length_allowed: () -> Integer
+    def min_contour_length_allowed=: (Integer min_contour_length_allowed) -> self
+    def min_inter_contour_distance: () -> Integer
+    def min_inter_contour_distance=: (Integer min_inter_contour_distance) -> self
+    def min_inter_checker_distance: () -> Integer
+    def min_inter_checker_distance=: (Integer min_inter_checker_distance) -> self
+    def min_image_size: () -> Integer
+    def min_image_size=: (Integer min_image_size) -> self
+    def min_group_size: () -> Integer
+    def min_group_size=: (Integer min_group_size) -> self
+  end
+
+  class MCC::CCheckerDetector < Algorithm
+    def process: (input image, Array[rect] regions_of_interest, ?Integer pos_nc, ?nc: Integer) -> bool
+               | (input image, ?Integer pos_nc, ?nc: Integer) -> bool
+    def best_color_checker: () -> MCC::CChecker?
+    def list_color_checker: () -> Array[MCC::CChecker]
+    def initialize: () -> void
+                  | (DNN::Net net) -> void
+    def draw: (Array[MCC::CChecker] checkers, Mat? img, ?color pos_color, ?Integer pos_thickness, ?color: color, ?thickness: Integer) -> Mat
+    def ref_colors: () -> Mat
+    def detection_params=: (MCC::DetectorParametersMCC params) -> self
+    def color_chart_type=: (Integer chart_type) -> self
+    def use_dnn_model=: (bool use_dnn) -> self
+    def use_dnn_model?: () -> bool
+    def detection_params: () -> MCC::DetectorParametersMCC
+    def color_chart_type: () -> Integer
+  end
+
+  class DNN::LayerInfo
+    def blobs: () -> Array[Mat]
+    def blobs=: (Array[input] blobs) -> self
+    def name: () -> String
+    def type: () -> String
+    def output_name_to_index: (String output_name) -> Integer
+  end
+
+  class DNN::Layer < DNN::LayerInfo
+    def preferable_target: () -> Integer
+    def finalize: (Array[input] inputs) -> Array[Mat]
+    def run: (Array[input] inputs, Array[input] internals) -> [Array[Mat], Array[Mat]]
+  end
+
+  class DNN::Net
+    def initialize: () -> void
+    def self.read_from_model_optimizer: (path xml, path bin) -> DNN::Net
+    def self.read_from_model_optimizer_buffer: (String buffer_model_config, String buffer_weights) -> DNN::Net
+    def empty?: () -> bool
+    def dump: () -> String
+    def dump_to_file: (path path) -> self
+    def dump_to_pbtxt: (path path) -> self
+    def add_layer: (String name, String type, Integer dtype, Hash[String | Symbol, untyped] params) -> Integer
+    def add_layer_to_prev: (String name, String type, Integer dtype, Hash[String | Symbol, untyped] params) -> Integer
+    def get_layer_id: (String layer) -> Integer
+    def layer_names: () -> Array[String]
+    def get_layer: (Integer layer_id) -> DNN::Layer
+                 | (String layer_name) -> DNN::Layer
+    def connect: (String out_pin, String inp_pin) -> self
+    def register_output: (String output_name, Integer layer_id, Integer output_port) -> Integer
+    def inputs_names=: (Array[String] input_blob_names) -> self
+    def set_input_shape: (String input_name, Array[Integer] shape) -> self
+    def forward: (?String pos_output_name, ?output_name: String) -> Mat
+               | (Array[String] out_blob_names) -> Array[Mat]
+    def forward_and_retrieve: (Array[String] out_blob_names) -> Array[Array[Mat]]
+    def preferable_backend=: (Integer backend_id) -> self
+    def preferable_target=: (Integer target_id) -> self
+    def finalize_net: () -> self
+    def tracing_mode=: (Integer tracing_mode) -> self
+    def tracing_mode: () -> Integer
+    def profiling_mode=: (Integer profiling_mode) -> self
+    def profiling_mode: () -> Integer
+    def model_format: () -> Integer
+    def set_input: (input blob, ?String pos_name, ?Numeric pos_scalefactor, ?color pos_mean, ?name: String, ?scalefactor: Numeric, ?mean: color) -> self
+    def set_param: (Integer layer, Integer num_param, input blob) -> self
+                 | (String layer_name, Integer num_param, input blob) -> self
+    def get_param: (Integer layer, ?Integer pos_num_param, ?num_param: Integer) -> Mat
+                 | (String layer_name, ?Integer pos_num_param, ?num_param: Integer) -> Mat
+    def unconnected_out_layers: () -> Array[Integer]
+    def unconnected_out_layers_names: () -> Array[String]
+    def get_layer_shapes: (Array[Array[Integer]] net_input_shapes, Array[Integer] net_input_types, Integer layer_id) -> [Array[Array[Integer]], Array[Array[Integer]]]
+    def get_flops: (Array[Array[Integer]] net_input_shapes, Array[Integer] net_input_types) -> Integer
+    def layer_types: () -> Array[String]
+    def get_layers_count: (String layer_type) -> Integer
+    def get_memory_consumption: (Array[Array[Integer]] net_input_shapes, Array[Integer] net_input_types) -> [Integer, Integer]
+    def enable_fusion: (bool fusion) -> self
+    def enable_winograd: (bool use_winograd) -> self
+    def enable_tf32: (bool use_tf32) -> self
+    def perf_profile: () -> [Integer, Array[Float]]
+    def enable_kv_cache: () -> self
+    def disable_kv_cache: () -> self
+    def reset_kv_cache: () -> self
+    def reserve_kv_cache: (Integer max_sequence_length) -> self
+    def print_perf_profile: () -> self
+  end
+
+  class DNN::Image2BlobParams
+    def initialize: (?color pos_scalefactor, ?size pos_size, ?color pos_mean, ?bool pos_swap_rb, ?Integer pos_ddepth, ?Integer pos_datalayout, ?Integer pos_paddingmode, ?color pos_border_value, ?Integer pos_interpolation, ?scalefactor: color, ?size: size, ?mean: color, ?swap_rb: bool, ?ddepth: Integer, ?datalayout: Integer, ?paddingmode: Integer, ?border_value: color, ?interpolation: Integer) -> void
+    def scalefactor: () -> [Float, Float, Float, Float]
+    def scalefactor=: (color scalefactor) -> self
+    def size: () -> size
+    def size=: (size size) -> self
+    def mean: () -> [Float, Float, Float, Float]
+    def mean=: (color mean) -> self
+    def swap_rb?: () -> bool
+    def swap_rb=: (bool swap_rb) -> self
+    def ddepth: () -> Integer
+    def ddepth=: (Integer ddepth) -> self
+    def datalayout: () -> Integer
+    def datalayout=: (Integer datalayout) -> self
+    def paddingmode: () -> Integer
+    def paddingmode=: (Integer paddingmode) -> self
+    def border_value: () -> [Float, Float, Float, Float]
+    def border_value=: (color border_value) -> self
+    def interpolation: () -> Integer
+    def interpolation=: (Integer interpolation) -> self
+    def blob_rect_to_image_rect: (rect r_blob, size size) -> rect
+    def blob_rects_to_image_rects: (Array[rect] r_blob, size size) -> Array[rect]
+  end
+
+  class DNN::Model
+    def initialize: (path model, ?path pos_config, ?config: path) -> void
+                  | (DNN::Net network) -> void
+    def input_size=: (size size) -> self
+    def set_input_size: (Integer width, Integer height) -> self
+    def input_mean=: (color mean) -> self
+    def input_scale=: (color scale) -> self
+    def input_crop=: (bool crop) -> self
+    def input_swap_rb=: (bool swap_rb) -> self
+    def output_names=: (Array[String] out_names) -> self
+    def set_input_params: (?Numeric pos_scale, ?size pos_size, ?color pos_mean, ?bool pos_swap_rb, ?bool pos_crop, ?scale: Numeric, ?size: size, ?mean: color, ?swap_rb: bool, ?crop: bool) -> self
+    def predict: (input frame) -> Array[Mat]
+    def preferable_backend=: (Integer backend_id) -> self
+    def preferable_target=: (Integer target_id) -> self
+    def enable_winograd: (bool use_winograd) -> self
+    def enable_tf32: (bool use_tf32) -> self
+  end
+
+  class DNN::ClassificationModel < DNN::Model
+    def initialize: (path model, ?path pos_config, ?config: path) -> void
+                  | (DNN::Net network) -> void
+    def enable_softmax_post_processing=: (bool enable) -> self
+    def enable_softmax_post_processing?: () -> bool
+    def classify: (input frame) -> [Integer, Float]
+  end
+
+  class DNN::KeypointsModel < DNN::Model
+    def initialize: (path model, ?path pos_config, ?config: path) -> void
+                  | (DNN::Net network) -> void
+    def estimate: (input frame, ?Numeric pos_thresh, ?thresh: Numeric) -> Array[[Float, Float]]
+  end
+
+  class DNN::SegmentationModel < DNN::Model
+    def initialize: (path model, ?path pos_config, ?config: path) -> void
+                  | (DNN::Net network) -> void
+    def segment: (input frame) -> Mat
+  end
+
+  class DNN::DetectionModel < DNN::Model
+    def initialize: (path model, ?path pos_config, ?config: path) -> void
+                  | (DNN::Net network) -> void
+    def nms_across_classes=: (bool value) -> self
+    def nms_across_classes?: () -> bool
+    def detect: (input frame, ?Numeric pos_conf_threshold, ?Numeric pos_nms_threshold, ?conf_threshold: Numeric, ?nms_threshold: Numeric) -> [Array[Integer], Array[Float], Array[rect]]
+  end
+
+  class DNN::TextRecognitionModel < DNN::Model
+    def initialize: (DNN::Net network) -> void
+                  | (path model, ?path pos_config, ?config: path) -> void
+    def decode_type=: (String decode_type) -> self
+    def decode_type: () -> String
+    def set_decode_opts_ctc_prefix_beam_search: (Integer beam_size, ?Integer pos_voc_prune_size, ?voc_prune_size: Integer) -> self
+    def vocabulary=: (Array[String] vocabulary) -> self
+    def vocabulary: () -> Array[String]
+    def recognize: (input frame) -> String
+                 | (input frame, Array[input] roi_rects) -> Array[String]
+  end
+
+  class DNN::TextDetectionModel < DNN::Model
+    def detect: (input frame) -> [Array[Contour], Array[Float]]
+    def detect_text_rectangles: (input frame) -> [Array[RotatedRect], Array[Float]]
+  end
+
+  class DNN::TextDetectionModelEAST < DNN::TextDetectionModel
+    def initialize: (DNN::Net network) -> void
+                  | (path model, ?path pos_config, ?config: path) -> void
+    def confidence_threshold=: (Numeric conf_threshold) -> self
+    def confidence_threshold: () -> Float
+    def nms_threshold=: (Numeric nms_threshold) -> self
+    def nms_threshold: () -> Float
+  end
+
+  class DNN::TextDetectionModelDB < DNN::TextDetectionModel
+    def initialize: (DNN::Net network) -> void
+                  | (path model, ?path pos_config, ?config: path) -> void
+    def binary_threshold=: (Numeric binary_threshold) -> self
+    def binary_threshold: () -> Float
+    def polygon_threshold=: (Numeric polygon_threshold) -> self
+    def polygon_threshold: () -> Float
+    def unclip_ratio=: (Numeric unclip_ratio) -> self
+    def unclip_ratio: () -> Float
+    def max_candidates=: (Integer max_candidates) -> self
+    def max_candidates: () -> Integer
+  end
+
+  class DNN::Tokenizer
+    def self.load: (path model_config) -> DNN::Tokenizer
+    def encode: (String text) -> Array[Integer]
+              | (Array[String] text_chunks) -> Array[Integer]
+    def decode: (Array[Integer] tokens) -> String
+  end
+
+  class TriangleRasterizeSettings
+    def shading_type=: (Integer st) -> self
+    def culling_mode=: (Integer cm) -> self
+    def gl_compatible_mode=: (Integer gm) -> self
+    def initialize: () -> void
+  end
+
+  class Octree
+    def self.create_with_resolution: (Numeric resolution, input point_cloud, ?input pos_colors, ?colors: input) -> Octree
+    def insert_point: (point3f point, ?point3f pos_color, ?color: point3f) -> bool
+    def point_in_bound?: (point3f point) -> bool
+    def empty?: () -> bool
+    def clear: () -> self
+    def delete_point: (point3f point) -> bool
+    def point_cloud_by_octree: () -> [Mat, Mat]
+    def radius_nn_search: (point3f query, Numeric radius) -> [Integer, Mat, Mat]
+    def knn_search: (point3f query, Integer k) -> [Mat, Mat]
+  end
+
+  class RgbdNormals
+    RGBD_NORMALS_METHOD_FALS: Integer
+    RGBD_NORMALS_METHOD_LINEMOD: Integer
+    RGBD_NORMALS_METHOD_SRI: Integer
+    RGBD_NORMALS_METHOD_CROSS_PRODUCT: Integer
+    def initialize: (?Integer pos_rows, ?Integer pos_cols, ?Integer pos_depth, ?input pos_k, ?Integer pos_window_size, ?Numeric pos_diff_threshold, ?Integer pos_method, ?rows: Integer, ?cols: Integer, ?depth: Integer, ?k: input, ?window_size: Integer, ?diff_threshold: Numeric, ?method: Integer) -> void
+    def apply: (input points) -> Mat
+    def cache: () -> self
+    def rows: () -> Integer
+    def rows=: (Integer val) -> self
+    def cols: () -> Integer
+    def cols=: (Integer val) -> self
+    def window_size: () -> Integer
+    def window_size=: (Integer val) -> self
+    def depth: () -> Integer
+    def k: () -> Mat
+    def k=: (input val) -> self
+    def method: () -> Integer
+  end
+
+  class Odometry
+    def initialize: () -> void
+                  | (Integer otype) -> void
+                  | (Integer otype, OdometrySettings settings, Integer algtype) -> void
+    def prepare_frame: (OdometryFrame frame) -> self
+    def prepare_frames: (OdometryFrame src_frame, OdometryFrame dst_frame) -> self
+    def compute: (OdometryFrame src_frame, OdometryFrame dst_frame) -> Mat?
+               | (input src_depth, input dst_depth) -> Mat?
+               | (input src_depth, input src_rgb, input dst_depth, input dst_rgb) -> Mat?
+    def normals_computer: () -> RgbdNormals
+  end
+
+  class OdometryFrame
+    def initialize: (?input pos_depth, ?input pos_image, ?input pos_mask, ?input pos_normals, ?depth: input, ?image: input, ?mask: input, ?normals: input) -> void
+    def image: () -> Mat
+    def gray_image: () -> Mat
+    def depth: () -> Mat
+    def processed_depth: () -> Mat
+    def mask: () -> Mat
+    def normals: () -> Mat
+    def pyramid_levels: () -> Integer
+    def get_pyramid_at: (Integer pyr_type, Integer level) -> Mat
+  end
+
+  class OdometrySettings
+    def initialize: () -> void
+    def camera_matrix=: (input val) -> self
+    def camera_matrix: () -> Mat
+    def iter_counts=: (input val) -> self
+    def iter_counts: () -> Mat
+    def min_depth=: (Numeric val) -> self
+    def min_depth: () -> Float
+    def max_depth=: (Numeric val) -> self
+    def max_depth: () -> Float
+    def max_depth_diff=: (Numeric val) -> self
+    def max_depth_diff: () -> Float
+    def max_points_part=: (Numeric val) -> self
+    def max_points_part: () -> Float
+    def sobel_size=: (Integer val) -> self
+    def sobel_size: () -> Integer
+    def sobel_scale=: (Numeric val) -> self
+    def sobel_scale: () -> Float
+    def normal_win_size=: (Integer val) -> self
+    def normal_win_size: () -> Integer
+    def normal_diff_threshold=: (Numeric val) -> self
+    def normal_diff_threshold: () -> Float
+    def normal_method=: (Integer nm) -> self
+    def normal_method: () -> Integer
+    def angle_threshold=: (Numeric val) -> self
+    def angle_threshold: () -> Float
+    def max_translation=: (Numeric val) -> self
+    def max_translation: () -> Float
+    def max_rotation=: (Numeric val) -> self
+    def max_rotation: () -> Float
+    def min_gradient_magnitude=: (Numeric val) -> self
+    def min_gradient_magnitude: () -> Float
+    def min_gradient_magnitudes=: (input val) -> self
+    def min_gradient_magnitudes: () -> Mat
+  end
+
+  class SLAM::OdometryParams
+    def initialize: (?Integer pos_min_init_inliers, ?Numeric pos_min_init_parallax_deg, ?Integer pos_min_init_points, ?Numeric pos_hf_ratio_thresh, ?Numeric pos_min_growth_parallax_deg, ?Numeric pos_essential_ransac_thresh, ?Numeric pos_essential_ransac_confidence, ?Numeric pos_pnp_reproj_thresh, ?Integer pos_pnp_min_inliers, ?Integer pos_pnp_ransac_iters, ?Numeric pos_pnp_confidence, ?Numeric pos_motion_model_radius, ?Numeric pos_motion_model_radius_wide, ?Integer pos_motion_model_min_matches, ?Numeric pos_desc_proj_thresh, ?Integer pos_optical_flow_min_inliers, ?Integer pos_kf_min_frames, ?Integer pos_kf_max_frames, ?Numeric pos_kf_inlier_ratio, ?Integer pos_kf_min_inliers, ?Numeric pos_kf_rot_thresh_deg, ?Numeric pos_kf_trans_thresh, ?Integer pos_local_map_top_k, ?Integer pos_local_map_neighbor_k, ?Numeric pos_local_map_radius, ?min_init_inliers: Integer, ?min_init_parallax_deg: Numeric, ?min_init_points: Integer, ?hf_ratio_thresh: Numeric, ?min_growth_parallax_deg: Numeric, ?essential_ransac_thresh: Numeric, ?essential_ransac_confidence: Numeric, ?pnp_reproj_thresh: Numeric, ?pnp_min_inliers: Integer, ?pnp_ransac_iters: Integer, ?pnp_confidence: Numeric, ?motion_model_radius: Numeric, ?motion_model_radius_wide: Numeric, ?motion_model_min_matches: Integer, ?desc_proj_thresh: Numeric, ?optical_flow_min_inliers: Integer, ?kf_min_frames: Integer, ?kf_max_frames: Integer, ?kf_inlier_ratio: Numeric, ?kf_min_inliers: Integer, ?kf_rot_thresh_deg: Numeric, ?kf_trans_thresh: Numeric, ?local_map_top_k: Integer, ?local_map_neighbor_k: Integer, ?local_map_radius: Numeric) -> void
+    def min_init_inliers: () -> Integer
+    def min_init_inliers=: (Integer min_init_inliers) -> self
+    def min_init_parallax_deg: () -> Float
+    def min_init_parallax_deg=: (Numeric min_init_parallax_deg) -> self
+    def min_init_points: () -> Integer
+    def min_init_points=: (Integer min_init_points) -> self
+    def hf_ratio_thresh: () -> Float
+    def hf_ratio_thresh=: (Numeric hf_ratio_thresh) -> self
+    def min_growth_parallax_deg: () -> Float
+    def min_growth_parallax_deg=: (Numeric min_growth_parallax_deg) -> self
+    def essential_ransac_thresh: () -> Float
+    def essential_ransac_thresh=: (Numeric essential_ransac_thresh) -> self
+    def essential_ransac_confidence: () -> Float
+    def essential_ransac_confidence=: (Numeric essential_ransac_confidence) -> self
+    def pnp_reproj_thresh: () -> Float
+    def pnp_reproj_thresh=: (Numeric pnp_reproj_thresh) -> self
+    def pnp_min_inliers: () -> Integer
+    def pnp_min_inliers=: (Integer pnp_min_inliers) -> self
+    def pnp_ransac_iters: () -> Integer
+    def pnp_ransac_iters=: (Integer pnp_ransac_iters) -> self
+    def pnp_confidence: () -> Float
+    def pnp_confidence=: (Numeric pnp_confidence) -> self
+    def motion_model_radius: () -> Float
+    def motion_model_radius=: (Numeric motion_model_radius) -> self
+    def motion_model_radius_wide: () -> Float
+    def motion_model_radius_wide=: (Numeric motion_model_radius_wide) -> self
+    def motion_model_min_matches: () -> Integer
+    def motion_model_min_matches=: (Integer motion_model_min_matches) -> self
+    def desc_proj_thresh: () -> Float
+    def desc_proj_thresh=: (Numeric desc_proj_thresh) -> self
+    def optical_flow_min_inliers: () -> Integer
+    def optical_flow_min_inliers=: (Integer optical_flow_min_inliers) -> self
+    def kf_min_frames: () -> Integer
+    def kf_min_frames=: (Integer kf_min_frames) -> self
+    def kf_max_frames: () -> Integer
+    def kf_max_frames=: (Integer kf_max_frames) -> self
+    def kf_inlier_ratio: () -> Float
+    def kf_inlier_ratio=: (Numeric kf_inlier_ratio) -> self
+    def kf_min_inliers: () -> Integer
+    def kf_min_inliers=: (Integer kf_min_inliers) -> self
+    def kf_rot_thresh_deg: () -> Float
+    def kf_rot_thresh_deg=: (Numeric kf_rot_thresh_deg) -> self
+    def kf_trans_thresh: () -> Float
+    def kf_trans_thresh=: (Numeric kf_trans_thresh) -> self
+    def local_map_top_k: () -> Integer
+    def local_map_top_k=: (Integer local_map_top_k) -> self
+    def local_map_neighbor_k: () -> Integer
+    def local_map_neighbor_k=: (Integer local_map_neighbor_k) -> self
+    def local_map_radius: () -> Float
+    def local_map_radius=: (Numeric local_map_radius) -> self
+  end
+
+  class SLAM::VisualOdometry
+    def initialize: (Feature2D detector, DescriptorMatcher matcher, input camera_matrix, ?input pos_dist_coeffs, ?SLAM::OdometryParams pos_params, ?dist_coeffs: input, ?params: SLAM::OdometryParams) -> void
+    def process_frame: (input image) -> bool
+    def reset: () -> self
+    def state: () -> Integer
+    def last_pose: () -> Mat
+    def num_keyframes: () -> Integer
+    def num_map_points: () -> Integer
+    def trajectory: () -> Array[Mat]
+    def params: () -> SLAM::OdometryParams
+    def params=: (SLAM::OdometryParams params) -> self
+  end
+
+  class Volume
+    VOLUME_UNIT: Integer
+    VOXEL: Integer
+    def initialize: (?Integer pos_vtype, ?VolumeSettings pos_settings, ?vtype: Integer, ?settings: VolumeSettings) -> void
+    def integrate: (OdometryFrame frame, input pose) -> self
+                 | (input depth, input pose) -> self
+                 | (input depth, input image, input pose) -> self
+    def raycast: (input camera_pose) -> [Mat, Mat]
+               | (input camera_pose, Integer height, Integer width, input k) -> [Mat, Mat]
+    def raycast_color: (input camera_pose) -> [Mat, Mat, Mat]
+    def raycast_ex_color: (input camera_pose, Integer height, Integer width, input k) -> [Mat, Mat, Mat]
+    def fetch_normals: (input points) -> Mat
+    def fetch_points_normals: () -> [Mat, Mat]
+    def fetch_points_normals_colors: () -> [Mat, Mat, Mat]
+    def reset: () -> self
+    def visible_blocks: () -> Integer
+    def total_volume_units: () -> Integer
+    def get_bounding_box: (Integer precision) -> Mat
+    def enable_growth=: (bool v) -> self
+    def enable_growth?: () -> bool
+  end
+
+  class VolumeSettings
+    def initialize: (?Integer pos_volume_type, ?volume_type: Integer) -> void
+    def integrate_width=: (Integer val) -> self
+    def integrate_width: () -> Integer
+    def integrate_height=: (Integer val) -> self
+    def integrate_height: () -> Integer
+    def raycast_width=: (Integer val) -> self
+    def raycast_width: () -> Integer
+    def raycast_height=: (Integer val) -> self
+    def raycast_height: () -> Integer
+    def depth_factor=: (Numeric val) -> self
+    def depth_factor: () -> Float
+    def voxel_size=: (Numeric val) -> self
+    def voxel_size: () -> Float
+    def tsdf_truncate_distance=: (Numeric val) -> self
+    def tsdf_truncate_distance: () -> Float
+    def gradient_delta_factor=: (Numeric val) -> self
+    def gradient_delta_factor: () -> Float
+    def volume_unit_hide_threshold=: (Integer val) -> self
+    def volume_unit_hide_threshold: () -> Integer
+    def max_depth=: (Numeric val) -> self
+    def max_depth: () -> Float
+    def max_weight=: (Integer val) -> self
+    def max_weight: () -> Integer
+    def raycast_step_factor=: (Numeric val) -> self
+    def raycast_step_factor: () -> Float
+    def volume_pose=: (input val) -> self
+    def volume_pose: () -> Mat
+    def volume_resolution=: (input val) -> self
+    def volume_resolution: () -> Mat
+    def volume_strides: () -> Mat
+    def camera_integrate_intrinsics=: (input val) -> self
+    def camera_integrate_intrinsics: () -> Mat
+    def camera_raycast_intrinsics=: (input val) -> self
+    def camera_raycast_intrinsics: () -> Mat
+  end
+
+  class Stitcher
+    OK: Integer
+    ERR_NEED_MORE_IMGS: Integer
+    ERR_HOMOGRAPHY_EST_FAIL: Integer
+    ERR_CAMERA_PARAMS_ADJUST_FAIL: Integer
+    PANORAMA: Integer
+    SCANS: Integer
+    def initialize: (?Integer pos_mode, ?mode: Integer) -> void
+    def registration_resol: () -> Float
+    def registration_resol=: (Numeric resol_mpx) -> self
+    def seam_estimation_resol: () -> Float
+    def seam_estimation_resol=: (Numeric resol_mpx) -> self
+    def compositing_resol: () -> Float
+    def compositing_resol=: (Numeric resol_mpx) -> self
+    def pano_confidence_thresh: () -> Float
+    def pano_confidence_thresh=: (Numeric conf_thresh) -> self
+    def wave_correction?: () -> bool
+    def wave_correction=: (bool flag) -> self
+    def interpolation_flags: () -> Integer
+    def interpolation_flags=: (Integer interp_flags) -> self
+    def estimate_transform: (Array[input] images, ?Array[input] pos_masks, ?masks: Array[input]) -> self
+    def compose_panorama: () -> Mat
+                        | (Array[input] images) -> Mat
+    def stitch: (Array[input] images) -> Mat
+              | (Array[input] images, Array[input] masks) -> Mat
+    def component: () -> Array[Integer]
+    def work_scale: () -> Float
+  end
+
+  class RotationWarper
+    def initialize: (String type, Numeric scale) -> void
+    def warp_point: (point2f pt, input k, input r) -> [Float, Float]
+    def warp_point_backward: (point2f pt, input k, input r) -> [Float, Float]
+    def build_maps: (size src_size, input k, input r) -> [rect, Mat, Mat]
+    def warp: (input src, input k, input r, Integer interp_mode, Integer border_mode) -> [point, Mat]
+    def warp_backward: (input src, input k, input r, Integer interp_mode, Integer border_mode, size dst_size) -> Mat
+    def warp_roi: (size src_size, input k, input r) -> rect
+    def scale: () -> Float
+    def scale=: (Numeric arg1) -> self
   end
 end

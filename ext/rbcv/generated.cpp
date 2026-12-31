@@ -20,6 +20,36 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/videoio.hpp>
 #include <opencv2/videoio/registry.hpp>
+#include <opencv2/video/background_segm.hpp>
+#include <opencv2/video/tracking.hpp>
+#include <opencv2/photo.hpp>
+#include <opencv2/photo/ccm.hpp>
+#include <opencv2/photo/segmentation.hpp>
+#include <opencv2/stereo.hpp>
+#include <opencv2/calib.hpp>
+#include <opencv2/objdetect.hpp>
+#include <opencv2/objdetect/aruco_board.hpp>
+#include <opencv2/objdetect/aruco_detector.hpp>
+#include <opencv2/objdetect/aruco_dictionary.hpp>
+#include <opencv2/objdetect/barcode.hpp>
+#include <opencv2/objdetect/charuco_detector.hpp>
+#include <opencv2/objdetect/face.hpp>
+#include <opencv2/objdetect/graphical_code_detector.hpp>
+#include <opencv2/objdetect/mcc_checker_detector.hpp>
+#include <opencv2/dnn/dnn.hpp>
+#include <opencv2/ptcloud.hpp>
+#include <opencv2/ptcloud/depth.hpp>
+#include <opencv2/ptcloud/odometry.hpp>
+#include <opencv2/ptcloud/odometry_frame.hpp>
+#include <opencv2/ptcloud/odometry_settings.hpp>
+#include <opencv2/ptcloud/slam/types.hpp>
+#include <opencv2/ptcloud/slam/visual_odometry.hpp>
+#include <opencv2/ptcloud/viz3d.hpp>
+#include <opencv2/ptcloud/volume.hpp>
+#include <opencv2/ptcloud/volume_settings.hpp>
+#include <opencv2/stitching.hpp>
+#include <opencv2/stitching/warpers.hpp>
+#include <opencv2/highgui.hpp>
 
 namespace rbcv {
 
@@ -41,15 +71,124 @@ template <> inline constexpr bool is_bound<cv::ORB> = true;
 template <> inline constexpr bool is_bound<cv::MSER> = true;
 template <> inline constexpr bool is_bound<cv::FastFeatureDetector> = true;
 template <> inline constexpr bool is_bound<cv::GFTTDetector> = true;
+template <> inline constexpr bool is_bound<cv::DISK> = true;
+template <> inline constexpr bool is_bound<cv::XFeat> = true;
 template <> inline constexpr bool is_bound<cv::SimpleBlobDetector> = true;
 template <> inline constexpr bool is_bound<cv::SimpleBlobDetector::Params> = true;
+template <> inline constexpr bool is_bound<cv::ALIKED> = true;
+template <> inline constexpr bool is_bound<cv::ALIKED::Params> = true;
 template <> inline constexpr bool is_bound<cv::DescriptorMatcher> = true;
 template <> inline constexpr bool is_bound<cv::BFMatcher> = true;
 template <> inline constexpr bool is_bound<cv::FlannBasedMatcher> = true;
+template <> inline constexpr bool is_bound<cv::LightGlueMatcher> = true;
 template <> inline constexpr bool is_bound<cv::ANNIndex> = true;
 template <> inline constexpr bool is_bound<cv::VideoDeviceInfo> = true;
 template <> inline constexpr bool is_bound<cv::VideoCapture> = true;
 template <> inline constexpr bool is_bound<cv::VideoWriter> = true;
+template <> inline constexpr bool is_bound<cv::BackgroundSubtractor> = true;
+template <> inline constexpr bool is_bound<cv::BackgroundSubtractorMOG2> = true;
+template <> inline constexpr bool is_bound<cv::BackgroundSubtractorKNN> = true;
+template <> inline constexpr bool is_bound<cv::ECCParameters> = true;
+template <> inline constexpr bool is_bound<cv::KalmanFilter> = true;
+template <> inline constexpr bool is_bound<cv::DenseOpticalFlow> = true;
+template <> inline constexpr bool is_bound<cv::SparseOpticalFlow> = true;
+template <> inline constexpr bool is_bound<cv::FarnebackOpticalFlow> = true;
+template <> inline constexpr bool is_bound<cv::VariationalRefinement> = true;
+template <> inline constexpr bool is_bound<cv::DISOpticalFlow> = true;
+template <> inline constexpr bool is_bound<cv::SparsePyrLKOpticalFlow> = true;
+template <> inline constexpr bool is_bound<cv::Tracker> = true;
+template <> inline constexpr bool is_bound<cv::TrackerMIL> = true;
+template <> inline constexpr bool is_bound<cv::TrackerMIL::Params> = true;
+template <> inline constexpr bool is_bound<cv::TrackerDaSiamRPN> = true;
+template <> inline constexpr bool is_bound<cv::TrackerDaSiamRPN::Params> = true;
+template <> inline constexpr bool is_bound<cv::TrackerNano> = true;
+template <> inline constexpr bool is_bound<cv::TrackerNano::Params> = true;
+template <> inline constexpr bool is_bound<cv::TrackerVit> = true;
+template <> inline constexpr bool is_bound<cv::TrackerVit::Params> = true;
+template <> inline constexpr bool is_bound<cv::Tonemap> = true;
+template <> inline constexpr bool is_bound<cv::TonemapDrago> = true;
+template <> inline constexpr bool is_bound<cv::TonemapReinhard> = true;
+template <> inline constexpr bool is_bound<cv::TonemapMantiuk> = true;
+template <> inline constexpr bool is_bound<cv::AlignExposures> = true;
+template <> inline constexpr bool is_bound<cv::AlignMTB> = true;
+template <> inline constexpr bool is_bound<cv::CalibrateCRF> = true;
+template <> inline constexpr bool is_bound<cv::CalibrateDebevec> = true;
+template <> inline constexpr bool is_bound<cv::CalibrateRobertson> = true;
+template <> inline constexpr bool is_bound<cv::MergeExposures> = true;
+template <> inline constexpr bool is_bound<cv::MergeDebevec> = true;
+template <> inline constexpr bool is_bound<cv::MergeMertens> = true;
+template <> inline constexpr bool is_bound<cv::MergeRobertson> = true;
+template <> inline constexpr bool is_bound<cv::ccm::ColorCorrectionModel> = true;
+template <> inline constexpr bool is_bound<cv::segmentation::IntelligentScissorsMB> = true;
+template <> inline constexpr bool is_bound<cv::StereoMatcher> = true;
+template <> inline constexpr bool is_bound<cv::StereoBM> = true;
+template <> inline constexpr bool is_bound<cv::StereoSGBM> = true;
+template <> inline constexpr bool is_bound<cv::QRCodeEncoder> = true;
+template <> inline constexpr bool is_bound<cv::QRCodeEncoder::Params> = true;
+template <> inline constexpr bool is_bound<cv::GraphicalCodeDetector> = true;
+template <> inline constexpr bool is_bound<cv::QRCodeDetector> = true;
+template <> inline constexpr bool is_bound<cv::QRCodeDetectorAruco> = true;
+template <> inline constexpr bool is_bound<cv::QRCodeDetectorAruco::Params> = true;
+template <> inline constexpr bool is_bound<cv::CirclesGridFinderParameters> = true;
+template <> inline constexpr bool is_bound<cv::aruco::Board> = true;
+template <> inline constexpr bool is_bound<cv::aruco::GridBoard> = true;
+template <> inline constexpr bool is_bound<cv::aruco::CharucoBoard> = true;
+template <> inline constexpr bool is_bound<cv::aruco::DetectorParameters> = true;
+template <> inline constexpr bool is_bound<cv::aruco::RefineParameters> = true;
+template <> inline constexpr bool is_bound<cv::aruco::ArucoDetector> = true;
+template <> inline constexpr bool is_bound<cv::aruco::Dictionary> = true;
+template <> inline constexpr bool is_bound<cv::barcode::BarcodeDetector> = true;
+template <> inline constexpr bool is_bound<cv::aruco::CharucoParameters> = true;
+template <> inline constexpr bool is_bound<cv::aruco::CharucoDetector> = true;
+template <> inline constexpr bool is_bound<cv::FaceDetectorYN> = true;
+template <> inline constexpr bool is_bound<cv::FaceRecognizerSF> = true;
+template <> inline constexpr bool is_bound<cv::mcc::CChecker> = true;
+template <> inline constexpr bool is_bound<cv::mcc::DetectorParametersMCC> = true;
+template <> inline constexpr bool is_bound<cv::mcc::CCheckerDetector> = true;
+template <> inline constexpr bool is_bound<cv::dnn::LayerInfo> = true;
+template <> inline constexpr bool is_bound<cv::dnn::Layer> = true;
+template <> inline constexpr bool is_bound<cv::dnn::Net> = true;
+template <> inline constexpr bool is_bound<cv::dnn::Image2BlobParams> = true;
+template <> inline constexpr bool is_bound<cv::dnn::Model> = true;
+template <> inline constexpr bool is_bound<cv::dnn::ClassificationModel> = true;
+template <> inline constexpr bool is_bound<cv::dnn::KeypointsModel> = true;
+template <> inline constexpr bool is_bound<cv::dnn::SegmentationModel> = true;
+template <> inline constexpr bool is_bound<cv::dnn::DetectionModel> = true;
+template <> inline constexpr bool is_bound<cv::dnn::TextRecognitionModel> = true;
+template <> inline constexpr bool is_bound<cv::dnn::TextDetectionModel> = true;
+template <> inline constexpr bool is_bound<cv::dnn::TextDetectionModel_EAST> = true;
+template <> inline constexpr bool is_bound<cv::dnn::TextDetectionModel_DB> = true;
+template <> inline constexpr bool is_bound<cv::dnn::Tokenizer> = true;
+template <> inline constexpr bool is_bound<cv::TriangleRasterizeSettings> = true;
+template <> inline constexpr bool is_bound<cv::Octree> = true;
+template <> inline constexpr bool is_bound<cv::RgbdNormals> = true;
+template <> inline constexpr bool is_bound<cv::Odometry> = true;
+template <> inline constexpr bool is_bound<cv::OdometryFrame> = true;
+template <> inline constexpr bool is_bound<cv::OdometrySettings> = true;
+template <> inline constexpr bool is_bound<cv::slam::OdometryParams> = true;
+template <> inline constexpr bool is_bound<cv::slam::VisualOdometry> = true;
+template <> inline constexpr bool is_bound<cv::Volume> = true;
+template <> inline constexpr bool is_bound<cv::VolumeSettings> = true;
+template <> inline constexpr bool is_bound<cv::Stitcher> = true;
+template <> inline constexpr bool is_bound<cv::PyRotationWarper> = true;
+template <> struct RootOf<cv::TrackerMIL> { using type = cv::Tracker; };
+template <> struct RootOf<cv::TrackerDaSiamRPN> { using type = cv::Tracker; };
+template <> struct RootOf<cv::TrackerNano> { using type = cv::Tracker; };
+template <> struct RootOf<cv::TrackerVit> { using type = cv::Tracker; };
+template <> struct RootOf<cv::QRCodeDetector> { using type = cv::GraphicalCodeDetector; };
+template <> struct RootOf<cv::QRCodeDetectorAruco> { using type = cv::GraphicalCodeDetector; };
+template <> struct RootOf<cv::aruco::GridBoard> { using type = cv::aruco::Board; };
+template <> struct RootOf<cv::aruco::CharucoBoard> { using type = cv::aruco::Board; };
+template <> struct RootOf<cv::barcode::BarcodeDetector> { using type = cv::GraphicalCodeDetector; };
+template <> struct RootOf<cv::dnn::Layer> { using type = cv::dnn::LayerInfo; };
+template <> struct RootOf<cv::dnn::ClassificationModel> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::KeypointsModel> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::SegmentationModel> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::DetectionModel> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::TextRecognitionModel> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::TextDetectionModel> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::TextDetectionModel_EAST> { using type = cv::dnn::Model; };
+template <> struct RootOf<cv::dnn::TextDetectionModel_DB> { using type = cv::dnn::Model; };
 
 namespace {
 
@@ -1245,6 +1384,164 @@ const std::pair<const char*, long long> constants[] = {
   {"CAP_PROP_OBSENSOR_COLOR_DISTORTION_K6", static_cast<long long>(cv::CAP_PROP_OBSENSOR_COLOR_DISTORTION_K6)},
   {"CAP_PROP_OBSENSOR_COLOR_DISTORTION_P1", static_cast<long long>(cv::CAP_PROP_OBSENSOR_COLOR_DISTORTION_P1)},
   {"CAP_PROP_OBSENSOR_COLOR_DISTORTION_P2", static_cast<long long>(cv::CAP_PROP_OBSENSOR_COLOR_DISTORTION_P2)},
+  {"OPTFLOW_USE_INITIAL_FLOW", static_cast<long long>(cv::OPTFLOW_USE_INITIAL_FLOW)},
+  {"OPTFLOW_LK_GET_MIN_EIGENVALS", static_cast<long long>(cv::OPTFLOW_LK_GET_MIN_EIGENVALS)},
+  {"OPTFLOW_FARNEBACK_GAUSSIAN", static_cast<long long>(cv::OPTFLOW_FARNEBACK_GAUSSIAN)},
+  {"MOTION_TRANSLATION", static_cast<long long>(cv::MOTION_TRANSLATION)},
+  {"MOTION_EUCLIDEAN", static_cast<long long>(cv::MOTION_EUCLIDEAN)},
+  {"MOTION_AFFINE", static_cast<long long>(cv::MOTION_AFFINE)},
+  {"MOTION_HOMOGRAPHY", static_cast<long long>(cv::MOTION_HOMOGRAPHY)},
+  {"INPAINT_NS", static_cast<long long>(cv::INPAINT_NS)},
+  {"INPAINT_TELEA", static_cast<long long>(cv::INPAINT_TELEA)},
+  {"LDR_SIZE", static_cast<long long>(cv::LDR_SIZE)},
+  {"NORMAL_CLONE", static_cast<long long>(cv::NORMAL_CLONE)},
+  {"MIXED_CLONE", static_cast<long long>(cv::MIXED_CLONE)},
+  {"MONOCHROME_TRANSFER", static_cast<long long>(cv::MONOCHROME_TRANSFER)},
+  {"NORMAL_CLONE_WIDE", static_cast<long long>(cv::NORMAL_CLONE_WIDE)},
+  {"MIXED_CLONE_WIDE", static_cast<long long>(cv::MIXED_CLONE_WIDE)},
+  {"MONOCHROME_TRANSFER_WIDE", static_cast<long long>(cv::MONOCHROME_TRANSFER_WIDE)},
+  {"RECURS_FILTER", static_cast<long long>(cv::RECURS_FILTER)},
+  {"NORMCONV_FILTER", static_cast<long long>(cv::NORMCONV_FILTER)},
+  {"STEREO_ZERO_DISPARITY", static_cast<long long>(cv::STEREO_ZERO_DISPARITY)},
+  {"CALIB_MODEL_PINHOLE", static_cast<long long>(cv::CALIB_MODEL_PINHOLE)},
+  {"CALIB_MODEL_FISHEYE", static_cast<long long>(cv::CALIB_MODEL_FISHEYE)},
+  {"CALIB_USE_INTRINSIC_GUESS", static_cast<long long>(cv::CALIB_USE_INTRINSIC_GUESS)},
+  {"CALIB_FIX_ASPECT_RATIO", static_cast<long long>(cv::CALIB_FIX_ASPECT_RATIO)},
+  {"CALIB_FIX_PRINCIPAL_POINT", static_cast<long long>(cv::CALIB_FIX_PRINCIPAL_POINT)},
+  {"CALIB_ZERO_TANGENT_DIST", static_cast<long long>(cv::CALIB_ZERO_TANGENT_DIST)},
+  {"CALIB_FIX_FOCAL_LENGTH", static_cast<long long>(cv::CALIB_FIX_FOCAL_LENGTH)},
+  {"CALIB_FIX_K1", static_cast<long long>(cv::CALIB_FIX_K1)},
+  {"CALIB_FIX_K2", static_cast<long long>(cv::CALIB_FIX_K2)},
+  {"CALIB_FIX_K3", static_cast<long long>(cv::CALIB_FIX_K3)},
+  {"CALIB_FIX_K4", static_cast<long long>(cv::CALIB_FIX_K4)},
+  {"CALIB_FIX_K5", static_cast<long long>(cv::CALIB_FIX_K5)},
+  {"CALIB_FIX_K6", static_cast<long long>(cv::CALIB_FIX_K6)},
+  {"CALIB_RATIONAL_MODEL", static_cast<long long>(cv::CALIB_RATIONAL_MODEL)},
+  {"CALIB_THIN_PRISM_MODEL", static_cast<long long>(cv::CALIB_THIN_PRISM_MODEL)},
+  {"CALIB_FIX_S1_S2_S3_S4", static_cast<long long>(cv::CALIB_FIX_S1_S2_S3_S4)},
+  {"CALIB_TILTED_MODEL", static_cast<long long>(cv::CALIB_TILTED_MODEL)},
+  {"CALIB_FIX_TAUX_TAUY", static_cast<long long>(cv::CALIB_FIX_TAUX_TAUY)},
+  {"CALIB_USE_QR", static_cast<long long>(cv::CALIB_USE_QR)},
+  {"CALIB_FIX_TANGENT_DIST", static_cast<long long>(cv::CALIB_FIX_TANGENT_DIST)},
+  {"CALIB_FIX_INTRINSIC", static_cast<long long>(cv::CALIB_FIX_INTRINSIC)},
+  {"CALIB_SAME_FOCAL_LENGTH", static_cast<long long>(cv::CALIB_SAME_FOCAL_LENGTH)},
+  {"CALIB_ZERO_DISPARITY", static_cast<long long>(cv::CALIB_ZERO_DISPARITY)},
+  {"CALIB_USE_LU", static_cast<long long>(cv::CALIB_USE_LU)},
+  {"CALIB_DISABLE_SCHUR_COMPLEMENT", static_cast<long long>(cv::CALIB_DISABLE_SCHUR_COMPLEMENT)},
+  {"CALIB_USE_EXTRINSIC_GUESS", static_cast<long long>(cv::CALIB_USE_EXTRINSIC_GUESS)},
+  {"CALIB_RECOMPUTE_EXTRINSIC", static_cast<long long>(cv::CALIB_RECOMPUTE_EXTRINSIC)},
+  {"CALIB_CHECK_COND", static_cast<long long>(cv::CALIB_CHECK_COND)},
+  {"CALIB_FIX_SKEW", static_cast<long long>(cv::CALIB_FIX_SKEW)},
+  {"CALIB_STEREO_REGISTRATION", static_cast<long long>(cv::CALIB_STEREO_REGISTRATION)},
+  {"CALIB_HAND_EYE_TSAI", static_cast<long long>(cv::CALIB_HAND_EYE_TSAI)},
+  {"CALIB_HAND_EYE_PARK", static_cast<long long>(cv::CALIB_HAND_EYE_PARK)},
+  {"CALIB_HAND_EYE_HORAUD", static_cast<long long>(cv::CALIB_HAND_EYE_HORAUD)},
+  {"CALIB_HAND_EYE_ANDREFF", static_cast<long long>(cv::CALIB_HAND_EYE_ANDREFF)},
+  {"CALIB_HAND_EYE_DANIILIDIS", static_cast<long long>(cv::CALIB_HAND_EYE_DANIILIDIS)},
+  {"CALIB_ROBOT_WORLD_HAND_EYE_SHAH", static_cast<long long>(cv::CALIB_ROBOT_WORLD_HAND_EYE_SHAH)},
+  {"CALIB_ROBOT_WORLD_HAND_EYE_LI", static_cast<long long>(cv::CALIB_ROBOT_WORLD_HAND_EYE_LI)},
+  {"FISHEYE_CALIB_USE_INTRINSIC_GUESS", static_cast<long long>(cv::fisheye::CALIB_USE_INTRINSIC_GUESS)},
+  {"FISHEYE_CALIB_RECOMPUTE_EXTRINSIC", static_cast<long long>(cv::fisheye::CALIB_RECOMPUTE_EXTRINSIC)},
+  {"FISHEYE_CALIB_CHECK_COND", static_cast<long long>(cv::fisheye::CALIB_CHECK_COND)},
+  {"FISHEYE_CALIB_FIX_SKEW", static_cast<long long>(cv::fisheye::CALIB_FIX_SKEW)},
+  {"FISHEYE_CALIB_FIX_K1", static_cast<long long>(cv::fisheye::CALIB_FIX_K1)},
+  {"FISHEYE_CALIB_FIX_K2", static_cast<long long>(cv::fisheye::CALIB_FIX_K2)},
+  {"FISHEYE_CALIB_FIX_K3", static_cast<long long>(cv::fisheye::CALIB_FIX_K3)},
+  {"FISHEYE_CALIB_FIX_K4", static_cast<long long>(cv::fisheye::CALIB_FIX_K4)},
+  {"FISHEYE_CALIB_FIX_INTRINSIC", static_cast<long long>(cv::fisheye::CALIB_FIX_INTRINSIC)},
+  {"FISHEYE_CALIB_FIX_PRINCIPAL_POINT", static_cast<long long>(cv::fisheye::CALIB_FIX_PRINCIPAL_POINT)},
+  {"FISHEYE_CALIB_ZERO_DISPARITY", static_cast<long long>(cv::fisheye::CALIB_ZERO_DISPARITY)},
+  {"FISHEYE_CALIB_FIX_FOCAL_LENGTH", static_cast<long long>(cv::fisheye::CALIB_FIX_FOCAL_LENGTH)},
+  {"CALIB_CB_ADAPTIVE_THRESH", static_cast<long long>(cv::CALIB_CB_ADAPTIVE_THRESH)},
+  {"CALIB_CB_NORMALIZE_IMAGE", static_cast<long long>(cv::CALIB_CB_NORMALIZE_IMAGE)},
+  {"CALIB_CB_FILTER_QUADS", static_cast<long long>(cv::CALIB_CB_FILTER_QUADS)},
+  {"CALIB_CB_FAST_CHECK", static_cast<long long>(cv::CALIB_CB_FAST_CHECK)},
+  {"CALIB_CB_EXHAUSTIVE", static_cast<long long>(cv::CALIB_CB_EXHAUSTIVE)},
+  {"CALIB_CB_ACCURACY", static_cast<long long>(cv::CALIB_CB_ACCURACY)},
+  {"CALIB_CB_LARGER", static_cast<long long>(cv::CALIB_CB_LARGER)},
+  {"CALIB_CB_MARKER", static_cast<long long>(cv::CALIB_CB_MARKER)},
+  {"CALIB_CB_PLAIN", static_cast<long long>(cv::CALIB_CB_PLAIN)},
+  {"CALIB_CB_SYMMETRIC_GRID", static_cast<long long>(cv::CALIB_CB_SYMMETRIC_GRID)},
+  {"CALIB_CB_ASYMMETRIC_GRID", static_cast<long long>(cv::CALIB_CB_ASYMMETRIC_GRID)},
+  {"CALIB_CB_CLUSTERING", static_cast<long long>(cv::CALIB_CB_CLUSTERING)},
+  {"GAUSSIAN_SPLAT_STRIDE", static_cast<long long>(cv::GAUSSIAN_SPLAT_STRIDE)},
+  {"GAUSSIAN_SPLAT_POS", static_cast<long long>(cv::GAUSSIAN_SPLAT_POS)},
+  {"GAUSSIAN_SPLAT_COV", static_cast<long long>(cv::GAUSSIAN_SPLAT_COV)},
+  {"GAUSSIAN_SPLAT_RGB", static_cast<long long>(cv::GAUSSIAN_SPLAT_RGB)},
+  {"GAUSSIAN_SPLAT_ALPHA", static_cast<long long>(cv::GAUSSIAN_SPLAT_ALPHA)},
+  {"RASTERIZE_SHADING_WHITE", static_cast<long long>(cv::RASTERIZE_SHADING_WHITE)},
+  {"RASTERIZE_SHADING_FLAT", static_cast<long long>(cv::RASTERIZE_SHADING_FLAT)},
+  {"RASTERIZE_SHADING_SHADED", static_cast<long long>(cv::RASTERIZE_SHADING_SHADED)},
+  {"RASTERIZE_CULLING_NONE", static_cast<long long>(cv::RASTERIZE_CULLING_NONE)},
+  {"RASTERIZE_CULLING_CW", static_cast<long long>(cv::RASTERIZE_CULLING_CW)},
+  {"RASTERIZE_CULLING_CCW", static_cast<long long>(cv::RASTERIZE_CULLING_CCW)},
+  {"RASTERIZE_COMPAT_DISABLED", static_cast<long long>(cv::RASTERIZE_COMPAT_DISABLED)},
+  {"RASTERIZE_COMPAT_INVDEPTH", static_cast<long long>(cv::RASTERIZE_COMPAT_INVDEPTH)},
+  {"RGBD_PLANE_METHOD_DEFAULT", static_cast<long long>(cv::RGBD_PLANE_METHOD_DEFAULT)},
+  {"ODOMETRY_TYPE_DEPTH", static_cast<long long>(cv::OdometryType::DEPTH)},
+  {"ODOMETRY_TYPE_RGB", static_cast<long long>(cv::OdometryType::RGB)},
+  {"ODOMETRY_TYPE_RGB_DEPTH", static_cast<long long>(cv::OdometryType::RGB_DEPTH)},
+  {"ODOMETRY_ALGO_TYPE_COMMON", static_cast<long long>(cv::OdometryAlgoType::COMMON)},
+  {"ODOMETRY_ALGO_TYPE_FAST", static_cast<long long>(cv::OdometryAlgoType::FAST)},
+  {"PYR_IMAGE", static_cast<long long>(cv::PYR_IMAGE)},
+  {"PYR_DEPTH", static_cast<long long>(cv::PYR_DEPTH)},
+  {"PYR_MASK", static_cast<long long>(cv::PYR_MASK)},
+  {"PYR_CLOUD", static_cast<long long>(cv::PYR_CLOUD)},
+  {"PYR_DIX", static_cast<long long>(cv::PYR_DIX)},
+  {"PYR_DIY", static_cast<long long>(cv::PYR_DIY)},
+  {"PYR_TEXMASK", static_cast<long long>(cv::PYR_TEXMASK)},
+  {"PYR_NORM", static_cast<long long>(cv::PYR_NORM)},
+  {"PYR_NORMMASK", static_cast<long long>(cv::PYR_NORMMASK)},
+  {"N_PYRAMIDS", static_cast<long long>(cv::N_PYRAMIDS)},
+  {"VOLUME_TYPE_TSDF", static_cast<long long>(cv::VolumeType::TSDF)},
+  {"VOLUME_TYPE_HASH_TSDF", static_cast<long long>(cv::VolumeType::HashTSDF)},
+  {"VOLUME_TYPE_COLOR_TSDF", static_cast<long long>(cv::VolumeType::ColorTSDF)},
+  {"VOLUME_TYPE_COLOR_HASH_TSDF", static_cast<long long>(cv::VolumeType::ColorHashTSDF)},
+  {"WINDOW_NORMAL", static_cast<long long>(cv::WINDOW_NORMAL)},
+  {"WINDOW_AUTOSIZE", static_cast<long long>(cv::WINDOW_AUTOSIZE)},
+  {"WINDOW_OPENGL", static_cast<long long>(cv::WINDOW_OPENGL)},
+  {"WINDOW_FULLSCREEN", static_cast<long long>(cv::WINDOW_FULLSCREEN)},
+  {"WINDOW_FREERATIO", static_cast<long long>(cv::WINDOW_FREERATIO)},
+  {"WINDOW_KEEPRATIO", static_cast<long long>(cv::WINDOW_KEEPRATIO)},
+  {"WINDOW_GUI_EXPANDED", static_cast<long long>(cv::WINDOW_GUI_EXPANDED)},
+  {"WINDOW_GUI_NORMAL", static_cast<long long>(cv::WINDOW_GUI_NORMAL)},
+  {"WND_PROP_FULLSCREEN", static_cast<long long>(cv::WND_PROP_FULLSCREEN)},
+  {"WND_PROP_AUTOSIZE", static_cast<long long>(cv::WND_PROP_AUTOSIZE)},
+  {"WND_PROP_ASPECT_RATIO", static_cast<long long>(cv::WND_PROP_ASPECT_RATIO)},
+  {"WND_PROP_OPENGL", static_cast<long long>(cv::WND_PROP_OPENGL)},
+  {"WND_PROP_VISIBLE", static_cast<long long>(cv::WND_PROP_VISIBLE)},
+  {"WND_PROP_TOPMOST", static_cast<long long>(cv::WND_PROP_TOPMOST)},
+  {"WND_PROP_VSYNC", static_cast<long long>(cv::WND_PROP_VSYNC)},
+  {"EVENT_MOUSEMOVE", static_cast<long long>(cv::EVENT_MOUSEMOVE)},
+  {"EVENT_LBUTTONDOWN", static_cast<long long>(cv::EVENT_LBUTTONDOWN)},
+  {"EVENT_RBUTTONDOWN", static_cast<long long>(cv::EVENT_RBUTTONDOWN)},
+  {"EVENT_MBUTTONDOWN", static_cast<long long>(cv::EVENT_MBUTTONDOWN)},
+  {"EVENT_LBUTTONUP", static_cast<long long>(cv::EVENT_LBUTTONUP)},
+  {"EVENT_RBUTTONUP", static_cast<long long>(cv::EVENT_RBUTTONUP)},
+  {"EVENT_MBUTTONUP", static_cast<long long>(cv::EVENT_MBUTTONUP)},
+  {"EVENT_LBUTTONDBLCLK", static_cast<long long>(cv::EVENT_LBUTTONDBLCLK)},
+  {"EVENT_RBUTTONDBLCLK", static_cast<long long>(cv::EVENT_RBUTTONDBLCLK)},
+  {"EVENT_MBUTTONDBLCLK", static_cast<long long>(cv::EVENT_MBUTTONDBLCLK)},
+  {"EVENT_MOUSEWHEEL", static_cast<long long>(cv::EVENT_MOUSEWHEEL)},
+  {"EVENT_MOUSEHWHEEL", static_cast<long long>(cv::EVENT_MOUSEHWHEEL)},
+  {"EVENT_FLAG_LBUTTON", static_cast<long long>(cv::EVENT_FLAG_LBUTTON)},
+  {"EVENT_FLAG_RBUTTON", static_cast<long long>(cv::EVENT_FLAG_RBUTTON)},
+  {"EVENT_FLAG_MBUTTON", static_cast<long long>(cv::EVENT_FLAG_MBUTTON)},
+  {"EVENT_FLAG_CTRLKEY", static_cast<long long>(cv::EVENT_FLAG_CTRLKEY)},
+  {"EVENT_FLAG_SHIFTKEY", static_cast<long long>(cv::EVENT_FLAG_SHIFTKEY)},
+  {"EVENT_FLAG_ALTKEY", static_cast<long long>(cv::EVENT_FLAG_ALTKEY)},
+  {"QT_FONT_LIGHT", static_cast<long long>(cv::QT_FONT_LIGHT)},
+  {"QT_FONT_NORMAL", static_cast<long long>(cv::QT_FONT_NORMAL)},
+  {"QT_FONT_DEMIBOLD", static_cast<long long>(cv::QT_FONT_DEMIBOLD)},
+  {"QT_FONT_BOLD", static_cast<long long>(cv::QT_FONT_BOLD)},
+  {"QT_FONT_BLACK", static_cast<long long>(cv::QT_FONT_BLACK)},
+  {"QT_STYLE_NORMAL", static_cast<long long>(cv::QT_STYLE_NORMAL)},
+  {"QT_STYLE_ITALIC", static_cast<long long>(cv::QT_STYLE_ITALIC)},
+  {"QT_STYLE_OBLIQUE", static_cast<long long>(cv::QT_STYLE_OBLIQUE)},
+  {"QT_PUSH_BUTTON", static_cast<long long>(cv::QT_PUSH_BUTTON)},
+  {"QT_CHECKBOX", static_cast<long long>(cv::QT_CHECKBOX)},
+  {"QT_RADIOBOX", static_cast<long long>(cv::QT_RADIOBOX)},
+  {"QT_NEW_BUTTONBAR", static_cast<long long>(cv::QT_NEW_BUTTONBAR)},
 };
 
 VALUE border_interpolate_0(Args& args) {
@@ -1635,7 +1932,7 @@ VALUE mix_channels_28(Args& args) {
   std::vector<int> fromTo;
   args.required("from_to", fromTo);
   args.done();
-  cv::mixChannels(src, dst.mats, fromTo);
+  without_gvl([&] { cv::mixChannels(src, dst.mats, fromTo); }, !NIL_P(dst.object));
   return put(dst);
 }
 
@@ -1658,7 +1955,7 @@ VALUE insert_channel_30(Args& args) {
   int coi;
   args.required("coi", coi);
   args.done();
-  cv::insertChannel(src, dst.m, coi);
+  without_gvl([&] { cv::insertChannel(src, dst.m, coi); }, !NIL_P(dst.object));
   return put(dst);
 }
 
@@ -2326,7 +2623,7 @@ VALUE calc_covar_matrix_87(Args& args) {
   args.optional("ctype", ctype);
   args.done();
   cv::Mat covar{};
-  cv::calcCovarMatrix(samples, covar, mean.m, flags, ctype);
+  without_gvl([&] { cv::calcCovarMatrix(samples, covar, mean.m, flags, ctype); }, !NIL_P(mean.object));
   return put_list({put(std::move(covar)), put(mean)});
 }
 
@@ -2339,7 +2636,7 @@ VALUE pca_compute_88(Args& args) {
   args.optional("max_components", maxComponents);
   args.done();
   cv::Mat eigenvectors{};
-  cv::PCACompute(data, mean.m, eigenvectors, maxComponents);
+  without_gvl([&] { cv::PCACompute(data, mean.m, eigenvectors, maxComponents); }, !NIL_P(mean.object));
   return put_list({put(mean), put(std::move(eigenvectors))});
 }
 
@@ -2353,7 +2650,7 @@ VALUE pca_compute_89(Args& args) {
   args.done();
   cv::Mat eigenvectors{};
   cv::Mat eigenvalues{};
-  cv::PCACompute(data, mean.m, eigenvectors, eigenvalues, maxComponents);
+  without_gvl([&] { cv::PCACompute(data, mean.m, eigenvectors, eigenvalues, maxComponents); }, !NIL_P(mean.object));
   return put_list({put(mean), put(std::move(eigenvectors)), put(std::move(eigenvalues))});
 }
 
@@ -2366,7 +2663,7 @@ VALUE pca_compute_90(Args& args) {
   args.required("retained_variance", retainedVariance);
   args.done();
   cv::Mat eigenvectors{};
-  cv::PCACompute(data, mean.m, eigenvectors, retainedVariance);
+  without_gvl([&] { cv::PCACompute(data, mean.m, eigenvectors, retainedVariance); }, !NIL_P(mean.object));
   return put_list({put(mean), put(std::move(eigenvectors))});
 }
 
@@ -2380,7 +2677,7 @@ VALUE pca_compute_91(Args& args) {
   args.done();
   cv::Mat eigenvectors{};
   cv::Mat eigenvalues{};
-  cv::PCACompute(data, mean.m, eigenvectors, eigenvalues, retainedVariance);
+  without_gvl([&] { cv::PCACompute(data, mean.m, eigenvectors, eigenvalues, retainedVariance); }, !NIL_P(mean.object));
   return put_list({put(mean), put(std::move(eigenvectors)), put(std::move(eigenvalues))});
 }
 
@@ -2600,7 +2897,7 @@ VALUE kmeans_108(Args& args) {
   cv::Mat centers{};
   require(!(criteria.type & TermCriteria::EPS) || criteria.epsilon < 1e100, "epsilon is too large");
   double result{};
-  result = cv::kmeans(data, K, bestLabels.m, criteria, attempts, flags, centers);
+  without_gvl([&] { result = cv::kmeans(data, K, bestLabels.m, criteria, attempts, flags, centers); }, !NIL_P(bestLabels.object));
   return put_list({put(std::move(result)), put(bestLabels), put(std::move(centers))});
 }
 
@@ -2641,6 +2938,7 @@ VALUE algorithm_read_112(Args& args) {
   args.required("fn", fn);
   args.done();
   self->read(*fn);
+  self.state() = MODEL_CHANGED;
   return args.self();
 }
 
@@ -2693,6 +2991,7 @@ VALUE fast_atan2_117(Args& args) {
 }
 
 VALUE ipp_use_ipp_118(Args& args) {
+  using namespace cv::ipp;  // for default values
   args.done();
   bool result{};
   without_gvl([&] { result = cv::ipp::useIPP(); });
@@ -2700,6 +2999,7 @@ VALUE ipp_use_ipp_118(Args& args) {
 }
 
 VALUE ipp_set_use_ipp_119(Args& args) {
+  using namespace cv::ipp;  // for default values
   bool flag;
   args.required("flag", flag);
   args.done();
@@ -2708,6 +3008,7 @@ VALUE ipp_set_use_ipp_119(Args& args) {
 }
 
 VALUE ipp_get_ipp_version_120(Args& args) {
+  using namespace cv::ipp;  // for default values
   args.done();
   std::string result{};
   without_gvl([&] { result = cv::ipp::getIppVersion(); });
@@ -2715,6 +3016,7 @@ VALUE ipp_get_ipp_version_120(Args& args) {
 }
 
 VALUE ipp_use_ipp_not_exact_121(Args& args) {
+  using namespace cv::ipp;  // for default values
   args.done();
   bool result{};
   without_gvl([&] { result = cv::ipp::useIPP_NotExact(); });
@@ -2722,6 +3024,7 @@ VALUE ipp_use_ipp_not_exact_121(Args& args) {
 }
 
 VALUE ipp_set_use_ipp_not_exact_122(Args& args) {
+  using namespace cv::ipp;  // for default values
   bool flag;
   args.required("flag", flag);
   args.done();
@@ -2730,6 +3033,7 @@ VALUE ipp_set_use_ipp_not_exact_122(Args& args) {
 }
 
 VALUE ocl_have_opencl_123(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   bool result{};
   without_gvl([&] { result = cv::ocl::haveOpenCL(); });
@@ -2737,6 +3041,7 @@ VALUE ocl_have_opencl_123(Args& args) {
 }
 
 VALUE ocl_use_opencl_124(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   bool result{};
   without_gvl([&] { result = cv::ocl::useOpenCL(); });
@@ -2744,6 +3049,7 @@ VALUE ocl_use_opencl_124(Args& args) {
 }
 
 VALUE ocl_have_amd_blas_125(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   bool result{};
   without_gvl([&] { result = cv::ocl::haveAmdBlas(); });
@@ -2751,6 +3057,7 @@ VALUE ocl_have_amd_blas_125(Args& args) {
 }
 
 VALUE ocl_have_amd_fft_126(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   bool result{};
   without_gvl([&] { result = cv::ocl::haveAmdFft(); });
@@ -2758,6 +3065,7 @@ VALUE ocl_have_amd_fft_126(Args& args) {
 }
 
 VALUE ocl_set_use_opencl_127(Args& args) {
+  using namespace cv::ocl;  // for default values
   bool flag;
   args.required("flag", flag);
   args.done();
@@ -2766,19 +3074,23 @@ VALUE ocl_set_use_opencl_127(Args& args) {
 }
 
 VALUE ocl_finish_128(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   without_gvl([&] { cv::ocl::finish(); });
   return Qnil;
 }
 
 VALUE ocl_device_device_129(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   std::shared_ptr<cv::ocl::Device> result;
   result = std::make_shared<cv::ocl::Device>();
-  return initialize<cv::ocl::Device>(args.self(), std::move(result));
+  initialize<cv::ocl::Device>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE ocl_device_name_130(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2788,6 +3100,7 @@ VALUE ocl_device_name_130(Args& args) {
 }
 
 VALUE ocl_device_extensions_131(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2797,6 +3110,7 @@ VALUE ocl_device_extensions_131(Args& args) {
 }
 
 VALUE ocl_device_is_extension_supported_132(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   std::string extensionName;
@@ -2808,6 +3122,7 @@ VALUE ocl_device_is_extension_supported_132(Args& args) {
 }
 
 VALUE ocl_device_version_133(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2817,6 +3132,7 @@ VALUE ocl_device_version_133(Args& args) {
 }
 
 VALUE ocl_device_vendor_name_134(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2826,6 +3142,7 @@ VALUE ocl_device_vendor_name_134(Args& args) {
 }
 
 VALUE ocl_device_opencl_c_version_135(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2835,6 +3152,7 @@ VALUE ocl_device_opencl_c_version_135(Args& args) {
 }
 
 VALUE ocl_device_opencl_version_136(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2844,6 +3162,7 @@ VALUE ocl_device_opencl_version_136(Args& args) {
 }
 
 VALUE ocl_device_device_version_major_137(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2853,6 +3172,7 @@ VALUE ocl_device_device_version_major_137(Args& args) {
 }
 
 VALUE ocl_device_device_version_minor_138(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2862,6 +3182,7 @@ VALUE ocl_device_device_version_minor_138(Args& args) {
 }
 
 VALUE ocl_device_driver_version_139(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2871,6 +3192,7 @@ VALUE ocl_device_driver_version_139(Args& args) {
 }
 
 VALUE ocl_device_type_140(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2880,6 +3202,7 @@ VALUE ocl_device_type_140(Args& args) {
 }
 
 VALUE ocl_device_address_bits_141(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2889,6 +3212,7 @@ VALUE ocl_device_address_bits_141(Args& args) {
 }
 
 VALUE ocl_device_available_142(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2898,6 +3222,7 @@ VALUE ocl_device_available_142(Args& args) {
 }
 
 VALUE ocl_device_compiler_available_143(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2907,6 +3232,7 @@ VALUE ocl_device_compiler_available_143(Args& args) {
 }
 
 VALUE ocl_device_linker_available_144(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2916,6 +3242,7 @@ VALUE ocl_device_linker_available_144(Args& args) {
 }
 
 VALUE ocl_device_double_fp_config_145(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2925,6 +3252,7 @@ VALUE ocl_device_double_fp_config_145(Args& args) {
 }
 
 VALUE ocl_device_single_fp_config_146(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2934,6 +3262,7 @@ VALUE ocl_device_single_fp_config_146(Args& args) {
 }
 
 VALUE ocl_device_half_fp_config_147(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2943,6 +3272,7 @@ VALUE ocl_device_half_fp_config_147(Args& args) {
 }
 
 VALUE ocl_device_has_fp64_148(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2952,6 +3282,7 @@ VALUE ocl_device_has_fp64_148(Args& args) {
 }
 
 VALUE ocl_device_has_fp16_149(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2961,6 +3292,7 @@ VALUE ocl_device_has_fp16_149(Args& args) {
 }
 
 VALUE ocl_device_endian_little_150(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2970,6 +3302,7 @@ VALUE ocl_device_endian_little_150(Args& args) {
 }
 
 VALUE ocl_device_error_correction_support_151(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2979,6 +3312,7 @@ VALUE ocl_device_error_correction_support_151(Args& args) {
 }
 
 VALUE ocl_device_execution_capabilities_152(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2988,6 +3322,7 @@ VALUE ocl_device_execution_capabilities_152(Args& args) {
 }
 
 VALUE ocl_device_global_mem_cache_size_153(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -2997,6 +3332,7 @@ VALUE ocl_device_global_mem_cache_size_153(Args& args) {
 }
 
 VALUE ocl_device_global_mem_cache_type_154(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3006,6 +3342,7 @@ VALUE ocl_device_global_mem_cache_type_154(Args& args) {
 }
 
 VALUE ocl_device_global_mem_cache_line_size_155(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3015,6 +3352,7 @@ VALUE ocl_device_global_mem_cache_line_size_155(Args& args) {
 }
 
 VALUE ocl_device_global_mem_size_156(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3024,6 +3362,7 @@ VALUE ocl_device_global_mem_size_156(Args& args) {
 }
 
 VALUE ocl_device_local_mem_size_157(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3033,6 +3372,7 @@ VALUE ocl_device_local_mem_size_157(Args& args) {
 }
 
 VALUE ocl_device_local_mem_type_158(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3042,6 +3382,7 @@ VALUE ocl_device_local_mem_type_158(Args& args) {
 }
 
 VALUE ocl_device_host_unified_memory_159(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3051,6 +3392,7 @@ VALUE ocl_device_host_unified_memory_159(Args& args) {
 }
 
 VALUE ocl_device_image_support_160(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3060,6 +3402,7 @@ VALUE ocl_device_image_support_160(Args& args) {
 }
 
 VALUE ocl_device_image_from_buffer_support_161(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3069,6 +3412,7 @@ VALUE ocl_device_image_from_buffer_support_161(Args& args) {
 }
 
 VALUE ocl_device_intel_subgroups_support_162(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3078,6 +3422,7 @@ VALUE ocl_device_intel_subgroups_support_162(Args& args) {
 }
 
 VALUE ocl_device_image2d_max_width_163(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3087,6 +3432,7 @@ VALUE ocl_device_image2d_max_width_163(Args& args) {
 }
 
 VALUE ocl_device_image2d_max_height_164(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3096,6 +3442,7 @@ VALUE ocl_device_image2d_max_height_164(Args& args) {
 }
 
 VALUE ocl_device_image3d_max_width_165(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3105,6 +3452,7 @@ VALUE ocl_device_image3d_max_width_165(Args& args) {
 }
 
 VALUE ocl_device_image3d_max_height_166(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3114,6 +3462,7 @@ VALUE ocl_device_image3d_max_height_166(Args& args) {
 }
 
 VALUE ocl_device_image3d_max_depth_167(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3123,6 +3472,7 @@ VALUE ocl_device_image3d_max_depth_167(Args& args) {
 }
 
 VALUE ocl_device_image_max_buffer_size_168(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3132,6 +3482,7 @@ VALUE ocl_device_image_max_buffer_size_168(Args& args) {
 }
 
 VALUE ocl_device_image_max_array_size_169(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3141,6 +3492,7 @@ VALUE ocl_device_image_max_array_size_169(Args& args) {
 }
 
 VALUE ocl_device_vendor_id_170(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3150,6 +3502,7 @@ VALUE ocl_device_vendor_id_170(Args& args) {
 }
 
 VALUE ocl_device_is_amd_171(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3159,6 +3512,7 @@ VALUE ocl_device_is_amd_171(Args& args) {
 }
 
 VALUE ocl_device_is_intel_172(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3168,6 +3522,7 @@ VALUE ocl_device_is_intel_172(Args& args) {
 }
 
 VALUE ocl_device_is_nvidia_173(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3177,6 +3532,7 @@ VALUE ocl_device_is_nvidia_173(Args& args) {
 }
 
 VALUE ocl_device_max_clock_frequency_174(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3186,6 +3542,7 @@ VALUE ocl_device_max_clock_frequency_174(Args& args) {
 }
 
 VALUE ocl_device_max_compute_units_175(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3195,6 +3552,7 @@ VALUE ocl_device_max_compute_units_175(Args& args) {
 }
 
 VALUE ocl_device_max_constant_args_176(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3204,6 +3562,7 @@ VALUE ocl_device_max_constant_args_176(Args& args) {
 }
 
 VALUE ocl_device_max_constant_buffer_size_177(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3213,6 +3572,7 @@ VALUE ocl_device_max_constant_buffer_size_177(Args& args) {
 }
 
 VALUE ocl_device_max_mem_alloc_size_178(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3222,6 +3582,7 @@ VALUE ocl_device_max_mem_alloc_size_178(Args& args) {
 }
 
 VALUE ocl_device_max_parameter_size_179(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3231,6 +3592,7 @@ VALUE ocl_device_max_parameter_size_179(Args& args) {
 }
 
 VALUE ocl_device_max_read_image_args_180(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3240,6 +3602,7 @@ VALUE ocl_device_max_read_image_args_180(Args& args) {
 }
 
 VALUE ocl_device_max_write_image_args_181(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3249,6 +3612,7 @@ VALUE ocl_device_max_write_image_args_181(Args& args) {
 }
 
 VALUE ocl_device_max_samplers_182(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3258,6 +3622,7 @@ VALUE ocl_device_max_samplers_182(Args& args) {
 }
 
 VALUE ocl_device_max_work_group_size_183(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3267,6 +3632,7 @@ VALUE ocl_device_max_work_group_size_183(Args& args) {
 }
 
 VALUE ocl_device_max_work_item_dims_184(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3276,6 +3642,7 @@ VALUE ocl_device_max_work_item_dims_184(Args& args) {
 }
 
 VALUE ocl_device_mem_base_addr_align_185(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3285,6 +3652,7 @@ VALUE ocl_device_mem_base_addr_align_185(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_char_186(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3294,6 +3662,7 @@ VALUE ocl_device_native_vector_width_char_186(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_short_187(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3303,6 +3672,7 @@ VALUE ocl_device_native_vector_width_short_187(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_int_188(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3312,6 +3682,7 @@ VALUE ocl_device_native_vector_width_int_188(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_long_189(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3321,6 +3692,7 @@ VALUE ocl_device_native_vector_width_long_189(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_float_190(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3330,6 +3702,7 @@ VALUE ocl_device_native_vector_width_float_190(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_double_191(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3339,6 +3712,7 @@ VALUE ocl_device_native_vector_width_double_191(Args& args) {
 }
 
 VALUE ocl_device_native_vector_width_half_192(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3348,6 +3722,7 @@ VALUE ocl_device_native_vector_width_half_192(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_char_193(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3357,6 +3732,7 @@ VALUE ocl_device_preferred_vector_width_char_193(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_short_194(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3366,6 +3742,7 @@ VALUE ocl_device_preferred_vector_width_short_194(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_int_195(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3375,6 +3752,7 @@ VALUE ocl_device_preferred_vector_width_int_195(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_long_196(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3384,6 +3762,7 @@ VALUE ocl_device_preferred_vector_width_long_196(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_float_197(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3393,6 +3772,7 @@ VALUE ocl_device_preferred_vector_width_float_197(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_double_198(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3402,6 +3782,7 @@ VALUE ocl_device_preferred_vector_width_double_198(Args& args) {
 }
 
 VALUE ocl_device_preferred_vector_width_half_199(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3411,6 +3792,7 @@ VALUE ocl_device_preferred_vector_width_half_199(Args& args) {
 }
 
 VALUE ocl_device_printf_buffer_size_200(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3420,6 +3802,7 @@ VALUE ocl_device_printf_buffer_size_200(Args& args) {
 }
 
 VALUE ocl_device_profiling_timer_resolution_201(Args& args) {
+  using namespace cv::ocl;  // for default values
   Ref<cv::ocl::Device> self;
   args.receiver(self);
   args.done();
@@ -3429,6 +3812,7 @@ VALUE ocl_device_profiling_timer_resolution_201(Args& args) {
 }
 
 VALUE ocl_device_get_default_202(Args& args) {
+  using namespace cv::ocl;  // for default values
   args.done();
   cv::ocl::Device result{};
   result = cv::ocl::Device::getDefault();
@@ -3474,6 +3858,7 @@ VALUE linear_assignment_205(Args& args) {
 }
 
 VALUE parallel_set_parallel_for_backend_206(Args& args) {
+  using namespace cv::parallel;  // for default values
   std::string backendName;
   args.required("backend_name", backendName);
   bool propagateNumThreads = true;
@@ -3495,7 +3880,8 @@ VALUE file_storage_file_storage_207(Args& args) {
   std::shared_ptr<cv::FileStorage> result;
   result = std::make_shared<cv::FileStorage>(filename, flags, encoding);
   check(result->isOpened(), "cannot open the file", filename);
-  return initialize<cv::FileStorage>(args.self(), std::move(result));
+  initialize<cv::FileStorage>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE file_storage_is_opened_208(Args& args) {
@@ -4005,7 +4391,8 @@ VALUE tick_meter_tick_meter_259(Args& args) {
   args.done();
   std::shared_ptr<cv::TickMeter> result;
   result = std::make_shared<cv::TickMeter>();
-  return initialize<cv::TickMeter>(args.self(), std::move(result));
+  initialize<cv::TickMeter>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE tick_meter_start_260(Args& args) {
@@ -4202,6 +4589,7 @@ VALUE use_optimized_282(Args& args) {
 }
 
 VALUE samples_find_file_283(Args& args) {
+  using namespace cv::samples;  // for default values
   std::string relative_path;
   args.required("relative_path", relative_path);
   bool required = true;
@@ -4215,6 +4603,7 @@ VALUE samples_find_file_283(Args& args) {
 }
 
 VALUE samples_find_file_or_keep_284(Args& args) {
+  using namespace cv::samples;  // for default values
   std::string relative_path;
   args.required("relative_path", relative_path);
   bool silentMode = false;
@@ -4226,14 +4615,16 @@ VALUE samples_find_file_or_keep_284(Args& args) {
 }
 
 VALUE samples_add_samples_data_search_path_285(Args& args) {
+  using namespace cv::samples;  // for default values
   std::string path;
-  args.required("path", path);
+  args.required_path("path", path);
   args.done();
   without_gvl([&] { cv::samples::addSamplesDataSearchPath(path); });
   return Qnil;
 }
 
 VALUE samples_add_samples_data_search_sub_directory_286(Args& args) {
+  using namespace cv::samples;  // for default values
   std::string subdir;
   args.required("subdir", subdir);
   args.done();
@@ -4786,7 +5177,7 @@ VALUE line_segment_detector_draw_segments_338(Args& args) {
   cv::Mat lines;
   args.required("lines", lines);
   args.done();
-  self->drawSegments(image.m, lines);
+  without_gvl([&] { self->drawSegments(image.m, lines); }, !NIL_P(image.object));
   return put(image);
 }
 
@@ -4803,7 +5194,7 @@ VALUE line_segment_detector_compare_segments_339(Args& args) {
   args.optional("image", image);
   args.done();
   int result{};
-  result = self->compareSegments(size, lines1, lines2, image.m);
+  without_gvl([&] { result = self->compareSegments(size, lines1, lines2, image.m); }, !NIL_P(image.object));
   return put_list({put(std::move(result)), put(image)});
 }
 
@@ -4828,7 +5219,8 @@ VALUE create_line_segment_detector_340(Args& args) {
   require(refine < cv::LSD_REFINE_ADV || scale <= 2, "LSD_REFINE_ADV never finishes when scale is more than 2");
   std::shared_ptr<cv::LineSegmentDetector> result;
   without_gvl([&] { result = cv::createLineSegmentDetector(refine, scale, sigma_scale, quant, ang_th, log_eps, density_th, n_bins); });
-  return initialize<cv::LineSegmentDetector>(args.self(), std::move(result));
+  initialize<cv::LineSegmentDetector>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE get_gaussian_kernel_341(Args& args) {
@@ -5242,7 +5634,7 @@ VALUE corner_sub_pix_364(Args& args) {
   cv::TermCriteria criteria;
   args.required("criteria", criteria);
   args.done();
-  cv::cornerSubPix(image, corners.m, winSize, zeroZone, criteria);
+  without_gvl([&] { cv::cornerSubPix(image, corners.m, winSize, zeroZone, criteria); }, !NIL_P(corners.object));
   return put(corners);
 }
 
@@ -5681,7 +6073,7 @@ VALUE accumulate_387(Args& args) {
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
-  cv::accumulate(src, dst.m, mask);
+  without_gvl([&] { cv::accumulate(src, dst.m, mask); }, !NIL_P(dst.object));
   return put(dst);
 }
 
@@ -5693,7 +6085,7 @@ VALUE accumulate_square_388(Args& args) {
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
-  cv::accumulateSquare(src, dst.m, mask);
+  without_gvl([&] { cv::accumulateSquare(src, dst.m, mask); }, !NIL_P(dst.object));
   return put(dst);
 }
 
@@ -5707,7 +6099,7 @@ VALUE accumulate_product_389(Args& args) {
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
-  cv::accumulateProduct(src1, src2, dst.m, mask);
+  without_gvl([&] { cv::accumulateProduct(src1, src2, dst.m, mask); }, !NIL_P(dst.object));
   return put(dst);
 }
 
@@ -5721,7 +6113,7 @@ VALUE accumulate_weighted_390(Args& args) {
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
-  cv::accumulateWeighted(src, dst.m, alpha, mask);
+  without_gvl([&] { cv::accumulateWeighted(src, dst.m, alpha, mask); }, !NIL_P(dst.object));
   return put(dst);
 }
 
@@ -5796,7 +6188,7 @@ VALUE threshold_with_mask_395(Args& args) {
   args.required("type", type);
   args.done();
   double result{};
-  result = cv::thresholdWithMask(src, dst.m, mask, thresh, maxval, type);
+  without_gvl([&] { result = cv::thresholdWithMask(src, dst.m, mask, thresh, maxval, type); }, !NIL_P(dst.object));
   return put_list({put(std::move(result)), put(dst)});
 }
 
@@ -5915,7 +6307,8 @@ VALUE create_clahe_403(Args& args) {
   check_tiles(tileGridSize);
   std::shared_ptr<cv::CLAHE> result;
   without_gvl([&] { result = cv::createCLAHE(clipLimit, tileGridSize); });
-  return initialize<cv::CLAHE>(args.self(), std::move(result));
+  initialize<cv::CLAHE>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE watershed_404(Args& args) {
@@ -5924,7 +6317,7 @@ VALUE watershed_404(Args& args) {
   InOut markers;
   args.required("markers", markers);
   args.done();
-  cv::watershed(image, markers.m);
+  without_gvl([&] { cv::watershed(image, markers.m); }, !NIL_P(markers.object));
   return put(markers);
 }
 
@@ -5961,7 +6354,7 @@ VALUE grab_cut_406(Args& args) {
   int mode = GC_EVAL;
   args.optional("mode", mode);
   args.done();
-  cv::grabCut(img, mask.m, rect, bgdModel.m, fgdModel.m, iterCount, mode);
+  without_gvl([&] { cv::grabCut(img, mask.m, rect, bgdModel.m, fgdModel.m, iterCount, mode); }, !NIL_P(mask.object) || !NIL_P(bgdModel.object) || !NIL_P(fgdModel.object));
   return put_list({put(mask), put(bgdModel), put(fgdModel)});
 }
 
@@ -6203,14 +6596,16 @@ VALUE create_generalized_hough_ballard_422(Args& args) {
   args.done();
   std::shared_ptr<cv::GeneralizedHoughBallard> result;
   without_gvl([&] { result = cv::createGeneralizedHoughBallard(); });
-  return initialize<cv::GeneralizedHoughBallard>(args.self(), std::move(result));
+  initialize<cv::GeneralizedHoughBallard>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE create_generalized_hough_guil_423(Args& args) {
   args.done();
   std::shared_ptr<cv::GeneralizedHoughGuil> result;
   without_gvl([&] { result = cv::createGeneralizedHoughGuil(); });
-  return initialize<cv::GeneralizedHoughGuil>(args.self(), std::move(result));
+  initialize<cv::GeneralizedHoughGuil>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE apply_color_map_424(Args& args) {
@@ -6653,7 +7048,8 @@ VALUE subdiv2d_subdiv2d_446(Args& args) {
   args.done();
   std::shared_ptr<cv::Subdiv2D> result;
   without_gvl([&] { result = std::make_shared<cv::Subdiv2D>(); });
-  return initialize<cv::Subdiv2D>(args.self(), std::move(result));
+  initialize<cv::Subdiv2D>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE subdiv2d_subdiv2d_447(Args& args) {
@@ -6662,7 +7058,8 @@ VALUE subdiv2d_subdiv2d_447(Args& args) {
   args.done();
   std::shared_ptr<cv::Subdiv2D> result;
   without_gvl([&] { result = std::make_shared<cv::Subdiv2D>(rect); });
-  return initialize<cv::Subdiv2D>(args.self(), std::move(result));
+  initialize<cv::Subdiv2D>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE subdiv2d_subdiv2d_448(Args& args) {
@@ -6671,7 +7068,8 @@ VALUE subdiv2d_subdiv2d_448(Args& args) {
   args.done();
   std::shared_ptr<cv::Subdiv2D> result;
   without_gvl([&] { result = std::make_shared<cv::Subdiv2D>(rect2f); });
-  return initialize<cv::Subdiv2D>(args.self(), std::move(result));
+  initialize<cv::Subdiv2D>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE subdiv2d_init_delaunay_449(Args& args) {
@@ -7397,7 +7795,7 @@ VALUE solve_pnp_refine_lm_503(Args& args) {
   cv::TermCriteria criteria = TermCriteria(TermCriteria::EPS + TermCriteria::COUNT, 20, FLT_EPSILON);
   args.optional("criteria", criteria);
   args.done();
-  cv::solvePnPRefineLM(objectPoints, imagePoints, cameraMatrix, distCoeffs, rvec.m, tvec.m, criteria);
+  without_gvl([&] { cv::solvePnPRefineLM(objectPoints, imagePoints, cameraMatrix, distCoeffs, rvec.m, tvec.m, criteria); }, !NIL_P(rvec.object) || !NIL_P(tvec.object));
   return put_list({put(rvec), put(tvec)});
 }
 
@@ -7419,7 +7817,7 @@ VALUE solve_pnp_refine_vvs_504(Args& args) {
   double VVSlambda = 1;
   args.optional("vv_slambda", VVSlambda);
   args.done();
-  cv::solvePnPRefineVVS(objectPoints, imagePoints, cameraMatrix, distCoeffs, rvec.m, tvec.m, criteria, VVSlambda);
+  without_gvl([&] { cv::solvePnPRefineVVS(objectPoints, imagePoints, cameraMatrix, distCoeffs, rvec.m, tvec.m, criteria, VVSlambda); }, !NIL_P(rvec.object) || !NIL_P(tvec.object));
   return put_list({put(rvec), put(tvec)});
 }
 
@@ -7618,7 +8016,7 @@ VALUE recover_pose_514(Args& args) {
   cv::Mat R{};
   cv::Mat t{};
   int result{};
-  result = cv::recoverPose(points1, points2, cameraMatrix1, distCoeffs1, cameraMatrix2, distCoeffs2, E, R, t, method, prob, threshold, mask.m);
+  without_gvl([&] { result = cv::recoverPose(points1, points2, cameraMatrix1, distCoeffs1, cameraMatrix2, distCoeffs2, E, R, t, method, prob, threshold, mask.m); }, !NIL_P(mask.object));
   return put_list({put(std::move(result)), put(std::move(E)), put(std::move(R)), put(std::move(t)), put(mask)});
 }
 
@@ -7637,7 +8035,7 @@ VALUE recover_pose_515(Args& args) {
   cv::Mat R{};
   cv::Mat t{};
   int result{};
-  result = cv::recoverPose(E, points1, points2, cameraMatrix, R, t, mask.m);
+  without_gvl([&] { result = cv::recoverPose(E, points1, points2, cameraMatrix, R, t, mask.m); }, !NIL_P(mask.object));
   return put_list({put(std::move(result)), put(std::move(R)), put(std::move(t)), put(mask)});
 }
 
@@ -7658,7 +8056,7 @@ VALUE recover_pose_516(Args& args) {
   cv::Mat R{};
   cv::Mat t{};
   int result{};
-  result = cv::recoverPose(E, points1, points2, R, t, focal, pp, mask.m);
+  without_gvl([&] { result = cv::recoverPose(E, points1, points2, R, t, focal, pp, mask.m); }, !NIL_P(mask.object));
   return put_list({put(std::move(result)), put(std::move(R)), put(std::move(t)), put(mask)});
 }
 
@@ -7680,7 +8078,7 @@ VALUE recover_pose_517(Args& args) {
   cv::Mat t{};
   cv::Mat triangulatedPoints{};
   int result{};
-  result = cv::recoverPose(E, points1, points2, cameraMatrix, R, t, distanceThresh, mask.m, triangulatedPoints);
+  without_gvl([&] { result = cv::recoverPose(E, points1, points2, cameraMatrix, R, t, distanceThresh, mask.m, triangulatedPoints); }, !NIL_P(mask.object));
   return put_list({put(std::move(result)), put(std::move(R)), put(std::move(t)), put(mask), put(std::move(triangulatedPoints))});
 }
 
@@ -8384,7 +8782,9 @@ VALUE affine_feature_create_560(Args& args) {
           "too many views, or a step that is not positive");
   std::shared_ptr<cv::AffineFeature> result;
   without_gvl([&] { result = cv::AffineFeature::create(backend.pointer(), maxTilt, minTilt, tiltStep, rotateStepBase); });
-  return initialize<cv::AffineFeature>(args.self(), std::move(result), backend.busy());
+  initialize<cv::AffineFeature>(args.self(), std::move(result));
+  backend.share(instance<cv::AffineFeature>(args.self()));
+  return args.self();
 }
 
 VALUE affine_feature_set_view_params_561(Args& args) {
@@ -8435,7 +8835,8 @@ VALUE sift_create_564(Args& args) {
   args.done();
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, enable_precise_upscale); });
-  return initialize<cv::SIFT>(args.self(), std::move(result));
+  initialize<cv::SIFT>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE sift_create_565(Args& args) {
@@ -8456,7 +8857,8 @@ VALUE sift_create_565(Args& args) {
   args.done();
   std::shared_ptr<cv::SIFT> result;
   without_gvl([&] { result = cv::SIFT::create(nfeatures, nOctaveLayers, contrastThreshold, edgeThreshold, sigma, descriptorType, enable_precise_upscale); });
-  return initialize<cv::SIFT>(args.self(), std::move(result));
+  initialize<cv::SIFT>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE sift_get_default_name_566(Args& args) {
@@ -8590,7 +8992,8 @@ VALUE orb_create_577(Args& args) {
   args.done();
   std::shared_ptr<cv::ORB> result;
   without_gvl([&] { result = cv::ORB::create(nfeatures, scaleFactor, nlevels, edgeThreshold, firstLevel, WTA_K, scoreType, patchSize, fastThreshold); });
-  return initialize<cv::ORB>(args.self(), std::move(result));
+  initialize<cv::ORB>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE orb_set_max_features_578(Args& args) {
@@ -8804,7 +9207,8 @@ VALUE mser_create_597(Args& args) {
   args.done();
   std::shared_ptr<cv::MSER> result;
   without_gvl([&] { result = cv::MSER::create(delta, min_area, max_area, max_variation, min_diversity, max_evolution, area_threshold, min_margin, edge_blur_size); });
-  return initialize<cv::MSER>(args.self(), std::move(result));
+  initialize<cv::MSER>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE mser_detect_regions_598(Args& args) {
@@ -9038,7 +9442,8 @@ VALUE fast_feature_detector_create_620(Args& args) {
   args.done();
   std::shared_ptr<cv::FastFeatureDetector> result;
   without_gvl([&] { result = cv::FastFeatureDetector::create(threshold, nonmaxSuppression, type); });
-  return initialize<cv::FastFeatureDetector>(args.self(), std::move(result));
+  initialize<cv::FastFeatureDetector>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE fast_feature_detector_set_threshold_621(Args& args) {
@@ -9127,7 +9532,8 @@ VALUE gftt_detector_create_628(Args& args) {
   require(!(minDistance > 1 << 24), "min_distance is too large");
   std::shared_ptr<cv::GFTTDetector> result;
   without_gvl([&] { result = cv::GFTTDetector::create(maxCorners, qualityLevel, minDistance, blockSize, useHarrisDetector, k); });
-  return initialize<cv::GFTTDetector>(args.self(), std::move(result));
+  initialize<cv::GFTTDetector>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE gftt_detector_create_629(Args& args) {
@@ -9149,7 +9555,8 @@ VALUE gftt_detector_create_629(Args& args) {
   require(!(minDistance > 1 << 24), "min_distance is too large");
   std::shared_ptr<cv::GFTTDetector> result;
   without_gvl([&] { result = cv::GFTTDetector::create(maxCorners, qualityLevel, minDistance, blockSize, gradientSize, useHarrisDetector, k); });
-  return initialize<cv::GFTTDetector>(args.self(), std::move(result));
+  initialize<cv::GFTTDetector>(args.self(), std::move(result));
+  return args.self();
 }
 
 VALUE gftt_detector_set_max_features_630(Args& args) {
@@ -9302,6 +9709,222 @@ VALUE gftt_detector_get_default_name_644(Args& args) {
   return put(std::move(result));
 }
 
+VALUE disk_create_645(Args& args) {
+  std::string modelPath;
+  args.required_path("model_path", modelPath);
+  int maxKeypoints = -1;
+  args.optional("max_keypoints", maxKeypoints);
+  float scoreThreshold = 0.0f;
+  args.optional("score_threshold", scoreThreshold);
+  cv::Size imageSize = Size();
+  args.optional("image_size", imageSize);
+  int backendId = 0;
+  args.optional("backend_id", backendId);
+  int targetId = 0;
+  args.optional("target_id", targetId);
+  args.done();
+  std::shared_ptr<cv::DISK> result;
+  without_gvl([&] { result = cv::DISK::create(modelPath, maxKeypoints, scoreThreshold, imageSize, backendId, targetId); });
+  initialize<cv::DISK>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE disk_create_646(Args& args) {
+  std::vector<uchar> bufferModel;
+  args.required("buffer_model", bufferModel);
+  int maxKeypoints = -1;
+  args.optional("max_keypoints", maxKeypoints);
+  float scoreThreshold = 0.0f;
+  args.optional("score_threshold", scoreThreshold);
+  cv::Size imageSize = Size();
+  args.optional("image_size", imageSize);
+  int backendId = 0;
+  args.optional("backend_id", backendId);
+  int targetId = 0;
+  args.optional("target_id", targetId);
+  args.done();
+  std::shared_ptr<cv::DISK> result;
+  without_gvl([&] { result = cv::DISK::create(bufferModel, maxKeypoints, scoreThreshold, imageSize, backendId, targetId); });
+  return wrap<cv::DISK>(std::move(result), class_of<cv::DISK>);
+}
+
+VALUE disk_set_max_keypoints_647(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.check_frozen();
+  int maxKeypoints;
+  args.required("max_keypoints", maxKeypoints);
+  args.done();
+  self->setMaxKeypoints(maxKeypoints);
+  return args.self();
+}
+
+VALUE disk_get_max_keypoints_648(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxKeypoints();
+  return put(std::move(result));
+}
+
+VALUE disk_set_score_threshold_649(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.check_frozen();
+  float threshold;
+  args.required("threshold", threshold);
+  args.done();
+  self->setScoreThreshold(threshold);
+  return args.self();
+}
+
+VALUE disk_get_score_threshold_650(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getScoreThreshold();
+  return put(std::move(result));
+}
+
+VALUE disk_set_image_size_651(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size size;
+  args.required("size", size);
+  args.done();
+  self->setImageSize(size);
+  return args.self();
+}
+
+VALUE disk_get_image_size_652(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.done();
+  cv::Size result{};
+  result = self->getImageSize();
+  return put(std::move(result));
+}
+
+VALUE disk_get_default_name_653(Args& args) {
+  Ref<cv::DISK> self;
+  args.receiver(self);
+  args.done();
+  std::string result{};
+  result = self->getDefaultName();
+  return put(std::move(result));
+}
+
+VALUE x_feat_create_654(Args& args) {
+  std::string modelPath;
+  args.required_path("model_path", modelPath);
+  int maxKeypoints = -1;
+  args.optional("max_keypoints", maxKeypoints);
+  float scoreThreshold = 0.5f;
+  args.optional("score_threshold", scoreThreshold);
+  cv::Size inputSize = Size(640, 640);
+  args.optional("input_size", inputSize);
+  int backendId = 0;
+  args.optional("backend_id", backendId);
+  int targetId = 0;
+  args.optional("target_id", targetId);
+  args.done();
+  std::shared_ptr<cv::XFeat> result;
+  without_gvl([&] { result = cv::XFeat::create(modelPath, maxKeypoints, scoreThreshold, inputSize, backendId, targetId); });
+  initialize<cv::XFeat>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE x_feat_create_655(Args& args) {
+  std::vector<uchar> bufferModel;
+  args.required("buffer_model", bufferModel);
+  int maxKeypoints = -1;
+  args.optional("max_keypoints", maxKeypoints);
+  float scoreThreshold = 0.5f;
+  args.optional("score_threshold", scoreThreshold);
+  cv::Size inputSize = Size(640, 640);
+  args.optional("input_size", inputSize);
+  int backendId = 0;
+  args.optional("backend_id", backendId);
+  int targetId = 0;
+  args.optional("target_id", targetId);
+  args.done();
+  std::shared_ptr<cv::XFeat> result;
+  without_gvl([&] { result = cv::XFeat::create(bufferModel, maxKeypoints, scoreThreshold, inputSize, backendId, targetId); });
+  return wrap<cv::XFeat>(std::move(result), class_of<cv::XFeat>);
+}
+
+VALUE x_feat_set_max_keypoints_656(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.check_frozen();
+  int maxKeypoints;
+  args.required("max_keypoints", maxKeypoints);
+  args.done();
+  self->setMaxKeypoints(maxKeypoints);
+  return args.self();
+}
+
+VALUE x_feat_get_max_keypoints_657(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxKeypoints();
+  return put(std::move(result));
+}
+
+VALUE x_feat_set_score_threshold_658(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.check_frozen();
+  float threshold;
+  args.required("threshold", threshold);
+  args.done();
+  self->setScoreThreshold(threshold);
+  return args.self();
+}
+
+VALUE x_feat_get_score_threshold_659(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getScoreThreshold();
+  return put(std::move(result));
+}
+
+VALUE x_feat_set_input_size_660(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size inputSize;
+  args.required("input_size", inputSize);
+  args.done();
+  self->setInputSize(inputSize);
+  return args.self();
+}
+
+VALUE x_feat_get_input_size_661(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.done();
+  cv::Size result{};
+  result = self->getInputSize();
+  return put(std::move(result));
+}
+
+VALUE x_feat_get_default_name_662(Args& args) {
+  Ref<cv::XFeat> self;
+  args.receiver(self);
+  args.done();
+  std::string result{};
+  result = self->getDefaultName();
+  return put(std::move(result));
+}
+
 VALUE new_simple_blob_detector_params(Args& args) {
   auto result = std::make_shared<cv::SimpleBlobDetector::Params>();
   args.optional("threshold_step", result->thresholdStep);
@@ -9340,8 +9963,10 @@ VALUE set_simple_blob_detector_params_threshold_step(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("threshold_step", self->thresholdStep);
+  float value;
+  args.required("threshold_step", value);
   args.done();
+  self->thresholdStep = std::move(value);
   return args.self();
 }
 
@@ -9357,8 +9982,10 @@ VALUE set_simple_blob_detector_params_min_threshold(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_threshold", self->minThreshold);
+  float value;
+  args.required("min_threshold", value);
   args.done();
+  self->minThreshold = std::move(value);
   return args.self();
 }
 
@@ -9374,8 +10001,10 @@ VALUE set_simple_blob_detector_params_max_threshold(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("max_threshold", self->maxThreshold);
+  float value;
+  args.required("max_threshold", value);
   args.done();
+  self->maxThreshold = std::move(value);
   return args.self();
 }
 
@@ -9391,8 +10020,10 @@ VALUE set_simple_blob_detector_params_min_repeatability(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_repeatability", self->minRepeatability);
+  size_t value;
+  args.required("min_repeatability", value);
   args.done();
+  self->minRepeatability = std::move(value);
   return args.self();
 }
 
@@ -9408,8 +10039,10 @@ VALUE set_simple_blob_detector_params_min_dist_between_blobs(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_dist_between_blobs", self->minDistBetweenBlobs);
+  float value;
+  args.required("min_dist_between_blobs", value);
   args.done();
+  self->minDistBetweenBlobs = std::move(value);
   return args.self();
 }
 
@@ -9425,8 +10058,10 @@ VALUE set_simple_blob_detector_params_filter_by_color(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("filter_by_color", self->filterByColor);
+  bool value;
+  args.required("filter_by_color", value);
   args.done();
+  self->filterByColor = std::move(value);
   return args.self();
 }
 
@@ -9442,8 +10077,10 @@ VALUE set_simple_blob_detector_params_blob_color(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("blob_color", self->blobColor);
+  uchar value;
+  args.required("blob_color", value);
   args.done();
+  self->blobColor = std::move(value);
   return args.self();
 }
 
@@ -9459,8 +10096,10 @@ VALUE set_simple_blob_detector_params_filter_by_area(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("filter_by_area", self->filterByArea);
+  bool value;
+  args.required("filter_by_area", value);
   args.done();
+  self->filterByArea = std::move(value);
   return args.self();
 }
 
@@ -9476,8 +10115,10 @@ VALUE set_simple_blob_detector_params_min_area(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_area", self->minArea);
+  float value;
+  args.required("min_area", value);
   args.done();
+  self->minArea = std::move(value);
   return args.self();
 }
 
@@ -9493,8 +10134,10 @@ VALUE set_simple_blob_detector_params_max_area(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("max_area", self->maxArea);
+  float value;
+  args.required("max_area", value);
   args.done();
+  self->maxArea = std::move(value);
   return args.self();
 }
 
@@ -9510,8 +10153,10 @@ VALUE set_simple_blob_detector_params_filter_by_circularity(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("filter_by_circularity", self->filterByCircularity);
+  bool value;
+  args.required("filter_by_circularity", value);
   args.done();
+  self->filterByCircularity = std::move(value);
   return args.self();
 }
 
@@ -9527,8 +10172,10 @@ VALUE set_simple_blob_detector_params_min_circularity(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_circularity", self->minCircularity);
+  float value;
+  args.required("min_circularity", value);
   args.done();
+  self->minCircularity = std::move(value);
   return args.self();
 }
 
@@ -9544,8 +10191,10 @@ VALUE set_simple_blob_detector_params_max_circularity(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("max_circularity", self->maxCircularity);
+  float value;
+  args.required("max_circularity", value);
   args.done();
+  self->maxCircularity = std::move(value);
   return args.self();
 }
 
@@ -9561,8 +10210,10 @@ VALUE set_simple_blob_detector_params_filter_by_inertia(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("filter_by_inertia", self->filterByInertia);
+  bool value;
+  args.required("filter_by_inertia", value);
   args.done();
+  self->filterByInertia = std::move(value);
   return args.self();
 }
 
@@ -9578,8 +10229,10 @@ VALUE set_simple_blob_detector_params_min_inertia_ratio(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_inertia_ratio", self->minInertiaRatio);
+  float value;
+  args.required("min_inertia_ratio", value);
   args.done();
+  self->minInertiaRatio = std::move(value);
   return args.self();
 }
 
@@ -9595,8 +10248,10 @@ VALUE set_simple_blob_detector_params_max_inertia_ratio(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("max_inertia_ratio", self->maxInertiaRatio);
+  float value;
+  args.required("max_inertia_ratio", value);
   args.done();
+  self->maxInertiaRatio = std::move(value);
   return args.self();
 }
 
@@ -9612,8 +10267,10 @@ VALUE set_simple_blob_detector_params_filter_by_convexity(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("filter_by_convexity", self->filterByConvexity);
+  bool value;
+  args.required("filter_by_convexity", value);
   args.done();
+  self->filterByConvexity = std::move(value);
   return args.self();
 }
 
@@ -9629,8 +10286,10 @@ VALUE set_simple_blob_detector_params_min_convexity(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("min_convexity", self->minConvexity);
+  float value;
+  args.required("min_convexity", value);
   args.done();
+  self->minConvexity = std::move(value);
   return args.self();
 }
 
@@ -9646,8 +10305,10 @@ VALUE set_simple_blob_detector_params_max_convexity(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("max_convexity", self->maxConvexity);
+  float value;
+  args.required("max_convexity", value);
   args.done();
+  self->maxConvexity = std::move(value);
   return args.self();
 }
 
@@ -9663,21 +10324,24 @@ VALUE set_simple_blob_detector_params_collect_contours(Args& args) {
   Ref<cv::SimpleBlobDetector::Params> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("collect_contours", self->collectContours);
+  bool value;
+  args.required("collect_contours", value);
   args.done();
+  self->collectContours = std::move(value);
   return args.self();
 }
 
-VALUE simple_blob_detector_create_686(Args& args) {
+VALUE simple_blob_detector_create_704(Args& args) {
   cv::SimpleBlobDetector::Params parameters = SimpleBlobDetector::Params();
   args.optional("parameters", parameters);
   args.done();
   std::shared_ptr<cv::SimpleBlobDetector> result;
   without_gvl([&] { result = cv::SimpleBlobDetector::create(parameters); });
-  return initialize<cv::SimpleBlobDetector>(args.self(), std::move(result));
+  initialize<cv::SimpleBlobDetector>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE simple_blob_detector_set_params_687(Args& args) {
+VALUE simple_blob_detector_set_params_705(Args& args) {
   Ref<cv::SimpleBlobDetector> self;
   args.receiver(self);
   args.check_frozen();
@@ -9688,7 +10352,7 @@ VALUE simple_blob_detector_set_params_687(Args& args) {
   return args.self();
 }
 
-VALUE simple_blob_detector_get_params_688(Args& args) {
+VALUE simple_blob_detector_get_params_706(Args& args) {
   Ref<cv::SimpleBlobDetector> self;
   args.receiver(self);
   args.done();
@@ -9697,7 +10361,7 @@ VALUE simple_blob_detector_get_params_688(Args& args) {
   return put(std::move(result));
 }
 
-VALUE simple_blob_detector_get_default_name_689(Args& args) {
+VALUE simple_blob_detector_get_default_name_707(Args& args) {
   Ref<cv::SimpleBlobDetector> self;
   args.receiver(self);
   args.done();
@@ -9706,7 +10370,7 @@ VALUE simple_blob_detector_get_default_name_689(Args& args) {
   return put(std::move(result));
 }
 
-VALUE simple_blob_detector_get_blob_contours_690(Args& args) {
+VALUE simple_blob_detector_get_blob_contours_708(Args& args) {
   Ref<cv::SimpleBlobDetector> self;
   args.receiver(self);
   args.done();
@@ -9715,7 +10379,125 @@ VALUE simple_blob_detector_get_blob_contours_690(Args& args) {
   return put(std::move(result));
 }
 
-VALUE descriptor_matcher_add_691(Args& args) {
+VALUE new_aliked_params(Args& args) {
+  auto result = std::make_shared<cv::ALIKED::Params>();
+  args.optional("input_size", result->inputSize);
+  args.optional("normalize_descriptors", result->normalizeDescriptors);
+  args.optional("engine", result->engine);
+  args.optional("backend", result->backend);
+  args.optional("target", result->target);
+  args.done();
+  return initialize<cv::ALIKED::Params>(args.self(), std::move(result));
+}
+
+VALUE aliked_params_input_size(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->inputSize;
+  return put(std::move(value));
+}
+
+VALUE set_aliked_params_input_size(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size value;
+  args.required("input_size", value);
+  args.done();
+  self->inputSize = std::move(value);
+  return args.self();
+}
+
+VALUE aliked_params_normalize_descriptors(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->normalizeDescriptors;
+  return put(std::move(value));
+}
+
+VALUE set_aliked_params_normalize_descriptors(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("normalize_descriptors", value);
+  args.done();
+  self->normalizeDescriptors = std::move(value);
+  return args.self();
+}
+
+VALUE aliked_params_engine(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->engine;
+  return put(std::move(value));
+}
+
+VALUE set_aliked_params_engine(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("engine", value);
+  args.done();
+  self->engine = std::move(value);
+  return args.self();
+}
+
+VALUE aliked_params_backend(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->backend;
+  return put(std::move(value));
+}
+
+VALUE set_aliked_params_backend(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("backend", value);
+  args.done();
+  self->backend = std::move(value);
+  return args.self();
+}
+
+VALUE aliked_params_target(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->target;
+  return put(std::move(value));
+}
+
+VALUE set_aliked_params_target(Args& args) {
+  Ref<cv::ALIKED::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("target", value);
+  args.done();
+  self->target = std::move(value);
+  return args.self();
+}
+
+VALUE aliked_create_720(Args& args) {
+  std::string modelPath;
+  args.required_path("model_path", modelPath);
+  cv::ALIKED::Params params = ALIKED::Params();
+  args.optional("params", params);
+  args.done();
+  std::shared_ptr<cv::ALIKED> result;
+  without_gvl([&] { result = cv::ALIKED::create(modelPath, params); });
+  initialize<cv::ALIKED>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE descriptor_matcher_add_721(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   std::vector<cv::Mat> descriptors;
@@ -9725,7 +10507,7 @@ VALUE descriptor_matcher_add_691(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_get_train_descriptors_692(Args& args) {
+VALUE descriptor_matcher_get_train_descriptors_722(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   args.done();
@@ -9734,7 +10516,7 @@ VALUE descriptor_matcher_get_train_descriptors_692(Args& args) {
   return put(std::move(result));
 }
 
-VALUE descriptor_matcher_clear_693(Args& args) {
+VALUE descriptor_matcher_clear_723(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   args.done();
@@ -9742,7 +10524,7 @@ VALUE descriptor_matcher_clear_693(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_empty_694(Args& args) {
+VALUE descriptor_matcher_empty_724(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   args.done();
@@ -9751,7 +10533,7 @@ VALUE descriptor_matcher_empty_694(Args& args) {
   return put(std::move(result));
 }
 
-VALUE descriptor_matcher_is_mask_supported_695(Args& args) {
+VALUE descriptor_matcher_is_mask_supported_725(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   args.done();
@@ -9760,7 +10542,7 @@ VALUE descriptor_matcher_is_mask_supported_695(Args& args) {
   return put(std::move(result));
 }
 
-VALUE descriptor_matcher_set_image_pair_info_696(Args& args) {
+VALUE descriptor_matcher_set_image_pair_info_726(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   args.check_frozen();
@@ -9777,7 +10559,7 @@ VALUE descriptor_matcher_set_image_pair_info_696(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_train_697(Args& args) {
+VALUE descriptor_matcher_train_727(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   args.done();
@@ -9785,7 +10567,7 @@ VALUE descriptor_matcher_train_697(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_match_698(Args& args) {
+VALUE descriptor_matcher_match_728(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   cv::Mat queryDescriptors;
@@ -9800,7 +10582,7 @@ VALUE descriptor_matcher_match_698(Args& args) {
   return put(std::move(matches));
 }
 
-VALUE descriptor_matcher_knn_match_699(Args& args) {
+VALUE descriptor_matcher_knn_match_729(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   cv::Mat queryDescriptors;
@@ -9819,7 +10601,7 @@ VALUE descriptor_matcher_knn_match_699(Args& args) {
   return put(std::move(matches));
 }
 
-VALUE descriptor_matcher_radius_match_700(Args& args) {
+VALUE descriptor_matcher_radius_match_730(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   cv::Mat queryDescriptors;
@@ -9838,7 +10620,7 @@ VALUE descriptor_matcher_radius_match_700(Args& args) {
   return put(std::move(matches));
 }
 
-VALUE descriptor_matcher_match_701(Args& args) {
+VALUE descriptor_matcher_match_731(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   cv::Mat queryDescriptors;
@@ -9851,7 +10633,7 @@ VALUE descriptor_matcher_match_701(Args& args) {
   return put(std::move(matches));
 }
 
-VALUE descriptor_matcher_knn_match_702(Args& args) {
+VALUE descriptor_matcher_knn_match_732(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   cv::Mat queryDescriptors;
@@ -9868,7 +10650,7 @@ VALUE descriptor_matcher_knn_match_702(Args& args) {
   return put(std::move(matches));
 }
 
-VALUE descriptor_matcher_radius_match_703(Args& args) {
+VALUE descriptor_matcher_radius_match_733(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   cv::Mat queryDescriptors;
@@ -9885,7 +10667,7 @@ VALUE descriptor_matcher_radius_match_703(Args& args) {
   return put(std::move(matches));
 }
 
-VALUE descriptor_matcher_write_704(Args& args) {
+VALUE descriptor_matcher_write_734(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   std::string fileName;
@@ -9895,7 +10677,7 @@ VALUE descriptor_matcher_write_704(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_read_705(Args& args) {
+VALUE descriptor_matcher_read_735(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   std::string fileName;
@@ -9905,7 +10687,7 @@ VALUE descriptor_matcher_read_705(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_read_706(Args& args) {
+VALUE descriptor_matcher_read_736(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   Ref<cv::FileNode> arg1;
@@ -9915,36 +10697,38 @@ VALUE descriptor_matcher_read_706(Args& args) {
   return args.self();
 }
 
-VALUE descriptor_matcher_clone_707(Args& args) {
+VALUE descriptor_matcher_clone_737(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   bool emptyTrainData = false;
   args.optional("empty_train_data", emptyTrainData);
   args.done();
-  cv::Ptr<cv::DescriptorMatcher> result{};
+  std::shared_ptr<cv::DescriptorMatcher> result;
   without_gvl([&] { result = self->clone(emptyTrainData); });
   return wrap<cv::DescriptorMatcher>(std::move(result), protect(rb_obj_class, args.self()));
 }
 
-VALUE descriptor_matcher_create_708(Args& args) {
+VALUE descriptor_matcher_create_738(Args& args) {
   std::string descriptorMatcherType;
   args.required("descriptor_matcher_type", descriptorMatcherType);
   args.done();
   std::shared_ptr<cv::DescriptorMatcher> result;
   without_gvl([&] { result = cv::DescriptorMatcher::create(descriptorMatcherType); });
-  return initialize<cv::DescriptorMatcher>(args.self(), std::move(result));
+  initialize<cv::DescriptorMatcher>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE descriptor_matcher_create_709(Args& args) {
+VALUE descriptor_matcher_create_739(Args& args) {
   cv::DescriptorMatcher::MatcherType matcherType;
   args.required("matcher_type", matcherType);
   args.done();
   std::shared_ptr<cv::DescriptorMatcher> result;
   without_gvl([&] { result = cv::DescriptorMatcher::create(matcherType); });
-  return initialize<cv::DescriptorMatcher>(args.self(), std::move(result));
+  initialize<cv::DescriptorMatcher>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE descriptor_matcher_write_710(Args& args) {
+VALUE descriptor_matcher_write_740(Args& args) {
   Ref<cv::DescriptorMatcher> self;
   args.receiver(self);
   Ref<cv::FileStorage> fs;
@@ -9956,7 +10740,7 @@ VALUE descriptor_matcher_write_710(Args& args) {
   return args.self();
 }
 
-VALUE bf_matcher_bf_matcher_711(Args& args) {
+VALUE bf_matcher_bf_matcher_741(Args& args) {
   int normType = NORM_L2;
   args.optional("norm_type", normType);
   bool crossCheck = false;
@@ -9964,17 +10748,116 @@ VALUE bf_matcher_bf_matcher_711(Args& args) {
   args.done();
   std::shared_ptr<cv::BFMatcher> result;
   without_gvl([&] { result = std::make_shared<cv::BFMatcher>(normType, crossCheck); });
-  return initialize<cv::BFMatcher>(args.self(), std::move(result));
+  initialize<cv::BFMatcher>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE flann_based_matcher_create_712(Args& args) {
+VALUE flann_based_matcher_create_742(Args& args) {
   args.done();
   std::shared_ptr<cv::FlannBasedMatcher> result;
   without_gvl([&] { result = cv::FlannBasedMatcher::create(); });
-  return initialize<cv::FlannBasedMatcher>(args.self(), std::move(result));
+  initialize<cv::FlannBasedMatcher>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE draw_keypoints_713(Args& args) {
+VALUE light_glue_matcher_create_743(Args& args) {
+  std::string modelPath;
+  args.required_path("model_path", modelPath);
+  float scoreThreshold = 0.0f;
+  args.optional("score_threshold", scoreThreshold);
+  int backend = 0;
+  args.optional("backend", backend);
+  int target = 0;
+  args.optional("target", target);
+  int type = LG_ALIKED;
+  args.optional("type", type);
+  args.done();
+  std::shared_ptr<cv::LightGlueMatcher> result;
+  without_gvl([&] { result = cv::LightGlueMatcher::create(modelPath, scoreThreshold, backend, target, type); });
+  initialize<cv::LightGlueMatcher>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE light_glue_matcher_create_744(Args& args) {
+  std::vector<uchar> modelData;
+  args.required("model_data", modelData);
+  float scoreThreshold = 0.0f;
+  args.optional("score_threshold", scoreThreshold);
+  int backend = 0;
+  args.optional("backend", backend);
+  int target = 0;
+  args.optional("target", target);
+  int type = LG_ALIKED;
+  args.optional("type", type);
+  args.done();
+  std::shared_ptr<cv::LightGlueMatcher> result;
+  without_gvl([&] { result = cv::LightGlueMatcher::create(modelData, scoreThreshold, backend, target, type); });
+  return wrap<cv::LightGlueMatcher>(std::move(result), class_of<cv::LightGlueMatcher>);
+}
+
+VALUE light_glue_matcher_set_pair_info_745(Args& args) {
+  Ref<cv::LightGlueMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat queryKpts;
+  args.required("query_kpts", queryKpts);
+  cv::Mat trainKpts;
+  args.required("train_kpts", trainKpts);
+  cv::Size queryImageSize = Size();
+  args.optional("query_image_size", queryImageSize);
+  cv::Size trainImageSize = Size();
+  args.optional("train_image_size", trainImageSize);
+  args.done();
+  without_gvl([&] { self->setPairInfo(queryKpts, trainKpts, queryImageSize, trainImageSize); });
+  return args.self();
+}
+
+VALUE light_glue_matcher_clear_pair_info_746(Args& args) {
+  Ref<cv::LightGlueMatcher> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->clearPairInfo(); });
+  return args.self();
+}
+
+VALUE light_glue_matcher_set_keypoint_normalization_747(Args& args) {
+  Ref<cv::LightGlueMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int normalization;
+  args.required("normalization", normalization);
+  args.done();
+  self->setKeypointNormalization(normalization);
+  return args.self();
+}
+
+VALUE light_glue_matcher_get_keypoint_normalization_748(Args& args) {
+  Ref<cv::LightGlueMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getKeypointNormalization();
+  return put(std::move(result));
+}
+
+VALUE light_glue_matcher_set_image_pair_info_749(Args& args) {
+  Ref<cv::LightGlueMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<cv::KeyPoint> queryKpts;
+  args.required("query_kpts", queryKpts);
+  std::vector<cv::KeyPoint> trainKpts;
+  args.required("train_kpts", trainKpts);
+  cv::Size queryImageSize = Size();
+  args.optional("query_image_size", queryImageSize);
+  cv::Size trainImageSize = Size();
+  args.optional("train_image_size", trainImageSize);
+  args.done();
+  without_gvl([&] { self->setImagePairInfo(queryKpts, trainKpts, queryImageSize, trainImageSize); });
+  return args.self();
+}
+
+VALUE draw_keypoints_750(Args& args) {
   cv::Mat image;
   args.receiver(image);
   std::vector<cv::KeyPoint> keypoints;
@@ -9986,11 +10869,11 @@ VALUE draw_keypoints_713(Args& args) {
   cv::DrawMatchesFlags flags = DrawMatchesFlags::DEFAULT;
   args.optional("flags", flags);
   args.done();
-  cv::drawKeypoints(image, keypoints, outImage.m, color, flags);
+  without_gvl([&] { cv::drawKeypoints(image, keypoints, outImage.m, color, flags); }, !NIL_P(outImage.object));
   return put(outImage);
 }
 
-VALUE draw_matches_714(Args& args) {
+VALUE draw_matches_751(Args& args) {
   cv::Mat img1;
   args.required("img1", img1);
   std::vector<cv::KeyPoint> keypoints1;
@@ -10013,11 +10896,11 @@ VALUE draw_matches_714(Args& args) {
   args.optional("flags", flags);
   args.done();
   check_matches(matches1to2, matchesMask, keypoints1.size(), keypoints2.size());
-  cv::drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg.m, matchColor, singlePointColor, matchesMask, flags);
+  without_gvl([&] { cv::drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg.m, matchColor, singlePointColor, matchesMask, flags); }, !NIL_P(outImg.object));
   return put(outImg);
 }
 
-VALUE draw_matches_715(Args& args) {
+VALUE draw_matches_752(Args& args) {
   cv::Mat img1;
   args.required("img1", img1);
   std::vector<cv::KeyPoint> keypoints1;
@@ -10042,11 +10925,11 @@ VALUE draw_matches_715(Args& args) {
   args.optional("flags", flags);
   args.done();
   check_matches(matches1to2, matchesMask, keypoints1.size(), keypoints2.size());
-  cv::drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg.m, matchesThickness, matchColor, singlePointColor, matchesMask, flags);
+  without_gvl([&] { cv::drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg.m, matchesThickness, matchColor, singlePointColor, matchesMask, flags); }, !NIL_P(outImg.object));
   return put(outImg);
 }
 
-VALUE draw_matches_716(Args& args) {
+VALUE draw_matches_753(Args& args) {
   cv::Mat img1;
   args.required("img1", img1);
   std::vector<cv::KeyPoint> keypoints1;
@@ -10069,11 +10952,11 @@ VALUE draw_matches_716(Args& args) {
   args.optional("flags", flags);
   args.done();
   check_matches(matches1to2, matchesMask, keypoints1.size(), keypoints2.size());
-  cv::drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg.m, matchColor, singlePointColor, matchesMask, flags);
+  without_gvl([&] { cv::drawMatches(img1, keypoints1, img2, keypoints2, matches1to2, outImg.m, matchColor, singlePointColor, matchesMask, flags); }, !NIL_P(outImg.object));
   return put(outImg);
 }
 
-VALUE ann_index_add_items_717(Args& args) {
+VALUE ann_index_add_items_754(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   cv::Mat features;
@@ -10085,7 +10968,7 @@ VALUE ann_index_add_items_717(Args& args) {
   return args.self();
 }
 
-VALUE ann_index_build_718(Args& args) {
+VALUE ann_index_build_755(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   int trees = -1;
@@ -10099,7 +10982,7 @@ VALUE ann_index_build_718(Args& args) {
   return args.self();
 }
 
-VALUE ann_index_knn_search_719(Args& args) {
+VALUE ann_index_knn_search_756(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   cv::Mat query;
@@ -10121,7 +11004,7 @@ VALUE ann_index_knn_search_719(Args& args) {
   return put_list({put(std::move(indices)), put(std::move(dists))});
 }
 
-VALUE ann_index_save_720(Args& args) {
+VALUE ann_index_save_757(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   std::string filename;
@@ -10136,7 +11019,7 @@ VALUE ann_index_save_720(Args& args) {
   return args.self();
 }
 
-VALUE ann_index_load_721(Args& args) {
+VALUE ann_index_load_758(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   std::string filename;
@@ -10151,7 +11034,7 @@ VALUE ann_index_load_721(Args& args) {
   return args.self();
 }
 
-VALUE ann_index_get_tree_number_722(Args& args) {
+VALUE ann_index_get_tree_number_759(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   args.done();
@@ -10160,7 +11043,7 @@ VALUE ann_index_get_tree_number_722(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ann_index_get_item_number_723(Args& args) {
+VALUE ann_index_get_item_number_760(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   args.done();
@@ -10169,7 +11052,7 @@ VALUE ann_index_get_item_number_723(Args& args) {
   return put(std::move(result));
 }
 
-VALUE ann_index_set_on_disk_build_724(Args& args) {
+VALUE ann_index_set_on_disk_build_761(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   args.check_frozen();
@@ -10185,7 +11068,7 @@ VALUE ann_index_set_on_disk_build_724(Args& args) {
   return args.self();
 }
 
-VALUE ann_index_set_seed_725(Args& args) {
+VALUE ann_index_set_seed_762(Args& args) {
   Ref<cv::ANNIndex> self;
   args.receiver(self);
   args.check_frozen();
@@ -10196,7 +11079,7 @@ VALUE ann_index_set_seed_725(Args& args) {
   return args.self();
 }
 
-VALUE ann_index_create_726(Args& args) {
+VALUE ann_index_create_763(Args& args) {
   int dim;
   args.required("dim", dim);
   cv::ANNIndex::Distance distType = ANNIndex::DIST_EUCLIDEAN;
@@ -10206,10 +11089,11 @@ VALUE ann_index_create_726(Args& args) {
   instance<cv::ANNIndex>(args.self()).size = dim;
   std::shared_ptr<cv::ANNIndex> result;
   without_gvl([&] { result = cv::ANNIndex::create(dim, distType); });
-  return initialize<cv::ANNIndex>(args.self(), std::move(result));
+  initialize<cv::ANNIndex>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE imread_727(Args& args) {
+VALUE imread_764(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int flags = IMREAD_COLOR_BGR;
@@ -10221,7 +11105,7 @@ VALUE imread_727(Args& args) {
   return put(std::move(result));
 }
 
-VALUE imread_with_metadata_728(Args& args) {
+VALUE imread_with_metadata_765(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int flags;
@@ -10235,7 +11119,7 @@ VALUE imread_with_metadata_728(Args& args) {
   return put_list({put(std::move(result)), put(std::move(metadataTypes)), put(std::move(metadata))});
 }
 
-VALUE imreadmulti_729(Args& args) {
+VALUE imreadmulti_766(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int flags = IMREAD_COLOR_BGR;
@@ -10248,7 +11132,7 @@ VALUE imreadmulti_729(Args& args) {
   return put(std::move(mats));
 }
 
-VALUE imreadmulti_730(Args& args) {
+VALUE imreadmulti_767(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int start;
@@ -10265,7 +11149,7 @@ VALUE imreadmulti_730(Args& args) {
   return put(std::move(mats));
 }
 
-VALUE imcount_731(Args& args) {
+VALUE imcount_768(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int flags = IMREAD_COLOR_BGR;
@@ -10276,7 +11160,7 @@ VALUE imcount_731(Args& args) {
   return put(std::move(result));
 }
 
-VALUE imwrite_732(Args& args) {
+VALUE imwrite_769(Args& args) {
   cv::Mat img;
   args.receiver(img);
   std::string filename;
@@ -10290,7 +11174,7 @@ VALUE imwrite_732(Args& args) {
   return args.self();
 }
 
-VALUE imwrite_with_metadata_733(Args& args) {
+VALUE imwrite_with_metadata_770(Args& args) {
   cv::Mat img;
   args.receiver(img);
   std::string filename;
@@ -10308,7 +11192,7 @@ VALUE imwrite_with_metadata_733(Args& args) {
   return args.self();
 }
 
-VALUE imwritemulti_734(Args& args) {
+VALUE imwritemulti_771(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   std::vector<cv::Mat> img;
@@ -10322,7 +11206,7 @@ VALUE imwritemulti_734(Args& args) {
   return Qnil;
 }
 
-VALUE imdecode_735(Args& args) {
+VALUE imdecode_772(Args& args) {
   cv::Mat buf;
   args.required_bytes("buf", buf);
   int flags;
@@ -10334,7 +11218,7 @@ VALUE imdecode_735(Args& args) {
   return put(std::move(result));
 }
 
-VALUE imdecode_with_metadata_736(Args& args) {
+VALUE imdecode_with_metadata_773(Args& args) {
   cv::Mat buf;
   args.required_bytes("buf", buf);
   int flags;
@@ -10348,7 +11232,7 @@ VALUE imdecode_with_metadata_736(Args& args) {
   return put_list({put(std::move(result)), put(std::move(metadataTypes)), put(std::move(metadata))});
 }
 
-VALUE imdecodemulti_737(Args& args) {
+VALUE imdecodemulti_774(Args& args) {
   cv::Mat buf;
   args.required_bytes("buf", buf);
   int flags;
@@ -10363,7 +11247,7 @@ VALUE imdecodemulti_737(Args& args) {
   return put(std::move(mats));
 }
 
-VALUE imencode_738(Args& args) {
+VALUE imencode_775(Args& args) {
   cv::Mat img;
   args.receiver(img);
   std::string ext;
@@ -10378,7 +11262,7 @@ VALUE imencode_738(Args& args) {
   return put(std::move(buf));
 }
 
-VALUE imencode_with_metadata_739(Args& args) {
+VALUE imencode_with_metadata_776(Args& args) {
   cv::Mat img;
   args.receiver(img);
   std::string ext;
@@ -10397,7 +11281,7 @@ VALUE imencode_with_metadata_739(Args& args) {
   return put(std::move(buf));
 }
 
-VALUE imencodemulti_740(Args& args) {
+VALUE imencodemulti_777(Args& args) {
   std::string ext;
   args.required("ext", ext);
   std::vector<cv::Mat> imgs;
@@ -10412,7 +11296,7 @@ VALUE imencodemulti_740(Args& args) {
   return put(std::move(buf));
 }
 
-VALUE have_image_reader_741(Args& args) {
+VALUE have_image_reader_778(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
@@ -10421,7 +11305,7 @@ VALUE have_image_reader_741(Args& args) {
   return put(std::move(result));
 }
 
-VALUE have_image_writer_742(Args& args) {
+VALUE have_image_writer_779(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   args.done();
@@ -10451,8 +11335,10 @@ VALUE set_video_device_info_cam_idx(Args& args) {
   Ref<cv::VideoDeviceInfo> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("cam_idx", self->cam_idx);
+  int value;
+  args.required("cam_idx", value);
   args.done();
+  self->cam_idx = std::move(value);
   return args.self();
 }
 
@@ -10468,8 +11354,10 @@ VALUE set_video_device_info_cam_name(Args& args) {
   Ref<cv::VideoDeviceInfo> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("cam_name", self->cam_name);
+  std::string value;
+  args.required("cam_name", value);
   args.done();
+  self->cam_name = std::move(value);
   return args.self();
 }
 
@@ -10485,12 +11373,14 @@ VALUE set_video_device_info_backend(Args& args) {
   Ref<cv::VideoDeviceInfo> self;
   args.receiver(self);
   args.check_frozen();
-  args.required("backend", self->backend);
+  cv::VideoCaptureAPIs value;
+  args.required("backend", value);
   args.done();
+  self->backend = std::move(value);
   return args.self();
 }
 
-VALUE video_capture_video_capture_750(Args& args) {
+VALUE video_capture_video_capture_787(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int apiPreference = CAP_ANY;
@@ -10499,10 +11389,11 @@ VALUE video_capture_video_capture_750(Args& args) {
   std::shared_ptr<cv::VideoCapture> result;
   without_gvl([&] { result = std::make_shared<cv::VideoCapture>(filename, apiPreference); });
   check(result->isOpened(), "cannot open the video", filename);
-  return initialize<cv::VideoCapture>(args.self(), std::move(result));
+  initialize<cv::VideoCapture>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_capture_video_capture_751(Args& args) {
+VALUE video_capture_video_capture_788(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int apiPreference;
@@ -10513,10 +11404,11 @@ VALUE video_capture_video_capture_751(Args& args) {
   std::shared_ptr<cv::VideoCapture> result;
   without_gvl([&] { result = std::make_shared<cv::VideoCapture>(filename, apiPreference, params); });
   check(result->isOpened(), "cannot open the video", filename);
-  return initialize<cv::VideoCapture>(args.self(), std::move(result));
+  initialize<cv::VideoCapture>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_capture_video_capture_752(Args& args) {
+VALUE video_capture_video_capture_789(Args& args) {
   int index;
   args.required("index", index);
   int apiPreference = CAP_ANY;
@@ -10526,10 +11418,11 @@ VALUE video_capture_video_capture_752(Args& args) {
   std::shared_ptr<cv::VideoCapture> result;
   without_gvl([&] { result = std::make_shared<cv::VideoCapture>(index, apiPreference); });
   check(result->isOpened(), "cannot open the video", "camera " + std::to_string(index));
-  return initialize<cv::VideoCapture>(args.self(), std::move(result));
+  initialize<cv::VideoCapture>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_capture_video_capture_753(Args& args) {
+VALUE video_capture_video_capture_790(Args& args) {
   int index;
   args.required("index", index);
   int apiPreference;
@@ -10541,10 +11434,11 @@ VALUE video_capture_video_capture_753(Args& args) {
   std::shared_ptr<cv::VideoCapture> result;
   without_gvl([&] { result = std::make_shared<cv::VideoCapture>(index, apiPreference, params); });
   check(result->isOpened(), "cannot open the video", "camera " + std::to_string(index));
-  return initialize<cv::VideoCapture>(args.self(), std::move(result));
+  initialize<cv::VideoCapture>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_capture_is_opened_754(Args& args) {
+VALUE video_capture_is_opened_791(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.done();
@@ -10553,7 +11447,7 @@ VALUE video_capture_is_opened_754(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_capture_release_755(Args& args) {
+VALUE video_capture_release_792(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.done();
@@ -10561,7 +11455,7 @@ VALUE video_capture_release_755(Args& args) {
   return Qnil;
 }
 
-VALUE video_capture_grab_756(Args& args) {
+VALUE video_capture_grab_793(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.done();
@@ -10571,7 +11465,7 @@ VALUE video_capture_grab_756(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_capture_retrieve_757(Args& args) {
+VALUE video_capture_retrieve_794(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   int flag = 0;
@@ -10585,7 +11479,7 @@ VALUE video_capture_retrieve_757(Args& args) {
   return put(std::move(image));
 }
 
-VALUE video_capture_read_758(Args& args) {
+VALUE video_capture_read_795(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.done();
@@ -10597,7 +11491,7 @@ VALUE video_capture_read_758(Args& args) {
   return put(std::move(image));
 }
 
-VALUE video_capture_set_759(Args& args) {
+VALUE video_capture_set_796(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.check_frozen();
@@ -10612,7 +11506,7 @@ VALUE video_capture_set_759(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_capture_get_760(Args& args) {
+VALUE video_capture_get_797(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   int propId;
@@ -10624,7 +11518,7 @@ VALUE video_capture_get_760(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_capture_get_backend_name_761(Args& args) {
+VALUE video_capture_get_backend_name_798(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.done();
@@ -10634,7 +11528,7 @@ VALUE video_capture_get_backend_name_761(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_capture_set_exception_mode_762(Args& args) {
+VALUE video_capture_set_exception_mode_799(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.check_frozen();
@@ -10646,7 +11540,7 @@ VALUE video_capture_set_exception_mode_762(Args& args) {
   return args.self();
 }
 
-VALUE video_capture_get_exception_mode_763(Args& args) {
+VALUE video_capture_get_exception_mode_800(Args& args) {
   Ref<cv::VideoCapture> self;
   args.receiver(self);
   args.done();
@@ -10656,7 +11550,7 @@ VALUE video_capture_get_exception_mode_763(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_capture_wait_any_764(Args& args) {
+VALUE video_capture_wait_any_801(Args& args) {
   std::vector<Ref<cv::VideoCapture>> streams;
   args.required("streams", streams);
   int64_t timeoutNs = 0;
@@ -10664,12 +11558,13 @@ VALUE video_capture_wait_any_764(Args& args) {
   args.done();
   std::vector<int> readyIndex{};
   for (auto& stream : streams) check(stream->isOpened(), "the video is closed");
+  auto streams_objects = objects(streams);
   bool result{};
-  without_gvl([&] { result = cv::VideoCapture::waitAny(objects(streams), readyIndex, timeoutNs); });
+  without_gvl([&] { result = cv::VideoCapture::waitAny(streams_objects, readyIndex, timeoutNs); });
   return put_list({put(std::move(result)), put(std::move(readyIndex))});
 }
 
-VALUE video_writer_video_writer_765(Args& args) {
+VALUE video_writer_video_writer_802(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int fourcc;
@@ -10686,10 +11581,11 @@ VALUE video_writer_video_writer_765(Args& args) {
   std::shared_ptr<cv::VideoWriter> result;
   without_gvl([&] { result = std::make_shared<cv::VideoWriter>(filename, fourcc, fps, frameSize, isColor); });
   check(result->isOpened(), "cannot create the video", filename);
-  return initialize<cv::VideoWriter>(args.self(), std::move(result));
+  initialize<cv::VideoWriter>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_writer_video_writer_766(Args& args) {
+VALUE video_writer_video_writer_803(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int apiPreference;
@@ -10708,10 +11604,11 @@ VALUE video_writer_video_writer_766(Args& args) {
   std::shared_ptr<cv::VideoWriter> result;
   without_gvl([&] { result = std::make_shared<cv::VideoWriter>(filename, apiPreference, fourcc, fps, frameSize, isColor); });
   check(result->isOpened(), "cannot create the video", filename);
-  return initialize<cv::VideoWriter>(args.self(), std::move(result));
+  initialize<cv::VideoWriter>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_writer_video_writer_767(Args& args) {
+VALUE video_writer_video_writer_804(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int fourcc;
@@ -10728,10 +11625,11 @@ VALUE video_writer_video_writer_767(Args& args) {
   std::shared_ptr<cv::VideoWriter> result;
   without_gvl([&] { result = std::make_shared<cv::VideoWriter>(filename, fourcc, fps, frameSize, params); });
   check(result->isOpened(), "cannot create the video", filename);
-  return initialize<cv::VideoWriter>(args.self(), std::move(result));
+  initialize<cv::VideoWriter>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_writer_video_writer_768(Args& args) {
+VALUE video_writer_video_writer_805(Args& args) {
   std::string filename;
   args.required_path("filename", filename);
   int apiPreference;
@@ -10750,10 +11648,11 @@ VALUE video_writer_video_writer_768(Args& args) {
   std::shared_ptr<cv::VideoWriter> result;
   without_gvl([&] { result = std::make_shared<cv::VideoWriter>(filename, apiPreference, fourcc, fps, frameSize, params); });
   check(result->isOpened(), "cannot create the video", filename);
-  return initialize<cv::VideoWriter>(args.self(), std::move(result));
+  initialize<cv::VideoWriter>(args.self(), std::move(result));
+  return args.self();
 }
 
-VALUE video_writer_is_opened_769(Args& args) {
+VALUE video_writer_is_opened_806(Args& args) {
   Ref<cv::VideoWriter> self;
   args.receiver(self);
   args.done();
@@ -10762,7 +11661,7 @@ VALUE video_writer_is_opened_769(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_writer_release_770(Args& args) {
+VALUE video_writer_release_807(Args& args) {
   Ref<cv::VideoWriter> self;
   args.receiver(self);
   args.done();
@@ -10770,7 +11669,7 @@ VALUE video_writer_release_770(Args& args) {
   return Qnil;
 }
 
-VALUE video_writer_write_771(Args& args) {
+VALUE video_writer_write_808(Args& args) {
   Ref<cv::VideoWriter> self;
   args.receiver(self);
   cv::Mat image;
@@ -10783,7 +11682,7 @@ VALUE video_writer_write_771(Args& args) {
   return args.self();
 }
 
-VALUE video_writer_set_772(Args& args) {
+VALUE video_writer_set_809(Args& args) {
   Ref<cv::VideoWriter> self;
   args.receiver(self);
   args.check_frozen();
@@ -10798,7 +11697,7 @@ VALUE video_writer_set_772(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_writer_get_773(Args& args) {
+VALUE video_writer_get_810(Args& args) {
   Ref<cv::VideoWriter> self;
   args.receiver(self);
   int propId;
@@ -10810,7 +11709,7 @@ VALUE video_writer_get_773(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_writer_fourcc_774(Args& args) {
+VALUE video_writer_fourcc_811(Args& args) {
   char c1;
   args.required("c1", c1);
   char c2;
@@ -10825,7 +11724,7 @@ VALUE video_writer_fourcc_774(Args& args) {
   return put(std::move(result));
 }
 
-VALUE video_writer_get_backend_name_775(Args& args) {
+VALUE video_writer_get_backend_name_812(Args& args) {
   Ref<cv::VideoWriter> self;
   args.receiver(self);
   args.done();
@@ -10835,7 +11734,8 @@ VALUE video_writer_get_backend_name_775(Args& args) {
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_backend_name_776(Args& args) {
+VALUE videoio_registry_get_backend_name_813(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10844,42 +11744,48 @@ VALUE videoio_registry_get_backend_name_776(Args& args) {
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_backends_777(Args& args) {
+VALUE videoio_registry_get_backends_814(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   args.done();
   std::vector<cv::VideoCaptureAPIs> result{};
   without_gvl([&] { result = cv::videoio_registry::getBackends(); });
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_camera_backends_778(Args& args) {
+VALUE videoio_registry_get_camera_backends_815(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   args.done();
   std::vector<cv::VideoCaptureAPIs> result{};
   without_gvl([&] { result = cv::videoio_registry::getCameraBackends(); });
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_stream_backends_779(Args& args) {
+VALUE videoio_registry_get_stream_backends_816(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   args.done();
   std::vector<cv::VideoCaptureAPIs> result{};
   without_gvl([&] { result = cv::videoio_registry::getStreamBackends(); });
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_stream_buffered_backends_780(Args& args) {
+VALUE videoio_registry_get_stream_buffered_backends_817(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   args.done();
   std::vector<cv::VideoCaptureAPIs> result{};
   without_gvl([&] { result = cv::videoio_registry::getStreamBufferedBackends(); });
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_writer_backends_781(Args& args) {
+VALUE videoio_registry_get_writer_backends_818(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   args.done();
   std::vector<cv::VideoCaptureAPIs> result{};
   without_gvl([&] { result = cv::videoio_registry::getWriterBackends(); });
   return put(std::move(result));
 }
 
-VALUE videoio_registry_has_backend_782(Args& args) {
+VALUE videoio_registry_has_backend_819(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10888,7 +11794,8 @@ VALUE videoio_registry_has_backend_782(Args& args) {
   return put(std::move(result));
 }
 
-VALUE videoio_registry_is_backend_built_in_783(Args& args) {
+VALUE videoio_registry_is_backend_built_in_820(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10897,7 +11804,8 @@ VALUE videoio_registry_is_backend_built_in_783(Args& args) {
   return put(std::move(result));
 }
 
-VALUE videoio_registry_get_camera_backend_plugin_version_784(Args& args) {
+VALUE videoio_registry_get_camera_backend_plugin_version_821(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10908,7 +11816,8 @@ VALUE videoio_registry_get_camera_backend_plugin_version_784(Args& args) {
   return put_list({put(std::move(result)), put(std::move(version_ABI)), put(std::move(version_API))});
 }
 
-VALUE videoio_registry_get_stream_backend_plugin_version_785(Args& args) {
+VALUE videoio_registry_get_stream_backend_plugin_version_822(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10919,7 +11828,8 @@ VALUE videoio_registry_get_stream_backend_plugin_version_785(Args& args) {
   return put_list({put(std::move(result)), put(std::move(version_ABI)), put(std::move(version_API))});
 }
 
-VALUE videoio_registry_get_stream_buffered_backend_plugin_version_786(Args& args) {
+VALUE videoio_registry_get_stream_buffered_backend_plugin_version_823(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10930,7 +11840,8 @@ VALUE videoio_registry_get_stream_buffered_backend_plugin_version_786(Args& args
   return put_list({put(std::move(result)), put(std::move(version_ABI)), put(std::move(version_API))});
 }
 
-VALUE videoio_registry_get_writer_backend_plugin_version_787(Args& args) {
+VALUE videoio_registry_get_writer_backend_plugin_version_824(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs api;
   args.required("api", api);
   args.done();
@@ -10941,13 +11852,14057 @@ VALUE videoio_registry_get_writer_backend_plugin_version_787(Args& args) {
   return put_list({put(std::move(result)), put(std::move(version_ABI)), put(std::move(version_API))});
 }
 
-VALUE videoio_registry_enumerate_devices_788(Args& args) {
+VALUE videoio_registry_enumerate_devices_825(Args& args) {
+  using namespace cv::videoio_registry;  // for default values
   cv::VideoCaptureAPIs apiPreference = CAP_ANY;
   args.optional("api_preference", apiPreference);
   args.done();
   std::vector<cv::VideoDeviceInfo> result{};
   without_gvl([&] { result = cv::videoio_registry::enumerateDevices(apiPreference); });
   return put(std::move(result));
+}
+
+VALUE background_subtractor_apply_826(Args& args) {
+  Ref<cv::BackgroundSubtractor> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  double learningRate = -1;
+  args.optional("learning_rate", learningRate);
+  args.done();
+  cv::Mat fgmask{};
+  check_background_model(*self, image);
+  if (self.state() == MODEL_CHANGED) learningRate = 1;
+  without_gvl([&] { self->apply(image, fgmask, learningRate); });
+  self.state() = MODEL_READY;
+  return put(std::move(fgmask));
+}
+
+VALUE background_subtractor_apply_827(Args& args) {
+  Ref<cv::BackgroundSubtractor> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  cv::Mat knownForegroundMask;
+  args.required("known_foreground_mask", knownForegroundMask);
+  double learningRate = -1;
+  args.optional("learning_rate", learningRate);
+  args.done();
+  cv::Mat fgmask{};
+  check_background_model(*self, image);
+  if (self.state() == MODEL_CHANGED) learningRate = 1;
+  without_gvl([&] { self->apply(image, knownForegroundMask, fgmask, learningRate); });
+  self.state() = MODEL_READY;
+  return put(std::move(fgmask));
+}
+
+VALUE background_subtractor_get_background_image_828(Args& args) {
+  Ref<cv::BackgroundSubtractor> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat backgroundImage{};
+  check(self.state() == MODEL_READY, "apply has not been called");
+  self->getBackgroundImage(backgroundImage);
+  return put(std::move(backgroundImage));
+}
+
+VALUE background_subtractor_mog2_get_history_829(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getHistory();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_history_830(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  int history;
+  args.required("history", history);
+  args.done();
+  self->setHistory(history);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_n_mixtures_831(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNMixtures();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_n_mixtures_832(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  int nmixtures;
+  args.required("nmixtures", nmixtures);
+  args.done();
+  self->setNMixtures(nmixtures);
+  self.state() = MODEL_CHANGED;
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_background_ratio_833(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getBackgroundRatio();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_background_ratio_834(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double ratio;
+  args.required("ratio", ratio);
+  args.done();
+  self->setBackgroundRatio(ratio);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_var_threshold_835(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getVarThreshold();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_var_threshold_836(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double varThreshold;
+  args.required("var_threshold", varThreshold);
+  args.done();
+  self->setVarThreshold(varThreshold);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_var_threshold_gen_837(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getVarThresholdGen();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_var_threshold_gen_838(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double varThresholdGen;
+  args.required("var_threshold_gen", varThresholdGen);
+  args.done();
+  self->setVarThresholdGen(varThresholdGen);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_var_init_839(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getVarInit();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_var_init_840(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double varInit;
+  args.required("var_init", varInit);
+  args.done();
+  self->setVarInit(varInit);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_var_min_841(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getVarMin();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_var_min_842(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double varMin;
+  args.required("var_min", varMin);
+  args.done();
+  self->setVarMin(varMin);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_var_max_843(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getVarMax();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_var_max_844(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double varMax;
+  args.required("var_max", varMax);
+  args.done();
+  self->setVarMax(varMax);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_complexity_reduction_threshold_845(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getComplexityReductionThreshold();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_complexity_reduction_threshold_846(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double ct;
+  args.required("ct", ct);
+  args.done();
+  self->setComplexityReductionThreshold(ct);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_detect_shadows_847(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getDetectShadows();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_detect_shadows_848(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool detectShadows;
+  args.required("detect_shadows", detectShadows);
+  args.done();
+  self->setDetectShadows(detectShadows);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_shadow_value_849(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getShadowValue();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_shadow_value_850(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("value", value);
+  args.done();
+  self->setShadowValue(value);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_get_shadow_threshold_851(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getShadowThreshold();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_mog2_set_shadow_threshold_852(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  args.check_frozen();
+  double threshold;
+  args.required("threshold", threshold);
+  args.done();
+  self->setShadowThreshold(threshold);
+  return args.self();
+}
+
+VALUE background_subtractor_mog2_apply_853(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  double learningRate = -1;
+  args.optional("learning_rate", learningRate);
+  args.done();
+  cv::Mat fgmask{};
+  check_background_model(*self, image);
+  if (self.state() == MODEL_CHANGED) learningRate = 1;
+  without_gvl([&] { self->apply(image, fgmask, learningRate); });
+  self.state() = MODEL_READY;
+  return put(std::move(fgmask));
+}
+
+VALUE background_subtractor_mog2_apply_854(Args& args) {
+  Ref<cv::BackgroundSubtractorMOG2> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  cv::Mat knownForegroundMask;
+  args.required("known_foreground_mask", knownForegroundMask);
+  double learningRate = -1;
+  args.optional("learning_rate", learningRate);
+  args.done();
+  cv::Mat fgmask{};
+  check_background_model(*self, image);
+  if (self.state() == MODEL_CHANGED) learningRate = 1;
+  without_gvl([&] { self->apply(image, knownForegroundMask, fgmask, learningRate); });
+  self.state() = MODEL_READY;
+  return put(std::move(fgmask));
+}
+
+VALUE create_background_subtractor_mog2_855(Args& args) {
+  int history = 500;
+  args.optional("history", history);
+  double varThreshold = 16;
+  args.optional("var_threshold", varThreshold);
+  bool detectShadows = true;
+  args.optional("detect_shadows", detectShadows);
+  args.done();
+  std::shared_ptr<cv::BackgroundSubtractorMOG2> result;
+  without_gvl([&] { result = cv::createBackgroundSubtractorMOG2(history, varThreshold, detectShadows); });
+  initialize<cv::BackgroundSubtractorMOG2>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE background_subtractor_knn_get_history_856(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getHistory();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_set_history_857(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  int history;
+  args.required("history", history);
+  args.done();
+  self->setHistory(history);
+  return args.self();
+}
+
+VALUE background_subtractor_knn_get_n_samples_858(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNSamples();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_set_n_samples_859(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  int _nN;
+  args.required("n_n", _nN);
+  args.done();
+  self->setNSamples(_nN);
+  self.state() = MODEL_CHANGED;
+  return args.self();
+}
+
+VALUE background_subtractor_knn_get_dist2_threshold_860(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getDist2Threshold();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_set_dist2_threshold_861(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  double _dist2Threshold;
+  args.required("dist2_threshold", _dist2Threshold);
+  args.done();
+  self->setDist2Threshold(_dist2Threshold);
+  return args.self();
+}
+
+VALUE background_subtractor_knn_getk_nn_samples_862(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getkNNSamples();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_setk_nn_samples_863(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  int _nkNN;
+  args.required("nk_nn", _nkNN);
+  args.done();
+  self->setkNNSamples(_nkNN);
+  return args.self();
+}
+
+VALUE background_subtractor_knn_get_detect_shadows_864(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getDetectShadows();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_set_detect_shadows_865(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool detectShadows;
+  args.required("detect_shadows", detectShadows);
+  args.done();
+  self->setDetectShadows(detectShadows);
+  return args.self();
+}
+
+VALUE background_subtractor_knn_get_shadow_value_866(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getShadowValue();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_set_shadow_value_867(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("value", value);
+  args.done();
+  self->setShadowValue(value);
+  return args.self();
+}
+
+VALUE background_subtractor_knn_get_shadow_threshold_868(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getShadowThreshold();
+  return put(std::move(result));
+}
+
+VALUE background_subtractor_knn_set_shadow_threshold_869(Args& args) {
+  Ref<cv::BackgroundSubtractorKNN> self;
+  args.receiver(self);
+  args.check_frozen();
+  double threshold;
+  args.required("threshold", threshold);
+  args.done();
+  self->setShadowThreshold(threshold);
+  return args.self();
+}
+
+VALUE create_background_subtractor_knn_870(Args& args) {
+  int history = 500;
+  args.optional("history", history);
+  double dist2Threshold = 400.0;
+  args.optional("dist2_threshold", dist2Threshold);
+  bool detectShadows = true;
+  args.optional("detect_shadows", detectShadows);
+  args.done();
+  std::shared_ptr<cv::BackgroundSubtractorKNN> result;
+  without_gvl([&] { result = cv::createBackgroundSubtractorKNN(history, dist2Threshold, detectShadows); });
+  initialize<cv::BackgroundSubtractorKNN>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE cam_shift_871(Args& args) {
+  cv::Mat probImage;
+  args.receiver(probImage);
+  cv::Rect window;
+  args.required("window", window);
+  cv::TermCriteria criteria;
+  args.required("criteria", criteria);
+  args.done();
+  cv::RotatedRect result{};
+  without_gvl([&] { result = cv::CamShift(probImage, window, criteria); });
+  return put_list({put(std::move(result)), put(std::move(window))});
+}
+
+VALUE mean_shift_872(Args& args) {
+  cv::Mat probImage;
+  args.receiver(probImage);
+  cv::Rect window;
+  args.required("window", window);
+  cv::TermCriteria criteria;
+  args.required("criteria", criteria);
+  args.done();
+  int result{};
+  without_gvl([&] { result = cv::meanShift(probImage, window, criteria); });
+  return put_list({put(std::move(result)), put(std::move(window))});
+}
+
+VALUE build_optical_flow_pyramid_873(Args& args) {
+  cv::Mat img;
+  args.receiver(img);
+  cv::Size winSize;
+  args.required("win_size", winSize);
+  int maxLevel;
+  args.required("max_level", maxLevel);
+  bool withDerivatives = true;
+  args.optional("with_derivatives", withDerivatives);
+  int pyrBorder = BORDER_REFLECT_101;
+  args.optional("pyr_border", pyrBorder);
+  int derivBorder = BORDER_CONSTANT;
+  args.optional("deriv_border", derivBorder);
+  bool tryReuseInputImage = true;
+  args.optional("try_reuse_input_image", tryReuseInputImage);
+  args.done();
+  std::vector<cv::Mat> pyramid{};
+  int result{};
+  without_gvl([&] { result = cv::buildOpticalFlowPyramid(img, pyramid, winSize, maxLevel, withDerivatives, pyrBorder, derivBorder, tryReuseInputImage); });
+  return put_list({put(std::move(result)), put(std::move(pyramid))});
+}
+
+VALUE calc_optical_flow_pyr_lk_874(Args& args) {
+  cv::Mat prevImg;
+  args.receiver(prevImg);
+  cv::Mat nextImg;
+  args.required("next_img", nextImg);
+  cv::Mat prevPts;
+  args.required("prev_pts", prevPts);
+  InOut nextPts;
+  args.required("next_pts", nextPts);
+  cv::Size winSize = Size(21,21);
+  args.optional("win_size", winSize);
+  int maxLevel = 3;
+  args.optional("max_level", maxLevel);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 0.01);
+  args.optional("criteria", criteria);
+  int flags = 0;
+  args.optional("flags", flags);
+  double minEigThreshold = 1e-4;
+  args.optional("min_eig_threshold", minEigThreshold);
+  args.done();
+  cv::Mat status{};
+  cv::Mat err{};
+  without_gvl([&] { cv::calcOpticalFlowPyrLK(prevImg, nextImg, prevPts, nextPts.m, status, err, winSize, maxLevel, criteria, flags, minEigThreshold); }, !NIL_P(nextPts.object));
+  return put_list({put(nextPts), put(std::move(status)), put(std::move(err))});
+}
+
+VALUE calc_optical_flow_farneback_875(Args& args) {
+  cv::Mat prev;
+  args.receiver(prev);
+  cv::Mat next;
+  args.required("next", next);
+  InOut flow;
+  args.required("flow", flow);
+  double pyr_scale;
+  args.required("pyr_scale", pyr_scale);
+  int levels;
+  args.required("levels", levels);
+  int winsize;
+  args.required("winsize", winsize);
+  int iterations;
+  args.required("iterations", iterations);
+  int poly_n;
+  args.required("poly_n", poly_n);
+  double poly_sigma;
+  args.required("poly_sigma", poly_sigma);
+  int flags;
+  args.required("flags", flags);
+  args.done();
+  check_farneback(poly_n, winsize);
+  without_gvl([&] { cv::calcOpticalFlowFarneback(prev, next, flow.m, pyr_scale, levels, winsize, iterations, poly_n, poly_sigma, flags); }, !NIL_P(flow.object));
+  return put(flow);
+}
+
+VALUE compute_ecc_876(Args& args) {
+  cv::Mat templateImage;
+  args.receiver(templateImage);
+  cv::Mat inputImage;
+  args.required("input_image", inputImage);
+  cv::Mat inputMask = cv::Mat();
+  args.optional("input_mask", inputMask);
+  args.done();
+  double result{};
+  without_gvl([&] { result = cv::computeECC(templateImage, inputImage, inputMask); });
+  return put(std::move(result));
+}
+
+VALUE find_transform_ecc_877(Args& args) {
+  cv::Mat templateImage;
+  args.receiver(templateImage);
+  cv::Mat inputImage;
+  args.required("input_image", inputImage);
+  InOut warpMatrix;
+  args.required("warp_matrix", warpMatrix);
+  int motionType;
+  args.required("motion_type", motionType);
+  cv::TermCriteria criteria;
+  args.required("criteria", criteria);
+  cv::Mat inputMask;
+  args.required("input_mask", inputMask);
+  int gaussFiltSize;
+  args.required("gauss_filt_size", gaussFiltSize);
+  args.done();
+  double result{};
+  without_gvl([&] { result = cv::findTransformECC(templateImage, inputImage, warpMatrix.m, motionType, criteria, inputMask, gaussFiltSize); }, !NIL_P(warpMatrix.object));
+  return put_list({put(std::move(result)), put(warpMatrix)});
+}
+
+VALUE find_transform_ecc_878(Args& args) {
+  cv::Mat templateImage;
+  args.receiver(templateImage);
+  cv::Mat inputImage;
+  args.required("input_image", inputImage);
+  InOut warpMatrix;
+  args.required("warp_matrix", warpMatrix);
+  int motionType = MOTION_AFFINE;
+  args.optional("motion_type", motionType);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 50, 0.001);
+  args.optional("criteria", criteria);
+  cv::Mat inputMask = cv::Mat();
+  args.optional("input_mask", inputMask);
+  args.done();
+  double result{};
+  without_gvl([&] { result = cv::findTransformECC(templateImage, inputImage, warpMatrix.m, motionType, criteria, inputMask); }, !NIL_P(warpMatrix.object));
+  return put_list({put(std::move(result)), put(warpMatrix)});
+}
+
+VALUE find_transform_ecc_with_mask_879(Args& args) {
+  cv::Mat templateImage;
+  args.receiver(templateImage);
+  cv::Mat inputImage;
+  args.required("input_image", inputImage);
+  cv::Mat templateMask;
+  args.required("template_mask", templateMask);
+  cv::Mat inputMask;
+  args.required("input_mask", inputMask);
+  InOut warpMatrix;
+  args.required("warp_matrix", warpMatrix);
+  int motionType = MOTION_AFFINE;
+  args.optional("motion_type", motionType);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 50, 1e-6);
+  args.optional("criteria", criteria);
+  int gaussFiltSize = 5;
+  args.optional("gauss_filt_size", gaussFiltSize);
+  args.done();
+  double result{};
+  without_gvl([&] { result = cv::findTransformECCWithMask(templateImage, inputImage, templateMask, inputMask, warpMatrix.m, motionType, criteria, gaussFiltSize); }, !NIL_P(warpMatrix.object));
+  return put_list({put(std::move(result)), put(warpMatrix)});
+}
+
+VALUE new_ecc_parameters(Args& args) {
+  auto result = std::make_shared<cv::ECCParameters>();
+  args.optional("motion_type", result->motionType);
+  args.optional("criteria", result->criteria);
+  args.optional("iters_per_level", result->itersPerLevel);
+  args.optional("gauss_filt_size", result->gaussFiltSize);
+  args.optional("nlevels", result->nlevels);
+  args.optional("interpolation", result->interpolation);
+  args.done();
+  return initialize<cv::ECCParameters>(args.self(), std::move(result));
+}
+
+VALUE ecc_parameters_motion_type(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->motionType;
+  return put(std::move(value));
+}
+
+VALUE set_ecc_parameters_motion_type(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("motion_type", value);
+  args.done();
+  self->motionType = std::move(value);
+  return args.self();
+}
+
+VALUE ecc_parameters_criteria(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->criteria;
+  return put(std::move(value));
+}
+
+VALUE set_ecc_parameters_criteria(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::TermCriteria value;
+  args.required("criteria", value);
+  args.done();
+  self->criteria = std::move(value);
+  return args.self();
+}
+
+VALUE ecc_parameters_iters_per_level(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->itersPerLevel;
+  return put(std::move(value));
+}
+
+VALUE set_ecc_parameters_iters_per_level(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<int> value;
+  args.required("iters_per_level", value);
+  args.done();
+  self->itersPerLevel = std::move(value);
+  return args.self();
+}
+
+VALUE ecc_parameters_gauss_filt_size(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->gaussFiltSize;
+  return put(std::move(value));
+}
+
+VALUE set_ecc_parameters_gauss_filt_size(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("gauss_filt_size", value);
+  args.done();
+  self->gaussFiltSize = std::move(value);
+  return args.self();
+}
+
+VALUE ecc_parameters_nlevels(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->nlevels;
+  return put(std::move(value));
+}
+
+VALUE set_ecc_parameters_nlevels(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("nlevels", value);
+  args.done();
+  self->nlevels = std::move(value);
+  return args.self();
+}
+
+VALUE ecc_parameters_interpolation(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->interpolation;
+  return put(std::move(value));
+}
+
+VALUE set_ecc_parameters_interpolation(Args& args) {
+  Ref<cv::ECCParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("interpolation", value);
+  args.done();
+  self->interpolation = std::move(value);
+  return args.self();
+}
+
+VALUE find_transform_ecc_multi_scale_893(Args& args) {
+  cv::Mat reference;
+  args.receiver(reference);
+  cv::Mat sample;
+  args.required("sample", sample);
+  InOut warpMatrix;
+  args.required("warp_matrix", warpMatrix);
+  cv::ECCParameters eccParams = ECCParameters();
+  args.optional("ecc_params", eccParams);
+  cv::Mat referenceMask = cv::Mat();
+  args.optional("reference_mask", referenceMask);
+  cv::Mat sampleMask = cv::Mat();
+  args.optional("sample_mask", sampleMask);
+  args.done();
+  require(eccParams.nlevels > 0 && eccParams.nlevels <= 30, "nlevels is out of range");
+  double result{};
+  without_gvl([&] { result = cv::findTransformECCMultiScale(reference, sample, warpMatrix.m, eccParams, referenceMask, sampleMask); }, !NIL_P(warpMatrix.object));
+  return put_list({put(std::move(result)), put(warpMatrix)});
+}
+
+VALUE kalman_filter_state_pre(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->statePre;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_state_pre(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("state_pre", value);
+  args.done();
+  detach(value);
+  self->statePre = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_state_post(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->statePost;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_state_post(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("state_post", value);
+  args.done();
+  detach(value);
+  self->statePost = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_transition_matrix(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->transitionMatrix;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_transition_matrix(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("transition_matrix", value);
+  args.done();
+  detach(value);
+  self->transitionMatrix = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_control_matrix(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->controlMatrix;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_control_matrix(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("control_matrix", value);
+  args.done();
+  detach(value);
+  self->controlMatrix = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_measurement_matrix(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->measurementMatrix;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_measurement_matrix(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("measurement_matrix", value);
+  args.done();
+  detach(value);
+  self->measurementMatrix = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_process_noise_cov(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->processNoiseCov;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_process_noise_cov(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("process_noise_cov", value);
+  args.done();
+  detach(value);
+  self->processNoiseCov = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_measurement_noise_cov(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->measurementNoiseCov;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_measurement_noise_cov(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("measurement_noise_cov", value);
+  args.done();
+  detach(value);
+  self->measurementNoiseCov = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_error_cov_pre(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->errorCovPre;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_error_cov_pre(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("error_cov_pre", value);
+  args.done();
+  detach(value);
+  self->errorCovPre = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_gain(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->gain;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_gain(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("gain", value);
+  args.done();
+  detach(value);
+  self->gain = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_error_cov_post(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->errorCovPost;
+  return put(std::move(value));
+}
+
+VALUE set_kalman_filter_error_cov_post(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("error_cov_post", value);
+  args.done();
+  detach(value);
+  self->errorCovPost = std::move(value);
+  return args.self();
+}
+
+VALUE kalman_filter_kalman_filter_914(Args& args) {
+  int dynamParams;
+  args.required("dynam_params", dynamParams);
+  int measureParams;
+  args.required("measure_params", measureParams);
+  int controlParams = 0;
+  args.optional("control_params", controlParams);
+  int type = CV_32F;
+  args.optional("type", type);
+  args.done();
+  std::shared_ptr<cv::KalmanFilter> result;
+  without_gvl([&] { result = std::make_shared<cv::KalmanFilter>(dynamParams, measureParams, controlParams, type); });
+  initialize<cv::KalmanFilter>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE kalman_filter_predict_915(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  cv::Mat control = cv::Mat();
+  args.optional("control", control);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = self->predict(control); });
+  return put(std::move(result));
+}
+
+VALUE kalman_filter_correct_916(Args& args) {
+  Ref<cv::KalmanFilter> self;
+  args.receiver(self);
+  cv::Mat measurement;
+  args.required("measurement", measurement);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = self->correct(measurement); });
+  return put(std::move(result));
+}
+
+VALUE read_optical_flow_917(Args& args) {
+  std::string path;
+  args.required_path("path", path);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::readOpticalFlow(path); });
+  check(!result.empty(), "cannot read the optical flow", path);
+  return put(std::move(result));
+}
+
+VALUE write_optical_flow_918(Args& args) {
+  cv::Mat flow;
+  args.receiver(flow);
+  std::string path;
+  args.required_path("path", path);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = cv::writeOpticalFlow(path, flow); });
+  check(result, "cannot write the optical flow", path);
+  return args.self();
+}
+
+VALUE dense_optical_flow_calc_919(Args& args) {
+  Ref<cv::DenseOpticalFlow> self;
+  args.receiver(self);
+  cv::Mat I0;
+  args.required("i0", I0);
+  cv::Mat I1;
+  args.required("i1", I1);
+  InOut flow;
+  args.required("flow", flow);
+  args.done();
+  check_dis(*self, I0);
+  without_gvl([&] { self->calc(I0, I1, flow.m); }, !NIL_P(flow.object));
+  self.state() = MODEL_READY;
+  return put(flow);
+}
+
+VALUE dense_optical_flow_collect_garbage_920(Args& args) {
+  Ref<cv::DenseOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  if (self.state() != MODEL_READY) return args.self();
+  without_gvl([&] { self->collectGarbage(); });
+  self.state() = MODEL_NEW;
+  return args.self();
+}
+
+VALUE sparse_optical_flow_calc_921(Args& args) {
+  Ref<cv::SparseOpticalFlow> self;
+  args.receiver(self);
+  cv::Mat prevImg;
+  args.required("prev_img", prevImg);
+  cv::Mat nextImg;
+  args.required("next_img", nextImg);
+  cv::Mat prevPts;
+  args.required("prev_pts", prevPts);
+  InOut nextPts;
+  args.required("next_pts", nextPts);
+  args.done();
+  cv::Mat status{};
+  cv::Mat err{};
+  without_gvl([&] { self->calc(prevImg, nextImg, prevPts, nextPts.m, status, err); }, !NIL_P(nextPts.object));
+  return put_list({put(nextPts), put(std::move(status)), put(std::move(err))});
+}
+
+VALUE farneback_optical_flow_get_num_levels_922(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNumLevels();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_num_levels_923(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int numLevels;
+  args.required("num_levels", numLevels);
+  args.done();
+  self->setNumLevels(numLevels);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_pyr_scale_924(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getPyrScale();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_pyr_scale_925(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  double pyrScale;
+  args.required("pyr_scale", pyrScale);
+  args.done();
+  self->setPyrScale(pyrScale);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_fast_pyramids_926(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getFastPyramids();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_fast_pyramids_927(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool fastPyramids;
+  args.required("fast_pyramids", fastPyramids);
+  args.done();
+  self->setFastPyramids(fastPyramids);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_win_size_928(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getWinSize();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_win_size_929(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int winSize;
+  args.required("win_size", winSize);
+  args.done();
+  check_farneback(5, winSize);
+  self->setWinSize(winSize);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_num_iters_930(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNumIters();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_num_iters_931(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int numIters;
+  args.required("num_iters", numIters);
+  args.done();
+  self->setNumIters(numIters);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_poly_n_932(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPolyN();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_poly_n_933(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int polyN;
+  args.required("poly_n", polyN);
+  args.done();
+  check_farneback(polyN, 1);
+  self->setPolyN(polyN);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_poly_sigma_934(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getPolySigma();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_poly_sigma_935(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  double polySigma;
+  args.required("poly_sigma", polySigma);
+  args.done();
+  self->setPolySigma(polySigma);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_get_flags_936(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getFlags();
+  return put(std::move(result));
+}
+
+VALUE farneback_optical_flow_set_flags_937(Args& args) {
+  Ref<cv::FarnebackOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int flags;
+  args.required("flags", flags);
+  args.done();
+  self->setFlags(flags);
+  return args.self();
+}
+
+VALUE farneback_optical_flow_create_938(Args& args) {
+  int numLevels = 5;
+  args.optional("num_levels", numLevels);
+  double pyrScale = 0.5;
+  args.optional("pyr_scale", pyrScale);
+  bool fastPyramids = false;
+  args.optional("fast_pyramids", fastPyramids);
+  int winSize = 13;
+  args.optional("win_size", winSize);
+  int numIters = 10;
+  args.optional("num_iters", numIters);
+  int polyN = 5;
+  args.optional("poly_n", polyN);
+  double polySigma = 1.1;
+  args.optional("poly_sigma", polySigma);
+  int flags = 0;
+  args.optional("flags", flags);
+  args.done();
+  check_farneback(polyN, winSize);
+  std::shared_ptr<cv::FarnebackOpticalFlow> result;
+  without_gvl([&] { result = cv::FarnebackOpticalFlow::create(numLevels, pyrScale, fastPyramids, winSize, numIters, polyN, polySigma, flags); });
+  initialize<cv::FarnebackOpticalFlow>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE variational_refinement_calc_uv_939(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  cv::Mat I0;
+  args.required("i0", I0);
+  cv::Mat I1;
+  args.required("i1", I1);
+  InOut flow_u;
+  args.required("flow_u", flow_u);
+  InOut flow_v;
+  args.required("flow_v", flow_v);
+  args.done();
+  without_gvl([&] { self->calcUV(I0, I1, flow_u.m, flow_v.m); }, !NIL_P(flow_u.object) || !NIL_P(flow_v.object));
+  return put_list({put(flow_u), put(flow_v)});
+}
+
+VALUE variational_refinement_get_fixed_point_iterations_940(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getFixedPointIterations();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_fixed_point_iterations_941(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setFixedPointIterations(val);
+  return args.self();
+}
+
+VALUE variational_refinement_get_sor_iterations_942(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getSorIterations();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_sor_iterations_943(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setSorIterations(val);
+  return args.self();
+}
+
+VALUE variational_refinement_get_omega_944(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getOmega();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_omega_945(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setOmega(val);
+  return args.self();
+}
+
+VALUE variational_refinement_get_alpha_946(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getAlpha();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_alpha_947(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setAlpha(val);
+  return args.self();
+}
+
+VALUE variational_refinement_get_delta_948(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getDelta();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_delta_949(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setDelta(val);
+  return args.self();
+}
+
+VALUE variational_refinement_get_gamma_950(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getGamma();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_gamma_951(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setGamma(val);
+  return args.self();
+}
+
+VALUE variational_refinement_get_epsilon_952(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getEpsilon();
+  return put(std::move(result));
+}
+
+VALUE variational_refinement_set_epsilon_953(Args& args) {
+  Ref<cv::VariationalRefinement> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setEpsilon(val);
+  return args.self();
+}
+
+VALUE variational_refinement_create_954(Args& args) {
+  args.done();
+  std::shared_ptr<cv::VariationalRefinement> result;
+  without_gvl([&] { result = cv::VariationalRefinement::create(); });
+  initialize<cv::VariationalRefinement>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_finest_scale_955(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getFinestScale();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_finest_scale_956(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setFinestScale(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_set_coarsest_scale_957(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setCoarsestScale(val);
+  self.state() = MODEL_NEW;
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_coarsest_scale_958(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getCoarsestScale();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_get_patch_size_959(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPatchSize();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_patch_size_960(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setPatchSize(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_patch_stride_961(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPatchStride();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_patch_stride_962(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setPatchStride(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_gradient_descent_iterations_963(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getGradientDescentIterations();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_gradient_descent_iterations_964(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setGradientDescentIterations(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_variational_refinement_iterations_965(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getVariationalRefinementIterations();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_variational_refinement_iterations_966(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setVariationalRefinementIterations(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_variational_refinement_alpha_967(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getVariationalRefinementAlpha();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_variational_refinement_alpha_968(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setVariationalRefinementAlpha(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_variational_refinement_delta_969(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getVariationalRefinementDelta();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_variational_refinement_delta_970(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setVariationalRefinementDelta(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_variational_refinement_gamma_971(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getVariationalRefinementGamma();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_variational_refinement_gamma_972(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setVariationalRefinementGamma(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_variational_refinement_epsilon_973(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getVariationalRefinementEpsilon();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_variational_refinement_epsilon_974(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setVariationalRefinementEpsilon(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_use_mean_normalization_975(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getUseMeanNormalization();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_use_mean_normalization_976(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool val;
+  args.required("val", val);
+  args.done();
+  self->setUseMeanNormalization(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_get_use_spatial_propagation_977(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getUseSpatialPropagation();
+  return put(std::move(result));
+}
+
+VALUE dis_optical_flow_set_use_spatial_propagation_978(Args& args) {
+  Ref<cv::DISOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool val;
+  args.required("val", val);
+  args.done();
+  self->setUseSpatialPropagation(val);
+  return args.self();
+}
+
+VALUE dis_optical_flow_create_979(Args& args) {
+  int preset = DISOpticalFlow::PRESET_FAST;
+  args.optional("preset", preset);
+  args.done();
+  std::shared_ptr<cv::DISOpticalFlow> result;
+  without_gvl([&] { result = cv::DISOpticalFlow::create(preset); });
+  initialize<cv::DISOpticalFlow>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE sparse_pyr_lk_optical_flow_get_win_size_980(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  cv::Size result{};
+  result = self->getWinSize();
+  return put(std::move(result));
+}
+
+VALUE sparse_pyr_lk_optical_flow_set_win_size_981(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size winSize;
+  args.required("win_size", winSize);
+  args.done();
+  self->setWinSize(winSize);
+  return args.self();
+}
+
+VALUE sparse_pyr_lk_optical_flow_get_max_level_982(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxLevel();
+  return put(std::move(result));
+}
+
+VALUE sparse_pyr_lk_optical_flow_set_max_level_983(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int maxLevel;
+  args.required("max_level", maxLevel);
+  args.done();
+  self->setMaxLevel(maxLevel);
+  return args.self();
+}
+
+VALUE sparse_pyr_lk_optical_flow_get_term_criteria_984(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  cv::TermCriteria result{};
+  result = self->getTermCriteria();
+  return put(std::move(result));
+}
+
+VALUE sparse_pyr_lk_optical_flow_set_term_criteria_985(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::TermCriteria crit;
+  args.required("crit", crit);
+  args.done();
+  self->setTermCriteria(crit);
+  return args.self();
+}
+
+VALUE sparse_pyr_lk_optical_flow_get_flags_986(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getFlags();
+  return put(std::move(result));
+}
+
+VALUE sparse_pyr_lk_optical_flow_set_flags_987(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  int flags;
+  args.required("flags", flags);
+  args.done();
+  self->setFlags(flags);
+  return args.self();
+}
+
+VALUE sparse_pyr_lk_optical_flow_get_min_eig_threshold_988(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getMinEigThreshold();
+  return put(std::move(result));
+}
+
+VALUE sparse_pyr_lk_optical_flow_set_min_eig_threshold_989(Args& args) {
+  Ref<cv::SparsePyrLKOpticalFlow> self;
+  args.receiver(self);
+  args.check_frozen();
+  double minEigThreshold;
+  args.required("min_eig_threshold", minEigThreshold);
+  args.done();
+  self->setMinEigThreshold(minEigThreshold);
+  return args.self();
+}
+
+VALUE sparse_pyr_lk_optical_flow_create_990(Args& args) {
+  cv::Size winSize = Size(21, 21);
+  args.optional("win_size", winSize);
+  int maxLevel = 3;
+  args.optional("max_level", maxLevel);
+  cv::TermCriteria crit = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 0.01);
+  args.optional("crit", crit);
+  int flags = 0;
+  args.optional("flags", flags);
+  double minEigThreshold = 1e-4;
+  args.optional("min_eig_threshold", minEigThreshold);
+  args.done();
+  std::shared_ptr<cv::SparsePyrLKOpticalFlow> result;
+  without_gvl([&] { result = cv::SparsePyrLKOpticalFlow::create(winSize, maxLevel, crit, flags, minEigThreshold); });
+  initialize<cv::SparsePyrLKOpticalFlow>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tracker_init_991(Args& args) {
+  Ref<cv::Tracker> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  cv::Rect boundingBox;
+  args.required("bounding_box", boundingBox);
+  args.done();
+  self.state() = 0;
+  if (dynamic_cast<TrackerMIL*>(&*self)) check_box(image, boundingBox);
+  without_gvl([&] { self->init(image, boundingBox); });
+  self.state() = size_state(image);
+  return args.self();
+}
+
+VALUE tracker_update_992(Args& args) {
+  Ref<cv::Tracker> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  cv::Rect boundingBox{};
+  check(self.state(), "init has not been called");
+  require(!dynamic_cast<TrackerMIL*>(&*self) || self.state() == size_state(image),
+          "the image must have the size of the first one");
+  bool result{};
+  without_gvl([&] { result = self->update(image, boundingBox); });
+  if (!result) return Qnil;
+  return put(std::move(boundingBox));
+}
+
+VALUE tracker_get_tracking_score_993(Args& args) {
+  Ref<cv::Tracker> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getTrackingScore();
+  return put(std::move(result));
+}
+
+VALUE new_tracker_mil_params(Args& args) {
+  auto result = std::make_shared<cv::TrackerMIL::Params>();
+  args.optional("sampler_init_in_radius", result->samplerInitInRadius);
+  args.optional("sampler_init_max_neg_num", result->samplerInitMaxNegNum);
+  args.optional("sampler_search_win_size", result->samplerSearchWinSize);
+  args.optional("sampler_track_in_radius", result->samplerTrackInRadius);
+  args.optional("sampler_track_max_pos_num", result->samplerTrackMaxPosNum);
+  args.optional("sampler_track_max_neg_num", result->samplerTrackMaxNegNum);
+  args.optional("feature_set_num_features", result->featureSetNumFeatures);
+  args.done();
+  return initialize<cv::TrackerMIL::Params>(args.self(), std::move(result));
+}
+
+VALUE tracker_mil_params_sampler_init_in_radius(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->samplerInitInRadius;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_sampler_init_in_radius(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("sampler_init_in_radius", value);
+  args.done();
+  self->samplerInitInRadius = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_params_sampler_init_max_neg_num(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->samplerInitMaxNegNum;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_sampler_init_max_neg_num(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("sampler_init_max_neg_num", value);
+  args.done();
+  self->samplerInitMaxNegNum = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_params_sampler_search_win_size(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->samplerSearchWinSize;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_sampler_search_win_size(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("sampler_search_win_size", value);
+  args.done();
+  self->samplerSearchWinSize = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_params_sampler_track_in_radius(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->samplerTrackInRadius;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_sampler_track_in_radius(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("sampler_track_in_radius", value);
+  args.done();
+  self->samplerTrackInRadius = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_params_sampler_track_max_pos_num(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->samplerTrackMaxPosNum;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_sampler_track_max_pos_num(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("sampler_track_max_pos_num", value);
+  args.done();
+  self->samplerTrackMaxPosNum = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_params_sampler_track_max_neg_num(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->samplerTrackMaxNegNum;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_sampler_track_max_neg_num(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("sampler_track_max_neg_num", value);
+  args.done();
+  self->samplerTrackMaxNegNum = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_params_feature_set_num_features(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->featureSetNumFeatures;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_mil_params_feature_set_num_features(Args& args) {
+  Ref<cv::TrackerMIL::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("feature_set_num_features", value);
+  args.done();
+  self->featureSetNumFeatures = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_mil_create_1009(Args& args) {
+  cv::TrackerMIL::Params parameters = TrackerMIL::Params();
+  args.optional("parameters", parameters);
+  args.done();
+  std::shared_ptr<cv::TrackerMIL> result;
+  without_gvl([&] { result = cv::TrackerMIL::create(parameters); });
+  initialize<cv::TrackerMIL>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE new_tracker_da_siam_rpn_params(Args& args) {
+  auto result = std::make_shared<cv::TrackerDaSiamRPN::Params>();
+  args.optional("model", result->model);
+  args.optional("kernel_cls1", result->kernel_cls1);
+  args.optional("kernel_r1", result->kernel_r1);
+  args.optional("backend", result->backend);
+  args.optional("target", result->target);
+  args.done();
+  return initialize<cv::TrackerDaSiamRPN::Params>(args.self(), std::move(result));
+}
+
+VALUE tracker_da_siam_rpn_params_model(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->model;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_da_siam_rpn_params_model(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string value;
+  args.required("model", value);
+  args.done();
+  self->model = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_da_siam_rpn_params_kernel_cls1(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kernel_cls1;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_da_siam_rpn_params_kernel_cls1(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string value;
+  args.required("kernel_cls1", value);
+  args.done();
+  self->kernel_cls1 = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_da_siam_rpn_params_kernel_r1(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kernel_r1;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_da_siam_rpn_params_kernel_r1(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string value;
+  args.required("kernel_r1", value);
+  args.done();
+  self->kernel_r1 = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_da_siam_rpn_params_backend(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->backend;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_da_siam_rpn_params_backend(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("backend", value);
+  args.done();
+  self->backend = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_da_siam_rpn_params_target(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->target;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_da_siam_rpn_params_target(Args& args) {
+  Ref<cv::TrackerDaSiamRPN::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("target", value);
+  args.done();
+  self->target = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_da_siam_rpn_create_1021(Args& args) {
+  cv::TrackerDaSiamRPN::Params parameters = TrackerDaSiamRPN::Params();
+  args.optional("parameters", parameters);
+  args.done();
+  std::shared_ptr<cv::TrackerDaSiamRPN> result;
+  without_gvl([&] { result = cv::TrackerDaSiamRPN::create(parameters); });
+  initialize<cv::TrackerDaSiamRPN>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tracker_da_siam_rpn_create_1022(Args& args) {
+  Ref<cv::dnn::Net> siam_rpn;
+  args.required("siam_rpn", siam_rpn);
+  Ref<cv::dnn::Net> kernel_cls1;
+  args.required("kernel_cls1", kernel_cls1);
+  Ref<cv::dnn::Net> kernel_r1;
+  args.required("kernel_r1", kernel_r1);
+  args.done();
+  std::shared_ptr<cv::TrackerDaSiamRPN> result;
+  without_gvl([&] { result = cv::TrackerDaSiamRPN::create(*siam_rpn, *kernel_cls1, *kernel_r1); });
+  initialize<cv::TrackerDaSiamRPN>(args.self(), std::move(result));
+  siam_rpn.share(instance<cv::TrackerDaSiamRPN>(args.self()));
+  kernel_cls1.share(instance<cv::TrackerDaSiamRPN>(args.self()));
+  kernel_r1.share(instance<cv::TrackerDaSiamRPN>(args.self()));
+  return args.self();
+}
+
+VALUE new_tracker_nano_params(Args& args) {
+  auto result = std::make_shared<cv::TrackerNano::Params>();
+  args.optional("backbone", result->backbone);
+  args.optional("neckhead", result->neckhead);
+  args.optional("backend", result->backend);
+  args.optional("target", result->target);
+  args.done();
+  return initialize<cv::TrackerNano::Params>(args.self(), std::move(result));
+}
+
+VALUE tracker_nano_params_backbone(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->backbone;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_nano_params_backbone(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string value;
+  args.required("backbone", value);
+  args.done();
+  self->backbone = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_nano_params_neckhead(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->neckhead;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_nano_params_neckhead(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string value;
+  args.required("neckhead", value);
+  args.done();
+  self->neckhead = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_nano_params_backend(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->backend;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_nano_params_backend(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("backend", value);
+  args.done();
+  self->backend = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_nano_params_target(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->target;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_nano_params_target(Args& args) {
+  Ref<cv::TrackerNano::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("target", value);
+  args.done();
+  self->target = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_nano_create_1032(Args& args) {
+  cv::TrackerNano::Params parameters = TrackerNano::Params();
+  args.optional("parameters", parameters);
+  args.done();
+  std::shared_ptr<cv::TrackerNano> result;
+  without_gvl([&] { result = cv::TrackerNano::create(parameters); });
+  initialize<cv::TrackerNano>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tracker_nano_create_1033(Args& args) {
+  Ref<cv::dnn::Net> backbone;
+  args.required("backbone", backbone);
+  Ref<cv::dnn::Net> neckhead;
+  args.required("neckhead", neckhead);
+  args.done();
+  std::shared_ptr<cv::TrackerNano> result;
+  without_gvl([&] { result = cv::TrackerNano::create(*backbone, *neckhead); });
+  initialize<cv::TrackerNano>(args.self(), std::move(result));
+  backbone.share(instance<cv::TrackerNano>(args.self()));
+  neckhead.share(instance<cv::TrackerNano>(args.self()));
+  return args.self();
+}
+
+VALUE new_tracker_vit_params(Args& args) {
+  auto result = std::make_shared<cv::TrackerVit::Params>();
+  args.optional("net", result->net);
+  args.optional("backend", result->backend);
+  args.optional("target", result->target);
+  args.optional("meanvalue", result->meanvalue);
+  args.optional("stdvalue", result->stdvalue);
+  args.optional("tracking_score_threshold", result->tracking_score_threshold);
+  args.done();
+  return initialize<cv::TrackerVit::Params>(args.self(), std::move(result));
+}
+
+VALUE tracker_vit_params_net(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->net;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_vit_params_net(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string value;
+  args.required("net", value);
+  args.done();
+  self->net = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_vit_params_backend(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->backend;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_vit_params_backend(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("backend", value);
+  args.done();
+  self->backend = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_vit_params_target(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->target;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_vit_params_target(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("target", value);
+  args.done();
+  self->target = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_vit_params_meanvalue(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->meanvalue;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_vit_params_meanvalue(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar value;
+  args.required("meanvalue", value);
+  args.done();
+  self->meanvalue = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_vit_params_stdvalue(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->stdvalue;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_vit_params_stdvalue(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar value;
+  args.required("stdvalue", value);
+  args.done();
+  self->stdvalue = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_vit_params_tracking_score_threshold(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->tracking_score_threshold;
+  return put(std::move(value));
+}
+
+VALUE set_tracker_vit_params_tracking_score_threshold(Args& args) {
+  Ref<cv::TrackerVit::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("tracking_score_threshold", value);
+  args.done();
+  self->tracking_score_threshold = std::move(value);
+  return args.self();
+}
+
+VALUE tracker_vit_create_1047(Args& args) {
+  cv::TrackerVit::Params parameters = TrackerVit::Params();
+  args.optional("parameters", parameters);
+  args.done();
+  std::shared_ptr<cv::TrackerVit> result;
+  without_gvl([&] { result = cv::TrackerVit::create(parameters); });
+  initialize<cv::TrackerVit>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tracker_vit_create_1048(Args& args) {
+  Ref<cv::dnn::Net> model;
+  args.required("model", model);
+  cv::Scalar meanvalue = Scalar(0.485, 0.456, 0.406);
+  args.optional("meanvalue", meanvalue);
+  cv::Scalar stdvalue = Scalar(0.229, 0.224, 0.225);
+  args.optional("stdvalue", stdvalue);
+  float tracking_score_threshold = 0.20f;
+  args.optional("tracking_score_threshold", tracking_score_threshold);
+  args.done();
+  std::shared_ptr<cv::TrackerVit> result;
+  without_gvl([&] { result = cv::TrackerVit::create(*model, meanvalue, stdvalue, tracking_score_threshold); });
+  initialize<cv::TrackerVit>(args.self(), std::move(result));
+  model.share(instance<cv::TrackerVit>(args.self()));
+  return args.self();
+}
+
+VALUE inpaint_1049(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  cv::Mat inpaintMask;
+  args.required("inpaint_mask", inpaintMask);
+  double inpaintRadius;
+  args.required("inpaint_radius", inpaintRadius);
+  int flags;
+  args.required("flags", flags);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { cv::inpaint(src, inpaintMask, dst, inpaintRadius, flags); });
+  return put(std::move(dst));
+}
+
+VALUE fast_nl_means_denoising_1050(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  float h = 3;
+  args.optional("h", h);
+  int templateWindowSize = 7;
+  args.optional("template_window_size", templateWindowSize);
+  int searchWindowSize = 21;
+  args.optional("search_window_size", searchWindowSize);
+  args.done();
+  cv::Mat dst{};
+  check_windows(templateWindowSize, searchWindowSize);
+  without_gvl([&] { cv::fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize); });
+  return put(std::move(dst));
+}
+
+VALUE fast_nl_means_denoising_1051(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  std::vector<float> h;
+  args.required("h", h);
+  int templateWindowSize = 7;
+  args.optional("template_window_size", templateWindowSize);
+  int searchWindowSize = 21;
+  args.optional("search_window_size", searchWindowSize);
+  int normType = NORM_L2;
+  args.optional("norm_type", normType);
+  args.done();
+  cv::Mat dst{};
+  check_windows(templateWindowSize, searchWindowSize);
+  without_gvl([&] { cv::fastNlMeansDenoising(src, dst, h, templateWindowSize, searchWindowSize, normType); });
+  return put(std::move(dst));
+}
+
+VALUE fast_nl_means_denoising_colored_1052(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  float h = 3;
+  args.optional("h", h);
+  float hColor = 3;
+  args.optional("h_color", hColor);
+  int templateWindowSize = 7;
+  args.optional("template_window_size", templateWindowSize);
+  int searchWindowSize = 21;
+  args.optional("search_window_size", searchWindowSize);
+  args.done();
+  cv::Mat dst{};
+  check_windows(templateWindowSize, searchWindowSize);
+  without_gvl([&] { cv::fastNlMeansDenoisingColored(src, dst, h, hColor, templateWindowSize, searchWindowSize); });
+  return put(std::move(dst));
+}
+
+VALUE fast_nl_means_denoising_multi_1053(Args& args) {
+  std::vector<cv::Mat> srcImgs;
+  args.required("src_imgs", srcImgs);
+  int imgToDenoiseIndex;
+  args.required("img_to_denoise_index", imgToDenoiseIndex);
+  int temporalWindowSize;
+  args.required("temporal_window_size", temporalWindowSize);
+  float h = 3;
+  args.optional("h", h);
+  int templateWindowSize = 7;
+  args.optional("template_window_size", templateWindowSize);
+  int searchWindowSize = 21;
+  args.optional("search_window_size", searchWindowSize);
+  args.done();
+  cv::Mat dst{};
+  check_windows(templateWindowSize, searchWindowSize);
+  require(temporalWindowSize > 0, "the window sizes must be positive");
+  without_gvl([&] { cv::fastNlMeansDenoisingMulti(srcImgs, dst, imgToDenoiseIndex, temporalWindowSize, h, templateWindowSize, searchWindowSize); });
+  return put(std::move(dst));
+}
+
+VALUE fast_nl_means_denoising_multi_1054(Args& args) {
+  std::vector<cv::Mat> srcImgs;
+  args.required("src_imgs", srcImgs);
+  int imgToDenoiseIndex;
+  args.required("img_to_denoise_index", imgToDenoiseIndex);
+  int temporalWindowSize;
+  args.required("temporal_window_size", temporalWindowSize);
+  std::vector<float> h;
+  args.required("h", h);
+  int templateWindowSize = 7;
+  args.optional("template_window_size", templateWindowSize);
+  int searchWindowSize = 21;
+  args.optional("search_window_size", searchWindowSize);
+  int normType = NORM_L2;
+  args.optional("norm_type", normType);
+  args.done();
+  cv::Mat dst{};
+  check_windows(templateWindowSize, searchWindowSize);
+  require(temporalWindowSize > 0, "the window sizes must be positive");
+  without_gvl([&] { cv::fastNlMeansDenoisingMulti(srcImgs, dst, imgToDenoiseIndex, temporalWindowSize, h, templateWindowSize, searchWindowSize, normType); });
+  return put(std::move(dst));
+}
+
+VALUE fast_nl_means_denoising_colored_multi_1055(Args& args) {
+  std::vector<cv::Mat> srcImgs;
+  args.required("src_imgs", srcImgs);
+  int imgToDenoiseIndex;
+  args.required("img_to_denoise_index", imgToDenoiseIndex);
+  int temporalWindowSize;
+  args.required("temporal_window_size", temporalWindowSize);
+  float h = 3;
+  args.optional("h", h);
+  float hColor = 3;
+  args.optional("h_color", hColor);
+  int templateWindowSize = 7;
+  args.optional("template_window_size", templateWindowSize);
+  int searchWindowSize = 21;
+  args.optional("search_window_size", searchWindowSize);
+  args.done();
+  cv::Mat dst{};
+  check_windows(templateWindowSize, searchWindowSize);
+  require(temporalWindowSize > 0, "the window sizes must be positive");
+  without_gvl([&] { cv::fastNlMeansDenoisingColoredMulti(srcImgs, dst, imgToDenoiseIndex, temporalWindowSize, h, hColor, templateWindowSize, searchWindowSize); });
+  return put(std::move(dst));
+}
+
+VALUE denoise_tvl1_1056(Args& args) {
+  std::vector<cv::Mat> observations;
+  args.required("observations", observations);
+  double lambda = 1.0;
+  args.optional("lambda", lambda);
+  int niters = 30;
+  args.optional("niters", niters);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { cv::denoise_TVL1(observations, result, lambda, niters); });
+  return put(std::move(result));
+}
+
+VALUE tonemap_process_1057(Args& args) {
+  Ref<cv::Tonemap> self;
+  args.receiver(self);
+  cv::Mat src;
+  args.required("src", src);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst); });
+  return put(std::move(dst));
+}
+
+VALUE tonemap_get_gamma_1058(Args& args) {
+  Ref<cv::Tonemap> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getGamma();
+  return put(std::move(result));
+}
+
+VALUE tonemap_set_gamma_1059(Args& args) {
+  Ref<cv::Tonemap> self;
+  args.receiver(self);
+  args.check_frozen();
+  float gamma;
+  args.required("gamma", gamma);
+  args.done();
+  self->setGamma(gamma);
+  return args.self();
+}
+
+VALUE create_tonemap_1060(Args& args) {
+  float gamma = 1.0f;
+  args.optional("gamma", gamma);
+  args.done();
+  std::shared_ptr<cv::Tonemap> result;
+  without_gvl([&] { result = cv::createTonemap(gamma); });
+  initialize<cv::Tonemap>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tonemap_drago_get_saturation_1061(Args& args) {
+  Ref<cv::TonemapDrago> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getSaturation();
+  return put(std::move(result));
+}
+
+VALUE tonemap_drago_set_saturation_1062(Args& args) {
+  Ref<cv::TonemapDrago> self;
+  args.receiver(self);
+  args.check_frozen();
+  float saturation;
+  args.required("saturation", saturation);
+  args.done();
+  self->setSaturation(saturation);
+  return args.self();
+}
+
+VALUE tonemap_drago_get_bias_1063(Args& args) {
+  Ref<cv::TonemapDrago> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getBias();
+  return put(std::move(result));
+}
+
+VALUE tonemap_drago_set_bias_1064(Args& args) {
+  Ref<cv::TonemapDrago> self;
+  args.receiver(self);
+  args.check_frozen();
+  float bias;
+  args.required("bias", bias);
+  args.done();
+  self->setBias(bias);
+  return args.self();
+}
+
+VALUE create_tonemap_drago_1065(Args& args) {
+  float gamma = 1.0f;
+  args.optional("gamma", gamma);
+  float saturation = 1.0f;
+  args.optional("saturation", saturation);
+  float bias = 0.85f;
+  args.optional("bias", bias);
+  args.done();
+  std::shared_ptr<cv::TonemapDrago> result;
+  without_gvl([&] { result = cv::createTonemapDrago(gamma, saturation, bias); });
+  initialize<cv::TonemapDrago>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tonemap_reinhard_get_intensity_1066(Args& args) {
+  Ref<cv::TonemapReinhard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getIntensity();
+  return put(std::move(result));
+}
+
+VALUE tonemap_reinhard_set_intensity_1067(Args& args) {
+  Ref<cv::TonemapReinhard> self;
+  args.receiver(self);
+  args.check_frozen();
+  float intensity;
+  args.required("intensity", intensity);
+  args.done();
+  self->setIntensity(intensity);
+  return args.self();
+}
+
+VALUE tonemap_reinhard_get_light_adaptation_1068(Args& args) {
+  Ref<cv::TonemapReinhard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getLightAdaptation();
+  return put(std::move(result));
+}
+
+VALUE tonemap_reinhard_set_light_adaptation_1069(Args& args) {
+  Ref<cv::TonemapReinhard> self;
+  args.receiver(self);
+  args.check_frozen();
+  float light_adapt;
+  args.required("light_adapt", light_adapt);
+  args.done();
+  self->setLightAdaptation(light_adapt);
+  return args.self();
+}
+
+VALUE tonemap_reinhard_get_color_adaptation_1070(Args& args) {
+  Ref<cv::TonemapReinhard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getColorAdaptation();
+  return put(std::move(result));
+}
+
+VALUE tonemap_reinhard_set_color_adaptation_1071(Args& args) {
+  Ref<cv::TonemapReinhard> self;
+  args.receiver(self);
+  args.check_frozen();
+  float color_adapt;
+  args.required("color_adapt", color_adapt);
+  args.done();
+  self->setColorAdaptation(color_adapt);
+  return args.self();
+}
+
+VALUE create_tonemap_reinhard_1072(Args& args) {
+  float gamma = 1.0f;
+  args.optional("gamma", gamma);
+  float intensity = 0.0f;
+  args.optional("intensity", intensity);
+  float light_adapt = 1.0f;
+  args.optional("light_adapt", light_adapt);
+  float color_adapt = 0.0f;
+  args.optional("color_adapt", color_adapt);
+  args.done();
+  std::shared_ptr<cv::TonemapReinhard> result;
+  without_gvl([&] { result = cv::createTonemapReinhard(gamma, intensity, light_adapt, color_adapt); });
+  initialize<cv::TonemapReinhard>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE tonemap_mantiuk_get_scale_1073(Args& args) {
+  Ref<cv::TonemapMantiuk> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getScale();
+  return put(std::move(result));
+}
+
+VALUE tonemap_mantiuk_set_scale_1074(Args& args) {
+  Ref<cv::TonemapMantiuk> self;
+  args.receiver(self);
+  args.check_frozen();
+  float scale;
+  args.required("scale", scale);
+  args.done();
+  self->setScale(scale);
+  return args.self();
+}
+
+VALUE tonemap_mantiuk_get_saturation_1075(Args& args) {
+  Ref<cv::TonemapMantiuk> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getSaturation();
+  return put(std::move(result));
+}
+
+VALUE tonemap_mantiuk_set_saturation_1076(Args& args) {
+  Ref<cv::TonemapMantiuk> self;
+  args.receiver(self);
+  args.check_frozen();
+  float saturation;
+  args.required("saturation", saturation);
+  args.done();
+  self->setSaturation(saturation);
+  return args.self();
+}
+
+VALUE create_tonemap_mantiuk_1077(Args& args) {
+  float gamma = 1.0f;
+  args.optional("gamma", gamma);
+  float scale = 0.7f;
+  args.optional("scale", scale);
+  float saturation = 1.0f;
+  args.optional("saturation", saturation);
+  args.done();
+  std::shared_ptr<cv::TonemapMantiuk> result;
+  without_gvl([&] { result = cv::createTonemapMantiuk(gamma, scale, saturation); });
+  initialize<cv::TonemapMantiuk>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE align_exposures_process_1078(Args& args) {
+  Ref<cv::AlignExposures> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  std::vector<cv::Mat> dst{};
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE align_mtb_process_1079(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  std::vector<cv::Mat> dst{};
+  require(!src.empty(), "there must be an image");
+  for (auto& image : src) check_align(image, self->getMaxBits(), CV_8UC3);
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE align_mtb_process_1080(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  args.done();
+  std::vector<cv::Mat> dst{};
+  require(!src.empty(), "there must be an image");
+  for (auto& image : src) check_align(image, self->getMaxBits(), CV_8UC3);
+  without_gvl([&] { self->process(src, dst); });
+  return put(std::move(dst));
+}
+
+VALUE align_mtb_calculate_shift_1081(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  cv::Mat img0;
+  args.required("img0", img0);
+  cv::Mat img1;
+  args.required("img1", img1);
+  args.done();
+  check_align(img0, self->getMaxBits(), CV_8UC1);
+  check_align(img1, self->getMaxBits(), CV_8UC1);
+  cv::Point result{};
+  without_gvl([&] { result = self->calculateShift(img0, img1); });
+  return put(std::move(result));
+}
+
+VALUE align_mtb_shift_mat_1082(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  cv::Mat src;
+  args.required("src", src);
+  cv::Point shift;
+  args.required("shift", shift);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->shiftMat(src, dst, shift); });
+  return put(std::move(dst));
+}
+
+VALUE align_mtb_compute_bitmaps_1083(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  cv::Mat tb{};
+  cv::Mat eb{};
+  without_gvl([&] { self->computeBitmaps(img, tb, eb); });
+  return put_list({put(std::move(tb)), put(std::move(eb))});
+}
+
+VALUE align_mtb_get_max_bits_1084(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxBits();
+  return put(std::move(result));
+}
+
+VALUE align_mtb_set_max_bits_1085(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  args.check_frozen();
+  int max_bits;
+  args.required("max_bits", max_bits);
+  args.done();
+  self->setMaxBits(max_bits);
+  return args.self();
+}
+
+VALUE align_mtb_get_exclude_range_1086(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getExcludeRange();
+  return put(std::move(result));
+}
+
+VALUE align_mtb_set_exclude_range_1087(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  args.check_frozen();
+  int exclude_range;
+  args.required("exclude_range", exclude_range);
+  args.done();
+  self->setExcludeRange(exclude_range);
+  return args.self();
+}
+
+VALUE align_mtb_get_cut_1088(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getCut();
+  return put(std::move(result));
+}
+
+VALUE align_mtb_set_cut_1089(Args& args) {
+  Ref<cv::AlignMTB> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("value", value);
+  args.done();
+  self->setCut(value);
+  return args.self();
+}
+
+VALUE create_align_mtb_1090(Args& args) {
+  int max_bits = 6;
+  args.optional("max_bits", max_bits);
+  int exclude_range = 4;
+  args.optional("exclude_range", exclude_range);
+  bool cut = true;
+  args.optional("cut", cut);
+  args.done();
+  std::shared_ptr<cv::AlignMTB> result;
+  without_gvl([&] { result = cv::createAlignMTB(max_bits, exclude_range, cut); });
+  initialize<cv::AlignMTB>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE calibrate_crf_process_1091(Args& args) {
+  Ref<cv::CalibrateCRF> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  args.done();
+  cv::Mat dst{};
+  if (dynamic_cast<CalibrateRobertson*>(self.operator->()))
+    for (auto& image : src) require(image.type() == CV_8UC3, "the images must have the type CV_8UC3");
+  without_gvl([&] { self->process(src, dst, times); });
+  return put(std::move(dst));
+}
+
+VALUE calibrate_debevec_get_lambda_1092(Args& args) {
+  Ref<cv::CalibrateDebevec> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getLambda();
+  return put(std::move(result));
+}
+
+VALUE calibrate_debevec_set_lambda_1093(Args& args) {
+  Ref<cv::CalibrateDebevec> self;
+  args.receiver(self);
+  args.check_frozen();
+  float lambda;
+  args.required("lambda", lambda);
+  args.done();
+  self->setLambda(lambda);
+  return args.self();
+}
+
+VALUE calibrate_debevec_get_samples_1094(Args& args) {
+  Ref<cv::CalibrateDebevec> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getSamples();
+  return put(std::move(result));
+}
+
+VALUE calibrate_debevec_set_samples_1095(Args& args) {
+  Ref<cv::CalibrateDebevec> self;
+  args.receiver(self);
+  args.check_frozen();
+  int samples;
+  args.required("samples", samples);
+  args.done();
+  self->setSamples(samples);
+  return args.self();
+}
+
+VALUE calibrate_debevec_get_random_1096(Args& args) {
+  Ref<cv::CalibrateDebevec> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getRandom();
+  return put(std::move(result));
+}
+
+VALUE calibrate_debevec_set_random_1097(Args& args) {
+  Ref<cv::CalibrateDebevec> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool random;
+  args.required("random", random);
+  args.done();
+  self->setRandom(random);
+  return args.self();
+}
+
+VALUE create_calibrate_debevec_1098(Args& args) {
+  int samples = 70;
+  args.optional("samples", samples);
+  float lambda = 10.0f;
+  args.optional("lambda", lambda);
+  bool random = false;
+  args.optional("random", random);
+  args.done();
+  std::shared_ptr<cv::CalibrateDebevec> result;
+  without_gvl([&] { result = cv::createCalibrateDebevec(samples, lambda, random); });
+  initialize<cv::CalibrateDebevec>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE calibrate_robertson_get_max_iter_1099(Args& args) {
+  Ref<cv::CalibrateRobertson> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxIter();
+  return put(std::move(result));
+}
+
+VALUE calibrate_robertson_set_max_iter_1100(Args& args) {
+  Ref<cv::CalibrateRobertson> self;
+  args.receiver(self);
+  args.check_frozen();
+  int max_iter;
+  args.required("max_iter", max_iter);
+  args.done();
+  self->setMaxIter(max_iter);
+  return args.self();
+}
+
+VALUE calibrate_robertson_get_threshold_1101(Args& args) {
+  Ref<cv::CalibrateRobertson> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getThreshold();
+  return put(std::move(result));
+}
+
+VALUE calibrate_robertson_set_threshold_1102(Args& args) {
+  Ref<cv::CalibrateRobertson> self;
+  args.receiver(self);
+  args.check_frozen();
+  float threshold;
+  args.required("threshold", threshold);
+  args.done();
+  self->setThreshold(threshold);
+  return args.self();
+}
+
+VALUE calibrate_robertson_get_radiance_1103(Args& args) {
+  Ref<cv::CalibrateRobertson> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getRadiance();
+  return put(std::move(result));
+}
+
+VALUE create_calibrate_robertson_1104(Args& args) {
+  int max_iter = 30;
+  args.optional("max_iter", max_iter);
+  float threshold = 0.01f;
+  args.optional("threshold", threshold);
+  args.done();
+  std::shared_ptr<cv::CalibrateRobertson> result;
+  without_gvl([&] { result = cv::createCalibrateRobertson(max_iter, threshold); });
+  initialize<cv::CalibrateRobertson>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE merge_exposures_process_1105(Args& args) {
+  Ref<cv::MergeExposures> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE merge_debevec_process_1106(Args& args) {
+  Ref<cv::MergeDebevec> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE merge_debevec_process_1107(Args& args) {
+  Ref<cv::MergeDebevec> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times); });
+  return put(std::move(dst));
+}
+
+VALUE create_merge_debevec_1108(Args& args) {
+  args.done();
+  std::shared_ptr<cv::MergeDebevec> result;
+  without_gvl([&] { result = cv::createMergeDebevec(); });
+  initialize<cv::MergeDebevec>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE merge_mertens_process_1109(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE merge_mertens_process_1110(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst); });
+  return put(std::move(dst));
+}
+
+VALUE merge_mertens_get_contrast_weight_1111(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getContrastWeight();
+  return put(std::move(result));
+}
+
+VALUE merge_mertens_set_contrast_weight_1112(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  args.check_frozen();
+  float contrast_weiht;
+  args.required("contrast_weiht", contrast_weiht);
+  args.done();
+  self->setContrastWeight(contrast_weiht);
+  return args.self();
+}
+
+VALUE merge_mertens_get_saturation_weight_1113(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getSaturationWeight();
+  return put(std::move(result));
+}
+
+VALUE merge_mertens_set_saturation_weight_1114(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  args.check_frozen();
+  float saturation_weight;
+  args.required("saturation_weight", saturation_weight);
+  args.done();
+  self->setSaturationWeight(saturation_weight);
+  return args.self();
+}
+
+VALUE merge_mertens_get_exposure_weight_1115(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getExposureWeight();
+  return put(std::move(result));
+}
+
+VALUE merge_mertens_set_exposure_weight_1116(Args& args) {
+  Ref<cv::MergeMertens> self;
+  args.receiver(self);
+  args.check_frozen();
+  float exposure_weight;
+  args.required("exposure_weight", exposure_weight);
+  args.done();
+  self->setExposureWeight(exposure_weight);
+  return args.self();
+}
+
+VALUE create_merge_mertens_1117(Args& args) {
+  float contrast_weight = 1.0f;
+  args.optional("contrast_weight", contrast_weight);
+  float saturation_weight = 1.0f;
+  args.optional("saturation_weight", saturation_weight);
+  float exposure_weight = 0.0f;
+  args.optional("exposure_weight", exposure_weight);
+  args.done();
+  std::shared_ptr<cv::MergeMertens> result;
+  without_gvl([&] { result = cv::createMergeMertens(contrast_weight, saturation_weight, exposure_weight); });
+  initialize<cv::MergeMertens>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE merge_robertson_process_1118(Args& args) {
+  Ref<cv::MergeRobertson> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  cv::Mat response;
+  args.required("response", response);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times, response); });
+  return put(std::move(dst));
+}
+
+VALUE merge_robertson_process_1119(Args& args) {
+  Ref<cv::MergeRobertson> self;
+  args.receiver(self);
+  std::vector<cv::Mat> src;
+  args.required("src", src);
+  cv::Mat times;
+  args.required("times", times);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->process(src, dst, times); });
+  return put(std::move(dst));
+}
+
+VALUE create_merge_robertson_1120(Args& args) {
+  args.done();
+  std::shared_ptr<cv::MergeRobertson> result;
+  without_gvl([&] { result = cv::createMergeRobertson(); });
+  initialize<cv::MergeRobertson>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE decolor_1121(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  args.done();
+  cv::Mat grayscale{};
+  cv::Mat color_boost{};
+  without_gvl([&] { cv::decolor(src, grayscale, color_boost); });
+  return put_list({put(std::move(grayscale)), put(std::move(color_boost))});
+}
+
+VALUE seamless_clone_1122(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  cv::Mat dst;
+  args.required("dst", dst);
+  cv::Mat mask;
+  args.required("mask", mask);
+  cv::Point p;
+  args.required("p", p);
+  int flags;
+  args.required("flags", flags);
+  args.done();
+  cv::Mat blend{};
+  check_cloning(src, mask);
+  check_cloning(dst);
+  mask = mask.clone();
+  check_coordinates(cv::Mat(), p);
+  without_gvl([&] { cv::seamlessClone(src, dst, mask, p, blend, flags); });
+  return put(std::move(blend));
+}
+
+VALUE color_change_1123(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  cv::Mat mask;
+  args.required("mask", mask);
+  float red_mul = 1.0f;
+  args.optional("red_mul", red_mul);
+  float green_mul = 1.0f;
+  args.optional("green_mul", green_mul);
+  float blue_mul = 1.0f;
+  args.optional("blue_mul", blue_mul);
+  args.done();
+  cv::Mat dst{};
+  check_cloning(src, mask);
+  mask = mask.clone();
+  without_gvl([&] { cv::colorChange(src, mask, dst, red_mul, green_mul, blue_mul); });
+  return put(std::move(dst));
+}
+
+VALUE illumination_change_1124(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  cv::Mat mask;
+  args.required("mask", mask);
+  float alpha = 0.2f;
+  args.optional("alpha", alpha);
+  float beta = 0.4f;
+  args.optional("beta", beta);
+  args.done();
+  cv::Mat dst{};
+  check_cloning(src, mask);
+  mask = mask.clone();
+  without_gvl([&] { cv::illuminationChange(src, mask, dst, alpha, beta); });
+  return put(std::move(dst));
+}
+
+VALUE texture_flattening_1125(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  cv::Mat mask;
+  args.required("mask", mask);
+  float low_threshold = 30;
+  args.optional("low_threshold", low_threshold);
+  float high_threshold = 45;
+  args.optional("high_threshold", high_threshold);
+  int kernel_size = 3;
+  args.optional("kernel_size", kernel_size);
+  args.done();
+  cv::Mat dst{};
+  check_cloning(src, mask);
+  mask = mask.clone();
+  without_gvl([&] { cv::textureFlattening(src, mask, dst, low_threshold, high_threshold, kernel_size); });
+  return put(std::move(dst));
+}
+
+VALUE edge_preserving_filter_1126(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  int flags = 1;
+  args.optional("flags", flags);
+  float sigma_s = 60;
+  args.optional("sigma_s", sigma_s);
+  float sigma_r = 0.4f;
+  args.optional("sigma_r", sigma_r);
+  args.done();
+  cv::Mat dst{};
+  check_photo(src, sigma_s, sigma_r);
+  without_gvl([&] { cv::edgePreservingFilter(src, dst, flags, sigma_s, sigma_r); });
+  return put(std::move(dst));
+}
+
+VALUE detail_enhance_1127(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  float sigma_s = 10;
+  args.optional("sigma_s", sigma_s);
+  float sigma_r = 0.15f;
+  args.optional("sigma_r", sigma_r);
+  args.done();
+  cv::Mat dst{};
+  check_photo(src, sigma_s, sigma_r);
+  without_gvl([&] { cv::detailEnhance(src, dst, sigma_s, sigma_r); });
+  return put(std::move(dst));
+}
+
+VALUE pencil_sketch_1128(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  float sigma_s = 60;
+  args.optional("sigma_s", sigma_s);
+  float sigma_r = 0.07f;
+  args.optional("sigma_r", sigma_r);
+  float shade_factor = 0.02f;
+  args.optional("shade_factor", shade_factor);
+  args.done();
+  cv::Mat dst1{};
+  cv::Mat dst2{};
+  check_photo(src, sigma_s, sigma_r);
+  without_gvl([&] { cv::pencilSketch(src, dst1, dst2, sigma_s, sigma_r, shade_factor); });
+  return put_list({put(std::move(dst1)), put(std::move(dst2))});
+}
+
+VALUE stylization_1129(Args& args) {
+  cv::Mat src;
+  args.receiver(src);
+  float sigma_s = 60;
+  args.optional("sigma_s", sigma_s);
+  float sigma_r = 0.45f;
+  args.optional("sigma_r", sigma_r);
+  args.done();
+  cv::Mat dst{};
+  check_photo(src, sigma_s, sigma_r);
+  without_gvl([&] { cv::stylization(src, dst, sigma_s, sigma_r); });
+  return put(std::move(dst));
+}
+
+VALUE correct_chromatic_aberration_1130(Args& args) {
+  cv::Mat input_image;
+  args.receiver(input_image);
+  cv::Mat coefficients;
+  args.required("coefficients", coefficients);
+  cv::Size image_size;
+  args.required("image_size", image_size);
+  int calib_degree;
+  args.required("calib_degree", calib_degree);
+  int bayer_pattern = -1;
+  args.optional("bayer_pattern", bayer_pattern);
+  args.done();
+  cv::Mat output_image{};
+  without_gvl([&] { cv::correctChromaticAberration(input_image, coefficients, output_image, image_size, calib_degree, bayer_pattern); });
+  return put(std::move(output_image));
+}
+
+VALUE load_chromatic_aberration_params_1131(Args& args) {
+  Ref<cv::FileNode> node;
+  args.required("node", node);
+  args.done();
+  cv::Mat coeffMat{};
+  cv::Size calib_size{};
+  int degree{};
+  cv::loadChromaticAberrationParams(*node, coeffMat, calib_size, degree);
+  return put_list({put(std::move(coeffMat)), put(std::move(calib_size)), put(std::move(degree))});
+}
+
+VALUE ccm_gamma_correction_1132(Args& args) {
+  using namespace cv::ccm;  // for default values
+  cv::Mat src;
+  args.receiver(src);
+  double gamma;
+  args.required("gamma", gamma);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { cv::ccm::gammaCorrection(src, dst, gamma); });
+  return put(std::move(dst));
+}
+
+VALUE ccm_color_correction_model_color_correction_model_1133(Args& args) {
+  using namespace cv::ccm;  // for default values
+  args.done();
+  std::shared_ptr<cv::ccm::ColorCorrectionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::ccm::ColorCorrectionModel>(); });
+  initialize<cv::ccm::ColorCorrectionModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_color_correction_model_1134(Args& args) {
+  using namespace cv::ccm;  // for default values
+  cv::Mat src;
+  args.required("src", src);
+  int constColor;
+  args.required("const_color", constColor);
+  args.done();
+  std::shared_ptr<cv::ccm::ColorCorrectionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::ccm::ColorCorrectionModel>(src, constColor); });
+  initialize<cv::ccm::ColorCorrectionModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_color_correction_model_1135(Args& args) {
+  using namespace cv::ccm;  // for default values
+  cv::Mat src;
+  args.required("src", src);
+  cv::Mat colors;
+  args.required("colors", colors);
+  cv::ccm::ColorSpace refColorSpace;
+  args.required("ref_color_space", refColorSpace);
+  args.done();
+  require(refColorSpace >= 0 && refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10, "invalid ref_color_space");
+  std::shared_ptr<cv::ccm::ColorCorrectionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::ccm::ColorCorrectionModel>(src, colors, refColorSpace); });
+  initialize<cv::ccm::ColorCorrectionModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_color_correction_model_1136(Args& args) {
+  using namespace cv::ccm;  // for default values
+  cv::Mat src;
+  args.required("src", src);
+  cv::Mat colors;
+  args.required("colors", colors);
+  cv::ccm::ColorSpace refColorSpace;
+  args.required("ref_color_space", refColorSpace);
+  cv::Mat coloredPatchesMask;
+  args.required("colored_patches_mask", coloredPatchesMask);
+  args.done();
+  require(refColorSpace >= 0 && refColorSpace <= cv::ccm::COLOR_SPACE_LAB_E_10, "invalid ref_color_space");
+  std::shared_ptr<cv::ccm::ColorCorrectionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::ccm::ColorCorrectionModel>(src, colors, refColorSpace, coloredPatchesMask); });
+  initialize<cv::ccm::ColorCorrectionModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_color_space_1137(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::ccm::ColorSpace cs;
+  args.required("cs", cs);
+  args.done();
+  require(cs >= 0 && cs <= cv::ccm::COLOR_SPACE_LAB_E_10, "invalid cs");
+  self->setColorSpace(cs);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_ccm_type_1138(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::ccm::CcmType ccmType;
+  args.required("ccm_type", ccmType);
+  args.done();
+  self->setCcmType(ccmType);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_distance_1139(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::ccm::DistanceType distance;
+  args.required("distance", distance);
+  args.done();
+  self->setDistance(distance);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_linearization_1140(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::ccm::LinearizationType linearizationType;
+  args.required("linearization_type", linearizationType);
+  args.done();
+  self->setLinearization(linearizationType);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_linearization_gamma_1141(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  double gamma;
+  args.required("gamma", gamma);
+  args.done();
+  self->setLinearizationGamma(gamma);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_linearization_degree_1142(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  int deg;
+  args.required("deg", deg);
+  args.done();
+  self->setLinearizationDegree(deg);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_saturated_threshold_1143(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  double lower;
+  args.required("lower", lower);
+  double upper;
+  args.required("upper", upper);
+  args.done();
+  without_gvl([&] { self->setSaturatedThreshold(lower, upper); });
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_weights_list_1144(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat weightsList;
+  args.required("weights_list", weightsList);
+  args.done();
+  self->setWeightsList(weightsList);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_weight_coeff_1145(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  double weightsCoeff;
+  args.required("weights_coeff", weightsCoeff);
+  args.done();
+  self->setWeightCoeff(weightsCoeff);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_initial_method_1146(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::ccm::InitialMethodType initialMethodType;
+  args.required("initial_method_type", initialMethodType);
+  args.done();
+  self->setInitialMethod(initialMethodType);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_max_count_1147(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  int maxCount;
+  args.required("max_count", maxCount);
+  args.done();
+  self->setMaxCount(maxCount);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_epsilon_1148(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  double epsilon;
+  args.required("epsilon", epsilon);
+  args.done();
+  self->setEpsilon(epsilon);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_set_rgb_1149(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool rgb;
+  args.required("rgb", rgb);
+  args.done();
+  self->setRGB(rgb);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_compute_1150(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = self->compute(); });
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_get_color_correction_matrix_1151(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getColorCorrectionMatrix();
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_get_loss_1152(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getLoss();
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_get_src_linear_rgb_1153(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getSrcLinearRGB();
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_get_ref_linear_rgb_1154(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getRefLinearRGB();
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_get_mask_1155(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getMask();
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_get_weights_1156(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getWeights();
+  return put(std::move(result));
+}
+
+VALUE ccm_color_correction_model_correct_image_1157(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  cv::Mat src;
+  args.required("src", src);
+  bool islinear = false;
+  args.optional("islinear", islinear);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->correctImage(src, dst, islinear); });
+  return put(std::move(dst));
+}
+
+VALUE ccm_color_correction_model_write_1158(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  Ref<cv::FileStorage> fs;
+  args.required("fs", fs);
+  args.done();
+  self->write(*fs);
+  return args.self();
+}
+
+VALUE ccm_color_correction_model_read_1159(Args& args) {
+  using namespace cv::ccm;  // for default values
+  Ref<cv::ccm::ColorCorrectionModel> self;
+  args.receiver(self);
+  Ref<cv::FileNode> node;
+  args.required("node", node);
+  args.done();
+  self->read(*node);
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1160(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  args.done();
+  std::shared_ptr<cv::segmentation::IntelligentScissorsMB> result;
+  without_gvl([&] { result = std::make_shared<cv::segmentation::IntelligentScissorsMB>(); });
+  initialize<cv::segmentation::IntelligentScissorsMB>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_set_weights_1161(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  args.check_frozen();
+  float weight_non_edge;
+  args.required("weight_non_edge", weight_non_edge);
+  float weight_gradient_direction;
+  args.required("weight_gradient_direction", weight_gradient_direction);
+  float weight_gradient_magnitude;
+  args.required("weight_gradient_magnitude", weight_gradient_magnitude);
+  args.done();
+  without_gvl([&] { self->setWeights(weight_non_edge, weight_gradient_direction, weight_gradient_magnitude); });
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1162(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  args.check_frozen();
+  float gradient_magnitude_threshold_max = 0.0f;
+  args.optional("gradient_magnitude_threshold_max", gradient_magnitude_threshold_max);
+  args.done();
+  self->setGradientMagnitudeMaxLimit(gradient_magnitude_threshold_max);
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parameters_1163(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  args.check_frozen();
+  float gradient_magnitude_min_value = 0.0f;
+  args.optional("gradient_magnitude_min_value", gradient_magnitude_min_value);
+  args.done();
+  self->setEdgeFeatureZeroCrossingParameters(gradient_magnitude_min_value);
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_1164(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  args.check_frozen();
+  double threshold1;
+  args.required("threshold1", threshold1);
+  double threshold2;
+  args.required("threshold2", threshold2);
+  int apertureSize = 3;
+  args.optional("aperture_size", apertureSize);
+  bool L2gradient = false;
+  args.optional("l2gradient", L2gradient);
+  args.done();
+  without_gvl([&] { self->setEdgeFeatureCannyParameters(threshold1, threshold2, apertureSize, L2gradient); });
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_apply_image_1165(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  without_gvl([&] { self->applyImage(image); });
+  self.state() = size_state(image);
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_apply_image_features_1166(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  cv::Mat non_edge;
+  args.required("non_edge", non_edge);
+  cv::Mat gradient_direction;
+  args.required("gradient_direction", gradient_direction);
+  cv::Mat gradient_magnitude;
+  args.required("gradient_magnitude", gradient_magnitude);
+  cv::Mat image = cv::Mat();
+  args.optional("image", image);
+  args.done();
+  without_gvl([&] { self->applyImageFeatures(non_edge, gradient_direction, gradient_magnitude, image); });
+  for (auto* m : {&non_edge, &gradient_direction, &gradient_magnitude, &image})
+    if (!m->empty()) self.state() = size_state(*m);
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_build_map_1167(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  cv::Point sourcePt;
+  args.required("source_pt", sourcePt);
+  args.done();
+  require(!self.state() || sourcePt.inside(Rect(Point(), state_size(self.state()))), "the point is outside the image");
+  without_gvl([&] { self->buildMap(sourcePt); });
+  return args.self();
+}
+
+VALUE segmentation_intelligent_scissors_mb_get_contour_1168(Args& args) {
+  using namespace cv::segmentation;  // for default values
+  Ref<cv::segmentation::IntelligentScissorsMB> self;
+  args.receiver(self);
+  cv::Point targetPt;
+  args.required("target_pt", targetPt);
+  bool backward = false;
+  args.optional("backward", backward);
+  args.done();
+  cv::Mat contour{};
+  require(targetPt.x >= 0 && targetPt.y >= 0, "the point is outside the image");
+  without_gvl([&] { self->getContour(targetPt, contour, backward); });
+  return put_points(std::move(contour));
+}
+
+VALUE stereo_rectify_1169(Args& args) {
+  cv::Mat cameraMatrix1;
+  args.required("camera_matrix1", cameraMatrix1);
+  cv::Mat distCoeffs1;
+  args.required("dist_coeffs1", distCoeffs1);
+  cv::Mat cameraMatrix2;
+  args.required("camera_matrix2", cameraMatrix2);
+  cv::Mat distCoeffs2;
+  args.required("dist_coeffs2", distCoeffs2);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  cv::Mat R;
+  args.required("r", R);
+  cv::Mat T;
+  args.required("t", T);
+  int flags = STEREO_ZERO_DISPARITY;
+  args.optional("flags", flags);
+  double alpha = -1;
+  args.optional("alpha", alpha);
+  cv::Size newImageSize = Size();
+  args.optional("new_image_size", newImageSize);
+  args.done();
+  cv::Mat R1{};
+  cv::Mat R2{};
+  cv::Mat P1{};
+  cv::Mat P2{};
+  cv::Mat Q{};
+  cv::Rect validPixROI1{};
+  cv::Rect validPixROI2{};
+  check_camera(cameraMatrix1);
+  check_camera(cameraMatrix2);
+  require(T.total() * T.channels() == 3, "t must have three numbers");
+  without_gvl([&] { cv::stereoRectify(cameraMatrix1, distCoeffs1, cameraMatrix2, distCoeffs2, imageSize, R, T, R1, R2, P1, P2, Q, flags, alpha, newImageSize, &validPixROI1, &validPixROI2); });
+  return put_list({put(std::move(R1)), put(std::move(R2)), put(std::move(P1)), put(std::move(P2)), put(std::move(Q)), put(std::move(validPixROI1)), put(std::move(validPixROI2))});
+}
+
+VALUE stereo_rectify_uncalibrated_1170(Args& args) {
+  cv::Mat points1;
+  args.receiver(points1);
+  cv::Mat points2;
+  args.required("points2", points2);
+  cv::Mat F;
+  args.required("f", F);
+  cv::Size imgSize;
+  args.required("img_size", imgSize);
+  double threshold = 5;
+  args.optional("threshold", threshold);
+  args.done();
+  cv::Mat H1{};
+  cv::Mat H2{};
+  require(F.rows == 3 && F.cols == 3 && F.channels() == 1, "f must be 3x3");
+  require(points1.checkVector(2) == points2.checkVector(2), "there must be as many points in both images");
+  bool result{};
+  without_gvl([&] { result = cv::stereoRectifyUncalibrated(points1, points2, F, imgSize, H1, H2, threshold); });
+  check(result, "the images cannot be rectified");
+  return put_list({put(std::move(H1)), put(std::move(H2))});
+}
+
+VALUE fisheye_stereo_rectify_1171(Args& args) {
+  cv::Mat K1;
+  args.required("k1", K1);
+  cv::Mat D1;
+  args.required("d1", D1);
+  cv::Mat K2;
+  args.required("k2", K2);
+  cv::Mat D2;
+  args.required("d2", D2);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  cv::Mat R;
+  args.required("r", R);
+  cv::Mat tvec;
+  args.required("tvec", tvec);
+  int flags;
+  args.required("flags", flags);
+  cv::Size newImageSize = Size();
+  args.optional("new_image_size", newImageSize);
+  double balance = 0.0;
+  args.optional("balance", balance);
+  double fov_scale = 1.0;
+  args.optional("fov_scale", fov_scale);
+  args.done();
+  cv::Mat R1{};
+  cv::Mat R2{};
+  cv::Mat P1{};
+  cv::Mat P2{};
+  cv::Mat Q{};
+  check_camera(K1);
+  check_camera(K2);
+  without_gvl([&] { cv::fisheye::stereoRectify(K1, D1, K2, D2, imageSize, R, tvec, R1, R2, P1, P2, Q, flags, newImageSize, balance, fov_scale); });
+  return put_list({put(std::move(R1)), put(std::move(R2)), put(std::move(P1)), put(std::move(P2)), put(std::move(Q))});
+}
+
+VALUE stereo_matcher_compute_1172(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  cv::Mat left;
+  args.required("left", left);
+  cv::Mat right;
+  args.required("right", right);
+  args.done();
+  cv::Mat disparity{};
+  without_gvl([&] { self->compute(left, right, disparity); });
+  return put(std::move(disparity));
+}
+
+VALUE stereo_matcher_get_min_disparity_1173(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMinDisparity();
+  return put(std::move(result));
+}
+
+VALUE stereo_matcher_set_min_disparity_1174(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int minDisparity;
+  args.required("min_disparity", minDisparity);
+  args.done();
+  self->setMinDisparity(minDisparity);
+  return args.self();
+}
+
+VALUE stereo_matcher_get_num_disparities_1175(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNumDisparities();
+  return put(std::move(result));
+}
+
+VALUE stereo_matcher_set_num_disparities_1176(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int numDisparities;
+  args.required("num_disparities", numDisparities);
+  args.done();
+  self->setNumDisparities(numDisparities);
+  return args.self();
+}
+
+VALUE stereo_matcher_get_block_size_1177(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getBlockSize();
+  return put(std::move(result));
+}
+
+VALUE stereo_matcher_set_block_size_1178(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int blockSize;
+  args.required("block_size", blockSize);
+  args.done();
+  self->setBlockSize(blockSize);
+  return args.self();
+}
+
+VALUE stereo_matcher_get_speckle_window_size_1179(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getSpeckleWindowSize();
+  return put(std::move(result));
+}
+
+VALUE stereo_matcher_set_speckle_window_size_1180(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int speckleWindowSize;
+  args.required("speckle_window_size", speckleWindowSize);
+  args.done();
+  self->setSpeckleWindowSize(speckleWindowSize);
+  return args.self();
+}
+
+VALUE stereo_matcher_get_speckle_range_1181(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getSpeckleRange();
+  return put(std::move(result));
+}
+
+VALUE stereo_matcher_set_speckle_range_1182(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int speckleRange;
+  args.required("speckle_range", speckleRange);
+  args.done();
+  self->setSpeckleRange(speckleRange);
+  return args.self();
+}
+
+VALUE stereo_matcher_get_disp12_max_diff_1183(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getDisp12MaxDiff();
+  return put(std::move(result));
+}
+
+VALUE stereo_matcher_set_disp12_max_diff_1184(Args& args) {
+  Ref<cv::StereoMatcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  int disp12MaxDiff;
+  args.required("disp12_max_diff", disp12MaxDiff);
+  args.done();
+  self->setDisp12MaxDiff(disp12MaxDiff);
+  return args.self();
+}
+
+VALUE stereo_bm_get_pre_filter_type_1185(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPreFilterType();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_pre_filter_type_1186(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int preFilterType;
+  args.required("pre_filter_type", preFilterType);
+  args.done();
+  self->setPreFilterType(preFilterType);
+  return args.self();
+}
+
+VALUE stereo_bm_get_pre_filter_size_1187(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPreFilterSize();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_pre_filter_size_1188(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int preFilterSize;
+  args.required("pre_filter_size", preFilterSize);
+  args.done();
+  self->setPreFilterSize(preFilterSize);
+  return args.self();
+}
+
+VALUE stereo_bm_get_pre_filter_cap_1189(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPreFilterCap();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_pre_filter_cap_1190(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int preFilterCap;
+  args.required("pre_filter_cap", preFilterCap);
+  args.done();
+  self->setPreFilterCap(preFilterCap);
+  return args.self();
+}
+
+VALUE stereo_bm_get_texture_threshold_1191(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getTextureThreshold();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_texture_threshold_1192(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int textureThreshold;
+  args.required("texture_threshold", textureThreshold);
+  args.done();
+  self->setTextureThreshold(textureThreshold);
+  return args.self();
+}
+
+VALUE stereo_bm_get_uniqueness_ratio_1193(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getUniquenessRatio();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_uniqueness_ratio_1194(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int uniquenessRatio;
+  args.required("uniqueness_ratio", uniquenessRatio);
+  args.done();
+  self->setUniquenessRatio(uniquenessRatio);
+  return args.self();
+}
+
+VALUE stereo_bm_get_smaller_block_size_1195(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getSmallerBlockSize();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_smaller_block_size_1196(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int blockSize;
+  args.required("block_size", blockSize);
+  args.done();
+  self->setSmallerBlockSize(blockSize);
+  return args.self();
+}
+
+VALUE stereo_bm_get_roi1_1197(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  cv::Rect result{};
+  result = self->getROI1();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_roi1_1198(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Rect roi1;
+  args.required("roi1", roi1);
+  args.done();
+  self->setROI1(roi1);
+  return args.self();
+}
+
+VALUE stereo_bm_get_roi2_1199(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.done();
+  cv::Rect result{};
+  result = self->getROI2();
+  return put(std::move(result));
+}
+
+VALUE stereo_bm_set_roi2_1200(Args& args) {
+  Ref<cv::StereoBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Rect roi2;
+  args.required("roi2", roi2);
+  args.done();
+  self->setROI2(roi2);
+  return args.self();
+}
+
+VALUE stereo_bm_create_1201(Args& args) {
+  int numDisparities = 0;
+  args.optional("num_disparities", numDisparities);
+  int blockSize = 21;
+  args.optional("block_size", blockSize);
+  args.done();
+  std::shared_ptr<cv::StereoBM> result;
+  without_gvl([&] { result = cv::StereoBM::create(numDisparities, blockSize); });
+  initialize<cv::StereoBM>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE stereo_sgbm_get_pre_filter_cap_1202(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPreFilterCap();
+  return put(std::move(result));
+}
+
+VALUE stereo_sgbm_set_pre_filter_cap_1203(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int preFilterCap;
+  args.required("pre_filter_cap", preFilterCap);
+  args.done();
+  self->setPreFilterCap(preFilterCap);
+  return args.self();
+}
+
+VALUE stereo_sgbm_get_uniqueness_ratio_1204(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getUniquenessRatio();
+  return put(std::move(result));
+}
+
+VALUE stereo_sgbm_set_uniqueness_ratio_1205(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int uniquenessRatio;
+  args.required("uniqueness_ratio", uniquenessRatio);
+  args.done();
+  self->setUniquenessRatio(uniquenessRatio);
+  return args.self();
+}
+
+VALUE stereo_sgbm_get_p1_1206(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getP1();
+  return put(std::move(result));
+}
+
+VALUE stereo_sgbm_set_p1_1207(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int P1;
+  args.required("p1", P1);
+  args.done();
+  self->setP1(P1);
+  return args.self();
+}
+
+VALUE stereo_sgbm_get_p2_1208(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getP2();
+  return put(std::move(result));
+}
+
+VALUE stereo_sgbm_set_p2_1209(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int P2;
+  args.required("p2", P2);
+  args.done();
+  self->setP2(P2);
+  return args.self();
+}
+
+VALUE stereo_sgbm_get_mode_1210(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMode();
+  return put(std::move(result));
+}
+
+VALUE stereo_sgbm_set_mode_1211(Args& args) {
+  Ref<cv::StereoSGBM> self;
+  args.receiver(self);
+  args.check_frozen();
+  int mode;
+  args.required("mode", mode);
+  args.done();
+  self->setMode(mode);
+  return args.self();
+}
+
+VALUE stereo_sgbm_create_1212(Args& args) {
+  int minDisparity = 0;
+  args.optional("min_disparity", minDisparity);
+  int numDisparities = 16;
+  args.optional("num_disparities", numDisparities);
+  int blockSize = 3;
+  args.optional("block_size", blockSize);
+  int P1 = 0;
+  args.optional("p1", P1);
+  int P2 = 0;
+  args.optional("p2", P2);
+  int disp12MaxDiff = 0;
+  args.optional("disp12_max_diff", disp12MaxDiff);
+  int preFilterCap = 0;
+  args.optional("pre_filter_cap", preFilterCap);
+  int uniquenessRatio = 0;
+  args.optional("uniqueness_ratio", uniquenessRatio);
+  int speckleWindowSize = 0;
+  args.optional("speckle_window_size", speckleWindowSize);
+  int speckleRange = 0;
+  args.optional("speckle_range", speckleRange);
+  int mode = StereoSGBM::MODE_SGBM;
+  args.optional("mode", mode);
+  args.done();
+  std::shared_ptr<cv::StereoSGBM> result;
+  without_gvl([&] { result = cv::StereoSGBM::create(minDisparity, numDisparities, blockSize, P1, P2, disp12MaxDiff, preFilterCap, uniquenessRatio, speckleWindowSize, speckleRange, mode); });
+  initialize<cv::StereoSGBM>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE filter_speckles_1213(Args& args) {
+  InOut img;
+  args.receiver(img);
+  double newVal;
+  args.required("new_val", newVal);
+  int maxSpeckleSize;
+  args.required("max_speckle_size", maxSpeckleSize);
+  double maxDiff;
+  args.required("max_diff", maxDiff);
+  args.done();
+  cv::filterSpeckles(img.m, newVal, maxSpeckleSize, maxDiff);
+  put(img);
+  return args.self();
+}
+
+VALUE get_valid_disparity_roi_1214(Args& args) {
+  cv::Rect roi1;
+  args.required("roi1", roi1);
+  cv::Rect roi2;
+  args.required("roi2", roi2);
+  int minDisparity;
+  args.required("min_disparity", minDisparity);
+  int numberOfDisparities;
+  args.required("number_of_disparities", numberOfDisparities);
+  int blockSize;
+  args.required("block_size", blockSize);
+  args.done();
+  cv::Rect result{};
+  without_gvl([&] { result = cv::getValidDisparityROI(roi1, roi2, minDisparity, numberOfDisparities, blockSize); });
+  return put(std::move(result));
+}
+
+VALUE validate_disparity_1215(Args& args) {
+  InOut disparity;
+  args.receiver(disparity);
+  cv::Mat cost;
+  args.required("cost", cost);
+  int minDisparity;
+  args.required("min_disparity", minDisparity);
+  int numberOfDisparities;
+  args.required("number_of_disparities", numberOfDisparities);
+  int disp12MaxDisp = 1;
+  args.optional("disp12_max_disp", disp12MaxDisp);
+  args.done();
+  cv::validateDisparity(disparity.m, cost, minDisparity, numberOfDisparities, disp12MaxDisp);
+  put(disparity);
+  return args.self();
+}
+
+VALUE reproject_image_to3d_1216(Args& args) {
+  cv::Mat disparity;
+  args.receiver(disparity);
+  cv::Mat Q;
+  args.required("q", Q);
+  bool handleMissingValues = false;
+  args.optional("handle_missing_values", handleMissingValues);
+  int ddepth = -1;
+  args.optional("ddepth", ddepth);
+  args.done();
+  cv::Mat _3dImage{};
+  without_gvl([&] { cv::reprojectImageTo3D(disparity, _3dImage, Q, handleMissingValues, ddepth); });
+  return put(std::move(_3dImage));
+}
+
+VALUE init_camera_matrix2d_1217(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints;
+  args.required("image_points", imagePoints);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  double aspectRatio = 1.0;
+  args.optional("aspect_ratio", aspectRatio);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::initCameraMatrix2D(objectPoints, imagePoints, imageSize, aspectRatio); });
+  return put(std::move(result));
+}
+
+VALUE calibrate_camera_1218(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints;
+  args.required("image_points", imagePoints);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  InOut cameraMatrix;
+  args.required("camera_matrix", cameraMatrix);
+  InOut distCoeffs;
+  args.required("dist_coeffs", distCoeffs);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria( TermCriteria::COUNT + TermCriteria::EPS, 500, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  cv::Mat stdDeviationsIntrinsics{};
+  cv::Mat stdDeviationsExtrinsics{};
+  cv::Mat perViewErrors{};
+  double result{};
+  without_gvl([&] { result = cv::calibrateCamera(objectPoints, imagePoints, imageSize, cameraMatrix.m, distCoeffs.m, rvecs, tvecs, stdDeviationsIntrinsics, stdDeviationsExtrinsics, perViewErrors, flags, criteria); }, !NIL_P(cameraMatrix.object) || !NIL_P(distCoeffs.object));
+  return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(stdDeviationsIntrinsics)), put(std::move(stdDeviationsExtrinsics)), put(std::move(perViewErrors))});
+}
+
+VALUE calibrate_camera_1219(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints;
+  args.required("image_points", imagePoints);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  InOut cameraMatrix;
+  args.required("camera_matrix", cameraMatrix);
+  InOut distCoeffs;
+  args.required("dist_coeffs", distCoeffs);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria( TermCriteria::COUNT + TermCriteria::EPS, 500, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  double result{};
+  without_gvl([&] { result = cv::calibrateCamera(objectPoints, imagePoints, imageSize, cameraMatrix.m, distCoeffs.m, rvecs, tvecs, flags, criteria); }, !NIL_P(cameraMatrix.object) || !NIL_P(distCoeffs.object));
+  return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs))});
+}
+
+VALUE calibrate_camera_ro_1220(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints;
+  args.required("image_points", imagePoints);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  int iFixedPoint;
+  args.required("i_fixed_point", iFixedPoint);
+  InOut cameraMatrix;
+  args.required("camera_matrix", cameraMatrix);
+  InOut distCoeffs;
+  args.required("dist_coeffs", distCoeffs);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria( TermCriteria::COUNT + TermCriteria::EPS, 500, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  cv::Mat newObjPoints{};
+  cv::Mat stdDeviationsIntrinsics{};
+  cv::Mat stdDeviationsExtrinsics{};
+  cv::Mat stdDeviationsObjPoints{};
+  cv::Mat perViewErrors{};
+  double result{};
+  without_gvl([&] { result = cv::calibrateCameraRO(objectPoints, imagePoints, imageSize, iFixedPoint, cameraMatrix.m, distCoeffs.m, rvecs, tvecs, newObjPoints, stdDeviationsIntrinsics, stdDeviationsExtrinsics, stdDeviationsObjPoints, perViewErrors, flags, criteria); }, !NIL_P(cameraMatrix.object) || !NIL_P(distCoeffs.object));
+  return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(newObjPoints)), put(std::move(stdDeviationsIntrinsics)), put(std::move(stdDeviationsExtrinsics)), put(std::move(stdDeviationsObjPoints)), put(std::move(perViewErrors))});
+}
+
+VALUE calibrate_camera_ro_1221(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints;
+  args.required("image_points", imagePoints);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  int iFixedPoint;
+  args.required("i_fixed_point", iFixedPoint);
+  InOut cameraMatrix;
+  args.required("camera_matrix", cameraMatrix);
+  InOut distCoeffs;
+  args.required("dist_coeffs", distCoeffs);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria( TermCriteria::COUNT + TermCriteria::EPS, 500, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  cv::Mat newObjPoints{};
+  double result{};
+  without_gvl([&] { result = cv::calibrateCameraRO(objectPoints, imagePoints, imageSize, iFixedPoint, cameraMatrix.m, distCoeffs.m, rvecs, tvecs, newObjPoints, flags, criteria); }, !NIL_P(cameraMatrix.object) || !NIL_P(distCoeffs.object));
+  return put_list({put(std::move(result)), put(cameraMatrix), put(distCoeffs), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(newObjPoints))});
+}
+
+VALUE stereo_calibrate_1222(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints1;
+  args.required("image_points1", imagePoints1);
+  std::vector<cv::Mat> imagePoints2;
+  args.required("image_points2", imagePoints2);
+  InOut cameraMatrix1;
+  args.required("camera_matrix1", cameraMatrix1);
+  InOut distCoeffs1;
+  args.required("dist_coeffs1", distCoeffs1);
+  InOut cameraMatrix2;
+  args.required("camera_matrix2", cameraMatrix2);
+  InOut distCoeffs2;
+  args.required("dist_coeffs2", distCoeffs2);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  InOut R;
+  args.required("r", R);
+  InOut T;
+  args.required("t", T);
+  int flags = CALIB_FIX_INTRINSIC;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 100, 1e-6);
+  args.optional("criteria", criteria);
+  args.done();
+  cv::Mat E{};
+  cv::Mat F{};
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  cv::Mat perViewErrors{};
+  check_criteria(criteria);
+  double result{};
+  without_gvl([&] { result = cv::stereoCalibrate(objectPoints, imagePoints1, imagePoints2, cameraMatrix1.m, distCoeffs1.m, cameraMatrix2.m, distCoeffs2.m, imageSize, R.m, T.m, E, F, rvecs, tvecs, perViewErrors, flags, criteria); }, !NIL_P(cameraMatrix1.object) || !NIL_P(distCoeffs1.object) || !NIL_P(cameraMatrix2.object) || !NIL_P(distCoeffs2.object) || !NIL_P(R.object) || !NIL_P(T.object));
+  return put_list({put(std::move(result)), put(cameraMatrix1), put(distCoeffs1), put(cameraMatrix2), put(distCoeffs2), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(perViewErrors))});
+}
+
+VALUE stereo_calibrate_1223(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints1;
+  args.required("image_points1", imagePoints1);
+  std::vector<cv::Mat> imagePoints2;
+  args.required("image_points2", imagePoints2);
+  InOut cameraMatrix1;
+  args.required("camera_matrix1", cameraMatrix1);
+  InOut distCoeffs1;
+  args.required("dist_coeffs1", distCoeffs1);
+  InOut cameraMatrix2;
+  args.required("camera_matrix2", cameraMatrix2);
+  InOut distCoeffs2;
+  args.required("dist_coeffs2", distCoeffs2);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  int flags = CALIB_FIX_INTRINSIC;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 100, 1e-6);
+  args.optional("criteria", criteria);
+  args.done();
+  cv::Mat R{};
+  cv::Mat T{};
+  cv::Mat E{};
+  cv::Mat F{};
+  check_criteria(criteria);
+  double result{};
+  without_gvl([&] { result = cv::stereoCalibrate(objectPoints, imagePoints1, imagePoints2, cameraMatrix1.m, distCoeffs1.m, cameraMatrix2.m, distCoeffs2.m, imageSize, R, T, E, F, flags, criteria); }, !NIL_P(cameraMatrix1.object) || !NIL_P(distCoeffs1.object) || !NIL_P(cameraMatrix2.object) || !NIL_P(distCoeffs2.object));
+  return put_list({put(std::move(result)), put(cameraMatrix1), put(distCoeffs1), put(cameraMatrix2), put(distCoeffs2), put(std::move(R)), put(std::move(T)), put(std::move(E)), put(std::move(F))});
+}
+
+VALUE stereo_calibrate_1224(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints1;
+  args.required("image_points1", imagePoints1);
+  std::vector<cv::Mat> imagePoints2;
+  args.required("image_points2", imagePoints2);
+  InOut cameraMatrix1;
+  args.required("camera_matrix1", cameraMatrix1);
+  InOut distCoeffs1;
+  args.required("dist_coeffs1", distCoeffs1);
+  InOut cameraMatrix2;
+  args.required("camera_matrix2", cameraMatrix2);
+  InOut distCoeffs2;
+  args.required("dist_coeffs2", distCoeffs2);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  InOut R;
+  args.required("r", R);
+  InOut T;
+  args.required("t", T);
+  int flags = CALIB_FIX_INTRINSIC;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 30, 1e-6);
+  args.optional("criteria", criteria);
+  args.done();
+  cv::Mat E{};
+  cv::Mat F{};
+  cv::Mat perViewErrors{};
+  check_criteria(criteria);
+  double result{};
+  without_gvl([&] { result = cv::stereoCalibrate(objectPoints, imagePoints1, imagePoints2, cameraMatrix1.m, distCoeffs1.m, cameraMatrix2.m, distCoeffs2.m, imageSize, R.m, T.m, E, F, perViewErrors, flags, criteria); }, !NIL_P(cameraMatrix1.object) || !NIL_P(distCoeffs1.object) || !NIL_P(cameraMatrix2.object) || !NIL_P(distCoeffs2.object) || !NIL_P(R.object) || !NIL_P(T.object));
+  return put_list({put(std::move(result)), put(cameraMatrix1), put(distCoeffs1), put(cameraMatrix2), put(distCoeffs2), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(perViewErrors))});
+}
+
+VALUE register_cameras_1225(Args& args) {
+  std::vector<cv::Mat> objectPoints1;
+  args.required("object_points1", objectPoints1);
+  std::vector<cv::Mat> objectPoints2;
+  args.required("object_points2", objectPoints2);
+  std::vector<cv::Mat> imagePoints1;
+  args.required("image_points1", imagePoints1);
+  std::vector<cv::Mat> imagePoints2;
+  args.required("image_points2", imagePoints2);
+  cv::Mat cameraMatrix1;
+  args.required("camera_matrix1", cameraMatrix1);
+  cv::Mat distCoeffs1;
+  args.required("dist_coeffs1", distCoeffs1);
+  cv::CameraModel cameraModel1;
+  args.required("camera_model1", cameraModel1);
+  cv::Mat cameraMatrix2;
+  args.required("camera_matrix2", cameraMatrix2);
+  cv::Mat distCoeffs2;
+  args.required("dist_coeffs2", distCoeffs2);
+  cv::CameraModel cameraModel2;
+  args.required("camera_model2", cameraModel2);
+  InOut R;
+  args.required("r", R);
+  InOut T;
+  args.required("t", T);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 100, 1e-6);
+  args.optional("criteria", criteria);
+  args.done();
+  cv::Mat E{};
+  cv::Mat F{};
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  cv::Mat perViewErrors{};
+  double result{};
+  without_gvl([&] { result = cv::registerCameras(objectPoints1, objectPoints2, imagePoints1, imagePoints2, cameraMatrix1, distCoeffs1, cameraModel1, cameraMatrix2, distCoeffs2, cameraModel2, R.m, T.m, E, F, rvecs, tvecs, perViewErrors, flags, criteria); }, !NIL_P(R.object) || !NIL_P(T.object));
+  return put_list({put(std::move(result)), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(rvecs)), put(std::move(tvecs)), put(std::move(perViewErrors))});
+}
+
+VALUE register_cameras_1226(Args& args) {
+  std::vector<cv::Mat> objectPoints1;
+  args.required("object_points1", objectPoints1);
+  std::vector<cv::Mat> objectPoints2;
+  args.required("object_points2", objectPoints2);
+  std::vector<cv::Mat> imagePoints1;
+  args.required("image_points1", imagePoints1);
+  std::vector<cv::Mat> imagePoints2;
+  args.required("image_points2", imagePoints2);
+  cv::Mat cameraMatrix1;
+  args.required("camera_matrix1", cameraMatrix1);
+  cv::Mat distCoeffs1;
+  args.required("dist_coeffs1", distCoeffs1);
+  cv::CameraModel cameraModel1;
+  args.required("camera_model1", cameraModel1);
+  cv::Mat cameraMatrix2;
+  args.required("camera_matrix2", cameraMatrix2);
+  cv::Mat distCoeffs2;
+  args.required("dist_coeffs2", distCoeffs2);
+  cv::CameraModel cameraModel2;
+  args.required("camera_model2", cameraModel2);
+  InOut R;
+  args.required("r", R);
+  InOut T;
+  args.required("t", T);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT+TermCriteria::EPS, 100, 1e-6);
+  args.optional("criteria", criteria);
+  args.done();
+  cv::Mat E{};
+  cv::Mat F{};
+  cv::Mat perViewErrors{};
+  double result{};
+  without_gvl([&] { result = cv::registerCameras(objectPoints1, objectPoints2, imagePoints1, imagePoints2, cameraMatrix1, distCoeffs1, cameraModel1, cameraMatrix2, distCoeffs2, cameraModel2, R.m, T.m, E, F, perViewErrors, flags, criteria); }, !NIL_P(R.object) || !NIL_P(T.object));
+  return put_list({put(std::move(result)), put(R), put(T), put(std::move(E)), put(std::move(F)), put(std::move(perViewErrors))});
+}
+
+VALUE calibrate_multiview_1227(Args& args) {
+  std::vector<cv::Mat> objPoints;
+  args.required("obj_points", objPoints);
+  std::vector<std::vector<cv::Mat>> imagePoints;
+  args.required("image_points", imagePoints);
+  std::vector<cv::Size> imageSize;
+  args.required("image_size", imageSize);
+  cv::Mat detectionMask;
+  args.required("detection_mask", detectionMask);
+  cv::Mat models;
+  args.required("models", models);
+  std::vector<cv::Mat> Ks;
+  args.required("ks", Ks);
+  std::vector<cv::Mat> distortions;
+  args.required("distortions", distortions);
+  std::vector<cv::Mat> Rs;
+  args.required("rs", Rs);
+  std::vector<cv::Mat> Ts;
+  args.required("ts", Ts);
+  cv::Mat flagsForIntrinsics = cv::Mat();
+  args.optional("flags_for_intrinsics", flagsForIntrinsics);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  detach(Ks);
+  detach(distortions);
+  detach(Rs);
+  detach(Ts);
+  cv::Mat initializationPairs{};
+  std::vector<cv::Mat> rvecs0{};
+  std::vector<cv::Mat> tvecs0{};
+  cv::Mat perFrameErrors{};
+  check_views(objPoints, imagePoints, imageSize, detectionMask, models, flagsForIntrinsics);
+  double result{};
+  without_gvl([&] { result = cv::calibrateMultiview(objPoints, imagePoints, imageSize, detectionMask, models, Ks, distortions, Rs, Ts, initializationPairs, rvecs0, tvecs0, perFrameErrors, flagsForIntrinsics, flags, criteria); });
+  return put_list({put(std::move(result)), put(std::move(Ks)), put(std::move(distortions)), put(std::move(Rs)), put(std::move(Ts)), put(std::move(initializationPairs)), put(std::move(rvecs0)), put(std::move(tvecs0)), put(std::move(perFrameErrors))});
+}
+
+VALUE calibrate_multiview_1228(Args& args) {
+  std::vector<cv::Mat> objPoints;
+  args.required("obj_points", objPoints);
+  std::vector<std::vector<cv::Mat>> imagePoints;
+  args.required("image_points", imagePoints);
+  std::vector<cv::Size> imageSize;
+  args.required("image_size", imageSize);
+  cv::Mat detectionMask;
+  args.required("detection_mask", detectionMask);
+  cv::Mat models;
+  args.required("models", models);
+  std::vector<cv::Mat> Ks;
+  args.required("ks", Ks);
+  std::vector<cv::Mat> distortions;
+  args.required("distortions", distortions);
+  std::vector<cv::Mat> Rs;
+  args.required("rs", Rs);
+  std::vector<cv::Mat> Ts;
+  args.required("ts", Ts);
+  cv::Mat flagsForIntrinsics = cv::Mat();
+  args.optional("flags_for_intrinsics", flagsForIntrinsics);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  detach(Ks);
+  detach(distortions);
+  detach(Rs);
+  detach(Ts);
+  check_views(objPoints, imagePoints, imageSize, detectionMask, models, flagsForIntrinsics);
+  double result{};
+  without_gvl([&] { result = cv::calibrateMultiview(objPoints, imagePoints, imageSize, detectionMask, models, Ks, distortions, Rs, Ts, flagsForIntrinsics, flags, criteria); });
+  return put_list({put(std::move(result)), put(std::move(Ks)), put(std::move(distortions)), put(std::move(Rs)), put(std::move(Ts))});
+}
+
+VALUE calibrate_hand_eye_1229(Args& args) {
+  std::vector<cv::Mat> R_gripper2base;
+  args.required("r_gripper2base", R_gripper2base);
+  std::vector<cv::Mat> t_gripper2base;
+  args.required("t_gripper2base", t_gripper2base);
+  std::vector<cv::Mat> R_target2cam;
+  args.required("r_target2cam", R_target2cam);
+  std::vector<cv::Mat> t_target2cam;
+  args.required("t_target2cam", t_target2cam);
+  cv::HandEyeCalibrationMethod method = CALIB_HAND_EYE_TSAI;
+  args.optional("method", method);
+  args.done();
+  cv::Mat R_cam2gripper{};
+  cv::Mat t_cam2gripper{};
+  without_gvl([&] { cv::calibrateHandEye(R_gripper2base, t_gripper2base, R_target2cam, t_target2cam, R_cam2gripper, t_cam2gripper, method); });
+  return put_list({put(std::move(R_cam2gripper)), put(std::move(t_cam2gripper))});
+}
+
+VALUE calibrate_robot_world_hand_eye_1230(Args& args) {
+  std::vector<cv::Mat> R_world2cam;
+  args.required("r_world2cam", R_world2cam);
+  std::vector<cv::Mat> t_world2cam;
+  args.required("t_world2cam", t_world2cam);
+  std::vector<cv::Mat> R_base2gripper;
+  args.required("r_base2gripper", R_base2gripper);
+  std::vector<cv::Mat> t_base2gripper;
+  args.required("t_base2gripper", t_base2gripper);
+  cv::RobotWorldHandEyeCalibrationMethod method = CALIB_ROBOT_WORLD_HAND_EYE_SHAH;
+  args.optional("method", method);
+  args.done();
+  cv::Mat R_base2world{};
+  cv::Mat t_base2world{};
+  cv::Mat R_gripper2cam{};
+  cv::Mat t_gripper2cam{};
+  without_gvl([&] { cv::calibrateRobotWorldHandEye(R_world2cam, t_world2cam, R_base2gripper, t_base2gripper, R_base2world, t_base2world, R_gripper2cam, t_gripper2cam, method); });
+  return put_list({put(std::move(R_base2world)), put(std::move(t_base2world)), put(std::move(R_gripper2cam)), put(std::move(t_gripper2cam))});
+}
+
+VALUE fisheye_calibrate_1231(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints;
+  args.required("image_points", imagePoints);
+  cv::Size image_size;
+  args.required("image_size", image_size);
+  InOut K;
+  args.required("k", K);
+  InOut D;
+  args.required("d", D);
+  int flags = 0;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  check_criteria(criteria);
+  double result{};
+  without_gvl([&] { result = cv::fisheye::calibrate(objectPoints, imagePoints, image_size, K.m, D.m, rvecs, tvecs, flags, criteria); }, !NIL_P(K.object) || !NIL_P(D.object));
+  return put_list({put(std::move(result)), put(K), put(D), put(std::move(rvecs)), put(std::move(tvecs))});
+}
+
+VALUE fisheye_stereo_calibrate_1232(Args& args) {
+  std::vector<cv::Mat> objectPoints;
+  args.required("object_points", objectPoints);
+  std::vector<cv::Mat> imagePoints1;
+  args.required("image_points1", imagePoints1);
+  std::vector<cv::Mat> imagePoints2;
+  args.required("image_points2", imagePoints2);
+  InOut K1;
+  args.required("k1", K1);
+  InOut D1;
+  args.required("d1", D1);
+  InOut K2;
+  args.required("k2", K2);
+  InOut D2;
+  args.required("d2", D2);
+  cv::Size imageSize;
+  args.required("image_size", imageSize);
+  int flags = CALIB_FIX_INTRINSIC;
+  args.optional("flags", flags);
+  cv::TermCriteria criteria = TermCriteria(TermCriteria::COUNT + TermCriteria::EPS, 100, DBL_EPSILON);
+  args.optional("criteria", criteria);
+  args.done();
+  cv::Mat R{};
+  cv::Mat T{};
+  std::vector<cv::Mat> rvecs{};
+  std::vector<cv::Mat> tvecs{};
+  check_criteria(criteria);
+  double result{};
+  without_gvl([&] { result = cv::fisheye::stereoCalibrate(objectPoints, imagePoints1, imagePoints2, K1.m, D1.m, K2.m, D2.m, imageSize, R, T, rvecs, tvecs, flags, criteria); }, !NIL_P(K1.object) || !NIL_P(D1.object) || !NIL_P(K2.object) || !NIL_P(D2.object));
+  return put_list({put(std::move(result)), put(K1), put(D1), put(K2), put(D2), put(std::move(R)), put(std::move(T)), put(std::move(rvecs)), put(std::move(tvecs))});
+}
+
+VALUE new_qr_code_encoder_params(Args& args) {
+  auto result = std::make_shared<cv::QRCodeEncoder::Params>();
+  args.optional("version", result->version);
+  args.optional("correction_level", result->correction_level);
+  args.optional("mode", result->mode);
+  args.optional("structure_number", result->structure_number);
+  args.done();
+  return initialize<cv::QRCodeEncoder::Params>(args.self(), std::move(result));
+}
+
+VALUE qr_code_encoder_params_version(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->version;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_encoder_params_version(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("version", value);
+  args.done();
+  self->version = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_encoder_params_correction_level(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->correction_level;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_encoder_params_correction_level(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::QRCodeEncoder::CorrectionLevel value;
+  args.required("correction_level", value);
+  args.done();
+  self->correction_level = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_encoder_params_mode(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->mode;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_encoder_params_mode(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::QRCodeEncoder::EncodeMode value;
+  args.required("mode", value);
+  args.done();
+  self->mode = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_encoder_params_structure_number(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->structure_number;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_encoder_params_structure_number(Args& args) {
+  Ref<cv::QRCodeEncoder::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("structure_number", value);
+  args.done();
+  self->structure_number = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_encoder_create_1242(Args& args) {
+  cv::QRCodeEncoder::Params parameters = QRCodeEncoder::Params();
+  args.optional("parameters", parameters);
+  args.done();
+  require(parameters.version >= 0 && parameters.version <= 40, "a version is between 1 and 40, or 0 to choose one");
+  require(parameters.correction_level >= 0 && parameters.correction_level <= QRCodeEncoder::CORRECT_LEVEL_H,
+          "invalid correction level");
+  std::shared_ptr<cv::QRCodeEncoder> result;
+  without_gvl([&] { result = cv::QRCodeEncoder::create(parameters); });
+  initialize<cv::QRCodeEncoder>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE qr_code_encoder_encode_1243(Args& args) {
+  Ref<cv::QRCodeEncoder> self;
+  args.receiver(self);
+  std::string encoded_info;
+  args.required("encoded_info", encoded_info);
+  args.done();
+  cv::Mat qrcode{};
+  without_gvl([&] { self->encode(encoded_info, qrcode); });
+  return put(std::move(qrcode));
+}
+
+VALUE qr_code_encoder_encode_structured_append_1244(Args& args) {
+  Ref<cv::QRCodeEncoder> self;
+  args.receiver(self);
+  std::string encoded_info;
+  args.required("encoded_info", encoded_info);
+  args.done();
+  std::vector<cv::Mat> qrcodes{};
+  without_gvl([&] { self->encodeStructuredAppend(encoded_info, qrcodes); });
+  return put(std::move(qrcodes));
+}
+
+VALUE qr_code_detector_qr_code_detector_1245(Args& args) {
+  args.done();
+  std::shared_ptr<cv::QRCodeDetector> result;
+  without_gvl([&] { result = std::make_shared<cv::QRCodeDetector>(); });
+  initialize<cv::QRCodeDetector>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE qr_code_detector_set_eps_x_1246(Args& args) {
+  Ref<cv::QRCodeDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  double epsX;
+  args.required("eps_x", epsX);
+  args.done();
+  self->setEpsX(epsX);
+  return args.self();
+}
+
+VALUE qr_code_detector_set_eps_y_1247(Args& args) {
+  Ref<cv::QRCodeDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  double epsY;
+  args.required("eps_y", epsY);
+  args.done();
+  self->setEpsY(epsY);
+  return args.self();
+}
+
+VALUE qr_code_detector_set_use_alignment_markers_1248(Args& args) {
+  Ref<cv::QRCodeDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool useAlignmentMarkers;
+  args.required("use_alignment_markers", useAlignmentMarkers);
+  args.done();
+  self->setUseAlignmentMarkers(useAlignmentMarkers);
+  return args.self();
+}
+
+VALUE qr_code_detector_decode_curved_1249(Args& args) {
+  Ref<cv::QRCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  cv::Mat straight_qrcode{};
+  std::string result{};
+  without_gvl([&] { result = self->decodeCurved(img, points, straight_qrcode); });
+  return put_list({put(std::move(result)), put(std::move(straight_qrcode))});
+}
+
+VALUE qr_code_detector_detect_and_decode_curved_1250(Args& args) {
+  Ref<cv::QRCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  cv::Mat points{};
+  cv::Mat straight_qrcode{};
+  std::string result{};
+  without_gvl([&] { result = self->detectAndDecodeCurved(img, points, straight_qrcode); });
+  return put_list({put(std::move(result)), put(std::move(points)), put(std::move(straight_qrcode))});
+}
+
+VALUE qr_code_detector_get_encoding_1251(Args& args) {
+  Ref<cv::QRCodeDetector> self;
+  args.receiver(self);
+  int codeIdx = 0;
+  args.optional("code_idx", codeIdx);
+  args.done();
+  cv::QRCodeEncoder::ECIEncodings result{};
+  result = self->getEncoding(codeIdx);
+  return put(std::move(result));
+}
+
+VALUE qr_code_detector_aruco_qr_code_detector_aruco_1252(Args& args) {
+  args.done();
+  std::shared_ptr<cv::QRCodeDetectorAruco> result;
+  without_gvl([&] { result = std::make_shared<cv::QRCodeDetectorAruco>(); });
+  initialize<cv::QRCodeDetectorAruco>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE new_qr_code_detector_aruco_params(Args& args) {
+  auto result = std::make_shared<cv::QRCodeDetectorAruco::Params>();
+  args.optional("min_module_size_in_pyramid", result->minModuleSizeInPyramid);
+  args.optional("max_rotation", result->maxRotation);
+  args.optional("max_module_size_mismatch", result->maxModuleSizeMismatch);
+  args.optional("max_timing_pattern_mismatch", result->maxTimingPatternMismatch);
+  args.optional("max_penalties", result->maxPenalties);
+  args.optional("max_colors_mismatch", result->maxColorsMismatch);
+  args.optional("scale_timing_pattern_score", result->scaleTimingPatternScore);
+  args.done();
+  return initialize<cv::QRCodeDetectorAruco::Params>(args.self(), std::move(result));
+}
+
+VALUE qr_code_detector_aruco_params_min_module_size_in_pyramid(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minModuleSizeInPyramid;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_min_module_size_in_pyramid(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_module_size_in_pyramid", value);
+  args.done();
+  self->minModuleSizeInPyramid = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_params_max_rotation(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxRotation;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_max_rotation(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_rotation", value);
+  args.done();
+  self->maxRotation = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_params_max_module_size_mismatch(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxModuleSizeMismatch;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_max_module_size_mismatch(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_module_size_mismatch", value);
+  args.done();
+  self->maxModuleSizeMismatch = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_params_max_timing_pattern_mismatch(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxTimingPatternMismatch;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_max_timing_pattern_mismatch(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_timing_pattern_mismatch", value);
+  args.done();
+  self->maxTimingPatternMismatch = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_params_max_penalties(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxPenalties;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_max_penalties(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_penalties", value);
+  args.done();
+  self->maxPenalties = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_params_max_colors_mismatch(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxColorsMismatch;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_max_colors_mismatch(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_colors_mismatch", value);
+  args.done();
+  self->maxColorsMismatch = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_params_scale_timing_pattern_score(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->scaleTimingPatternScore;
+  return put(std::move(value));
+}
+
+VALUE set_qr_code_detector_aruco_params_scale_timing_pattern_score(Args& args) {
+  Ref<cv::QRCodeDetectorAruco::Params> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("scale_timing_pattern_score", value);
+  args.done();
+  self->scaleTimingPatternScore = std::move(value);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_qr_code_detector_aruco_1268(Args& args) {
+  cv::QRCodeDetectorAruco::Params params;
+  args.required("params", params);
+  args.done();
+  std::shared_ptr<cv::QRCodeDetectorAruco> result;
+  without_gvl([&] { result = std::make_shared<cv::QRCodeDetectorAruco>(params); });
+  initialize<cv::QRCodeDetectorAruco>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_get_detector_parameters_1269(Args& args) {
+  Ref<cv::QRCodeDetectorAruco> self;
+  args.receiver(self);
+  args.done();
+  cv::QRCodeDetectorAruco::Params result{};
+  result = self->getDetectorParameters();
+  return put(std::move(result));
+}
+
+VALUE qr_code_detector_aruco_set_detector_parameters_1270(Args& args) {
+  Ref<cv::QRCodeDetectorAruco> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::QRCodeDetectorAruco::Params params;
+  args.required("params", params);
+  args.done();
+  self->setDetectorParameters(params);
+  return args.self();
+}
+
+VALUE qr_code_detector_aruco_get_aruco_parameters_1271(Args& args) {
+  Ref<cv::QRCodeDetectorAruco> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::DetectorParameters result{};
+  result = self->getArucoParameters();
+  return put(std::move(result));
+}
+
+VALUE qr_code_detector_aruco_set_aruco_parameters_1272(Args& args) {
+  Ref<cv::QRCodeDetectorAruco> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::DetectorParameters params;
+  args.required("params", params);
+  args.done();
+  self->setArucoParameters(params);
+  return args.self();
+}
+
+VALUE find_chessboard_corners_1273(Args& args) {
+  cv::Mat image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  int flags = CALIB_CB_ADAPTIVE_THRESH + CALIB_CB_NORMALIZE_IMAGE;
+  args.optional("flags", flags);
+  args.done();
+  cv::Mat corners{};
+  bool result{};
+  without_gvl([&] { result = cv::findChessboardCorners(image, patternSize, corners, flags); });
+  if (!result) return Qnil;
+  return put(std::move(corners));
+}
+
+VALUE check_chessboard_1274(Args& args) {
+  cv::Mat img;
+  args.receiver(img);
+  cv::Size size;
+  args.required("size", size);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = cv::checkChessboard(img, size); });
+  return put(std::move(result));
+}
+
+VALUE find_chessboard_corners_sb_1275(Args& args) {
+  cv::Mat image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  int flags;
+  args.required("flags", flags);
+  args.done();
+  cv::Mat corners{};
+  cv::Mat meta{};
+  bool result{};
+  without_gvl([&] { result = cv::findChessboardCornersSB(image, patternSize, corners, flags, meta); });
+  if (!result) return Qnil;
+  return put_list({put(std::move(corners)), put(std::move(meta))});
+}
+
+VALUE find_chessboard_corners_sb_1276(Args& args) {
+  cv::Mat image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  int flags = 0;
+  args.optional("flags", flags);
+  args.done();
+  cv::Mat corners{};
+  bool result{};
+  without_gvl([&] { result = cv::findChessboardCornersSB(image, patternSize, corners, flags); });
+  if (!result) return Qnil;
+  return put(std::move(corners));
+}
+
+VALUE estimate_chessboard_sharpness_1277(Args& args) {
+  cv::Mat image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  cv::Mat corners;
+  args.required("corners", corners);
+  float rise_distance = 0.8F;
+  args.optional("rise_distance", rise_distance);
+  bool vertical = false;
+  args.optional("vertical", vertical);
+  args.done();
+  cv::Mat sharpness{};
+  cv::Scalar result{};
+  without_gvl([&] { result = cv::estimateChessboardSharpness(image, patternSize, corners, rise_distance, vertical, sharpness); });
+  return put_list({put(std::move(result)), put(std::move(sharpness))});
+}
+
+VALUE find4_quad_corner_subpix_1278(Args& args) {
+  cv::Mat img;
+  args.receiver(img);
+  InOut corners;
+  args.required("corners", corners);
+  cv::Size region_size;
+  args.required("region_size", region_size);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = cv::find4QuadCornerSubpix(img, corners.m, region_size); }, !NIL_P(corners.object));
+  check(result, "the corners were not found");
+  return put(corners);
+}
+
+VALUE draw_chessboard_corners_1279(Args& args) {
+  InOut image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  cv::Mat corners;
+  args.required("corners", corners);
+  bool patternWasFound;
+  args.required("pattern_was_found", patternWasFound);
+  args.done();
+  cv::drawChessboardCorners(image.m, patternSize, corners, patternWasFound);
+  put(image);
+  return args.self();
+}
+
+VALUE new_circles_grid_finder_parameters(Args& args) {
+  auto result = std::make_shared<cv::CirclesGridFinderParameters>();
+  args.optional("density_neighborhood_size", result->densityNeighborhoodSize);
+  args.optional("min_density", result->minDensity);
+  args.optional("kmeans_attempts", result->kmeansAttempts);
+  args.optional("min_distance_to_add_keypoint", result->minDistanceToAddKeypoint);
+  args.optional("keypoint_scale", result->keypointScale);
+  args.optional("min_graph_confidence", result->minGraphConfidence);
+  args.optional("vertex_gain", result->vertexGain);
+  args.optional("vertex_penalty", result->vertexPenalty);
+  args.optional("existing_vertex_gain", result->existingVertexGain);
+  args.optional("edge_gain", result->edgeGain);
+  args.optional("edge_penalty", result->edgePenalty);
+  args.optional("convex_hull_factor", result->convexHullFactor);
+  args.optional("min_rng_edge_switch_dist", result->minRNGEdgeSwitchDist);
+  args.optional("grid_type", result->gridType);
+  args.optional("square_size", result->squareSize);
+  args.optional("max_rectified_distance", result->maxRectifiedDistance);
+  args.done();
+  return initialize<cv::CirclesGridFinderParameters>(args.self(), std::move(result));
+}
+
+VALUE circles_grid_finder_parameters_density_neighborhood_size(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->densityNeighborhoodSize;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_density_neighborhood_size(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size2f value;
+  args.required("density_neighborhood_size", value);
+  args.done();
+  self->densityNeighborhoodSize = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_min_density(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minDensity;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_min_density(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_density", value);
+  args.done();
+  self->minDensity = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_kmeans_attempts(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kmeansAttempts;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_kmeans_attempts(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("kmeans_attempts", value);
+  args.done();
+  self->kmeansAttempts = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_min_distance_to_add_keypoint(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minDistanceToAddKeypoint;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_min_distance_to_add_keypoint(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_distance_to_add_keypoint", value);
+  args.done();
+  self->minDistanceToAddKeypoint = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_keypoint_scale(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->keypointScale;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_keypoint_scale(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("keypoint_scale", value);
+  args.done();
+  self->keypointScale = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_min_graph_confidence(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minGraphConfidence;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_min_graph_confidence(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_graph_confidence", value);
+  args.done();
+  self->minGraphConfidence = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_vertex_gain(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->vertexGain;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_vertex_gain(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("vertex_gain", value);
+  args.done();
+  self->vertexGain = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_vertex_penalty(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->vertexPenalty;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_vertex_penalty(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("vertex_penalty", value);
+  args.done();
+  self->vertexPenalty = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_existing_vertex_gain(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->existingVertexGain;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_existing_vertex_gain(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("existing_vertex_gain", value);
+  args.done();
+  self->existingVertexGain = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_edge_gain(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->edgeGain;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_edge_gain(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("edge_gain", value);
+  args.done();
+  self->edgeGain = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_edge_penalty(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->edgePenalty;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_edge_penalty(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("edge_penalty", value);
+  args.done();
+  self->edgePenalty = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_convex_hull_factor(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->convexHullFactor;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_convex_hull_factor(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("convex_hull_factor", value);
+  args.done();
+  self->convexHullFactor = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_min_rng_edge_switch_dist(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minRNGEdgeSwitchDist;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_min_rng_edge_switch_dist(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_rng_edge_switch_dist", value);
+  args.done();
+  self->minRNGEdgeSwitchDist = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_grid_type(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->gridType;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_grid_type(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::CirclesGridFinderParameters::GridType value;
+  args.required("grid_type", value);
+  args.done();
+  self->gridType = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_square_size(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->squareSize;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_square_size(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("square_size", value);
+  args.done();
+  self->squareSize = std::move(value);
+  return args.self();
+}
+
+VALUE circles_grid_finder_parameters_max_rectified_distance(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxRectifiedDistance;
+  return put(std::move(value));
+}
+
+VALUE set_circles_grid_finder_parameters_max_rectified_distance(Args& args) {
+  Ref<cv::CirclesGridFinderParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_rectified_distance", value);
+  args.done();
+  self->maxRectifiedDistance = std::move(value);
+  return args.self();
+}
+
+VALUE find_circles_grid_1313(Args& args) {
+  cv::Mat image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  int flags;
+  args.required("flags", flags);
+  Ref<cv::Feature2D> blobDetector;
+  args.required("blob_detector", blobDetector);
+  cv::CirclesGridFinderParameters parameters;
+  args.required("parameters", parameters);
+  args.done();
+  cv::Mat centers{};
+  bool result{};
+  without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer(), parameters); });
+  if (!result) return Qnil;
+  return put(std::move(centers));
+}
+
+VALUE find_circles_grid_1314(Args& args) {
+  cv::Mat image;
+  args.receiver(image);
+  cv::Size patternSize;
+  args.required("pattern_size", patternSize);
+  int flags = CALIB_CB_SYMMETRIC_GRID;
+  args.optional("flags", flags);
+  Ref<cv::Feature2D> blobDetector{cv::SimpleBlobDetector::create()};
+  args.optional("blob_detector", blobDetector);
+  args.done();
+  cv::Mat centers{};
+  bool result{};
+  without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer()); });
+  if (!result) return Qnil;
+  return put(std::move(centers));
+}
+
+VALUE aruco_board_board_1315(Args& args) {
+  using namespace cv::aruco;  // for default values
+  std::vector<cv::Mat> objPoints;
+  args.required("obj_points", objPoints);
+  cv::aruco::Dictionary dictionary;
+  args.required("dictionary", dictionary);
+  cv::Mat ids;
+  args.required("ids", ids);
+  args.done();
+  check_dictionary(dictionary);
+  std::shared_ptr<cv::aruco::Board> result;
+  without_gvl([&] { result = std::make_shared<cv::aruco::Board>(objPoints, dictionary, ids); });
+  initialize<cv::aruco::Board>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE aruco_board_get_dictionary_1316(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Board> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::Dictionary result{};
+  result = self->getDictionary();
+  return put(std::move(result));
+}
+
+VALUE aruco_board_get_obj_points_1317(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Board> self;
+  args.receiver(self);
+  args.done();
+  std::vector<std::vector<cv::Point3f>> result{};
+  result = self->getObjPoints();
+  return put(std::move(result));
+}
+
+VALUE aruco_board_get_ids_1318(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Board> self;
+  args.receiver(self);
+  args.done();
+  std::vector<int> result{};
+  result = self->getIds();
+  return put(std::move(result));
+}
+
+VALUE aruco_board_get_right_bottom_corner_1319(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Board> self;
+  args.receiver(self);
+  args.done();
+  cv::Point3f result{};
+  result = self->getRightBottomCorner();
+  return put(std::move(result));
+}
+
+VALUE aruco_board_match_image_points_1320(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Board> self;
+  args.receiver(self);
+  MatRows detectedCorners;
+  args.required("detected_corners", detectedCorners);
+  cv::Mat detectedIds;
+  args.required("detected_ids", detectedIds);
+  args.done();
+  cv::Mat objPoints{};
+  cv::Mat imgPoints{};
+  check_ids(detectedIds, detectedCorners.size());
+  for (auto& corners : detectedCorners)
+    require(corners.type() == CV_32FC2 && corners.isContinuous() && corners.total() == detectedCorners[0].total(),
+            "the corners must be points of the type CV_32FC2");
+  without_gvl([&] { self->matchImagePoints(detectedCorners, detectedIds, objPoints, imgPoints); });
+  return put_list({put(std::move(objPoints)), put(std::move(imgPoints))});
+}
+
+VALUE aruco_board_generate_image_1321(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Board> self;
+  args.receiver(self);
+  cv::Size outSize;
+  args.required("out_size", outSize);
+  int marginSize = 0;
+  args.optional("margin_size", marginSize);
+  int borderBits = 1;
+  args.optional("border_bits", borderBits);
+  args.done();
+  cv::Mat img{};
+  without_gvl([&] { self->generateImage(outSize, img, marginSize, borderBits); });
+  return put(std::move(img));
+}
+
+VALUE aruco_grid_board_grid_board_1322(Args& args) {
+  using namespace cv::aruco;  // for default values
+  cv::Size size;
+  args.required("size", size);
+  float markerLength;
+  args.required("marker_length", markerLength);
+  float markerSeparation;
+  args.required("marker_separation", markerSeparation);
+  cv::aruco::Dictionary dictionary;
+  args.required("dictionary", dictionary);
+  cv::Mat ids = cv::Mat();
+  args.optional("ids", ids);
+  args.done();
+  check_dictionary(dictionary);
+  std::shared_ptr<cv::aruco::GridBoard> result;
+  without_gvl([&] { result = std::make_shared<cv::aruco::GridBoard>(size, markerLength, markerSeparation, dictionary, ids); });
+  initialize<cv::aruco::GridBoard>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE aruco_grid_board_get_grid_size_1323(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::GridBoard> self;
+  args.receiver(self);
+  args.done();
+  cv::Size result{};
+  result = self->getGridSize();
+  return put(std::move(result));
+}
+
+VALUE aruco_grid_board_get_marker_length_1324(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::GridBoard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMarkerLength();
+  return put(std::move(result));
+}
+
+VALUE aruco_grid_board_get_marker_separation_1325(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::GridBoard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMarkerSeparation();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_board_charuco_board_1326(Args& args) {
+  using namespace cv::aruco;  // for default values
+  cv::Size size;
+  args.required("size", size);
+  float squareLength;
+  args.required("square_length", squareLength);
+  float markerLength;
+  args.required("marker_length", markerLength);
+  cv::aruco::Dictionary dictionary;
+  args.required("dictionary", dictionary);
+  cv::Mat ids = cv::Mat();
+  args.optional("ids", ids);
+  args.done();
+  check_dictionary(dictionary);
+  std::shared_ptr<cv::aruco::CharucoBoard> result;
+  without_gvl([&] { result = std::make_shared<cv::aruco::CharucoBoard>(size, squareLength, markerLength, dictionary, ids); });
+  initialize<cv::aruco::CharucoBoard>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE aruco_charuco_board_set_legacy_pattern_1327(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool legacyPattern;
+  args.required("legacy_pattern", legacyPattern);
+  args.done();
+  self->setLegacyPattern(legacyPattern);
+  return args.self();
+}
+
+VALUE aruco_charuco_board_get_legacy_pattern_1328(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getLegacyPattern();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_board_get_chessboard_size_1329(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  args.done();
+  cv::Size result{};
+  result = self->getChessboardSize();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_board_get_square_length_1330(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getSquareLength();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_board_get_marker_length_1331(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMarkerLength();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_board_get_chessboard_corners_1332(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  args.done();
+  std::vector<cv::Point3f> result{};
+  result = self->getChessboardCorners();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_board_check_charuco_corners_collinear_1333(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> self;
+  args.receiver(self);
+  cv::Mat charucoIds;
+  args.required("charuco_ids", charucoIds);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->checkCharucoCornersCollinear(charucoIds); });
+  return put(std::move(result));
+}
+
+VALUE new_aruco_detector_parameters(Args& args) {
+  auto result = std::make_shared<cv::aruco::DetectorParameters>();
+  args.optional("adaptive_thresh_win_size_min", result->adaptiveThreshWinSizeMin);
+  args.optional("adaptive_thresh_win_size_max", result->adaptiveThreshWinSizeMax);
+  args.optional("adaptive_thresh_win_size_step", result->adaptiveThreshWinSizeStep);
+  args.optional("adaptive_thresh_constant", result->adaptiveThreshConstant);
+  args.optional("min_marker_perimeter_rate", result->minMarkerPerimeterRate);
+  args.optional("max_marker_perimeter_rate", result->maxMarkerPerimeterRate);
+  args.optional("polygonal_approx_accuracy_rate", result->polygonalApproxAccuracyRate);
+  args.optional("min_corner_distance_rate", result->minCornerDistanceRate);
+  args.optional("min_distance_to_border", result->minDistanceToBorder);
+  args.optional("min_marker_distance_rate", result->minMarkerDistanceRate);
+  args.optional("min_group_distance", result->minGroupDistance);
+  args.optional("corner_refinement_method", result->cornerRefinementMethod);
+  args.optional("corner_refinement_win_size", result->cornerRefinementWinSize);
+  args.optional("relative_corner_refinment_win_size", result->relativeCornerRefinmentWinSize);
+  args.optional("corner_refinement_max_iterations", result->cornerRefinementMaxIterations);
+  args.optional("corner_refinement_min_accuracy", result->cornerRefinementMinAccuracy);
+  args.optional("marker_border_bits", result->markerBorderBits);
+  args.optional("perspective_remove_pixel_per_cell", result->perspectiveRemovePixelPerCell);
+  args.optional("perspective_remove_ignored_margin_per_cell", result->perspectiveRemoveIgnoredMarginPerCell);
+  args.optional("max_erroneous_bits_in_border_rate", result->maxErroneousBitsInBorderRate);
+  args.optional("min_otsu_std_dev", result->minOtsuStdDev);
+  args.optional("error_correction_rate", result->errorCorrectionRate);
+  args.optional("april_tag_quad_decimate", result->aprilTagQuadDecimate);
+  args.optional("april_tag_quad_sigma", result->aprilTagQuadSigma);
+  args.optional("april_tag_min_cluster_pixels", result->aprilTagMinClusterPixels);
+  args.optional("april_tag_max_nmaxima", result->aprilTagMaxNmaxima);
+  args.optional("april_tag_critical_rad", result->aprilTagCriticalRad);
+  args.optional("april_tag_max_line_fit_mse", result->aprilTagMaxLineFitMse);
+  args.optional("april_tag_min_white_black_diff", result->aprilTagMinWhiteBlackDiff);
+  args.optional("april_tag_deglitch", result->aprilTagDeglitch);
+  args.optional("detect_inverted_marker", result->detectInvertedMarker);
+  args.optional("use_aruco3detection", result->useAruco3Detection);
+  args.optional("min_side_length_canonical_img", result->minSideLengthCanonicalImg);
+  args.optional("min_marker_length_ratio_original_img", result->minMarkerLengthRatioOriginalImg);
+  args.optional("valid_bit_id_threshold", result->validBitIdThreshold);
+  args.done();
+  return initialize<cv::aruco::DetectorParameters>(args.self(), std::move(result));
+}
+
+VALUE aruco_detector_parameters_adaptive_thresh_win_size_min(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshWinSizeMin;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_adaptive_thresh_win_size_min(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("adaptive_thresh_win_size_min", value);
+  args.done();
+  self->adaptiveThreshWinSizeMin = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_adaptive_thresh_win_size_max(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshWinSizeMax;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_adaptive_thresh_win_size_max(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("adaptive_thresh_win_size_max", value);
+  args.done();
+  self->adaptiveThreshWinSizeMax = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_adaptive_thresh_win_size_step(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshWinSizeStep;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_adaptive_thresh_win_size_step(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("adaptive_thresh_win_size_step", value);
+  args.done();
+  self->adaptiveThreshWinSizeStep = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_adaptive_thresh_constant(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshConstant;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_adaptive_thresh_constant(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("adaptive_thresh_constant", value);
+  args.done();
+  self->adaptiveThreshConstant = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_marker_perimeter_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minMarkerPerimeterRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_marker_perimeter_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_marker_perimeter_rate", value);
+  args.done();
+  self->minMarkerPerimeterRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_max_marker_perimeter_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxMarkerPerimeterRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_max_marker_perimeter_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("max_marker_perimeter_rate", value);
+  args.done();
+  self->maxMarkerPerimeterRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_polygonal_approx_accuracy_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->polygonalApproxAccuracyRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_polygonal_approx_accuracy_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("polygonal_approx_accuracy_rate", value);
+  args.done();
+  self->polygonalApproxAccuracyRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_corner_distance_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minCornerDistanceRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_corner_distance_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_corner_distance_rate", value);
+  args.done();
+  self->minCornerDistanceRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_distance_to_border(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minDistanceToBorder;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_distance_to_border(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_distance_to_border", value);
+  args.done();
+  self->minDistanceToBorder = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_marker_distance_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minMarkerDistanceRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_marker_distance_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_marker_distance_rate", value);
+  args.done();
+  self->minMarkerDistanceRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_group_distance(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minGroupDistance;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_group_distance(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_group_distance", value);
+  args.done();
+  self->minGroupDistance = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_corner_refinement_method(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->cornerRefinementMethod;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_corner_refinement_method(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("corner_refinement_method", value);
+  args.done();
+  self->cornerRefinementMethod = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_corner_refinement_win_size(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->cornerRefinementWinSize;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_corner_refinement_win_size(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("corner_refinement_win_size", value);
+  args.done();
+  self->cornerRefinementWinSize = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_relative_corner_refinment_win_size(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->relativeCornerRefinmentWinSize;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_relative_corner_refinment_win_size(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("relative_corner_refinment_win_size", value);
+  args.done();
+  self->relativeCornerRefinmentWinSize = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_corner_refinement_max_iterations(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->cornerRefinementMaxIterations;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_corner_refinement_max_iterations(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("corner_refinement_max_iterations", value);
+  args.done();
+  self->cornerRefinementMaxIterations = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_corner_refinement_min_accuracy(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->cornerRefinementMinAccuracy;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_corner_refinement_min_accuracy(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("corner_refinement_min_accuracy", value);
+  args.done();
+  self->cornerRefinementMinAccuracy = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_marker_border_bits(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->markerBorderBits;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_marker_border_bits(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("marker_border_bits", value);
+  args.done();
+  self->markerBorderBits = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_perspective_remove_pixel_per_cell(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->perspectiveRemovePixelPerCell;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_perspective_remove_pixel_per_cell(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("perspective_remove_pixel_per_cell", value);
+  args.done();
+  self->perspectiveRemovePixelPerCell = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_perspective_remove_ignored_margin_per_cell(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->perspectiveRemoveIgnoredMarginPerCell;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_perspective_remove_ignored_margin_per_cell(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("perspective_remove_ignored_margin_per_cell", value);
+  args.done();
+  self->perspectiveRemoveIgnoredMarginPerCell = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_max_erroneous_bits_in_border_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxErroneousBitsInBorderRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_max_erroneous_bits_in_border_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("max_erroneous_bits_in_border_rate", value);
+  args.done();
+  self->maxErroneousBitsInBorderRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_otsu_std_dev(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minOtsuStdDev;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_otsu_std_dev(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_otsu_std_dev", value);
+  args.done();
+  self->minOtsuStdDev = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_error_correction_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->errorCorrectionRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_error_correction_rate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("error_correction_rate", value);
+  args.done();
+  self->errorCorrectionRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_quad_decimate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagQuadDecimate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_quad_decimate(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("april_tag_quad_decimate", value);
+  args.done();
+  self->aprilTagQuadDecimate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_quad_sigma(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagQuadSigma;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_quad_sigma(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("april_tag_quad_sigma", value);
+  args.done();
+  self->aprilTagQuadSigma = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_min_cluster_pixels(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagMinClusterPixels;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_min_cluster_pixels(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("april_tag_min_cluster_pixels", value);
+  args.done();
+  self->aprilTagMinClusterPixels = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_max_nmaxima(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagMaxNmaxima;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_max_nmaxima(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("april_tag_max_nmaxima", value);
+  args.done();
+  self->aprilTagMaxNmaxima = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_critical_rad(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagCriticalRad;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_critical_rad(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("april_tag_critical_rad", value);
+  args.done();
+  self->aprilTagCriticalRad = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_max_line_fit_mse(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagMaxLineFitMse;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_max_line_fit_mse(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("april_tag_max_line_fit_mse", value);
+  args.done();
+  self->aprilTagMaxLineFitMse = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_min_white_black_diff(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagMinWhiteBlackDiff;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_min_white_black_diff(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("april_tag_min_white_black_diff", value);
+  args.done();
+  self->aprilTagMinWhiteBlackDiff = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_april_tag_deglitch(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->aprilTagDeglitch;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_april_tag_deglitch(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("april_tag_deglitch", value);
+  args.done();
+  self->aprilTagDeglitch = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_detect_inverted_marker(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->detectInvertedMarker;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_detect_inverted_marker(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("detect_inverted_marker", value);
+  args.done();
+  self->detectInvertedMarker = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_use_aruco3detection(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->useAruco3Detection;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_use_aruco3detection(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("use_aruco3detection", value);
+  args.done();
+  self->useAruco3Detection = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_side_length_canonical_img(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minSideLengthCanonicalImg;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_side_length_canonical_img(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_side_length_canonical_img", value);
+  args.done();
+  self->minSideLengthCanonicalImg = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_min_marker_length_ratio_original_img(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minMarkerLengthRatioOriginalImg;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_min_marker_length_ratio_original_img(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_marker_length_ratio_original_img", value);
+  args.done();
+  self->minMarkerLengthRatioOriginalImg = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_valid_bit_id_threshold(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->validBitIdThreshold;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_detector_parameters_valid_bit_id_threshold(Args& args) {
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("valid_bit_id_threshold", value);
+  args.done();
+  self->validBitIdThreshold = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_read_detector_parameters_1405(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  Ref<cv::FileNode> fn;
+  args.required("fn", fn);
+  args.done();
+  bool result{};
+  result = self->readDetectorParameters(*fn);
+  check(result, "cannot read the parameters");
+  return args.self();
+}
+
+VALUE aruco_detector_parameters_write_detector_parameters_1406(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::DetectorParameters> self;
+  args.receiver(self);
+  Ref<cv::FileStorage> fs;
+  args.required("fs", fs);
+  std::string name = String();
+  args.optional("name", name);
+  args.done();
+  bool result{};
+  result = self->writeDetectorParameters(*fs, name);
+  check(result, "cannot write the parameters");
+  return args.self();
+}
+
+VALUE new_aruco_refine_parameters(Args& args) {
+  auto result = std::make_shared<cv::aruco::RefineParameters>();
+  args.optional("min_rep_distance", result->minRepDistance);
+  args.optional("error_correction_rate", result->errorCorrectionRate);
+  args.optional("check_all_orders", result->checkAllOrders);
+  args.done();
+  return initialize<cv::aruco::RefineParameters>(args.self(), std::move(result));
+}
+
+VALUE aruco_refine_parameters_min_rep_distance(Args& args) {
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minRepDistance;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_refine_parameters_min_rep_distance(Args& args) {
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("min_rep_distance", value);
+  args.done();
+  self->minRepDistance = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_refine_parameters_error_correction_rate(Args& args) {
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->errorCorrectionRate;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_refine_parameters_error_correction_rate(Args& args) {
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("error_correction_rate", value);
+  args.done();
+  self->errorCorrectionRate = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_refine_parameters_check_all_orders(Args& args) {
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->checkAllOrders;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_refine_parameters_check_all_orders(Args& args) {
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("check_all_orders", value);
+  args.done();
+  self->checkAllOrders = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_refine_parameters_read_refine_parameters_1414(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  Ref<cv::FileNode> fn;
+  args.required("fn", fn);
+  args.done();
+  bool result{};
+  result = self->readRefineParameters(*fn);
+  check(result, "cannot read the parameters");
+  return args.self();
+}
+
+VALUE aruco_refine_parameters_write_refine_parameters_1415(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::RefineParameters> self;
+  args.receiver(self);
+  Ref<cv::FileStorage> fs;
+  args.required("fs", fs);
+  std::string name = String();
+  args.optional("name", name);
+  args.done();
+  bool result{};
+  result = self->writeRefineParameters(*fs, name);
+  check(result, "cannot write the parameters");
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_aruco_detector_1416(Args& args) {
+  using namespace cv::aruco;  // for default values
+  cv::aruco::Dictionary dictionary = getPredefinedDictionary(cv::aruco::DICT_4X4_50);
+  args.optional("dictionary", dictionary);
+  cv::aruco::DetectorParameters detectorParams = DetectorParameters();
+  args.optional("detector_params", detectorParams);
+  cv::aruco::RefineParameters refineParams = RefineParameters();
+  args.optional("refine_params", refineParams);
+  args.done();
+  check_dictionary(dictionary);
+  std::shared_ptr<cv::aruco::ArucoDetector> result;
+  without_gvl([&] { result = std::make_shared<cv::aruco::ArucoDetector>(dictionary, detectorParams, refineParams); });
+  initialize<cv::aruco::ArucoDetector>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_aruco_detector_1417(Args& args) {
+  using namespace cv::aruco;  // for default values
+  std::vector<cv::aruco::Dictionary> dictionaries;
+  args.required("dictionaries", dictionaries);
+  cv::aruco::DetectorParameters detectorParams = DetectorParameters();
+  args.optional("detector_params", detectorParams);
+  cv::aruco::RefineParameters refineParams = RefineParameters();
+  args.optional("refine_params", refineParams);
+  args.done();
+  for (auto& dictionary : dictionaries) check_dictionary(dictionary);
+  std::shared_ptr<cv::aruco::ArucoDetector> result;
+  without_gvl([&] { result = std::make_shared<cv::aruco::ArucoDetector>(dictionaries, detectorParams, refineParams); });
+  initialize<cv::aruco::ArucoDetector>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_detect_markers_1418(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  std::vector<cv::Mat> corners{};
+  cv::Mat ids{};
+  std::vector<cv::Mat> rejectedImgPoints{};
+  without_gvl([&] { self->detectMarkers(image, corners, ids, rejectedImgPoints); });
+  return put_list({put(std::move(corners)), put(std::move(ids)), put(std::move(rejectedImgPoints))});
+}
+
+VALUE aruco_aruco_detector_detect_markers_with_confidence_1419(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  std::vector<cv::Mat> corners{};
+  cv::Mat ids{};
+  cv::Mat markersConfidence{};
+  std::vector<cv::Mat> rejectedImgPoints{};
+  without_gvl([&] { self->detectMarkersWithConfidence(image, corners, ids, markersConfidence, rejectedImgPoints); });
+  return put_list({put(std::move(corners)), put(std::move(ids)), put(std::move(markersConfidence)), put(std::move(rejectedImgPoints))});
+}
+
+VALUE aruco_aruco_detector_refine_detected_markers_1420(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  Ref<cv::aruco::Board> board;
+  args.required("board", board);
+  std::vector<cv::Mat> detectedCorners;
+  args.required("detected_corners", detectedCorners);
+  cv::Mat detectedIds;
+  args.required("detected_ids", detectedIds);
+  std::vector<cv::Mat> rejectedCorners;
+  args.required("rejected_corners", rejectedCorners);
+  cv::Mat cameraMatrix = cv::Mat();
+  args.optional("camera_matrix", cameraMatrix);
+  cv::Mat distCoeffs = cv::Mat();
+  args.optional("dist_coeffs", distCoeffs);
+  args.done();
+  detach(detectedCorners);
+  detach(detectedIds);
+  detach(rejectedCorners);
+  cv::Mat recoveredIdxs{};
+  check_ids(detectedIds, detectedCorners.size());
+  check_markers(detectedCorners);
+  check_markers(rejectedCorners);
+  without_gvl([&] { self->refineDetectedMarkers(image, *board, detectedCorners, detectedIds, rejectedCorners, cameraMatrix, distCoeffs, recoveredIdxs); });
+  return put_list({put(std::move(detectedCorners)), put(std::move(detectedIds)), put(std::move(rejectedCorners)), put(std::move(recoveredIdxs))});
+}
+
+VALUE aruco_aruco_detector_detect_markers_multi_dict_1421(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  std::vector<cv::Mat> corners{};
+  cv::Mat ids{};
+  std::vector<cv::Mat> rejectedImgPoints{};
+  cv::Mat dictIndices{};
+  without_gvl([&] { self->detectMarkersMultiDict(image, corners, ids, rejectedImgPoints, dictIndices); });
+  return put_list({put(std::move(corners)), put(std::move(ids)), put(std::move(rejectedImgPoints)), put(std::move(dictIndices))});
+}
+
+VALUE aruco_aruco_detector_get_dictionary_1422(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::Dictionary result{};
+  result = self->getDictionary();
+  return put(std::move(result));
+}
+
+VALUE aruco_aruco_detector_set_dictionary_1423(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::Dictionary dictionary;
+  args.required("dictionary", dictionary);
+  args.done();
+  check_dictionary(dictionary);
+  self->setDictionary(dictionary);
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_get_dictionaries_1424(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.done();
+  std::vector<cv::aruco::Dictionary> result{};
+  result = self->getDictionaries();
+  return put(std::move(result));
+}
+
+VALUE aruco_aruco_detector_set_dictionaries_1425(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<cv::aruco::Dictionary> dictionaries;
+  args.required("dictionaries", dictionaries);
+  args.done();
+  for (auto& dictionary : dictionaries) check_dictionary(dictionary);
+  self->setDictionaries(dictionaries);
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_get_detector_parameters_1426(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::DetectorParameters result{};
+  result = self->getDetectorParameters();
+  return put(std::move(result));
+}
+
+VALUE aruco_aruco_detector_set_detector_parameters_1427(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::DetectorParameters detectorParameters;
+  args.required("detector_parameters", detectorParameters);
+  args.done();
+  self->setDetectorParameters(detectorParameters);
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_get_refine_parameters_1428(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::RefineParameters result{};
+  result = self->getRefineParameters();
+  return put(std::move(result));
+}
+
+VALUE aruco_aruco_detector_set_refine_parameters_1429(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::RefineParameters refineParameters;
+  args.required("refine_parameters", refineParameters);
+  args.done();
+  self->setRefineParameters(refineParameters);
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_write_1430(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  Ref<cv::FileStorage> fs;
+  args.required("fs", fs);
+  std::string name;
+  args.required("name", name);
+  args.done();
+  self->write(*fs, name);
+  return args.self();
+}
+
+VALUE aruco_aruco_detector_read_1431(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::ArucoDetector> self;
+  args.receiver(self);
+  Ref<cv::FileNode> fn;
+  args.required("fn", fn);
+  args.done();
+  self->read(*fn);
+  return args.self();
+}
+
+VALUE aruco_draw_detected_markers_1432(Args& args) {
+  using namespace cv::aruco;  // for default values
+  InOut image;
+  args.receiver(image);
+  std::vector<cv::Mat> corners;
+  args.required("corners", corners);
+  cv::Mat ids = cv::Mat();
+  args.optional("ids", ids);
+  cv::Scalar borderColor = Scalar(0, 255, 0);
+  args.optional("border_color", borderColor);
+  args.done();
+  cv::aruco::drawDetectedMarkers(image.m, corners, ids, borderColor);
+  put(image);
+  return args.self();
+}
+
+VALUE new_aruco_dictionary(Args& args) {
+  auto result = std::make_shared<cv::aruco::Dictionary>();
+  args.optional("bytes_list", result->bytesList);
+  args.optional("marker_size", result->markerSize);
+  args.optional("max_correction_bits", result->maxCorrectionBits);
+  args.done();
+  detach(result->bytesList);
+  return initialize<cv::aruco::Dictionary>(args.self(), std::move(result));
+}
+
+VALUE aruco_dictionary_bytes_list(Args& args) {
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->bytesList;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_dictionary_bytes_list(Args& args) {
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("bytes_list", value);
+  args.done();
+  detach(value);
+  self->bytesList = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_dictionary_marker_size(Args& args) {
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->markerSize;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_dictionary_marker_size(Args& args) {
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("marker_size", value);
+  args.done();
+  self->markerSize = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_dictionary_max_correction_bits(Args& args) {
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxCorrectionBits;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_dictionary_max_correction_bits(Args& args) {
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("max_correction_bits", value);
+  args.done();
+  self->maxCorrectionBits = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_dictionary_read_dictionary_1440(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  Ref<cv::FileNode> fn;
+  args.required("fn", fn);
+  args.done();
+  bool result{};
+  result = self->readDictionary(*fn);
+  check(result, "cannot read the dictionary");
+  return args.self();
+}
+
+VALUE aruco_dictionary_write_dictionary_1441(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  Ref<cv::FileStorage> fs;
+  args.required("fs", fs);
+  std::string name = String();
+  args.optional("name", name);
+  args.done();
+  check_dictionary(*self);
+  self->writeDictionary(*fs, name);
+  return args.self();
+}
+
+VALUE aruco_dictionary_identify_1442(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  cv::Mat onlyBits;
+  args.required("only_bits", onlyBits);
+  double maxCorrectionRate;
+  args.required("max_correction_rate", maxCorrectionRate);
+  args.done();
+  int idx{};
+  int rotation{};
+  check_dictionary(*self);
+  bool result{};
+  result = self->identify(onlyBits, idx, rotation, maxCorrectionRate);
+  if (!result) return Qnil;
+  return put_list({put(std::move(idx)), put(std::move(rotation))});
+}
+
+VALUE aruco_dictionary_identify_1443(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  cv::Mat onlyCellPixelRatio;
+  args.required("only_cell_pixel_ratio", onlyCellPixelRatio);
+  double maxCorrectionRate;
+  args.required("max_correction_rate", maxCorrectionRate);
+  float validBitIdThreshold;
+  args.required("valid_bit_id_threshold", validBitIdThreshold);
+  args.done();
+  int idx{};
+  int rotation{};
+  check_dictionary(*self);
+  bool result{};
+  result = self->identify(onlyCellPixelRatio, idx, rotation, maxCorrectionRate, validBitIdThreshold);
+  if (!result) return Qnil;
+  return put_list({put(std::move(idx)), put(std::move(rotation))});
+}
+
+VALUE aruco_dictionary_get_distance_to_id_1444(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  cv::Mat bits;
+  args.required("bits", bits);
+  int id;
+  args.required("id", id);
+  bool allRotations = true;
+  args.optional("all_rotations", allRotations);
+  args.done();
+  check_dictionary(*self);
+  int result{};
+  result = self->getDistanceToId(bits, id, allRotations);
+  return put(std::move(result));
+}
+
+VALUE aruco_dictionary_get_distance_to_id_1445(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  cv::Mat onlyCellPixelRatio;
+  args.required("only_cell_pixel_ratio", onlyCellPixelRatio);
+  int id;
+  args.required("id", id);
+  bool allRotations;
+  args.required("all_rotations", allRotations);
+  float validBitIdThreshold;
+  args.required("valid_bit_id_threshold", validBitIdThreshold);
+  args.done();
+  check_dictionary(*self);
+  int result{};
+  result = self->getDistanceToId(onlyCellPixelRatio, id, allRotations, validBitIdThreshold);
+  return put(std::move(result));
+}
+
+VALUE aruco_dictionary_generate_image_marker_1446(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  int id;
+  args.required("id", id);
+  int sidePixels;
+  args.required("side_pixels", sidePixels);
+  int borderBits = 1;
+  args.optional("border_bits", borderBits);
+  args.done();
+  cv::Mat _img{};
+  check_dictionary(*self);
+  require(id >= 0, "there is no such marker");
+  self->generateImageMarker(id, sidePixels, _img, borderBits);
+  return put(std::move(_img));
+}
+
+VALUE aruco_dictionary_get_byte_list_from_bits_1447(Args& args) {
+  using namespace cv::aruco;  // for default values
+  cv::Mat bits;
+  args.required("bits", bits);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::aruco::Dictionary::getByteListFromBits(bits); });
+  return put(std::move(result));
+}
+
+VALUE aruco_dictionary_get_bits_from_byte_list_1448(Args& args) {
+  using namespace cv::aruco;  // for default values
+  cv::Mat byteList;
+  args.required("byte_list", byteList);
+  int markerSize;
+  args.required("marker_size", markerSize);
+  int rotationId = 0;
+  args.optional("rotation_id", rotationId);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::aruco::Dictionary::getBitsFromByteList(byteList, markerSize, rotationId); });
+  return put(std::move(result));
+}
+
+VALUE aruco_dictionary_get_marker_bits_1449(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::Dictionary> self;
+  args.receiver(self);
+  int markerId;
+  args.required("marker_id", markerId);
+  int rotationId = 0;
+  args.optional("rotation_id", rotationId);
+  args.done();
+  check_dictionary(*self);
+  require(markerId >= 0 && rotationId >= 0, "there is no such marker");
+  cv::Mat result{};
+  result = self->getMarkerBits(markerId, rotationId);
+  return put(std::move(result));
+}
+
+VALUE aruco_get_predefined_dictionary_1450(Args& args) {
+  using namespace cv::aruco;  // for default values
+  int dict;
+  args.required("dict", dict);
+  args.done();
+  cv::aruco::Dictionary result{};
+  without_gvl([&] { result = cv::aruco::getPredefinedDictionary(dict); });
+  return put(std::move(result));
+}
+
+VALUE aruco_extend_dictionary_1451(Args& args) {
+  using namespace cv::aruco;  // for default values
+  int nMarkers;
+  args.required("n_markers", nMarkers);
+  int markerSize;
+  args.required("marker_size", markerSize);
+  cv::aruco::Dictionary baseDictionary = Dictionary();
+  args.optional("base_dictionary", baseDictionary);
+  int randomSeed = 0;
+  args.optional("random_seed", randomSeed);
+  args.done();
+  cv::aruco::Dictionary result{};
+  without_gvl([&] { result = cv::aruco::extendDictionary(nMarkers, markerSize, baseDictionary, randomSeed); });
+  return put(std::move(result));
+}
+
+VALUE barcode_barcode_detector_barcode_detector_1452(Args& args) {
+  using namespace cv::barcode;  // for default values
+  args.done();
+  std::shared_ptr<cv::barcode::BarcodeDetector> result;
+  without_gvl([&] { result = std::make_shared<cv::barcode::BarcodeDetector>(); });
+  initialize<cv::barcode::BarcodeDetector>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE barcode_barcode_detector_barcode_detector_1453(Args& args) {
+  using namespace cv::barcode;  // for default values
+  std::string super_resolution_model_path;
+  args.required_path("super_resolution_model_path", super_resolution_model_path);
+  args.done();
+  std::shared_ptr<cv::barcode::BarcodeDetector> result;
+  without_gvl([&] { result = std::make_shared<cv::barcode::BarcodeDetector>(super_resolution_model_path); });
+  initialize<cv::barcode::BarcodeDetector>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE barcode_barcode_detector_decode_with_type_1454(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  std::vector<std::string> decoded_info{};
+  std::vector<std::string> decoded_type{};
+  bool result{};
+  without_gvl([&] { result = self->decodeWithType(img, points, decoded_info, decoded_type); });
+  if (!result) return Qnil;
+  return put_list({put(std::move(decoded_info)), put(std::move(decoded_type))});
+}
+
+VALUE barcode_barcode_detector_detect_and_decode_with_type_1455(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  std::vector<std::string> decoded_info{};
+  std::vector<std::string> decoded_type{};
+  cv::Mat points{};
+  bool result{};
+  without_gvl([&] { result = self->detectAndDecodeWithType(img, decoded_info, decoded_type, points); });
+  if (!result) return Qnil;
+  return put_list({put(std::move(decoded_info)), put(std::move(decoded_type)), put(std::move(points))});
+}
+
+VALUE barcode_barcode_detector_get_downsampling_threshold_1456(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getDownsamplingThreshold();
+  return put(std::move(result));
+}
+
+VALUE barcode_barcode_detector_set_downsampling_threshold_1457(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  double thresh;
+  args.required("thresh", thresh);
+  args.done();
+  self->setDownsamplingThreshold(thresh);
+  return args.self();
+}
+
+VALUE barcode_barcode_detector_get_detector_scales_1458(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  args.done();
+  std::vector<float> sizes{};
+  self->getDetectorScales(sizes);
+  return put(std::move(sizes));
+}
+
+VALUE barcode_barcode_detector_set_detector_scales_1459(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<float> sizes;
+  args.required("sizes", sizes);
+  args.done();
+  self->setDetectorScales(sizes);
+  return args.self();
+}
+
+VALUE barcode_barcode_detector_get_gradient_threshold_1460(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getGradientThreshold();
+  return put(std::move(result));
+}
+
+VALUE barcode_barcode_detector_set_gradient_threshold_1461(Args& args) {
+  using namespace cv::barcode;  // for default values
+  Ref<cv::barcode::BarcodeDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  double thresh;
+  args.required("thresh", thresh);
+  args.done();
+  self->setGradientThreshold(thresh);
+  return args.self();
+}
+
+VALUE new_aruco_charuco_parameters(Args& args) {
+  auto result = std::make_shared<cv::aruco::CharucoParameters>();
+  args.optional("camera_matrix", result->cameraMatrix);
+  args.optional("dist_coeffs", result->distCoeffs);
+  args.optional("min_markers", result->minMarkers);
+  args.optional("try_refine_markers", result->tryRefineMarkers);
+  args.optional("check_markers", result->checkMarkers);
+  args.done();
+  detach(result->cameraMatrix);
+  detach(result->distCoeffs);
+  return initialize<cv::aruco::CharucoParameters>(args.self(), std::move(result));
+}
+
+VALUE aruco_charuco_parameters_camera_matrix(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->cameraMatrix;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_charuco_parameters_camera_matrix(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("camera_matrix", value);
+  args.done();
+  detach(value);
+  self->cameraMatrix = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_charuco_parameters_dist_coeffs(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->distCoeffs;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_charuco_parameters_dist_coeffs(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat value;
+  args.required("dist_coeffs", value);
+  args.done();
+  detach(value);
+  self->distCoeffs = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_charuco_parameters_min_markers(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minMarkers;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_charuco_parameters_min_markers(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_markers", value);
+  args.done();
+  self->minMarkers = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_charuco_parameters_try_refine_markers(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->tryRefineMarkers;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_charuco_parameters_try_refine_markers(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("try_refine_markers", value);
+  args.done();
+  self->tryRefineMarkers = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_charuco_parameters_check_markers(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->checkMarkers;
+  return put(std::move(value));
+}
+
+VALUE set_aruco_charuco_parameters_check_markers(Args& args) {
+  Ref<cv::aruco::CharucoParameters> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("check_markers", value);
+  args.done();
+  self->checkMarkers = std::move(value);
+  return args.self();
+}
+
+VALUE aruco_charuco_detector_charuco_detector_1473(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoBoard> board;
+  args.required("board", board);
+  cv::aruco::CharucoParameters charucoParams = CharucoParameters();
+  args.optional("charuco_params", charucoParams);
+  cv::aruco::DetectorParameters detectorParams = DetectorParameters();
+  args.optional("detector_params", detectorParams);
+  cv::aruco::RefineParameters refineParams = RefineParameters();
+  args.optional("refine_params", refineParams);
+  args.done();
+  std::shared_ptr<cv::aruco::CharucoDetector> result;
+  without_gvl([&] { result = std::make_shared<cv::aruco::CharucoDetector>(*board, charucoParams, detectorParams, refineParams); });
+  initialize<cv::aruco::CharucoDetector>(args.self(), std::move(result));
+  board.share(instance<cv::aruco::CharucoDetector>(args.self()));
+  return args.self();
+}
+
+VALUE aruco_charuco_detector_get_board_1474(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.done();
+  std::shared_ptr<cv::aruco::CharucoBoard> result;
+  result = std::make_shared<cv::aruco::CharucoBoard>(self->getBoard());
+  return wrap<cv::aruco::CharucoBoard>(std::move(result), class_of<cv::aruco::CharucoBoard>, self.holder());
+}
+
+VALUE aruco_charuco_detector_set_board_1475(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  Ref<cv::aruco::CharucoBoard> board;
+  args.required("board", board);
+  args.done();
+  self->setBoard(*board);
+  board.share(instance<cv::aruco::CharucoDetector>(args.self()));
+  return args.self();
+}
+
+VALUE aruco_charuco_detector_get_charuco_parameters_1476(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::CharucoParameters result{};
+  result = self->getCharucoParameters();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_detector_set_charuco_parameters_1477(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::CharucoParameters charucoParameters;
+  args.required("charuco_parameters", charucoParameters);
+  args.done();
+  self->setCharucoParameters(charucoParameters);
+  return args.self();
+}
+
+VALUE aruco_charuco_detector_get_detector_parameters_1478(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::DetectorParameters result{};
+  result = self->getDetectorParameters();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_detector_set_detector_parameters_1479(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::DetectorParameters detectorParameters;
+  args.required("detector_parameters", detectorParameters);
+  args.done();
+  self->setDetectorParameters(detectorParameters);
+  return args.self();
+}
+
+VALUE aruco_charuco_detector_get_refine_parameters_1480(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::aruco::RefineParameters result{};
+  result = self->getRefineParameters();
+  return put(std::move(result));
+}
+
+VALUE aruco_charuco_detector_set_refine_parameters_1481(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::aruco::RefineParameters refineParameters;
+  args.required("refine_parameters", refineParameters);
+  args.done();
+  self->setRefineParameters(refineParameters);
+  return args.self();
+}
+
+VALUE aruco_charuco_detector_detect_board_1482(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  std::vector<cv::Mat> markerCorners = {};
+  args.optional("marker_corners", markerCorners);
+  cv::Mat markerIds = cv::Mat();
+  args.optional("marker_ids", markerIds);
+  args.done();
+  detach(markerCorners);
+  detach(markerIds);
+  cv::Mat charucoCorners{};
+  cv::Mat charucoIds{};
+  check_ids(markerIds, markerCorners.size());
+  check_markers(markerCorners);
+  without_gvl([&] { self->detectBoard(image, charucoCorners, charucoIds, markerCorners, markerIds); });
+  return put_list({put(std::move(charucoCorners)), put(std::move(charucoIds)), put(std::move(markerCorners)), put(std::move(markerIds))});
+}
+
+VALUE aruco_charuco_detector_detect_diamonds_1483(Args& args) {
+  using namespace cv::aruco;  // for default values
+  Ref<cv::aruco::CharucoDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  std::vector<cv::Mat> markerCorners = {};
+  args.optional("marker_corners", markerCorners);
+  cv::Mat markerIds = cv::Mat();
+  args.optional("marker_ids", markerIds);
+  args.done();
+  detach(markerCorners);
+  detach(markerIds);
+  std::vector<cv::Mat> diamondCorners{};
+  cv::Mat diamondIds{};
+  check_ids(markerIds, markerCorners.size());
+  check_markers(markerCorners);
+  without_gvl([&] { self->detectDiamonds(image, diamondCorners, diamondIds, markerCorners, markerIds); });
+  return put_list({put(std::move(diamondCorners)), put(std::move(diamondIds)), put(std::move(markerCorners)), put(std::move(markerIds))});
+}
+
+VALUE aruco_draw_detected_corners_charuco_1484(Args& args) {
+  using namespace cv::aruco;  // for default values
+  InOut image;
+  args.receiver(image);
+  cv::Mat charucoCorners;
+  args.required("charuco_corners", charucoCorners);
+  cv::Mat charucoIds = cv::Mat();
+  args.optional("charuco_ids", charucoIds);
+  cv::Scalar cornerColor = Scalar(255, 0, 0);
+  args.optional("corner_color", cornerColor);
+  args.done();
+  cv::aruco::drawDetectedCornersCharuco(image.m, charucoCorners, charucoIds, cornerColor);
+  put(image);
+  return args.self();
+}
+
+VALUE aruco_draw_detected_diamonds_1485(Args& args) {
+  using namespace cv::aruco;  // for default values
+  InOut image;
+  args.receiver(image);
+  std::vector<cv::Mat> diamondCorners;
+  args.required("diamond_corners", diamondCorners);
+  cv::Mat diamondIds = cv::Mat();
+  args.optional("diamond_ids", diamondIds);
+  cv::Scalar borderColor = Scalar(0, 0, 255);
+  args.optional("border_color", borderColor);
+  args.done();
+  cv::aruco::drawDetectedDiamonds(image.m, diamondCorners, diamondIds, borderColor);
+  put(image);
+  return args.self();
+}
+
+VALUE face_detector_yn_set_input_size_1486(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size input_size;
+  args.required("input_size", input_size);
+  args.done();
+  self->setInputSize(input_size);
+  return args.self();
+}
+
+VALUE face_detector_yn_get_input_size_1487(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.done();
+  cv::Size result{};
+  result = self->getInputSize();
+  return put(std::move(result));
+}
+
+VALUE face_detector_yn_set_score_threshold_1488(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.check_frozen();
+  float score_threshold;
+  args.required("score_threshold", score_threshold);
+  args.done();
+  self->setScoreThreshold(score_threshold);
+  return args.self();
+}
+
+VALUE face_detector_yn_get_score_threshold_1489(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getScoreThreshold();
+  return put(std::move(result));
+}
+
+VALUE face_detector_yn_set_nms_threshold_1490(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.check_frozen();
+  float nms_threshold;
+  args.required("nms_threshold", nms_threshold);
+  args.done();
+  self->setNMSThreshold(nms_threshold);
+  return args.self();
+}
+
+VALUE face_detector_yn_get_nms_threshold_1491(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getNMSThreshold();
+  return put(std::move(result));
+}
+
+VALUE face_detector_yn_set_top_k_1492(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.check_frozen();
+  int top_k;
+  args.required("top_k", top_k);
+  args.done();
+  self->setTopK(top_k);
+  return args.self();
+}
+
+VALUE face_detector_yn_get_top_k_1493(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getTopK();
+  return put(std::move(result));
+}
+
+VALUE face_detector_yn_detect_1494(Args& args) {
+  Ref<cv::FaceDetectorYN> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  cv::Mat faces{};
+  int result{};
+  without_gvl([&] { result = self->detect(image, faces); });
+  return put_list({put(std::move(result)), put(std::move(faces))});
+}
+
+VALUE face_detector_yn_create_1495(Args& args) {
+  std::string model;
+  args.required_path("model", model);
+  std::string config;
+  args.required_path("config", config);
+  cv::Size input_size;
+  args.required("input_size", input_size);
+  float score_threshold = 0.9f;
+  args.optional("score_threshold", score_threshold);
+  float nms_threshold = 0.3f;
+  args.optional("nms_threshold", nms_threshold);
+  int top_k = 5000;
+  args.optional("top_k", top_k);
+  int backend_id = 0;
+  args.optional("backend_id", backend_id);
+  int target_id = 0;
+  args.optional("target_id", target_id);
+  args.done();
+  std::shared_ptr<cv::FaceDetectorYN> result;
+  without_gvl([&] { result = cv::FaceDetectorYN::create(model, config, input_size, score_threshold, nms_threshold, top_k, backend_id, target_id); });
+  initialize<cv::FaceDetectorYN>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE face_detector_yn_create_1496(Args& args) {
+  std::string framework;
+  args.required("framework", framework);
+  std::vector<uchar> bufferModel;
+  args.required("buffer_model", bufferModel);
+  std::vector<uchar> bufferConfig;
+  args.required("buffer_config", bufferConfig);
+  cv::Size input_size;
+  args.required("input_size", input_size);
+  float score_threshold = 0.9f;
+  args.optional("score_threshold", score_threshold);
+  float nms_threshold = 0.3f;
+  args.optional("nms_threshold", nms_threshold);
+  int top_k = 5000;
+  args.optional("top_k", top_k);
+  int backend_id = 0;
+  args.optional("backend_id", backend_id);
+  int target_id = 0;
+  args.optional("target_id", target_id);
+  args.done();
+  std::shared_ptr<cv::FaceDetectorYN> result;
+  without_gvl([&] { result = cv::FaceDetectorYN::create(framework, bufferModel, bufferConfig, input_size, score_threshold, nms_threshold, top_k, backend_id, target_id); });
+  initialize<cv::FaceDetectorYN>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE face_recognizer_sf_align_crop_1497(Args& args) {
+  Ref<cv::FaceRecognizerSF> self;
+  args.receiver(self);
+  cv::Mat src_img;
+  args.required("src_img", src_img);
+  cv::Mat face_box;
+  args.required("face_box", face_box);
+  args.done();
+  cv::Mat aligned_img{};
+  without_gvl([&] { self->alignCrop(src_img, face_box, aligned_img); });
+  return put(std::move(aligned_img));
+}
+
+VALUE face_recognizer_sf_feature_1498(Args& args) {
+  Ref<cv::FaceRecognizerSF> self;
+  args.receiver(self);
+  cv::Mat aligned_img;
+  args.required("aligned_img", aligned_img);
+  args.done();
+  cv::Mat face_feature{};
+  without_gvl([&] { self->feature(aligned_img, face_feature); });
+  return put(std::move(face_feature));
+}
+
+VALUE face_recognizer_sf_match_1499(Args& args) {
+  Ref<cv::FaceRecognizerSF> self;
+  args.receiver(self);
+  cv::Mat face_feature1;
+  args.required("face_feature1", face_feature1);
+  cv::Mat face_feature2;
+  args.required("face_feature2", face_feature2);
+  int dis_type = FaceRecognizerSF::FR_COSINE;
+  args.optional("dis_type", dis_type);
+  args.done();
+  double result{};
+  without_gvl([&] { result = self->match(face_feature1, face_feature2, dis_type); });
+  return put(std::move(result));
+}
+
+VALUE face_recognizer_sf_create_1500(Args& args) {
+  std::string model;
+  args.required_path("model", model);
+  std::string config;
+  args.required_path("config", config);
+  int backend_id = 0;
+  args.optional("backend_id", backend_id);
+  int target_id = 0;
+  args.optional("target_id", target_id);
+  args.done();
+  std::shared_ptr<cv::FaceRecognizerSF> result;
+  without_gvl([&] { result = cv::FaceRecognizerSF::create(model, config, backend_id, target_id); });
+  initialize<cv::FaceRecognizerSF>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE face_recognizer_sf_create_1501(Args& args) {
+  std::string framework;
+  args.required("framework", framework);
+  std::vector<uchar> bufferModel;
+  args.required("buffer_model", bufferModel);
+  std::vector<uchar> bufferConfig;
+  args.required("buffer_config", bufferConfig);
+  int backend_id = 0;
+  args.optional("backend_id", backend_id);
+  int target_id = 0;
+  args.optional("target_id", target_id);
+  args.done();
+  std::shared_ptr<cv::FaceRecognizerSF> result;
+  without_gvl([&] { result = cv::FaceRecognizerSF::create(framework, bufferModel, bufferConfig, backend_id, target_id); });
+  initialize<cv::FaceRecognizerSF>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE graphical_code_detector_detect_1502(Args& args) {
+  Ref<cv::GraphicalCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  cv::Mat points{};
+  bool result{};
+  without_gvl([&] { result = self->detect(img, points); });
+  if (!result) return Qnil;
+  return put(std::move(points));
+}
+
+VALUE graphical_code_detector_decode_1503(Args& args) {
+  Ref<cv::GraphicalCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  cv::Mat straight_code{};
+  std::string result{};
+  without_gvl([&] { result = self->decode(img, points, straight_code); });
+  return put_list({put(std::move(result)), put(std::move(straight_code))});
+}
+
+VALUE graphical_code_detector_detect_and_decode_1504(Args& args) {
+  Ref<cv::GraphicalCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  cv::Mat points{};
+  cv::Mat straight_code{};
+  std::string result{};
+  without_gvl([&] { result = self->detectAndDecode(img, points, straight_code); });
+  return put_list({put(std::move(result)), put(std::move(points)), put(std::move(straight_code))});
+}
+
+VALUE graphical_code_detector_detect_multi_1505(Args& args) {
+  Ref<cv::GraphicalCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  cv::Mat points{};
+  bool result{};
+  without_gvl([&] { result = self->detectMulti(img, points); });
+  if (!result) return Qnil;
+  return put(std::move(points));
+}
+
+VALUE graphical_code_detector_decode_multi_1506(Args& args) {
+  Ref<cv::GraphicalCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  std::vector<std::string> decoded_info{};
+  std::vector<cv::Mat> straight_code{};
+  bool result{};
+  without_gvl([&] { result = self->decodeMulti(img, points, decoded_info, straight_code); });
+  if (!result) return Qnil;
+  return put_list({put(std::move(decoded_info)), put(std::move(straight_code))});
+}
+
+VALUE graphical_code_detector_detect_and_decode_multi_1507(Args& args) {
+  Ref<cv::GraphicalCodeDetector> self;
+  args.receiver(self);
+  cv::Mat img;
+  args.required("img", img);
+  args.done();
+  std::vector<std::string> decoded_info{};
+  cv::Mat points{};
+  std::vector<cv::Mat> straight_code{};
+  bool result{};
+  without_gvl([&] { result = self->detectAndDecodeMulti(img, decoded_info, points, straight_code); });
+  if (!result) return Qnil;
+  return put_list({put(std::move(decoded_info)), put(std::move(points)), put(std::move(straight_code))});
+}
+
+VALUE mcc_c_checker_create_1508(Args& args) {
+  using namespace cv::mcc;  // for default values
+  args.done();
+  std::shared_ptr<cv::mcc::CChecker> result;
+  without_gvl([&] { result = cv::mcc::CChecker::create(); });
+  initialize<cv::mcc::CChecker>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE mcc_c_checker_set_target_1509(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::mcc::ColorChart _target;
+  args.required("target", _target);
+  args.done();
+  self->setTarget(_target);
+  return args.self();
+}
+
+VALUE mcc_c_checker_set_box_1510(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<cv::Point2f> _box;
+  args.required("box", _box);
+  args.done();
+  self->setBox(_box);
+  return args.self();
+}
+
+VALUE mcc_c_checker_set_charts_rgb_1511(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat _chartsRGB;
+  args.required("charts_rgb", _chartsRGB);
+  args.done();
+  self->setChartsRGB(_chartsRGB);
+  return args.self();
+}
+
+VALUE mcc_c_checker_set_charts_y_cb_cr_1512(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat _chartsYCbCr;
+  args.required("charts_y_cb_cr", _chartsYCbCr);
+  args.done();
+  self->setChartsYCbCr(_chartsYCbCr);
+  return args.self();
+}
+
+VALUE mcc_c_checker_set_cost_1513(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.check_frozen();
+  float _cost;
+  args.required("cost", _cost);
+  args.done();
+  self->setCost(_cost);
+  return args.self();
+}
+
+VALUE mcc_c_checker_set_center_1514(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Point2f _center;
+  args.required("center", _center);
+  args.done();
+  self->setCenter(_center);
+  return args.self();
+}
+
+VALUE mcc_c_checker_get_target_1515(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.done();
+  cv::mcc::ColorChart result{};
+  result = self->getTarget();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_get_box_1516(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.done();
+  std::vector<cv::Point2f> result{};
+  result = self->getBox();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_get_color_charts_1517(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.done();
+  std::vector<cv::Point2f> result{};
+  result = self->getColorCharts();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_get_charts_rgb_1518(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  bool getStats = true;
+  args.optional("get_stats", getStats);
+  args.done();
+  cv::Mat result{};
+  result = self->getChartsRGB(getStats);
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_get_charts_y_cb_cr_1519(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getChartsYCbCr();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_get_cost_1520(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getCost();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_get_center_1521(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CChecker> self;
+  args.receiver(self);
+  args.done();
+  cv::Point2f result{};
+  result = self->getCenter();
+  return put(std::move(result));
+}
+
+VALUE new_mcc_detector_parameters_mcc(Args& args) {
+  auto result = std::make_shared<cv::mcc::DetectorParametersMCC>();
+  args.optional("adaptive_thresh_win_size_min", result->adaptiveThreshWinSizeMin);
+  args.optional("adaptive_thresh_win_size_max", result->adaptiveThreshWinSizeMax);
+  args.optional("adaptive_thresh_win_size_step", result->adaptiveThreshWinSizeStep);
+  args.optional("adaptive_thresh_constant", result->adaptiveThreshConstant);
+  args.optional("min_contours_area_rate", result->minContoursAreaRate);
+  args.optional("min_contours_area", result->minContoursArea);
+  args.optional("confidence_threshold", result->confidenceThreshold);
+  args.optional("min_contour_solidity", result->minContourSolidity);
+  args.optional("find_candidates_approx_poly_dp_eps_multiplier", result->findCandidatesApproxPolyDPEpsMultiplier);
+  args.optional("border_width", result->borderWidth);
+  args.optional("b0factor", result->B0factor);
+  args.optional("max_error", result->maxError);
+  args.optional("min_contour_points_allowed", result->minContourPointsAllowed);
+  args.optional("min_contour_length_allowed", result->minContourLengthAllowed);
+  args.optional("min_inter_contour_distance", result->minInterContourDistance);
+  args.optional("min_inter_checker_distance", result->minInterCheckerDistance);
+  args.optional("min_image_size", result->minImageSize);
+  args.optional("min_group_size", result->minGroupSize);
+  args.done();
+  return initialize<cv::mcc::DetectorParametersMCC>(args.self(), std::move(result));
+}
+
+VALUE mcc_detector_parameters_mcc_adaptive_thresh_win_size_min(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshWinSizeMin;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_min(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("adaptive_thresh_win_size_min", value);
+  args.done();
+  self->adaptiveThreshWinSizeMin = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_adaptive_thresh_win_size_max(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshWinSizeMax;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_max(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("adaptive_thresh_win_size_max", value);
+  args.done();
+  self->adaptiveThreshWinSizeMax = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_adaptive_thresh_win_size_step(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshWinSizeStep;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_step(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("adaptive_thresh_win_size_step", value);
+  args.done();
+  self->adaptiveThreshWinSizeStep = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_adaptive_thresh_constant(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->adaptiveThreshConstant;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_adaptive_thresh_constant(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("adaptive_thresh_constant", value);
+  args.done();
+  self->adaptiveThreshConstant = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_contours_area_rate(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minContoursAreaRate;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_contours_area_rate(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_contours_area_rate", value);
+  args.done();
+  self->minContoursAreaRate = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_contours_area(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minContoursArea;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_contours_area(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_contours_area", value);
+  args.done();
+  self->minContoursArea = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_confidence_threshold(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->confidenceThreshold;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_confidence_threshold(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("confidence_threshold", value);
+  args.done();
+  self->confidenceThreshold = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_contour_solidity(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minContourSolidity;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_contour_solidity(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_contour_solidity", value);
+  args.done();
+  self->minContourSolidity = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_find_candidates_approx_poly_dp_eps_multiplier(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->findCandidatesApproxPolyDPEpsMultiplier;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_find_candidates_approx_poly_dp_eps_multiplier(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("find_candidates_approx_poly_dp_eps_multiplier", value);
+  args.done();
+  self->findCandidatesApproxPolyDPEpsMultiplier = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_border_width(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->borderWidth;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_border_width(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("border_width", value);
+  args.done();
+  self->borderWidth = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_b0factor(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->B0factor;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_b0factor(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("b0factor", value);
+  args.done();
+  self->B0factor = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_max_error(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->maxError;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_max_error(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  float value;
+  args.required("max_error", value);
+  args.done();
+  self->maxError = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_contour_points_allowed(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minContourPointsAllowed;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_contour_points_allowed(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_contour_points_allowed", value);
+  args.done();
+  self->minContourPointsAllowed = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_contour_length_allowed(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minContourLengthAllowed;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_contour_length_allowed(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_contour_length_allowed", value);
+  args.done();
+  self->minContourLengthAllowed = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_inter_contour_distance(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minInterContourDistance;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_inter_contour_distance(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_inter_contour_distance", value);
+  args.done();
+  self->minInterContourDistance = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_inter_checker_distance(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minInterCheckerDistance;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_inter_checker_distance(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_inter_checker_distance", value);
+  args.done();
+  self->minInterCheckerDistance = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_image_size(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minImageSize;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_image_size(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_image_size", value);
+  args.done();
+  self->minImageSize = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_detector_parameters_mcc_min_group_size(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minGroupSize;
+  return put(std::move(value));
+}
+
+VALUE set_mcc_detector_parameters_mcc_min_group_size(Args& args) {
+  Ref<cv::mcc::DetectorParametersMCC> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_group_size", value);
+  args.done();
+  self->minGroupSize = std::move(value);
+  return args.self();
+}
+
+VALUE mcc_c_checker_detector_process_1559(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  std::vector<cv::Rect> regionsOfInterest;
+  args.required("regions_of_interest", regionsOfInterest);
+  int nc = 1;
+  args.optional("nc", nc);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->process(image, regionsOfInterest, nc); });
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_detector_process_1560(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  int nc = 1;
+  args.optional("nc", nc);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->process(image, nc); });
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_detector_get_best_color_checker_1561(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.done();
+  std::shared_ptr<cv::mcc::CChecker> result;
+  result = self->getBestColorChecker();
+  if (!result) return Qnil;
+  return wrap<cv::mcc::CChecker>(std::move(result), class_of<cv::mcc::CChecker>, self.holder());
+}
+
+VALUE mcc_c_checker_detector_get_list_color_checker_1562(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.done();
+  std::vector<cv::Ptr<cv::mcc::CChecker>> result{};
+  result = self->getListColorChecker();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_detector_create_1563(Args& args) {
+  using namespace cv::mcc;  // for default values
+  args.done();
+  std::shared_ptr<cv::mcc::CCheckerDetector> result;
+  without_gvl([&] { result = cv::mcc::CCheckerDetector::create(); });
+  initialize<cv::mcc::CCheckerDetector>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE mcc_c_checker_detector_create_1564(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::dnn::Net> net;
+  args.required("net", net);
+  args.done();
+  std::shared_ptr<cv::mcc::CCheckerDetector> result;
+  without_gvl([&] { result = cv::mcc::CCheckerDetector::create(*net); });
+  initialize<cv::mcc::CCheckerDetector>(args.self(), std::move(result));
+  net.share(instance<cv::mcc::CCheckerDetector>(args.self()));
+  return args.self();
+}
+
+VALUE mcc_c_checker_detector_draw_1565(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  std::vector<Ref<cv::mcc::CChecker>> checkers;
+  args.required("checkers", checkers);
+  InOut img;
+  args.required("img", img);
+  cv::Scalar color = CV_RGB(0,250,0);
+  args.optional("color", color);
+  int thickness = 2;
+  args.optional("thickness", thickness);
+  args.done();
+  auto checkers_objects = pointers(checkers);
+  without_gvl([&] { self->draw(checkers_objects, img.m, color, thickness); }, !NIL_P(img.object));
+  return put(img);
+}
+
+VALUE mcc_c_checker_detector_get_ref_colors_1566(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat result{};
+  result = self->getRefColors();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_detector_set_detection_params_1567(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::mcc::DetectorParametersMCC params;
+  args.required("params", params);
+  args.done();
+  self->setDetectionParams(params);
+  return args.self();
+}
+
+VALUE mcc_c_checker_detector_set_color_chart_type_1568(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::mcc::ColorChart chartType;
+  args.required("chart_type", chartType);
+  args.done();
+  self->setColorChartType(chartType);
+  return args.self();
+}
+
+VALUE mcc_c_checker_detector_set_use_dnn_model_1569(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool useDnn;
+  args.required("use_dnn", useDnn);
+  args.done();
+  self->setUseDnnModel(useDnn);
+  return args.self();
+}
+
+VALUE mcc_c_checker_detector_get_use_dnn_model_1570(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getUseDnnModel();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_detector_get_detection_params_1571(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::mcc::DetectorParametersMCC result{};
+  result = self->getDetectionParams();
+  return put(std::move(result));
+}
+
+VALUE mcc_c_checker_detector_get_color_chart_type_1572(Args& args) {
+  using namespace cv::mcc;  // for default values
+  Ref<cv::mcc::CCheckerDetector> self;
+  args.receiver(self);
+  args.done();
+  cv::mcc::ColorChart result{};
+  result = self->getColorChartType();
+  return put(std::move(result));
+}
+
+VALUE dnn_get_available_targets_1573(Args& args) {
+  using namespace cv::dnn;  // for default values
+  cv::dnn::Backend be;
+  args.required("be", be);
+  args.done();
+  std::vector<cv::dnn::Target> result{};
+  without_gvl([&] { result = cv::dnn::getAvailableTargets(be); });
+  return put(std::move(result));
+}
+
+VALUE dnn_layer_info_blobs(Args& args) {
+  Ref<cv::dnn::LayerInfo> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->blobs;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_layer_info_blobs(Args& args) {
+  Ref<cv::dnn::LayerInfo> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<cv::Mat> value;
+  args.required("blobs", value);
+  args.done();
+  detach(value);
+  self->blobs = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_layer_info_name(Args& args) {
+  Ref<cv::dnn::LayerInfo> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->name;
+  return put(std::move(value));
+}
+
+VALUE dnn_layer_info_type(Args& args) {
+  Ref<cv::dnn::LayerInfo> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->type;
+  return put(std::move(value));
+}
+
+VALUE dnn_layer_info_output_name_to_index_1578(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::LayerInfo> self;
+  args.receiver(self);
+  std::string outputName;
+  args.required("output_name", outputName);
+  args.done();
+  int result{};
+  without_gvl([&] { result = self->outputNameToIndex(outputName); });
+  return put(std::move(result));
+}
+
+VALUE dnn_layer_preferable_target(Args& args) {
+  Ref<cv::dnn::Layer> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->preferableTarget;
+  return put(std::move(value));
+}
+
+VALUE dnn_layer_finalize_1580(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Layer> self;
+  args.receiver(self);
+  std::vector<cv::Mat> inputs;
+  args.required("inputs", inputs);
+  args.done();
+  std::vector<cv::Mat> outputs{};
+  without_gvl([&] { self->finalize(inputs, outputs); });
+  return put(std::move(outputs));
+}
+
+VALUE dnn_layer_run_1581(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Layer> self;
+  args.receiver(self);
+  std::vector<cv::Mat> inputs;
+  args.required("inputs", inputs);
+  std::vector<cv::Mat> internals;
+  args.required("internals", internals);
+  args.done();
+  detach(internals);
+  std::vector<cv::Mat> outputs{};
+  without_gvl([&] { self->run(inputs, outputs, internals); });
+  return put_list({put(std::move(outputs)), put(std::move(internals))});
+}
+
+VALUE dnn_net_net_1582(Args& args) {
+  using namespace cv::dnn;  // for default values
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(); });
+  initialize<cv::dnn::Net>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_net_read_from_model_optimizer_1583(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string xml;
+  args.required_path("xml", xml);
+  std::string bin;
+  args.required_path("bin", bin);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::Net::readFromModelOptimizer(xml, bin)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_net_read_from_model_optimizer_1584(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<uchar> bufferModelConfig;
+  args.required("buffer_model_config", bufferModelConfig);
+  std::vector<uchar> bufferWeights;
+  args.required("buffer_weights", bufferWeights);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::Net::readFromModelOptimizer(bufferModelConfig, bufferWeights)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_net_empty_1585(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->empty(); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_dump_1586(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  std::string result{};
+  without_gvl([&] { result = self->dump(); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_dump_to_file_1587(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string path;
+  args.required_path("path", path);
+  args.done();
+  without_gvl([&] { self->dumpToFile(path); });
+  return args.self();
+}
+
+VALUE dnn_net_dump_to_pbtxt_1588(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string path;
+  args.required_path("path", path);
+  args.done();
+  without_gvl([&] { self->dumpToPbtxt(path); });
+  return args.self();
+}
+
+VALUE dnn_net_add_layer_1589(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string name;
+  args.required("name", name);
+  std::string type;
+  args.required("type", type);
+  int dtype;
+  args.required("dtype", dtype);
+  cv::dnn::LayerParams params;
+  args.required("params", params);
+  args.done();
+  int result{};
+  without_gvl([&] { result = self->addLayer(name, type, dtype, params); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_add_layer_to_prev_1590(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string name;
+  args.required("name", name);
+  std::string type;
+  args.required("type", type);
+  int dtype;
+  args.required("dtype", dtype);
+  cv::dnn::LayerParams params;
+  args.required("params", params);
+  args.done();
+  int result{};
+  without_gvl([&] { result = self->addLayerToPrev(name, type, dtype, params); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_layer_id_1591(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string layer;
+  args.required("layer", layer);
+  args.done();
+  int result{};
+  result = self->getLayerId(layer);
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_layer_names_1592(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  std::vector<std::string> result{};
+  result = self->getLayerNames();
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_layer_1593(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  int layerId;
+  args.required("layer_id", layerId);
+  args.done();
+  std::shared_ptr<cv::dnn::Layer> result;
+  result = self->getLayer(layerId);
+  return wrap<cv::dnn::Layer>(std::move(result), class_of<cv::dnn::Layer>, self.holder());
+}
+
+VALUE dnn_net_get_layer_1594(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string layerName;
+  args.required("layer_name", layerName);
+  args.done();
+  std::shared_ptr<cv::dnn::Layer> result;
+  result = self->getLayer(layerName);
+  return wrap<cv::dnn::Layer>(std::move(result), class_of<cv::dnn::Layer>, self.holder());
+}
+
+VALUE dnn_net_connect_1595(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string outPin;
+  args.required("out_pin", outPin);
+  std::string inpPin;
+  args.required("inp_pin", inpPin);
+  args.done();
+  without_gvl([&] { self->connect(outPin, inpPin); });
+  return args.self();
+}
+
+VALUE dnn_net_register_output_1596(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string outputName;
+  args.required("output_name", outputName);
+  int layerId;
+  args.required("layer_id", layerId);
+  int outputPort;
+  args.required("output_port", outputPort);
+  args.done();
+  int result{};
+  without_gvl([&] { result = self->registerOutput(outputName, layerId, outputPort); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_set_inputs_names_1597(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<std::string> inputBlobNames;
+  args.required("input_blob_names", inputBlobNames);
+  args.done();
+  self->setInputsNames(inputBlobNames);
+  return args.self();
+}
+
+VALUE dnn_net_set_input_shape_1598(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string inputName;
+  args.required("input_name", inputName);
+  cv::MatShape shape;
+  args.required("shape", shape);
+  args.done();
+  without_gvl([&] { self->setInputShape(inputName, shape); });
+  return args.self();
+}
+
+VALUE dnn_net_forward_1599(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string outputName = String();
+  args.optional("output_name", outputName);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = self->forward(outputName); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_forward_1600(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::vector<std::string> outBlobNames;
+  args.required("out_blob_names", outBlobNames);
+  args.done();
+  std::vector<cv::Mat> outputBlobs{};
+  without_gvl([&] { self->forward(outputBlobs, outBlobNames); });
+  return put(std::move(outputBlobs));
+}
+
+VALUE dnn_net_forward_1601(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::vector<std::string> outBlobNames;
+  args.required("out_blob_names", outBlobNames);
+  args.done();
+  std::vector<std::vector<cv::Mat>> outputBlobs{};
+  without_gvl([&] { self->forward(outputBlobs, outBlobNames); });
+  return put(std::move(outputBlobs));
+}
+
+VALUE dnn_net_set_preferable_backend_1602(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  int backendId;
+  args.required("backend_id", backendId);
+  args.done();
+  self->setPreferableBackend(backendId);
+  return args.self();
+}
+
+VALUE dnn_net_set_preferable_target_1603(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  int targetId;
+  args.required("target_id", targetId);
+  args.done();
+  self->setPreferableTarget(targetId);
+  return args.self();
+}
+
+VALUE dnn_net_finalize_net_1604(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->finalizeNet(); });
+  return args.self();
+}
+
+VALUE dnn_net_set_tracing_mode_1605(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::dnn::TracingMode tracingMode;
+  args.required("tracing_mode", tracingMode);
+  args.done();
+  self->setTracingMode(tracingMode);
+  return args.self();
+}
+
+VALUE dnn_net_get_tracing_mode_1606(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  cv::dnn::TracingMode result{};
+  result = self->getTracingMode();
+  return put(std::move(result));
+}
+
+VALUE dnn_net_set_profiling_mode_1607(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::dnn::ProfilingMode profilingMode;
+  args.required("profiling_mode", profilingMode);
+  args.done();
+  self->setProfilingMode(profilingMode);
+  return args.self();
+}
+
+VALUE dnn_net_get_profiling_mode_1608(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  cv::dnn::ProfilingMode result{};
+  result = self->getProfilingMode();
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_model_format_1609(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  cv::dnn::ModelFormat result{};
+  result = self->getModelFormat();
+  return put(std::move(result));
+}
+
+VALUE dnn_net_set_input_1610(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat blob;
+  args.required("blob", blob);
+  std::string name = "";
+  args.optional("name", name);
+  double scalefactor = 1.0;
+  args.optional("scalefactor", scalefactor);
+  cv::Scalar mean = Scalar();
+  args.optional("mean", mean);
+  args.done();
+  without_gvl([&] { self->setInput(blob, name, scalefactor, mean); });
+  return args.self();
+}
+
+VALUE dnn_net_set_param_1611(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  int layer;
+  args.required("layer", layer);
+  int numParam;
+  args.required("num_param", numParam);
+  cv::Mat blob;
+  args.required("blob", blob);
+  args.done();
+  require(numParam >= 0, "there is no such parameter");
+  without_gvl([&] { self->setParam(layer, numParam, blob); });
+  return args.self();
+}
+
+VALUE dnn_net_set_param_1612(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string layerName;
+  args.required("layer_name", layerName);
+  int numParam;
+  args.required("num_param", numParam);
+  cv::Mat blob;
+  args.required("blob", blob);
+  args.done();
+  require(numParam >= 0, "there is no such parameter");
+  without_gvl([&] { self->setParam(layerName, numParam, blob); });
+  return args.self();
+}
+
+VALUE dnn_net_get_param_1613(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  int layer;
+  args.required("layer", layer);
+  int numParam = 0;
+  args.optional("num_param", numParam);
+  args.done();
+  require(numParam >= 0, "there is no such parameter");
+  cv::Mat result{};
+  without_gvl([&] { result = self->getParam(layer, numParam); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_param_1614(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string layerName;
+  args.required("layer_name", layerName);
+  int numParam = 0;
+  args.optional("num_param", numParam);
+  args.done();
+  require(numParam >= 0, "there is no such parameter");
+  cv::Mat result{};
+  without_gvl([&] { result = self->getParam(layerName, numParam); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_unconnected_out_layers_1615(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  std::vector<int> result{};
+  result = self->getUnconnectedOutLayers();
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_unconnected_out_layers_names_1616(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  std::vector<std::string> result{};
+  result = self->getUnconnectedOutLayersNames();
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_layer_shapes_1617(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::vector<cv::MatShape> netInputShapes;
+  args.required("net_input_shapes", netInputShapes);
+  std::vector<int> netInputTypes;
+  args.required("net_input_types", netInputTypes);
+  int layerId;
+  args.required("layer_id", layerId);
+  args.done();
+  std::vector<cv::MatShape> inLayerShapes{};
+  std::vector<cv::MatShape> outLayerShapes{};
+  check_shapes(netInputShapes, netInputTypes);
+  without_gvl([&] { self->getLayerShapes(netInputShapes, netInputTypes, layerId, inLayerShapes, outLayerShapes); });
+  return put_list({put(std::move(inLayerShapes)), put(std::move(outLayerShapes))});
+}
+
+VALUE dnn_net_get_flops_1618(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::vector<cv::MatShape> netInputShapes;
+  args.required("net_input_shapes", netInputShapes);
+  std::vector<int> netInputTypes;
+  args.required("net_input_types", netInputTypes);
+  args.done();
+  check_shapes(netInputShapes, netInputTypes);
+  int64_t result{};
+  without_gvl([&] { result = self->getFLOPS(netInputShapes, netInputTypes); });
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_layer_types_1619(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  std::vector<std::string> layersTypes{};
+  self->getLayerTypes(layersTypes);
+  return put(std::move(layersTypes));
+}
+
+VALUE dnn_net_get_layers_count_1620(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::string layerType;
+  args.required("layer_type", layerType);
+  args.done();
+  int result{};
+  result = self->getLayersCount(layerType);
+  return put(std::move(result));
+}
+
+VALUE dnn_net_get_memory_consumption_1621(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  std::vector<cv::MatShape> netInputShapes;
+  args.required("net_input_shapes", netInputShapes);
+  std::vector<int> netInputTypes;
+  args.required("net_input_types", netInputTypes);
+  args.done();
+  size_t weights{};
+  size_t blobs{};
+  check_shapes(netInputShapes, netInputTypes);
+  without_gvl([&] { self->getMemoryConsumption(netInputShapes, netInputTypes, weights, blobs); });
+  return put_list({put(std::move(weights)), put(std::move(blobs))});
+}
+
+VALUE dnn_net_enable_fusion_1622(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  bool fusion;
+  args.required("fusion", fusion);
+  args.done();
+  without_gvl([&] { self->enableFusion(fusion); });
+  return args.self();
+}
+
+VALUE dnn_net_enable_winograd_1623(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  bool useWinograd;
+  args.required("use_winograd", useWinograd);
+  args.done();
+  without_gvl([&] { self->enableWinograd(useWinograd); });
+  return args.self();
+}
+
+VALUE dnn_net_enable_tf32_1624(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  bool useTF32;
+  args.required("use_tf32", useTF32);
+  args.done();
+  without_gvl([&] { self->enableTF32(useTF32); });
+  return args.self();
+}
+
+VALUE dnn_net_get_perf_profile_1625(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  std::vector<double> timings{};
+  int64_t result{};
+  result = self->getPerfProfile(timings);
+  return put_list({put(std::move(result)), put(std::move(timings))});
+}
+
+VALUE dnn_net_enable_kv_cache_1626(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->enableKVCache(); });
+  return args.self();
+}
+
+VALUE dnn_net_disable_kv_cache_1627(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->disableKVCache(); });
+  return args.self();
+}
+
+VALUE dnn_net_reset_kv_cache_1628(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->resetKVCache(); });
+  return args.self();
+}
+
+VALUE dnn_net_reserve_kv_cache_1629(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  int maxSequenceLength;
+  args.required("max_sequence_length", maxSequenceLength);
+  args.done();
+  without_gvl([&] { self->reserveKVCache(maxSequenceLength); });
+  return args.self();
+}
+
+VALUE dnn_net_print_perf_profile_1630(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->printPerfProfile(); });
+  return args.self();
+}
+
+VALUE dnn_read_net_from_tflite_1631(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  int engine = ENGINE_AUTO;
+  args.optional("engine", engine);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromTFLite(model, engine)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_from_tflite_1632(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<uchar> bufferModel;
+  args.required("buffer_model", bufferModel);
+  int engine = ENGINE_AUTO;
+  args.optional("engine", engine);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromTFLite(bufferModel, engine)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_1633(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  std::string framework = "";
+  args.optional("framework", framework);
+  int engine = ENGINE_AUTO;
+  args.optional("engine", engine);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNet(model, config, framework, engine)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_1634(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string framework;
+  args.required("framework", framework);
+  std::vector<uchar> bufferModel;
+  args.required("buffer_model", bufferModel);
+  std::vector<uchar> bufferConfig = std::vector<uchar>();
+  args.optional("buffer_config", bufferConfig);
+  int engine = ENGINE_AUTO;
+  args.optional("engine", engine);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNet(framework, bufferModel, bufferConfig, engine)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_from_model_optimizer_1635(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string xml;
+  args.required_path("xml", xml);
+  std::string bin = "";
+  args.optional("bin", bin);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromModelOptimizer(xml, bin)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_from_model_optimizer_1636(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<uchar> bufferModelConfig;
+  args.required("buffer_model_config", bufferModelConfig);
+  std::vector<uchar> bufferWeights;
+  args.required("buffer_weights", bufferWeights);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromModelOptimizer(bufferModelConfig, bufferWeights)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_from_onnx_1637(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string onnxFile;
+  args.required_path("onnx_file", onnxFile);
+  int engine = ENGINE_AUTO;
+  args.optional("engine", engine);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromONNX(onnxFile, engine)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_from_onnx_1638(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string onnxFile;
+  args.required_path("onnx_file", onnxFile);
+  int engine;
+  args.required("engine", engine);
+  bool mapExternalData;
+  args.required("map_external_data", mapExternalData);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromONNX(onnxFile, engine, mapExternalData)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_net_from_onnx_1639(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<uchar> buffer;
+  args.required("buffer", buffer);
+  int engine = ENGINE_AUTO;
+  args.optional("engine", engine);
+  args.done();
+  std::shared_ptr<cv::dnn::Net> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Net>(cv::dnn::readNetFromONNX(buffer, engine)); });
+  return wrap<cv::dnn::Net>(std::move(result), class_of<cv::dnn::Net>);
+}
+
+VALUE dnn_read_tensor_from_onnx_1640(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string path;
+  args.required_path("path", path);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::dnn::readTensorFromONNX(path); });
+  return put(std::move(result));
+}
+
+VALUE dnn_blob_from_image_1641(Args& args) {
+  using namespace cv::dnn;  // for default values
+  cv::Mat image;
+  args.receiver(image);
+  double scalefactor = 1.0;
+  args.optional("scalefactor", scalefactor);
+  cv::Size size = Size();
+  args.optional("size", size);
+  cv::Scalar mean = Scalar();
+  args.optional("mean", mean);
+  bool swapRB = false;
+  args.optional("swap_rb", swapRB);
+  bool crop = false;
+  args.optional("crop", crop);
+  int ddepth = CV_32F;
+  args.optional("ddepth", ddepth);
+  int interpolation = cv::INTER_LINEAR;
+  args.optional("interpolation", interpolation);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::dnn::blobFromImage(image, scalefactor, size, mean, swapRB, crop, ddepth, interpolation); });
+  return put(std::move(result));
+}
+
+VALUE dnn_blob_from_images_1642(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<cv::Mat> images;
+  args.required("images", images);
+  double scalefactor = 1.0;
+  args.optional("scalefactor", scalefactor);
+  cv::Size size = Size();
+  args.optional("size", size);
+  cv::Scalar mean = Scalar();
+  args.optional("mean", mean);
+  bool swapRB = false;
+  args.optional("swap_rb", swapRB);
+  bool crop = false;
+  args.optional("crop", crop);
+  int ddepth = CV_32F;
+  args.optional("ddepth", ddepth);
+  int interpolation = cv::INTER_LINEAR;
+  args.optional("interpolation", interpolation);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::dnn::blobFromImages(images, scalefactor, size, mean, swapRB, crop, ddepth, interpolation); });
+  return put(std::move(result));
+}
+
+VALUE new_dnn_image2_blob_params(Args& args) {
+  auto result = std::make_shared<cv::dnn::Image2BlobParams>();
+  args.optional("scalefactor", result->scalefactor);
+  args.optional("size", result->size);
+  args.optional("mean", result->mean);
+  args.optional("swap_rb", result->swapRB);
+  args.optional("ddepth", result->ddepth);
+  args.optional("datalayout", result->datalayout);
+  args.optional("paddingmode", result->paddingmode);
+  args.optional("border_value", result->borderValue);
+  args.optional("interpolation", result->interpolation);
+  args.done();
+  return initialize<cv::dnn::Image2BlobParams>(args.self(), std::move(result));
+}
+
+VALUE dnn_image2_blob_params_scalefactor(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->scalefactor;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_scalefactor(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar value;
+  args.required("scalefactor", value);
+  args.done();
+  self->scalefactor = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_size(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->size;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_size(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size value;
+  args.required("size", value);
+  args.done();
+  self->size = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_mean(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->mean;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_mean(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar value;
+  args.required("mean", value);
+  args.done();
+  self->mean = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_swap_rb(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->swapRB;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_swap_rb(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("swap_rb", value);
+  args.done();
+  self->swapRB = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_ddepth(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->ddepth;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_ddepth(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("ddepth", value);
+  args.done();
+  self->ddepth = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_datalayout(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->datalayout;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_datalayout(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::DataLayout value;
+  args.required("datalayout", value);
+  args.done();
+  self->datalayout = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_paddingmode(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->paddingmode;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_paddingmode(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::dnn::ImagePaddingMode value;
+  args.required("paddingmode", value);
+  args.done();
+  self->paddingmode = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_border_value(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->borderValue;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_border_value(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar value;
+  args.required("border_value", value);
+  args.done();
+  self->borderValue = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_interpolation(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->interpolation;
+  return put(std::move(value));
+}
+
+VALUE set_dnn_image2_blob_params_interpolation(Args& args) {
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("interpolation", value);
+  args.done();
+  self->interpolation = std::move(value);
+  return args.self();
+}
+
+VALUE dnn_image2_blob_params_blob_rect_to_image_rect_1662(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  cv::Rect rBlob;
+  args.required("r_blob", rBlob);
+  cv::Size size;
+  args.required("size", size);
+  args.done();
+  cv::Rect result{};
+  result = self->blobRectToImageRect(rBlob, size);
+  return put(std::move(result));
+}
+
+VALUE dnn_image2_blob_params_blob_rects_to_image_rects_1663(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Image2BlobParams> self;
+  args.receiver(self);
+  std::vector<cv::Rect> rBlob;
+  args.required("r_blob", rBlob);
+  cv::Size size;
+  args.required("size", size);
+  args.done();
+  std::vector<cv::Rect> rImg{};
+  self->blobRectsToImageRects(rBlob, rImg, size);
+  return put(std::move(rImg));
+}
+
+VALUE dnn_blob_from_image_with_params_1664(Args& args) {
+  using namespace cv::dnn;  // for default values
+  cv::Mat image;
+  args.receiver(image);
+  cv::dnn::Image2BlobParams param = Image2BlobParams();
+  args.optional("param", param);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::dnn::blobFromImageWithParams(image, param); });
+  return put(std::move(result));
+}
+
+VALUE dnn_blob_from_images_with_params_1665(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<cv::Mat> images;
+  args.required("images", images);
+  cv::dnn::Image2BlobParams param = Image2BlobParams();
+  args.optional("param", param);
+  args.done();
+  cv::Mat result{};
+  without_gvl([&] { result = cv::dnn::blobFromImagesWithParams(images, param); });
+  return put(std::move(result));
+}
+
+VALUE dnn_images_from_blob_1666(Args& args) {
+  using namespace cv::dnn;  // for default values
+  cv::Mat blob_;
+  args.receiver(blob_);
+  args.done();
+  std::vector<cv::Mat> images_{};
+  without_gvl([&] { cv::dnn::imagesFromBlob(blob_, images_); });
+  return put(std::move(images_));
+}
+
+VALUE dnn_nms_boxes_1667(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<cv::Rect2d> bboxes;
+  args.required("bboxes", bboxes);
+  std::vector<float> scores;
+  args.required("scores", scores);
+  float score_threshold;
+  args.required("score_threshold", score_threshold);
+  float nms_threshold;
+  args.required("nms_threshold", nms_threshold);
+  float eta = 1.f;
+  args.optional("eta", eta);
+  int top_k = 0;
+  args.optional("top_k", top_k);
+  args.done();
+  std::vector<int> indices{};
+  without_gvl([&] { cv::dnn::NMSBoxes(bboxes, scores, score_threshold, nms_threshold, indices, eta, top_k); });
+  return put(std::move(indices));
+}
+
+VALUE dnn_nms_boxes_1668(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<cv::RotatedRect> bboxes;
+  args.required("bboxes", bboxes);
+  std::vector<float> scores;
+  args.required("scores", scores);
+  float score_threshold;
+  args.required("score_threshold", score_threshold);
+  float nms_threshold;
+  args.required("nms_threshold", nms_threshold);
+  float eta = 1.f;
+  args.optional("eta", eta);
+  int top_k = 0;
+  args.optional("top_k", top_k);
+  args.done();
+  std::vector<int> indices{};
+  without_gvl([&] { cv::dnn::NMSBoxes(bboxes, scores, score_threshold, nms_threshold, indices, eta, top_k); });
+  return put(std::move(indices));
+}
+
+VALUE dnn_nms_boxes_batched_1669(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<cv::Rect2d> bboxes;
+  args.required("bboxes", bboxes);
+  std::vector<float> scores;
+  args.required("scores", scores);
+  std::vector<int> class_ids;
+  args.required("class_ids", class_ids);
+  float score_threshold;
+  args.required("score_threshold", score_threshold);
+  float nms_threshold;
+  args.required("nms_threshold", nms_threshold);
+  float eta = 1.f;
+  args.optional("eta", eta);
+  int top_k = 0;
+  args.optional("top_k", top_k);
+  args.done();
+  std::vector<int> indices{};
+  without_gvl([&] { cv::dnn::NMSBoxesBatched(bboxes, scores, class_ids, score_threshold, nms_threshold, indices, eta, top_k); });
+  return put(std::move(indices));
+}
+
+VALUE dnn_soft_nms_boxes_1670(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::vector<cv::Rect> bboxes;
+  args.required("bboxes", bboxes);
+  std::vector<float> scores;
+  args.required("scores", scores);
+  float score_threshold;
+  args.required("score_threshold", score_threshold);
+  float nms_threshold;
+  args.required("nms_threshold", nms_threshold);
+  size_t top_k = 0;
+  args.optional("top_k", top_k);
+  float sigma = 0.5;
+  args.optional("sigma", sigma);
+  cv::dnn::SoftNMSMethod method = SoftNMSMethod::SOFTNMS_GAUSSIAN;
+  args.optional("method", method);
+  args.done();
+  std::vector<float> updated_scores{};
+  std::vector<int> indices{};
+  without_gvl([&] { cv::dnn::softNMSBoxes(bboxes, scores, updated_scores, score_threshold, nms_threshold, indices, top_k, sigma, method); });
+  return put_list({put(std::move(updated_scores)), put(std::move(indices))});
+}
+
+VALUE dnn_model_model_1671(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::Model> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Model>(model, config); });
+  initialize<cv::dnn::Model>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_model_model_1672(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::Model> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Model>(*network); });
+  initialize<cv::dnn::Model>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::Model>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_model_set_input_size_1673(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Size size;
+  args.required("size", size);
+  args.done();
+  self->setInputSize(size);
+  return args.self();
+}
+
+VALUE dnn_model_set_input_size_1674(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  int width;
+  args.required("width", width);
+  int height;
+  args.required("height", height);
+  args.done();
+  without_gvl([&] { self->setInputSize(width, height); });
+  return args.self();
+}
+
+VALUE dnn_model_set_input_mean_1675(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar mean;
+  args.required("mean", mean);
+  args.done();
+  self->setInputMean(mean);
+  return args.self();
+}
+
+VALUE dnn_model_set_input_scale_1676(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Scalar scale;
+  args.required("scale", scale);
+  args.done();
+  self->setInputScale(scale);
+  return args.self();
+}
+
+VALUE dnn_model_set_input_crop_1677(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool crop;
+  args.required("crop", crop);
+  args.done();
+  self->setInputCrop(crop);
+  return args.self();
+}
+
+VALUE dnn_model_set_input_swap_rb_1678(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool swapRB;
+  args.required("swap_rb", swapRB);
+  args.done();
+  self->setInputSwapRB(swapRB);
+  return args.self();
+}
+
+VALUE dnn_model_set_output_names_1679(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<std::string> outNames;
+  args.required("out_names", outNames);
+  args.done();
+  self->setOutputNames(outNames);
+  return args.self();
+}
+
+VALUE dnn_model_set_input_params_1680(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  double scale = 1.0;
+  args.optional("scale", scale);
+  cv::Size size = Size();
+  args.optional("size", size);
+  cv::Scalar mean = Scalar();
+  args.optional("mean", mean);
+  bool swapRB = false;
+  args.optional("swap_rb", swapRB);
+  bool crop = false;
+  args.optional("crop", crop);
+  args.done();
+  without_gvl([&] { self->setInputParams(scale, size, mean, swapRB, crop); });
+  return args.self();
+}
+
+VALUE dnn_model_predict_1681(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  args.done();
+  std::vector<cv::Mat> outs{};
+  without_gvl([&] { self->predict(frame, outs); });
+  return put(std::move(outs));
+}
+
+VALUE dnn_model_set_preferable_backend_1682(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::dnn::Backend backendId;
+  args.required("backend_id", backendId);
+  args.done();
+  self->setPreferableBackend(backendId);
+  return args.self();
+}
+
+VALUE dnn_model_set_preferable_target_1683(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::dnn::Target targetId;
+  args.required("target_id", targetId);
+  args.done();
+  self->setPreferableTarget(targetId);
+  return args.self();
+}
+
+VALUE dnn_model_enable_winograd_1684(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  bool useWinograd;
+  args.required("use_winograd", useWinograd);
+  args.done();
+  without_gvl([&] { self->enableWinograd(useWinograd); });
+  return args.self();
+}
+
+VALUE dnn_model_enable_tf32_1685(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Model> self;
+  args.receiver(self);
+  bool useTF32;
+  args.required("use_tf32", useTF32);
+  args.done();
+  without_gvl([&] { self->enableTF32(useTF32); });
+  return args.self();
+}
+
+VALUE dnn_classification_model_classification_model_1686(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::ClassificationModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::ClassificationModel>(model, config); });
+  initialize<cv::dnn::ClassificationModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_classification_model_classification_model_1687(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::ClassificationModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::ClassificationModel>(*network); });
+  initialize<cv::dnn::ClassificationModel>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::ClassificationModel>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_classification_model_set_enable_softmax_post_processing_1688(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::ClassificationModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool enable;
+  args.required("enable", enable);
+  args.done();
+  self->setEnableSoftmaxPostProcessing(enable);
+  return args.self();
+}
+
+VALUE dnn_classification_model_get_enable_softmax_post_processing_1689(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::ClassificationModel> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getEnableSoftmaxPostProcessing();
+  return put(std::move(result));
+}
+
+VALUE dnn_classification_model_classify_1690(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::ClassificationModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  args.done();
+  int classId{};
+  float conf{};
+  without_gvl([&] { self->classify(frame, classId, conf); });
+  return put_list({put(std::move(classId)), put(std::move(conf))});
+}
+
+VALUE dnn_keypoints_model_keypoints_model_1691(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::KeypointsModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::KeypointsModel>(model, config); });
+  initialize<cv::dnn::KeypointsModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_keypoints_model_keypoints_model_1692(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::KeypointsModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::KeypointsModel>(*network); });
+  initialize<cv::dnn::KeypointsModel>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::KeypointsModel>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_keypoints_model_estimate_1693(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::KeypointsModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  float thresh = 0.5;
+  args.optional("thresh", thresh);
+  args.done();
+  std::vector<cv::Point2f> result{};
+  without_gvl([&] { result = self->estimate(frame, thresh); });
+  return put(std::move(result));
+}
+
+VALUE dnn_segmentation_model_segmentation_model_1694(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::SegmentationModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::SegmentationModel>(model, config); });
+  initialize<cv::dnn::SegmentationModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_segmentation_model_segmentation_model_1695(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::SegmentationModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::SegmentationModel>(*network); });
+  initialize<cv::dnn::SegmentationModel>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::SegmentationModel>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_segmentation_model_segment_1696(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::SegmentationModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  args.done();
+  cv::Mat mask{};
+  without_gvl([&] { self->segment(frame, mask); });
+  return put(std::move(mask));
+}
+
+VALUE dnn_detection_model_detection_model_1697(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::DetectionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::DetectionModel>(model, config); });
+  initialize<cv::dnn::DetectionModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_detection_model_detection_model_1698(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::DetectionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::DetectionModel>(*network); });
+  initialize<cv::dnn::DetectionModel>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::DetectionModel>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_detection_model_set_nms_across_classes_1699(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::DetectionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool value;
+  args.required("value", value);
+  args.done();
+  self->setNmsAcrossClasses(value);
+  return args.self();
+}
+
+VALUE dnn_detection_model_get_nms_across_classes_1700(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::DetectionModel> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getNmsAcrossClasses();
+  return put(std::move(result));
+}
+
+VALUE dnn_detection_model_detect_1701(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::DetectionModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  float confThreshold = 0.5f;
+  args.optional("conf_threshold", confThreshold);
+  float nmsThreshold = 0.0f;
+  args.optional("nms_threshold", nmsThreshold);
+  args.done();
+  std::vector<int> classIds{};
+  std::vector<float> confidences{};
+  std::vector<cv::Rect> boxes{};
+  without_gvl([&] { self->detect(frame, classIds, confidences, boxes, confThreshold, nmsThreshold); });
+  return put_list({put(std::move(classIds)), put(std::move(confidences)), put(std::move(boxes))});
+}
+
+VALUE dnn_text_recognition_model_text_recognition_model_1702(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::TextRecognitionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::TextRecognitionModel>(*network); });
+  initialize<cv::dnn::TextRecognitionModel>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::TextRecognitionModel>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_text_recognition_model_text_recognition_model_1703(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::TextRecognitionModel> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::TextRecognitionModel>(model, config); });
+  initialize<cv::dnn::TextRecognitionModel>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_text_recognition_model_set_decode_type_1704(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::string decodeType;
+  args.required("decode_type", decodeType);
+  args.done();
+  self->setDecodeType(decodeType);
+  return args.self();
+}
+
+VALUE dnn_text_recognition_model_get_decode_type_1705(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  args.done();
+  std::string result{};
+  result = self->getDecodeType();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1706(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  int beamSize;
+  args.required("beam_size", beamSize);
+  int vocPruneSize = 0;
+  args.optional("voc_prune_size", vocPruneSize);
+  args.done();
+  without_gvl([&] { self->setDecodeOptsCTCPrefixBeamSearch(beamSize, vocPruneSize); });
+  return args.self();
+}
+
+VALUE dnn_text_recognition_model_set_vocabulary_1707(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  args.check_frozen();
+  std::vector<std::string> vocabulary;
+  args.required("vocabulary", vocabulary);
+  args.done();
+  self->setVocabulary(vocabulary);
+  return args.self();
+}
+
+VALUE dnn_text_recognition_model_get_vocabulary_1708(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  args.done();
+  std::vector<std::string> result{};
+  result = self->getVocabulary();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_recognition_model_recognize_1709(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  args.done();
+  std::string result{};
+  without_gvl([&] { result = self->recognize(frame); });
+  return put(std::move(result));
+}
+
+VALUE dnn_text_recognition_model_recognize_1710(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextRecognitionModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  std::vector<cv::Mat> roiRects;
+  args.required("roi_rects", roiRects);
+  args.done();
+  std::vector<std::string> results{};
+  without_gvl([&] { self->recognize(frame, roiRects, results); });
+  return put(std::move(results));
+}
+
+VALUE dnn_text_detection_model_detect_1711(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  args.done();
+  std::vector<std::vector<cv::Point>> detections{};
+  std::vector<float> confidences{};
+  without_gvl([&] { self->detect(frame, detections, confidences); });
+  return put_list({put(std::move(detections)), put(std::move(confidences))});
+}
+
+VALUE dnn_text_detection_model_detect_text_rectangles_1712(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel> self;
+  args.receiver(self);
+  cv::Mat frame;
+  args.required("frame", frame);
+  args.done();
+  std::vector<cv::RotatedRect> detections{};
+  std::vector<float> confidences{};
+  without_gvl([&] { self->detectTextRectangles(frame, detections, confidences); });
+  return put_list({put(std::move(detections)), put(std::move(confidences))});
+}
+
+VALUE dnn_text_detection_model_east_text_detection_model_east_1713(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::TextDetectionModel_EAST> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::TextDetectionModel_EAST>(*network); });
+  initialize<cv::dnn::TextDetectionModel_EAST>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::TextDetectionModel_EAST>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_east_text_detection_model_east_1714(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::TextDetectionModel_EAST> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::TextDetectionModel_EAST>(model, config); });
+  initialize<cv::dnn::TextDetectionModel_EAST>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_east_set_confidence_threshold_1715(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_EAST> self;
+  args.receiver(self);
+  args.check_frozen();
+  float confThreshold;
+  args.required("conf_threshold", confThreshold);
+  args.done();
+  self->setConfidenceThreshold(confThreshold);
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_east_get_confidence_threshold_1716(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_EAST> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getConfidenceThreshold();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_detection_model_east_set_nms_threshold_1717(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_EAST> self;
+  args.receiver(self);
+  args.check_frozen();
+  float nmsThreshold;
+  args.required("nms_threshold", nmsThreshold);
+  args.done();
+  self->setNMSThreshold(nmsThreshold);
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_east_get_nms_threshold_1718(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_EAST> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getNMSThreshold();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_detection_model_db_text_detection_model_db_1719(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Net> network;
+  args.required("network", network);
+  args.done();
+  std::shared_ptr<cv::dnn::TextDetectionModel_DB> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::TextDetectionModel_DB>(*network); });
+  initialize<cv::dnn::TextDetectionModel_DB>(args.self(), std::move(result));
+  network.share(instance<cv::dnn::TextDetectionModel_DB>(args.self()));
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_db_text_detection_model_db_1720(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model;
+  args.required_path("model", model);
+  std::string config = "";
+  args.optional("config", config);
+  args.done();
+  std::shared_ptr<cv::dnn::TextDetectionModel_DB> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::TextDetectionModel_DB>(model, config); });
+  initialize<cv::dnn::TextDetectionModel_DB>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_db_set_binary_threshold_1721(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.check_frozen();
+  float binaryThreshold;
+  args.required("binary_threshold", binaryThreshold);
+  args.done();
+  self->setBinaryThreshold(binaryThreshold);
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_db_get_binary_threshold_1722(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getBinaryThreshold();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_detection_model_db_set_polygon_threshold_1723(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.check_frozen();
+  float polygonThreshold;
+  args.required("polygon_threshold", polygonThreshold);
+  args.done();
+  self->setPolygonThreshold(polygonThreshold);
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_db_get_polygon_threshold_1724(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getPolygonThreshold();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_detection_model_db_set_unclip_ratio_1725(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.check_frozen();
+  double unclipRatio;
+  args.required("unclip_ratio", unclipRatio);
+  args.done();
+  self->setUnclipRatio(unclipRatio);
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_db_get_unclip_ratio_1726(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getUnclipRatio();
+  return put(std::move(result));
+}
+
+VALUE dnn_text_detection_model_db_set_max_candidates_1727(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.check_frozen();
+  int maxCandidates;
+  args.required("max_candidates", maxCandidates);
+  args.done();
+  self->setMaxCandidates(maxCandidates);
+  return args.self();
+}
+
+VALUE dnn_text_detection_model_db_get_max_candidates_1728(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::TextDetectionModel_DB> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxCandidates();
+  return put(std::move(result));
+}
+
+VALUE dnn_tokenizer_load_1729(Args& args) {
+  using namespace cv::dnn;  // for default values
+  std::string model_config;
+  args.required_path("model_config", model_config);
+  args.done();
+  std::shared_ptr<cv::dnn::Tokenizer> result;
+  without_gvl([&] { result = std::make_shared<cv::dnn::Tokenizer>(cv::dnn::Tokenizer::load(model_config)); });
+  return wrap<cv::dnn::Tokenizer>(std::move(result), class_of<cv::dnn::Tokenizer>);
+}
+
+VALUE dnn_tokenizer_encode_1730(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Tokenizer> self;
+  args.receiver(self);
+  std::string text;
+  args.required("text", text);
+  args.done();
+  std::vector<int> result{};
+  without_gvl([&] { result = self->encode(text); });
+  return put(std::move(result));
+}
+
+VALUE dnn_tokenizer_encode_1731(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Tokenizer> self;
+  args.receiver(self);
+  std::vector<std::string> textChunks;
+  args.required("text_chunks", textChunks);
+  args.done();
+  std::vector<int> result{};
+  without_gvl([&] { result = self->encode(textChunks); });
+  return put(std::move(result));
+}
+
+VALUE dnn_tokenizer_decode_1732(Args& args) {
+  using namespace cv::dnn;  // for default values
+  Ref<cv::dnn::Tokenizer> self;
+  args.receiver(self);
+  std::vector<int> tokens;
+  args.required("tokens", tokens);
+  args.done();
+  std::string result{};
+  without_gvl([&] { result = self->decode(tokens); });
+  return put(std::move(result));
+}
+
+VALUE load_point_cloud_1733(Args& args) {
+  std::string filename;
+  args.required_path("filename", filename);
+  args.done();
+  cv::Mat vertices{};
+  cv::Mat normals{};
+  cv::Mat rgb{};
+  without_gvl([&] { cv::loadPointCloud(filename, vertices, normals, rgb); });
+  check(!vertices.empty(), "cannot read the points", filename);
+  return put_list({put(std::move(vertices)), put(std::move(normals)), put(std::move(rgb))});
+}
+
+VALUE save_point_cloud_1734(Args& args) {
+  cv::Mat vertices;
+  args.receiver(vertices);
+  std::string filename;
+  args.required_path("filename", filename);
+  cv::Mat normals = cv::Mat();
+  args.optional("normals", normals);
+  cv::Mat rgb = cv::Mat();
+  args.optional("rgb", rgb);
+  args.done();
+  check_writable(filename, vertices);
+  without_gvl([&] { cv::savePointCloud(filename, vertices, normals, rgb); });
+  return args.self();
+}
+
+VALUE remove_statistical_outliers_1735(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  int meanK = 20;
+  args.optional("mean_k", meanK);
+  double stddevMulThresh = 2.0;
+  args.optional("stddev_mul_thresh", stddevMulThresh);
+  args.done();
+  cv::Mat outputCloud{};
+  cv::Mat keptIndices{};
+  check_cloud(inputCloud);
+  double scale = scale_cloud(inputCloud);
+  without_gvl([&] { cv::removeStatisticalOutliers(inputCloud, outputCloud, meanK, stddevMulThresh, keptIndices); });
+  outputCloud *= 1 / scale;
+  return put_list({put(std::move(outputCloud)), put(std::move(keptIndices))});
+}
+
+VALUE remove_radius_outliers_1736(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  double radius;
+  args.required("radius", radius);
+  int minNeighbors = 16;
+  args.optional("min_neighbors", minNeighbors);
+  args.done();
+  cv::Mat outputCloud{};
+  cv::Mat keptIndices{};
+  check_cloud(inputCloud);
+  double scale = scale_cloud(inputCloud);
+  radius *= scale;
+  without_gvl([&] { cv::removeRadiusOutliers(inputCloud, outputCloud, radius, minNeighbors, keptIndices); });
+  outputCloud *= 1 / scale;
+  return put_list({put(std::move(outputCloud)), put(std::move(keptIndices))});
+}
+
+VALUE orient_normals_1737(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  InOut normals;
+  args.required("normals", normals);
+  cv::Point3f viewpoint;
+  args.required("viewpoint", viewpoint);
+  args.done();
+  without_gvl([&] { cv::orientNormals(inputCloud, normals.m, viewpoint); }, !NIL_P(normals.object));
+  return put(normals);
+}
+
+VALUE orient_normals_consistent_1738(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  InOut normals;
+  args.required("normals", normals);
+  int k = 30;
+  args.optional("k", k);
+  args.done();
+  check_cloud(inputCloud);
+  without_gvl([&] { cv::orientNormalsConsistent(inputCloud, normals.m, k); }, !NIL_P(normals.object));
+  return put(normals);
+}
+
+VALUE estimate_median_spacing_1739(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  args.done();
+  check_cloud(inputCloud);
+  float result{};
+  without_gvl([&] { result = cv::estimateMedianSpacing(inputCloud); });
+  return put(std::move(result));
+}
+
+VALUE create_mesh_bpa_1740(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  cv::Mat normals;
+  args.required("normals", normals);
+  cv::Mat radii = cv::Mat();
+  args.optional("radii", radii);
+  args.done();
+  cv::Mat vertices{};
+  cv::Mat triangles{};
+  check_cloud(inputCloud);
+  without_gvl([&] { cv::createMeshBPA(inputCloud, normals, vertices, triangles, radii); });
+  return put_list({put(std::move(vertices)), put(std::move(triangles))});
+}
+
+VALUE bounding_box3d_1741(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  args.done();
+  cv::Mat minBound{};
+  cv::Mat maxBound{};
+  without_gvl([&] { cv::boundingBox3D(inputCloud, minBound, maxBound); });
+  return put_list({put(std::move(minBound)), put(std::move(maxBound))});
+}
+
+VALUE oriented_bounding_box3d_1742(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  args.done();
+  cv::Mat center{};
+  cv::Mat axes{};
+  cv::Mat halfExtents{};
+  without_gvl([&] { cv::orientedBoundingBox3D(inputCloud, center, axes, halfExtents); });
+  return put_list({put(std::move(center)), put(std::move(axes)), put(std::move(halfExtents))});
+}
+
+VALUE approx_enclosing_sphere3d_1743(Args& args) {
+  cv::Mat inputCloud;
+  args.receiver(inputCloud);
+  args.done();
+  cv::Mat center{};
+  double result{};
+  without_gvl([&] { result = cv::approxEnclosingSphere3D(inputCloud, center); });
+  return put_list({put(std::move(result)), put(std::move(center))});
+}
+
+VALUE get_gaussian_splat_ply_prop_names_1744(Args& args) {
+  args.done();
+  std::vector<std::string> result{};
+  without_gvl([&] { result = cv::getGaussianSplatPlyPropNames(); });
+  return put(std::move(result));
+}
+
+VALUE decode_gaussian_splats_1745(Args& args) {
+  cv::Mat attributes;
+  args.receiver(attributes);
+  args.done();
+  cv::Mat splats{};
+  without_gvl([&] { cv::decodeGaussianSplats(attributes, splats); });
+  return put(std::move(splats));
+}
+
+VALUE decode_gaussian_splats_packed_1746(Args& args) {
+  cv::Mat buf;
+  args.receiver(buf);
+  args.done();
+  cv::Mat splats{};
+  without_gvl([&] { cv::decodeGaussianSplatsPacked(buf, splats); });
+  return put(std::move(splats));
+}
+
+VALUE load_gaussian_splats_1747(Args& args) {
+  std::string filename;
+  args.required_path("filename", filename);
+  std::vector<std::string> ply_properties = std::vector<String>();
+  args.optional("ply_properties", ply_properties);
+  args.done();
+  cv::Mat splats{};
+  without_gvl([&] { cv::loadGaussianSplats(filename, splats, ply_properties); });
+  check(!splats.empty(), "cannot read the splats", filename);
+  return put(std::move(splats));
+}
+
+VALUE load_mesh_1748(Args& args) {
+  std::string filename;
+  args.required_path("filename", filename);
+  args.done();
+  cv::Mat vertices{};
+  std::vector<cv::Mat> indices{};
+  cv::Mat normals{};
+  cv::Mat colors{};
+  cv::Mat texCoords{};
+  without_gvl([&] { cv::loadMesh(filename, vertices, indices, normals, colors, texCoords); });
+  check(!vertices.empty(), "cannot read the mesh", filename);
+  return put_list({put(std::move(vertices)), put(std::move(indices)), put(std::move(normals)), put(std::move(colors)), put(std::move(texCoords))});
+}
+
+VALUE save_mesh_1749(Args& args) {
+  cv::Mat vertices;
+  args.receiver(vertices);
+  std::string filename;
+  args.required_path("filename", filename);
+  std::vector<cv::Mat> indices;
+  args.required("indices", indices);
+  cv::Mat normals = cv::Mat();
+  args.optional("normals", normals);
+  cv::Mat colors = cv::Mat();
+  args.optional("colors", colors);
+  cv::Mat texCoords = cv::Mat();
+  args.optional("tex_coords", texCoords);
+  args.done();
+  check_writable(filename, vertices);
+  without_gvl([&] { cv::saveMesh(filename, vertices, indices, normals, colors, texCoords); });
+  return args.self();
+}
+
+VALUE triangle_rasterize_settings_set_shading_type_1750(Args& args) {
+  Ref<cv::TriangleRasterizeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::TriangleShadingType st;
+  args.required("st", st);
+  args.done();
+  self->setShadingType(st);
+  return args.self();
+}
+
+VALUE triangle_rasterize_settings_set_culling_mode_1751(Args& args) {
+  Ref<cv::TriangleRasterizeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::TriangleCullingMode cm;
+  args.required("cm", cm);
+  args.done();
+  self->setCullingMode(cm);
+  return args.self();
+}
+
+VALUE triangle_rasterize_settings_set_gl_compatible_mode_1752(Args& args) {
+  Ref<cv::TriangleRasterizeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::TriangleGlCompatibleMode gm;
+  args.required("gm", gm);
+  args.done();
+  self->setGlCompatibleMode(gm);
+  return args.self();
+}
+
+VALUE triangle_rasterize_1753(Args& args) {
+  cv::Mat vertices;
+  args.receiver(vertices);
+  cv::Mat indices;
+  args.required("indices", indices);
+  cv::Mat colors;
+  args.required("colors", colors);
+  InOut colorBuf;
+  args.required("color_buf", colorBuf);
+  InOut depthBuf;
+  args.required("depth_buf", depthBuf);
+  cv::Mat world2cam;
+  args.required("world2cam", world2cam);
+  double fovY;
+  args.required("fov_y", fovY);
+  double zNear;
+  args.required("z_near", zNear);
+  double zFar;
+  args.required("z_far", zFar);
+  cv::TriangleRasterizeSettings settings = TriangleRasterizeSettings();
+  args.optional("settings", settings);
+  args.done();
+  check_triangles(indices, vertices);
+  without_gvl([&] { cv::triangleRasterize(vertices, indices, colors, colorBuf.m, depthBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(colorBuf.object) || !NIL_P(depthBuf.object));
+  return put_list({put(colorBuf), put(depthBuf)});
+}
+
+VALUE triangle_rasterize_depth_1754(Args& args) {
+  cv::Mat vertices;
+  args.receiver(vertices);
+  cv::Mat indices;
+  args.required("indices", indices);
+  InOut depthBuf;
+  args.required("depth_buf", depthBuf);
+  cv::Mat world2cam;
+  args.required("world2cam", world2cam);
+  double fovY;
+  args.required("fov_y", fovY);
+  double zNear;
+  args.required("z_near", zNear);
+  double zFar;
+  args.required("z_far", zFar);
+  cv::TriangleRasterizeSettings settings = TriangleRasterizeSettings();
+  args.optional("settings", settings);
+  args.done();
+  check_triangles(indices, vertices);
+  without_gvl([&] { cv::triangleRasterizeDepth(vertices, indices, depthBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(depthBuf.object));
+  return put(depthBuf);
+}
+
+VALUE triangle_rasterize_color_1755(Args& args) {
+  cv::Mat vertices;
+  args.receiver(vertices);
+  cv::Mat indices;
+  args.required("indices", indices);
+  cv::Mat colors;
+  args.required("colors", colors);
+  InOut colorBuf;
+  args.required("color_buf", colorBuf);
+  cv::Mat world2cam;
+  args.required("world2cam", world2cam);
+  double fovY;
+  args.required("fov_y", fovY);
+  double zNear;
+  args.required("z_near", zNear);
+  double zFar;
+  args.required("z_far", zFar);
+  cv::TriangleRasterizeSettings settings = TriangleRasterizeSettings();
+  args.optional("settings", settings);
+  args.done();
+  check_triangles(indices, vertices);
+  without_gvl([&] { cv::triangleRasterizeColor(vertices, indices, colors, colorBuf.m, world2cam, fovY, zNear, zFar, settings); }, !NIL_P(colorBuf.object));
+  return put(colorBuf);
+}
+
+VALUE octree_create_with_resolution_1756(Args& args) {
+  double resolution;
+  args.required("resolution", resolution);
+  cv::Mat pointCloud;
+  args.required("point_cloud", pointCloud);
+  cv::Mat colors = cv::Mat();
+  args.optional("colors", colors);
+  args.done();
+  check_octree(resolution, pointCloud);
+  std::shared_ptr<cv::Octree> result;
+  without_gvl([&] { result = cv::Octree::createWithResolution(resolution, pointCloud, colors); });
+  return wrap<cv::Octree>(std::move(result), class_of<cv::Octree>);
+}
+
+VALUE octree_insert_point_1757(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  cv::Point3f point;
+  args.required("point", point);
+  cv::Point3f color = {};
+  args.optional("color", color);
+  args.done();
+  check(!self->empty(), "the octree has been cleared; make a new one");
+  check_finite(point);
+  bool result{};
+  without_gvl([&] { result = self->insertPoint(point, color); });
+  return put(std::move(result));
+}
+
+VALUE octree_is_point_in_bound_1758(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  cv::Point3f point;
+  args.required("point", point);
+  args.done();
+  check(!self->empty(), "the octree is empty");
+  bool result{};
+  without_gvl([&] { result = self->isPointInBound(point); });
+  return put(std::move(result));
+}
+
+VALUE octree_empty_1759(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->empty(); });
+  return put(std::move(result));
+}
+
+VALUE octree_clear_1760(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->clear(); });
+  return args.self();
+}
+
+VALUE octree_delete_point_1761(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  cv::Point3f point;
+  args.required("point", point);
+  args.done();
+  check_finite(point);
+  self.state() = 1;
+  bool result{};
+  without_gvl([&] { result = self->deletePoint(point); });
+  return put(std::move(result));
+}
+
+VALUE octree_get_point_cloud_by_octree_1762(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat restoredPointCloud{};
+  cv::Mat restoredColor{};
+  check(!self->empty(), "the octree is empty");
+  self->getPointCloudByOctree(restoredPointCloud, restoredColor);
+  return put_list({put(std::move(restoredPointCloud)), put(std::move(restoredColor))});
+}
+
+VALUE octree_radius_nn_search_1763(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  cv::Point3f query;
+  args.required("query", query);
+  float radius;
+  args.required("radius", radius);
+  args.done();
+  cv::Mat points{};
+  cv::Mat squareDists{};
+  int result{};
+  without_gvl([&] { result = self->radiusNNSearch(query, radius, points, squareDists); });
+  return put_list({put(std::move(result)), put(std::move(points)), put(std::move(squareDists))});
+}
+
+VALUE octree_knn_search_1764(Args& args) {
+  Ref<cv::Octree> self;
+  args.receiver(self);
+  cv::Point3f query;
+  args.required("query", query);
+  int K;
+  args.required("k", K);
+  args.done();
+  cv::Mat points{};
+  cv::Mat squareDists{};
+  check_finite(query);
+  require(K > 0, "k must be positive");
+  check(!self->empty(), "the octree is empty");
+  // OpenCV looks for the nearest child, although all may have been deleted.
+  if (self.state()) {
+    cv::Mat points;
+    self->getPointCloudByOctree(points);
+    check(!points.empty(), "the octree is empty");
+  }
+  without_gvl([&] { self->KNNSearch(query, K, points, squareDists); });
+  return put_list({put(std::move(points)), put(std::move(squareDists))});
+}
+
+VALUE rgbd_normals_create_1765(Args& args) {
+  int rows = 0;
+  args.optional("rows", rows);
+  int cols = 0;
+  args.optional("cols", cols);
+  int depth = 0;
+  args.optional("depth", depth);
+  cv::Mat K = cv::Mat();
+  args.optional("k", K);
+  int window_size = 5;
+  args.optional("window_size", window_size);
+  float diff_threshold = 50.f;
+  args.optional("diff_threshold", diff_threshold);
+  cv::RgbdNormals::RgbdNormalsMethod method = RgbdNormals::RgbdNormalsMethod::RGBD_NORMALS_METHOD_FALS;
+  args.optional("method", method);
+  args.done();
+  std::shared_ptr<cv::RgbdNormals> result;
+  without_gvl([&] { result = cv::RgbdNormals::create(rows, cols, depth, K, window_size, diff_threshold, method); });
+  initialize<cv::RgbdNormals>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE rgbd_normals_apply_1766(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  cv::Mat normals{};
+  require(points.rows == self->getRows() && points.cols == self->getCols(),
+          "the points must have the size given to new");
+  without_gvl([&] { self->apply(points, normals); });
+  return put(std::move(normals));
+}
+
+VALUE rgbd_normals_cache_1767(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->cache(); });
+  return args.self();
+}
+
+VALUE rgbd_normals_get_rows_1768(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getRows();
+  return put(std::move(result));
+}
+
+VALUE rgbd_normals_set_rows_1769(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setRows(val);
+  return args.self();
+}
+
+VALUE rgbd_normals_get_cols_1770(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getCols();
+  return put(std::move(result));
+}
+
+VALUE rgbd_normals_set_cols_1771(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setCols(val);
+  return args.self();
+}
+
+VALUE rgbd_normals_get_window_size_1772(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getWindowSize();
+  return put(std::move(result));
+}
+
+VALUE rgbd_normals_set_window_size_1773(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setWindowSize(val);
+  return args.self();
+}
+
+VALUE rgbd_normals_get_depth_1774(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getDepth();
+  return put(std::move(result));
+}
+
+VALUE rgbd_normals_get_k_1775(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getK(val);
+  return put(std::move(val));
+}
+
+VALUE rgbd_normals_set_k_1776(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  self->setK(val);
+  return args.self();
+}
+
+VALUE rgbd_normals_get_method_1777(Args& args) {
+  Ref<cv::RgbdNormals> self;
+  args.receiver(self);
+  args.done();
+  cv::RgbdNormals::RgbdNormalsMethod result{};
+  result = self->getMethod();
+  return put(std::move(result));
+}
+
+VALUE register_depth_1778(Args& args) {
+  cv::Mat unregisteredCameraMatrix;
+  args.receiver(unregisteredCameraMatrix);
+  cv::Mat registeredCameraMatrix;
+  args.required("registered_camera_matrix", registeredCameraMatrix);
+  cv::Mat registeredDistCoeffs;
+  args.required("registered_dist_coeffs", registeredDistCoeffs);
+  cv::Mat Rt;
+  args.required("rt", Rt);
+  cv::Mat unregisteredDepth;
+  args.required("unregistered_depth", unregisteredDepth);
+  cv::Size outputImagePlaneSize;
+  args.required("output_image_plane_size", outputImagePlaneSize);
+  bool depthDilation = false;
+  args.optional("depth_dilation", depthDilation);
+  args.done();
+  cv::Mat registeredDepth{};
+  require(outputImagePlaneSize.width >= unregisteredDepth.cols && outputImagePlaneSize.height >= unregisteredDepth.rows,
+          "the output must not be smaller than the depth image");
+  without_gvl([&] { cv::registerDepth(unregisteredCameraMatrix, registeredCameraMatrix, registeredDistCoeffs, Rt, unregisteredDepth, outputImagePlaneSize, registeredDepth, depthDilation); });
+  return put(std::move(registeredDepth));
+}
+
+VALUE depth_to3d_sparse_1779(Args& args) {
+  cv::Mat depth;
+  args.receiver(depth);
+  cv::Mat in_K;
+  args.required("in_k", in_K);
+  cv::Mat in_points;
+  args.required("in_points", in_points);
+  args.done();
+  cv::Mat points3d{};
+  check_depth_points(depth, in_K, in_points);
+  without_gvl([&] { cv::depthTo3dSparse(depth, in_K, in_points, points3d); });
+  return put(std::move(points3d));
+}
+
+VALUE depth_to3d_1780(Args& args) {
+  cv::Mat depth;
+  args.receiver(depth);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat mask = cv::Mat();
+  args.optional("mask", mask);
+  args.done();
+  cv::Mat points3d{};
+  without_gvl([&] { cv::depthTo3d(depth, K, points3d, mask); });
+  return put(std::move(points3d));
+}
+
+VALUE rescale_depth_1781(Args& args) {
+  cv::Mat in;
+  args.receiver(in);
+  int type;
+  args.required("type", type);
+  double depth_factor = 1000.0;
+  args.optional("depth_factor", depth_factor);
+  args.done();
+  cv::Mat out{};
+  without_gvl([&] { cv::rescaleDepth(in, type, out, depth_factor); });
+  return put(std::move(out));
+}
+
+VALUE warp_frame_1782(Args& args) {
+  cv::Mat depth;
+  args.receiver(depth);
+  cv::Mat image;
+  args.required("image", image);
+  cv::Mat mask;
+  args.required("mask", mask);
+  cv::Mat Rt;
+  args.required("rt", Rt);
+  cv::Mat cameraMatrix;
+  args.required("camera_matrix", cameraMatrix);
+  args.done();
+  cv::Mat warpedDepth{};
+  cv::Mat warpedImage{};
+  cv::Mat warpedMask{};
+  bool no_image = image.empty();
+  if (no_image) image = cv::Mat::zeros(depth.size(), CV_8UC1);
+  without_gvl([&] { cv::warpFrame(depth, image, mask, Rt, cameraMatrix, warpedDepth, warpedImage, warpedMask); });
+  if (no_image) warpedImage.release();
+  return put_list({put(std::move(warpedDepth)), put(std::move(warpedImage)), put(std::move(warpedMask))});
+}
+
+VALUE find_planes_1783(Args& args) {
+  cv::Mat points3d;
+  args.receiver(points3d);
+  cv::Mat normals;
+  args.required("normals", normals);
+  int block_size = 40;
+  args.optional("block_size", block_size);
+  int min_size = 40*40;
+  args.optional("min_size", min_size);
+  double threshold = 0.01;
+  args.optional("threshold", threshold);
+  double sensor_error_a = 0;
+  args.optional("sensor_error_a", sensor_error_a);
+  double sensor_error_b = 0;
+  args.optional("sensor_error_b", sensor_error_b);
+  double sensor_error_c = 0;
+  args.optional("sensor_error_c", sensor_error_c);
+  cv::RgbdPlaneMethod method = RGBD_PLANE_METHOD_DEFAULT;
+  args.optional("method", method);
+  args.done();
+  cv::Mat mask{};
+  cv::Mat plane_coefficients{};
+  require(block_size > 0, "block_size must be positive");
+  without_gvl([&] { cv::findPlanes(points3d, normals, mask, plane_coefficients, block_size, min_size, threshold, sensor_error_a, sensor_error_b, sensor_error_c, method); });
+  return put_list({put(std::move(mask)), put(std::move(plane_coefficients))});
+}
+
+VALUE odometry_odometry_1784(Args& args) {
+  args.done();
+  std::shared_ptr<cv::Odometry> result;
+  without_gvl([&] { result = std::make_shared<cv::Odometry>(); });
+  initialize<cv::Odometry>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE odometry_odometry_1785(Args& args) {
+  cv::OdometryType otype;
+  args.required("otype", otype);
+  args.done();
+  std::shared_ptr<cv::Odometry> result;
+  without_gvl([&] { result = std::make_shared<cv::Odometry>(otype); });
+  initialize<cv::Odometry>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE odometry_odometry_1786(Args& args) {
+  cv::OdometryType otype;
+  args.required("otype", otype);
+  cv::OdometrySettings settings;
+  args.required("settings", settings);
+  cv::OdometryAlgoType algtype;
+  args.required("algtype", algtype);
+  args.done();
+  std::shared_ptr<cv::Odometry> result;
+  without_gvl([&] { result = std::make_shared<cv::Odometry>(otype, settings, algtype); });
+  initialize<cv::Odometry>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE odometry_prepare_frame_1787(Args& args) {
+  Ref<cv::Odometry> self;
+  args.receiver(self);
+  Ref<cv::OdometryFrame> frame;
+  args.required("frame", frame);
+  args.done();
+  without_gvl([&] { self->prepareFrame(*frame); });
+  return args.self();
+}
+
+VALUE odometry_prepare_frames_1788(Args& args) {
+  Ref<cv::Odometry> self;
+  args.receiver(self);
+  Ref<cv::OdometryFrame> srcFrame;
+  args.required("src_frame", srcFrame);
+  Ref<cv::OdometryFrame> dstFrame;
+  args.required("dst_frame", dstFrame);
+  args.done();
+  without_gvl([&] { self->prepareFrames(*srcFrame, *dstFrame); });
+  return args.self();
+}
+
+VALUE odometry_compute_1789(Args& args) {
+  Ref<cv::Odometry> self;
+  args.receiver(self);
+  Ref<cv::OdometryFrame> srcFrame;
+  args.required("src_frame", srcFrame);
+  Ref<cv::OdometryFrame> dstFrame;
+  args.required("dst_frame", dstFrame);
+  args.done();
+  cv::Mat Rt{};
+  bool result{};
+  without_gvl([&] { result = self->compute(*srcFrame, *dstFrame, Rt); });
+  if (!result) return Qnil;
+  return put(std::move(Rt));
+}
+
+VALUE odometry_compute_1790(Args& args) {
+  Ref<cv::Odometry> self;
+  args.receiver(self);
+  cv::Mat srcDepth;
+  args.required("src_depth", srcDepth);
+  cv::Mat dstDepth;
+  args.required("dst_depth", dstDepth);
+  args.done();
+  cv::Mat Rt{};
+  bool result{};
+  without_gvl([&] { result = self->compute(srcDepth, dstDepth, Rt); });
+  if (!result) return Qnil;
+  return put(std::move(Rt));
+}
+
+VALUE odometry_compute_1791(Args& args) {
+  Ref<cv::Odometry> self;
+  args.receiver(self);
+  cv::Mat srcDepth;
+  args.required("src_depth", srcDepth);
+  cv::Mat srcRGB;
+  args.required("src_rgb", srcRGB);
+  cv::Mat dstDepth;
+  args.required("dst_depth", dstDepth);
+  cv::Mat dstRGB;
+  args.required("dst_rgb", dstRGB);
+  args.done();
+  cv::Mat Rt{};
+  bool result{};
+  without_gvl([&] { result = self->compute(srcDepth, srcRGB, dstDepth, dstRGB, Rt); });
+  if (!result) return Qnil;
+  return put(std::move(Rt));
+}
+
+VALUE odometry_get_normals_computer_1792(Args& args) {
+  Ref<cv::Odometry> self;
+  args.receiver(self);
+  args.done();
+  std::shared_ptr<cv::RgbdNormals> result;
+  result = self->getNormalsComputer();
+  return wrap<cv::RgbdNormals>(std::move(result), class_of<cv::RgbdNormals>, self.holder());
+}
+
+VALUE odometry_frame_odometry_frame_1793(Args& args) {
+  cv::Mat depth = cv::Mat();
+  args.optional("depth", depth);
+  cv::Mat image = cv::Mat();
+  args.optional("image", image);
+  cv::Mat mask = cv::Mat();
+  args.optional("mask", mask);
+  cv::Mat normals = cv::Mat();
+  args.optional("normals", normals);
+  args.done();
+  std::shared_ptr<cv::OdometryFrame> result;
+  without_gvl([&] { result = std::make_shared<cv::OdometryFrame>(depth, image, mask, normals); });
+  initialize<cv::OdometryFrame>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE odometry_frame_get_image_1794(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat image{};
+  self->getImage(image);
+  return put(std::move(image));
+}
+
+VALUE odometry_frame_get_gray_image_1795(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat image{};
+  self->getGrayImage(image);
+  return put(std::move(image));
+}
+
+VALUE odometry_frame_get_depth_1796(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat depth{};
+  self->getDepth(depth);
+  return put(std::move(depth));
+}
+
+VALUE odometry_frame_get_processed_depth_1797(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat depth{};
+  self->getProcessedDepth(depth);
+  return put(std::move(depth));
+}
+
+VALUE odometry_frame_get_mask_1798(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat mask{};
+  self->getMask(mask);
+  return put(std::move(mask));
+}
+
+VALUE odometry_frame_get_normals_1799(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat normals{};
+  self->getNormals(normals);
+  return put(std::move(normals));
+}
+
+VALUE odometry_frame_get_pyramid_levels_1800(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getPyramidLevels();
+  return put(std::move(result));
+}
+
+VALUE odometry_frame_get_pyramid_at_1801(Args& args) {
+  Ref<cv::OdometryFrame> self;
+  args.receiver(self);
+  cv::OdometryFramePyramidType pyrType;
+  args.required("pyr_type", pyrType);
+  size_t level;
+  args.required("level", level);
+  args.done();
+  cv::Mat img{};
+  require(pyrType >= 0 && pyrType <= cv::PYR_NORMMASK, "invalid pyr_type");
+  without_gvl([&] { self->getPyramidAt(img, pyrType, level); });
+  return put(std::move(img));
+}
+
+VALUE odometry_settings_odometry_settings_1802(Args& args) {
+  args.done();
+  std::shared_ptr<cv::OdometrySettings> result;
+  without_gvl([&] { result = std::make_shared<cv::OdometrySettings>(); });
+  initialize<cv::OdometrySettings>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE odometry_settings_set_camera_matrix_1803(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  self->setCameraMatrix(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_camera_matrix_1804(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getCameraMatrix(val);
+  return put(std::move(val));
+}
+
+VALUE odometry_settings_set_iter_counts_1805(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  val = one_per_level(val, CV_32S);
+  self->setIterCounts(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_iter_counts_1806(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getIterCounts(val);
+  return put(std::move(val));
+}
+
+VALUE odometry_settings_set_min_depth_1807(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMinDepth(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_min_depth_1808(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMinDepth();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_max_depth_1809(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMaxDepth(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_max_depth_1810(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMaxDepth();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_max_depth_diff_1811(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMaxDepthDiff(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_max_depth_diff_1812(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMaxDepthDiff();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_max_points_part_1813(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMaxPointsPart(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_max_points_part_1814(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMaxPointsPart();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_sobel_size_1815(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setSobelSize(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_sobel_size_1816(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getSobelSize();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_sobel_scale_1817(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  double val;
+  args.required("val", val);
+  args.done();
+  self->setSobelScale(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_sobel_scale_1818(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  result = self->getSobelScale();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_normal_win_size_1819(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setNormalWinSize(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_normal_win_size_1820(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNormalWinSize();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_normal_diff_threshold_1821(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setNormalDiffThreshold(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_normal_diff_threshold_1822(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getNormalDiffThreshold();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_normal_method_1823(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::RgbdNormals::RgbdNormalsMethod nm;
+  args.required("nm", nm);
+  args.done();
+  self->setNormalMethod(nm);
+  return args.self();
+}
+
+VALUE odometry_settings_get_normal_method_1824(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  cv::RgbdNormals::RgbdNormalsMethod result{};
+  result = self->getNormalMethod();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_angle_threshold_1825(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setAngleThreshold(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_angle_threshold_1826(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getAngleThreshold();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_max_translation_1827(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMaxTranslation(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_max_translation_1828(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMaxTranslation();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_max_rotation_1829(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMaxRotation(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_max_rotation_1830(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMaxRotation();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_min_gradient_magnitude_1831(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMinGradientMagnitude(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_min_gradient_magnitude_1832(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMinGradientMagnitude();
+  return put(std::move(result));
+}
+
+VALUE odometry_settings_set_min_gradient_magnitudes_1833(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  val = one_per_level(val, CV_32F);
+  self->setMinGradientMagnitudes(val);
+  return args.self();
+}
+
+VALUE odometry_settings_get_min_gradient_magnitudes_1834(Args& args) {
+  Ref<cv::OdometrySettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getMinGradientMagnitudes(val);
+  return put(std::move(val));
+}
+
+VALUE new_slam_odometry_params(Args& args) {
+  auto result = std::make_shared<cv::slam::OdometryParams>();
+  args.optional("min_init_inliers", result->minInitInliers);
+  args.optional("min_init_parallax_deg", result->minInitParallaxDeg);
+  args.optional("min_init_points", result->minInitPoints);
+  args.optional("hf_ratio_thresh", result->hfRatioThresh);
+  args.optional("min_growth_parallax_deg", result->minGrowthParallaxDeg);
+  args.optional("essential_ransac_thresh", result->essentialRansacThresh);
+  args.optional("essential_ransac_confidence", result->essentialRansacConfidence);
+  args.optional("pnp_reproj_thresh", result->pnpReprojThresh);
+  args.optional("pnp_min_inliers", result->pnpMinInliers);
+  args.optional("pnp_ransac_iters", result->pnpRansacIters);
+  args.optional("pnp_confidence", result->pnpConfidence);
+  args.optional("motion_model_radius", result->motionModelRadius);
+  args.optional("motion_model_radius_wide", result->motionModelRadiusWide);
+  args.optional("motion_model_min_matches", result->motionModelMinMatches);
+  args.optional("desc_proj_thresh", result->descProjThresh);
+  args.optional("optical_flow_min_inliers", result->opticalFlowMinInliers);
+  args.optional("kf_min_frames", result->kfMinFrames);
+  args.optional("kf_max_frames", result->kfMaxFrames);
+  args.optional("kf_inlier_ratio", result->kfInlierRatio);
+  args.optional("kf_min_inliers", result->kfMinInliers);
+  args.optional("kf_rot_thresh_deg", result->kfRotThreshDeg);
+  args.optional("kf_trans_thresh", result->kfTransThresh);
+  args.optional("local_map_top_k", result->localMapTopK);
+  args.optional("local_map_neighbor_k", result->localMapNeighborK);
+  args.optional("local_map_radius", result->localMapRadius);
+  args.done();
+  return initialize<cv::slam::OdometryParams>(args.self(), std::move(result));
+}
+
+VALUE slam_odometry_params_min_init_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minInitInliers;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_min_init_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_init_inliers", value);
+  args.done();
+  self->minInitInliers = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_min_init_parallax_deg(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minInitParallaxDeg;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_min_init_parallax_deg(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_init_parallax_deg", value);
+  args.done();
+  self->minInitParallaxDeg = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_min_init_points(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minInitPoints;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_min_init_points(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("min_init_points", value);
+  args.done();
+  self->minInitPoints = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_hf_ratio_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->hfRatioThresh;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_hf_ratio_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("hf_ratio_thresh", value);
+  args.done();
+  self->hfRatioThresh = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_min_growth_parallax_deg(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->minGrowthParallaxDeg;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_min_growth_parallax_deg(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("min_growth_parallax_deg", value);
+  args.done();
+  self->minGrowthParallaxDeg = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_essential_ransac_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->essentialRansacThresh;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_essential_ransac_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("essential_ransac_thresh", value);
+  args.done();
+  self->essentialRansacThresh = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_essential_ransac_confidence(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->essentialRansacConfidence;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_essential_ransac_confidence(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("essential_ransac_confidence", value);
+  args.done();
+  self->essentialRansacConfidence = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_pnp_reproj_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->pnpReprojThresh;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_pnp_reproj_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("pnp_reproj_thresh", value);
+  args.done();
+  self->pnpReprojThresh = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_pnp_min_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->pnpMinInliers;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_pnp_min_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("pnp_min_inliers", value);
+  args.done();
+  self->pnpMinInliers = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_pnp_ransac_iters(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->pnpRansacIters;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_pnp_ransac_iters(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("pnp_ransac_iters", value);
+  args.done();
+  self->pnpRansacIters = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_pnp_confidence(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->pnpConfidence;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_pnp_confidence(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("pnp_confidence", value);
+  args.done();
+  self->pnpConfidence = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_motion_model_radius(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->motionModelRadius;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_motion_model_radius(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("motion_model_radius", value);
+  args.done();
+  self->motionModelRadius = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_motion_model_radius_wide(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->motionModelRadiusWide;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_motion_model_radius_wide(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("motion_model_radius_wide", value);
+  args.done();
+  self->motionModelRadiusWide = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_motion_model_min_matches(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->motionModelMinMatches;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_motion_model_min_matches(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("motion_model_min_matches", value);
+  args.done();
+  self->motionModelMinMatches = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_desc_proj_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->descProjThresh;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_desc_proj_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("desc_proj_thresh", value);
+  args.done();
+  self->descProjThresh = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_optical_flow_min_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->opticalFlowMinInliers;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_optical_flow_min_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("optical_flow_min_inliers", value);
+  args.done();
+  self->opticalFlowMinInliers = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_kf_min_frames(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kfMinFrames;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_kf_min_frames(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("kf_min_frames", value);
+  args.done();
+  self->kfMinFrames = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_kf_max_frames(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kfMaxFrames;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_kf_max_frames(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("kf_max_frames", value);
+  args.done();
+  self->kfMaxFrames = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_kf_inlier_ratio(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kfInlierRatio;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_kf_inlier_ratio(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("kf_inlier_ratio", value);
+  args.done();
+  self->kfInlierRatio = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_kf_min_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kfMinInliers;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_kf_min_inliers(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("kf_min_inliers", value);
+  args.done();
+  self->kfMinInliers = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_kf_rot_thresh_deg(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kfRotThreshDeg;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_kf_rot_thresh_deg(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("kf_rot_thresh_deg", value);
+  args.done();
+  self->kfRotThreshDeg = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_kf_trans_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->kfTransThresh;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_kf_trans_thresh(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("kf_trans_thresh", value);
+  args.done();
+  self->kfTransThresh = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_local_map_top_k(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->localMapTopK;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_local_map_top_k(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("local_map_top_k", value);
+  args.done();
+  self->localMapTopK = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_local_map_neighbor_k(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->localMapNeighborK;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_local_map_neighbor_k(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  int value;
+  args.required("local_map_neighbor_k", value);
+  args.done();
+  self->localMapNeighborK = std::move(value);
+  return args.self();
+}
+
+VALUE slam_odometry_params_local_map_radius(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.done();
+  auto value = self->localMapRadius;
+  return put(std::move(value));
+}
+
+VALUE set_slam_odometry_params_local_map_radius(Args& args) {
+  Ref<cv::slam::OdometryParams> self;
+  args.receiver(self);
+  args.check_frozen();
+  double value;
+  args.required("local_map_radius", value);
+  args.done();
+  self->localMapRadius = std::move(value);
+  return args.self();
+}
+
+VALUE slam_visual_odometry_create_1886(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::Feature2D> detector;
+  args.required("detector", detector);
+  Ref<cv::DescriptorMatcher> matcher;
+  args.required("matcher", matcher);
+  cv::Mat cameraMatrix;
+  args.required("camera_matrix", cameraMatrix);
+  cv::Mat distCoeffs = cv::Mat();
+  args.optional("dist_coeffs", distCoeffs);
+  cv::slam::OdometryParams params = OdometryParams();
+  args.optional("params", params);
+  args.done();
+  std::shared_ptr<cv::slam::VisualOdometry> result;
+  without_gvl([&] { result = cv::slam::VisualOdometry::create(detector.pointer(), matcher.pointer(), cameraMatrix, distCoeffs, params); });
+  initialize<cv::slam::VisualOdometry>(args.self(), std::move(result));
+  detector.share(instance<cv::slam::VisualOdometry>(args.self()));
+  matcher.share(instance<cv::slam::VisualOdometry>(args.self()));
+  return args.self();
+}
+
+VALUE slam_visual_odometry_process_frame_1887(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  cv::Mat image;
+  args.required("image", image);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->processFrame(image); });
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_reset_1888(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->reset(); });
+  return args.self();
+}
+
+VALUE slam_visual_odometry_get_state_1889(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  cv::slam::OdometryState result{};
+  result = self->getState();
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_get_last_pose_1890(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  cv::Matx44d result{};
+  result = self->getLastPose();
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_get_num_keyframes_1891(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNumKeyframes();
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_get_num_map_points_1892(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getNumMapPoints();
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_get_trajectory_1893(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  std::vector<cv::Matx44d> result{};
+  result = self->getTrajectory();
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_get_params_1894(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.done();
+  cv::slam::OdometryParams result{};
+  result = self->getParams();
+  return put(std::move(result));
+}
+
+VALUE slam_visual_odometry_set_params_1895(Args& args) {
+  using namespace cv::slam;  // for default values
+  Ref<cv::slam::VisualOdometry> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::slam::OdometryParams params;
+  args.required("params", params);
+  args.done();
+  self->setParams(params);
+  return args.self();
+}
+
+VALUE viz3d_set_perspective_1896(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  float fov;
+  args.required("fov", fov);
+  float z_near;
+  args.required("z_near", z_near);
+  float z_far;
+  args.required("z_far", z_far);
+  args.done();
+  without_gvl([&] { cv::viz3d::setPerspective(win_name, fov, z_near, z_far); });
+  return Qnil;
+}
+
+VALUE viz3d_set_grid_visible_1897(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  bool visible;
+  args.required("visible", visible);
+  args.done();
+  without_gvl([&] { cv::viz3d::setGridVisible(win_name, visible); });
+  return Qnil;
+}
+
+VALUE viz3d_set_sun_1898(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  cv::Vec3f direction;
+  args.required("direction", direction);
+  cv::Vec3f ambient;
+  args.required("ambient", ambient);
+  cv::Vec3f diffuse;
+  args.required("diffuse", diffuse);
+  args.done();
+  without_gvl([&] { cv::viz3d::setSun(win_name, direction, ambient, diffuse); });
+  return Qnil;
+}
+
+VALUE viz3d_set_sky_1899(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  cv::Vec3f color;
+  args.required("color", color);
+  args.done();
+  without_gvl([&] { cv::viz3d::setSky(win_name, color); });
+  return Qnil;
+}
+
+VALUE viz3d_show_box_1900(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Vec3f size;
+  args.required("size", size);
+  cv::Vec3f color;
+  args.required("color", color);
+  cv::viz3d::RenderMode mode = RENDER_SIMPLE;
+  args.optional("mode", mode);
+  args.done();
+  without_gvl([&] { cv::viz3d::showBox(win_name, obj_name, size, color, mode); });
+  return Qnil;
+}
+
+VALUE viz3d_show_plane_1901(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Vec2f size;
+  args.required("size", size);
+  cv::Vec3f color;
+  args.required("color", color);
+  cv::viz3d::RenderMode mode = RENDER_SIMPLE;
+  args.optional("mode", mode);
+  args.done();
+  without_gvl([&] { cv::viz3d::showPlane(win_name, obj_name, size, color, mode); });
+  return Qnil;
+}
+
+VALUE viz3d_show_sphere_1902(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  float radius;
+  args.required("radius", radius);
+  cv::Vec3f color;
+  args.required("color", color);
+  cv::viz3d::RenderMode mode = RENDER_SIMPLE;
+  args.optional("mode", mode);
+  int divs = 3;
+  args.optional("divs", divs);
+  args.done();
+  without_gvl([&] { cv::viz3d::showSphere(win_name, obj_name, radius, color, mode, divs); });
+  return Qnil;
+}
+
+VALUE viz3d_show_mesh_1903(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Mat verts;
+  args.required("verts", verts);
+  args.done();
+  without_gvl([&] { cv::viz3d::showMesh(win_name, obj_name, verts); });
+  return Qnil;
+}
+
+VALUE viz3d_show_points_1904(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  without_gvl([&] { cv::viz3d::showPoints(win_name, obj_name, points); });
+  return Qnil;
+}
+
+VALUE viz3d_show_gaussian_splats_1905(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Mat splats;
+  args.required("splats", splats);
+  args.done();
+  without_gvl([&] { cv::viz3d::showGaussianSplats(win_name, obj_name, splats); });
+  return Qnil;
+}
+
+VALUE viz3d_show_rgbd_1906(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Mat img;
+  args.required("img", img);
+  cv::Matx33f intrinsics;
+  args.required("intrinsics", intrinsics);
+  float scale = 1.0f;
+  args.optional("scale", scale);
+  args.done();
+  without_gvl([&] { cv::viz3d::showRGBD(win_name, obj_name, img, intrinsics, scale); });
+  return Qnil;
+}
+
+VALUE viz3d_show_lines_1907(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  without_gvl([&] { cv::viz3d::showLines(win_name, obj_name, points); });
+  return Qnil;
+}
+
+VALUE viz3d_set_object_position_1908(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Vec3f position;
+  args.required("position", position);
+  args.done();
+  without_gvl([&] { cv::viz3d::setObjectPosition(win_name, obj_name, position); });
+  return Qnil;
+}
+
+VALUE viz3d_set_object_rotation_1909(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  cv::Vec3f rotation;
+  args.required("rotation", rotation);
+  args.done();
+  without_gvl([&] { cv::viz3d::setObjectRotation(win_name, obj_name, rotation); });
+  return Qnil;
+}
+
+VALUE viz3d_destroy_object_1910(Args& args) {
+  using namespace cv::viz3d;  // for default values
+  std::string win_name;
+  args.required("win_name", win_name);
+  std::string obj_name;
+  args.required("obj_name", obj_name);
+  args.done();
+  without_gvl([&] { cv::viz3d::destroyObject(win_name, obj_name); });
+  return Qnil;
+}
+
+VALUE volume_volume_1911(Args& args) {
+  cv::VolumeType vtype = VolumeType::TSDF;
+  args.optional("vtype", vtype);
+  cv::VolumeSettings settings = VolumeSettings(VolumeType::TSDF);
+  args.optional("settings", settings);
+  args.done();
+  std::shared_ptr<cv::Volume> result;
+  without_gvl([&] { result = std::make_shared<cv::Volume>(vtype, settings); });
+  initialize<cv::Volume>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE volume_integrate_1912(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  Ref<cv::OdometryFrame> frame;
+  args.required("frame", frame);
+  cv::Mat pose;
+  args.required("pose", pose);
+  args.done();
+  without_gvl([&] { self->integrate(*frame, pose); });
+  return args.self();
+}
+
+VALUE volume_integrate_1913(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat depth;
+  args.required("depth", depth);
+  cv::Mat pose;
+  args.required("pose", pose);
+  args.done();
+  without_gvl([&] { self->integrate(depth, pose); });
+  return args.self();
+}
+
+VALUE volume_integrate_1914(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat depth;
+  args.required("depth", depth);
+  cv::Mat image;
+  args.required("image", image);
+  cv::Mat pose;
+  args.required("pose", pose);
+  args.done();
+  without_gvl([&] { self->integrate(depth, image, pose); });
+  return args.self();
+}
+
+VALUE volume_raycast_1915(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat cameraPose;
+  args.required("camera_pose", cameraPose);
+  args.done();
+  cv::Mat points{};
+  cv::Mat normals{};
+  without_gvl([&] { self->raycast(cameraPose, points, normals); });
+  return put_list({put(std::move(points)), put(std::move(normals))});
+}
+
+VALUE volume_raycast_1916(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat cameraPose;
+  args.required("camera_pose", cameraPose);
+  args.done();
+  cv::Mat points{};
+  cv::Mat normals{};
+  cv::Mat colors{};
+  without_gvl([&] { self->raycast(cameraPose, points, normals, colors); });
+  return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
+}
+
+VALUE volume_raycast_1917(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat cameraPose;
+  args.required("camera_pose", cameraPose);
+  int height;
+  args.required("height", height);
+  int width;
+  args.required("width", width);
+  cv::Mat K;
+  args.required("k", K);
+  args.done();
+  cv::Mat points{};
+  cv::Mat normals{};
+  without_gvl([&] { self->raycast(cameraPose, height, width, K, points, normals); });
+  return put_list({put(std::move(points)), put(std::move(normals))});
+}
+
+VALUE volume_raycast_1918(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat cameraPose;
+  args.required("camera_pose", cameraPose);
+  int height;
+  args.required("height", height);
+  int width;
+  args.required("width", width);
+  cv::Mat K;
+  args.required("k", K);
+  args.done();
+  cv::Mat points{};
+  cv::Mat normals{};
+  cv::Mat colors{};
+  without_gvl([&] { self->raycast(cameraPose, height, width, K, points, normals, colors); });
+  return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
+}
+
+VALUE volume_fetch_normals_1919(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  cv::Mat points;
+  args.required("points", points);
+  args.done();
+  cv::Mat normals{};
+  without_gvl([&] { self->fetchNormals(points, normals); });
+  return put(std::move(normals));
+}
+
+VALUE volume_fetch_points_normals_1920(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat points{};
+  cv::Mat normals{};
+  without_gvl([&] { self->fetchPointsNormals(points, normals); });
+  return put_list({put(std::move(points)), put(std::move(normals))});
+}
+
+VALUE volume_fetch_points_normals_colors_1921(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat points{};
+  cv::Mat normals{};
+  cv::Mat colors{};
+  without_gvl([&] { self->fetchPointsNormalsColors(points, normals, colors); });
+  return put_list({put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
+}
+
+VALUE volume_reset_1922(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.done();
+  without_gvl([&] { self->reset(); });
+  return args.self();
+}
+
+VALUE volume_get_visible_blocks_1923(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getVisibleBlocks();
+  return put(std::move(result));
+}
+
+VALUE volume_get_total_volume_units_1924(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.done();
+  size_t result{};
+  result = self->getTotalVolumeUnits();
+  return put(std::move(result));
+}
+
+VALUE volume_get_bounding_box_1925(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  int precision;
+  args.required("precision", precision);
+  args.done();
+  cv::Mat bb{};
+  self->getBoundingBox(bb, precision);
+  return put(std::move(bb));
+}
+
+VALUE volume_set_enable_growth_1926(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool v;
+  args.required("v", v);
+  args.done();
+  self->setEnableGrowth(v);
+  return args.self();
+}
+
+VALUE volume_get_enable_growth_1927(Args& args) {
+  Ref<cv::Volume> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  result = self->getEnableGrowth();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_volume_settings_1928(Args& args) {
+  cv::VolumeType volumeType = VolumeType::TSDF;
+  args.optional("volume_type", volumeType);
+  args.done();
+  std::shared_ptr<cv::VolumeSettings> result;
+  without_gvl([&] { result = std::make_shared<cv::VolumeSettings>(volumeType); });
+  initialize<cv::VolumeSettings>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE volume_settings_set_integrate_width_1929(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setIntegrateWidth(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_integrate_width_1930(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getIntegrateWidth();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_integrate_height_1931(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setIntegrateHeight(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_integrate_height_1932(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getIntegrateHeight();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_raycast_width_1933(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setRaycastWidth(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_raycast_width_1934(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getRaycastWidth();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_raycast_height_1935(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setRaycastHeight(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_raycast_height_1936(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getRaycastHeight();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_depth_factor_1937(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setDepthFactor(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_depth_factor_1938(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getDepthFactor();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_voxel_size_1939(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setVoxelSize(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_voxel_size_1940(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getVoxelSize();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_tsdf_truncate_distance_1941(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setTsdfTruncateDistance(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_tsdf_truncate_distance_1942(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getTsdfTruncateDistance();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_gradient_delta_factor_1943(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setGradientDeltaFactor(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_gradient_delta_factor_1944(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getGradientDeltaFactor();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_volume_unit_hide_threshold_1945(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setVolumeUnitHideThreshold(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_volume_unit_hide_threshold_1946(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getVolumeUnitHideThreshold();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_max_depth_1947(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setMaxDepth(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_max_depth_1948(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getMaxDepth();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_max_weight_1949(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  int val;
+  args.required("val", val);
+  args.done();
+  self->setMaxWeight(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_max_weight_1950(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  int result{};
+  result = self->getMaxWeight();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_raycast_step_factor_1951(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  float val;
+  args.required("val", val);
+  args.done();
+  self->setRaycastStepFactor(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_raycast_step_factor_1952(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getRaycastStepFactor();
+  return put(std::move(result));
+}
+
+VALUE volume_settings_set_volume_pose_1953(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  self->setVolumePose(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_volume_pose_1954(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getVolumePose(val);
+  return put(std::move(val));
+}
+
+VALUE volume_settings_set_volume_resolution_1955(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  self->setVolumeResolution(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_volume_resolution_1956(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getVolumeResolution(val);
+  return put(std::move(val));
+}
+
+VALUE volume_settings_get_volume_strides_1957(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getVolumeStrides(val);
+  return put(std::move(val));
+}
+
+VALUE volume_settings_set_camera_integrate_intrinsics_1958(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  self->setCameraIntegrateIntrinsics(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_camera_integrate_intrinsics_1959(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getCameraIntegrateIntrinsics(val);
+  return put(std::move(val));
+}
+
+VALUE volume_settings_set_camera_raycast_intrinsics_1960(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::Mat val;
+  args.required("val", val);
+  args.done();
+  self->setCameraRaycastIntrinsics(val);
+  return args.self();
+}
+
+VALUE volume_settings_get_camera_raycast_intrinsics_1961(Args& args) {
+  Ref<cv::VolumeSettings> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat val{};
+  self->getCameraRaycastIntrinsics(val);
+  return put(std::move(val));
+}
+
+VALUE stitcher_create_1962(Args& args) {
+  cv::Stitcher::Mode mode = Stitcher::PANORAMA;
+  args.optional("mode", mode);
+  args.done();
+  std::shared_ptr<cv::Stitcher> result;
+  without_gvl([&] { result = cv::Stitcher::create(mode); });
+  initialize<cv::Stitcher>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE stitcher_registration_resol_1963(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  without_gvl([&] { result = self->registrationResol(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_set_registration_resol_1964(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  double resol_mpx;
+  args.required("resol_mpx", resol_mpx);
+  args.done();
+  self->setRegistrationResol(resol_mpx);
+  return args.self();
+}
+
+VALUE stitcher_seam_estimation_resol_1965(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  without_gvl([&] { result = self->seamEstimationResol(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_set_seam_estimation_resol_1966(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  double resol_mpx;
+  args.required("resol_mpx", resol_mpx);
+  args.done();
+  self->setSeamEstimationResol(resol_mpx);
+  return args.self();
+}
+
+VALUE stitcher_compositing_resol_1967(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  without_gvl([&] { result = self->compositingResol(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_set_compositing_resol_1968(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  double resol_mpx;
+  args.required("resol_mpx", resol_mpx);
+  args.done();
+  self->setCompositingResol(resol_mpx);
+  return args.self();
+}
+
+VALUE stitcher_pano_confidence_thresh_1969(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  without_gvl([&] { result = self->panoConfidenceThresh(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_set_pano_confidence_thresh_1970(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  double conf_thresh;
+  args.required("conf_thresh", conf_thresh);
+  args.done();
+  self->setPanoConfidenceThresh(conf_thresh);
+  return args.self();
+}
+
+VALUE stitcher_wave_correction_1971(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  bool result{};
+  without_gvl([&] { result = self->waveCorrection(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_set_wave_correction_1972(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  bool flag;
+  args.required("flag", flag);
+  args.done();
+  self->setWaveCorrection(flag);
+  return args.self();
+}
+
+VALUE stitcher_interpolation_flags_1973(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  cv::InterpolationFlags result{};
+  without_gvl([&] { result = self->interpolationFlags(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_set_interpolation_flags_1974(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.check_frozen();
+  cv::InterpolationFlags interp_flags;
+  args.required("interp_flags", interp_flags);
+  args.done();
+  self->setInterpolationFlags(interp_flags);
+  return args.self();
+}
+
+VALUE stitcher_estimate_transform_1975(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  std::vector<cv::Mat> images;
+  args.required("images", images);
+  std::vector<cv::Mat> masks = {};
+  args.optional("masks", masks);
+  args.done();
+  check_masks(images, masks);
+  self.state() = STITCHER_NEW;
+  cv::Stitcher::Status result{};
+  without_gvl([&] { result = self->estimateTransform(images, masks); });
+  if (result == Stitcher::OK) self.state() = STITCHER_ESTIMATED;
+  check_status(result);
+  return args.self();
+}
+
+VALUE stitcher_compose_panorama_1976(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  cv::Mat pano{};
+  check(self.state() != STITCHER_NEW, "estimate_transform has not succeeded");
+  check(self.state() != STITCHER_COMPOSED, "give the images to compose them again");
+  cv::Stitcher::Status result{};
+  without_gvl([&] { result = self->composePanorama(pano); });
+  if (result == Stitcher::OK) self.state() = STITCHER_COMPOSED;
+  check_status(result);
+  return put(std::move(pano));
+}
+
+VALUE stitcher_compose_panorama_1977(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  std::vector<cv::Mat> images;
+  args.required("images", images);
+  args.done();
+  cv::Mat pano{};
+  check(self.state() != STITCHER_NEW, "estimate_transform has not succeeded");
+  for (int i : self->component())
+    require(static_cast<size_t>(i) < images.size(), "there must be as many images as for estimate_transform");
+  cv::Stitcher::Status result{};
+  without_gvl([&] { result = self->composePanorama(images, pano); });
+  if (result == Stitcher::OK) self.state() = STITCHER_COMPOSED;
+  check_status(result);
+  return put(std::move(pano));
+}
+
+VALUE stitcher_stitch_1978(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  std::vector<cv::Mat> images;
+  args.required("images", images);
+  args.done();
+  cv::Mat pano{};
+  self.state() = STITCHER_NEW;
+  cv::Stitcher::Status result{};
+  without_gvl([&] { result = self->stitch(images, pano); });
+  if (result == Stitcher::OK) self.state() = STITCHER_COMPOSED;
+  check_status(result);
+  return put(std::move(pano));
+}
+
+VALUE stitcher_stitch_1979(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  std::vector<cv::Mat> images;
+  args.required("images", images);
+  std::vector<cv::Mat> masks;
+  args.required("masks", masks);
+  args.done();
+  cv::Mat pano{};
+  self.state() = STITCHER_NEW;
+  check_masks(images, masks);
+  self.state() = STITCHER_NEW;
+  cv::Stitcher::Status result{};
+  without_gvl([&] { result = self->stitch(images, masks, pano); });
+  if (result == Stitcher::OK) self.state() = STITCHER_COMPOSED;
+  check_status(result);
+  return put(std::move(pano));
+}
+
+VALUE stitcher_component_1980(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  std::vector<int> result{};
+  without_gvl([&] { result = self->component(); });
+  return put(std::move(result));
+}
+
+VALUE stitcher_work_scale_1981(Args& args) {
+  Ref<cv::Stitcher> self;
+  args.receiver(self);
+  args.done();
+  double result{};
+  without_gvl([&] { result = self->workScale(); });
+  return put(std::move(result));
+}
+
+VALUE py_rotation_warper_py_rotation_warper_1982(Args& args) {
+  std::string type;
+  args.required("type", type);
+  float scale;
+  args.required("scale", scale);
+  args.done();
+  std::shared_ptr<cv::PyRotationWarper> result;
+  without_gvl([&] { result = std::make_shared<cv::PyRotationWarper>(type, scale); });
+  initialize<cv::PyRotationWarper>(args.self(), std::move(result));
+  return args.self();
+}
+
+VALUE py_rotation_warper_warp_point_1983(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  cv::Point2f pt;
+  args.required("pt", pt);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat R;
+  args.required("r", R);
+  args.done();
+  cv::Point2f result{};
+  without_gvl([&] { result = self->warpPoint(pt, K, R); });
+  return put(std::move(result));
+}
+
+VALUE py_rotation_warper_warp_point_backward_1984(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  cv::Point2f pt;
+  args.required("pt", pt);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat R;
+  args.required("r", R);
+  args.done();
+  cv::Point2f result{};
+  without_gvl([&] { result = self->warpPointBackward(pt, K, R); });
+  return put(std::move(result));
+}
+
+VALUE py_rotation_warper_build_maps_1985(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  cv::Size src_size;
+  args.required("src_size", src_size);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat R;
+  args.required("r", R);
+  args.done();
+  cv::Mat xmap{};
+  cv::Mat ymap{};
+  cv::Rect result{};
+  without_gvl([&] { result = self->buildMaps(src_size, K, R, xmap, ymap); });
+  return put_list({put(std::move(result)), put(std::move(xmap)), put(std::move(ymap))});
+}
+
+VALUE py_rotation_warper_warp_1986(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  cv::Mat src;
+  args.required("src", src);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat R;
+  args.required("r", R);
+  int interp_mode;
+  args.required("interp_mode", interp_mode);
+  int border_mode;
+  args.required("border_mode", border_mode);
+  args.done();
+  cv::Mat dst{};
+  cv::Point result{};
+  without_gvl([&] { result = self->warp(src, K, R, interp_mode, border_mode, dst); });
+  return put_list({put(std::move(result)), put(std::move(dst))});
+}
+
+VALUE py_rotation_warper_warp_backward_1987(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  cv::Mat src;
+  args.required("src", src);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat R;
+  args.required("r", R);
+  int interp_mode;
+  args.required("interp_mode", interp_mode);
+  int border_mode;
+  args.required("border_mode", border_mode);
+  cv::Size dst_size;
+  args.required("dst_size", dst_size);
+  args.done();
+  cv::Mat dst{};
+  without_gvl([&] { self->warpBackward(src, K, R, interp_mode, border_mode, dst_size, dst); });
+  return put(std::move(dst));
+}
+
+VALUE py_rotation_warper_warp_roi_1988(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  cv::Size src_size;
+  args.required("src_size", src_size);
+  cv::Mat K;
+  args.required("k", K);
+  cv::Mat R;
+  args.required("r", R);
+  args.done();
+  cv::Rect result{};
+  without_gvl([&] { result = self->warpRoi(src_size, K, R); });
+  return put(std::move(result));
+}
+
+VALUE py_rotation_warper_get_scale_1989(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  args.done();
+  float result{};
+  result = self->getScale();
+  return put(std::move(result));
+}
+
+VALUE py_rotation_warper_set_scale_1990(Args& args) {
+  Ref<cv::PyRotationWarper> self;
+  args.receiver(self);
+  args.check_frozen();
+  float arg1;
+  args.required("arg1", arg1);
+  args.done();
+  self->setScale(arg1);
+  return args.self();
+}
+
+VALUE named_window_1991(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  int flags = WINDOW_AUTOSIZE;
+  args.optional("flags", flags);
+  args.done();
+  without_gvl([&] { cv::namedWindow(winname, flags); });
+  return Qnil;
+}
+
+VALUE destroy_window_1992(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  args.done();
+  without_gvl([&] { cv::destroyWindow(winname); });
+  return Qnil;
+}
+
+VALUE destroy_all_windows_1993(Args& args) {
+  args.done();
+  without_gvl([&] { cv::destroyAllWindows(); });
+  return Qnil;
+}
+
+VALUE current_ui_framework_1994(Args& args) {
+  args.done();
+  std::string result{};
+  without_gvl([&] { result = cv::currentUIFramework(); });
+  return put(std::move(result));
+}
+
+VALUE start_window_thread_1995(Args& args) {
+  args.done();
+  int result{};
+  without_gvl([&] { result = cv::startWindowThread(); });
+  return put(std::move(result));
+}
+
+VALUE wait_key_ex_1996(Args& args) {
+  int delay = 0;
+  args.optional("delay", delay);
+  args.done();
+  int result{};
+  without_gvl([&] { result = cv::waitKeyEx(delay); });
+  return put(std::move(result));
+}
+
+VALUE wait_key_1997(Args& args) {
+  int delay = 0;
+  args.optional("delay", delay);
+  args.done();
+  int result{};
+  without_gvl([&] { result = cv::waitKey(delay); });
+  return put(std::move(result));
+}
+
+VALUE poll_key_1998(Args& args) {
+  args.done();
+  int result{};
+  without_gvl([&] { result = cv::pollKey(); });
+  return put(std::move(result));
+}
+
+VALUE imshow_1999(Args& args) {
+  cv::Mat mat;
+  args.receiver(mat);
+  std::string winname;
+  args.required("winname", winname);
+  args.done();
+  without_gvl([&] { cv::imshow(winname, mat); });
+  return args.self();
+}
+
+VALUE resize_window_2000(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  int width;
+  args.required("width", width);
+  int height;
+  args.required("height", height);
+  args.done();
+  without_gvl([&] { cv::resizeWindow(winname, width, height); });
+  return Qnil;
+}
+
+VALUE resize_window_2001(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  cv::Size size;
+  args.required("size", size);
+  args.done();
+  without_gvl([&] { cv::resizeWindow(winname, size); });
+  return Qnil;
+}
+
+VALUE move_window_2002(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  int x;
+  args.required("x", x);
+  int y;
+  args.required("y", y);
+  args.done();
+  without_gvl([&] { cv::moveWindow(winname, x, y); });
+  return Qnil;
+}
+
+VALUE set_window_property_2003(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  int prop_id;
+  args.required("prop_id", prop_id);
+  double prop_value;
+  args.required("prop_value", prop_value);
+  args.done();
+  without_gvl([&] { cv::setWindowProperty(winname, prop_id, prop_value); });
+  return Qnil;
+}
+
+VALUE set_window_title_2004(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  std::string title;
+  args.required("title", title);
+  args.done();
+  without_gvl([&] { cv::setWindowTitle(winname, title); });
+  return Qnil;
+}
+
+VALUE get_window_property_2005(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  int prop_id;
+  args.required("prop_id", prop_id);
+  args.done();
+  double result{};
+  without_gvl([&] { result = cv::getWindowProperty(winname, prop_id); });
+  return put(std::move(result));
+}
+
+VALUE get_window_image_rect_2006(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  args.done();
+  cv::Rect result{};
+  without_gvl([&] { result = cv::getWindowImageRect(winname); });
+  return put(std::move(result));
+}
+
+VALUE select_roi_2007(Args& args) {
+  cv::Mat img;
+  args.receiver(img);
+  std::string windowName;
+  args.required("window_name", windowName);
+  bool showCrosshair = true;
+  args.optional("show_crosshair", showCrosshair);
+  bool fromCenter = false;
+  args.optional("from_center", fromCenter);
+  bool printNotice = true;
+  args.optional("print_notice", printNotice);
+  args.done();
+  cv::Rect result{};
+  without_gvl([&] { result = cv::selectROI(windowName, img, showCrosshair, fromCenter, printNotice); });
+  return put(std::move(result));
+}
+
+VALUE select_roi_2008(Args& args) {
+  cv::Mat img;
+  args.receiver(img);
+  bool showCrosshair = true;
+  args.optional("show_crosshair", showCrosshair);
+  bool fromCenter = false;
+  args.optional("from_center", fromCenter);
+  bool printNotice = true;
+  args.optional("print_notice", printNotice);
+  args.done();
+  cv::Rect result{};
+  without_gvl([&] { result = cv::selectROI(img, showCrosshair, fromCenter, printNotice); });
+  return put(std::move(result));
+}
+
+VALUE select_rois_2009(Args& args) {
+  cv::Mat img;
+  args.receiver(img);
+  std::string windowName;
+  args.required("window_name", windowName);
+  bool showCrosshair = true;
+  args.optional("show_crosshair", showCrosshair);
+  bool fromCenter = false;
+  args.optional("from_center", fromCenter);
+  bool printNotice = true;
+  args.optional("print_notice", printNotice);
+  args.done();
+  std::vector<cv::Rect> boundingBoxes{};
+  without_gvl([&] { cv::selectROIs(windowName, img, boundingBoxes, showCrosshair, fromCenter, printNotice); });
+  return put(std::move(boundingBoxes));
+}
+
+VALUE get_trackbar_pos_2010(Args& args) {
+  std::string trackbarname;
+  args.required("trackbarname", trackbarname);
+  std::string winname;
+  args.required("winname", winname);
+  args.done();
+  int result{};
+  without_gvl([&] { result = cv::getTrackbarPos(trackbarname, winname); });
+  return put(std::move(result));
+}
+
+VALUE set_trackbar_pos_2011(Args& args) {
+  std::string trackbarname;
+  args.required("trackbarname", trackbarname);
+  std::string winname;
+  args.required("winname", winname);
+  int pos;
+  args.required("pos", pos);
+  args.done();
+  without_gvl([&] { cv::setTrackbarPos(trackbarname, winname, pos); });
+  return Qnil;
+}
+
+VALUE set_trackbar_max_2012(Args& args) {
+  std::string trackbarname;
+  args.required("trackbarname", trackbarname);
+  std::string winname;
+  args.required("winname", winname);
+  int maxval;
+  args.required("maxval", maxval);
+  args.done();
+  without_gvl([&] { cv::setTrackbarMax(trackbarname, winname, maxval); });
+  return Qnil;
+}
+
+VALUE set_trackbar_min_2013(Args& args) {
+  std::string trackbarname;
+  args.required("trackbarname", trackbarname);
+  std::string winname;
+  args.required("winname", winname);
+  int minval;
+  args.required("minval", minval);
+  args.done();
+  without_gvl([&] { cv::setTrackbarMin(trackbarname, winname, minval); });
+  return Qnil;
+}
+
+VALUE add_text_2014(Args& args) {
+  InOut img;
+  args.receiver(img);
+  std::string text;
+  args.required("text", text);
+  cv::Point org;
+  args.required("org", org);
+  std::string nameFont;
+  args.required("name_font", nameFont);
+  int pointSize = -1;
+  args.optional("point_size", pointSize);
+  cv::Scalar color = Scalar::all(0);
+  args.optional("color", color);
+  int weight = QT_FONT_NORMAL;
+  args.optional("weight", weight);
+  int style = QT_STYLE_NORMAL;
+  args.optional("style", style);
+  int spacing = 0;
+  args.optional("spacing", spacing);
+  args.done();
+  cv::addText(img.m, text, org, nameFont, pointSize, color, weight, style, spacing);
+  put(img);
+  return args.self();
+}
+
+VALUE display_overlay_2015(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  std::string text;
+  args.required("text", text);
+  int delayms = 0;
+  args.optional("delayms", delayms);
+  args.done();
+  without_gvl([&] { cv::displayOverlay(winname, text, delayms); });
+  return Qnil;
+}
+
+VALUE display_status_bar_2016(Args& args) {
+  std::string winname;
+  args.required("winname", winname);
+  std::string text;
+  args.required("text", text);
+  int delayms = 0;
+  args.optional("delayms", delayms);
+  args.done();
+  without_gvl([&] { cv::displayStatusBar(winname, text, delayms); });
+  return Qnil;
+}
+
+VALUE save_window_parameters_2017(Args& args) {
+  std::string windowName;
+  args.required("window_name", windowName);
+  args.done();
+  without_gvl([&] { cv::saveWindowParameters(windowName); });
+  return Qnil;
+}
+
+VALUE load_window_parameters_2018(Args& args) {
+  std::string windowName;
+  args.required("window_name", windowName);
+  args.done();
+  without_gvl([&] { cv::loadWindowParameters(windowName); });
+  return Qnil;
+}
+
+VALUE new_triangle_rasterize_settings(Args& args) {
+  auto result = std::make_shared<cv::TriangleRasterizeSettings>();
+  args.done();
+  return initialize<cv::TriangleRasterizeSettings>(args.self(), std::move(result));
 }
 
 }  // namespace
@@ -10959,6 +25914,14 @@ void init_generated() {
   Rice::Module Samples = Rice::define_module_under(rb_mRbCV, "Samples");
   Rice::Module Parallel = Rice::define_module_under(rb_mRbCV, "Parallel");
   Rice::Module VideoIORegistry = Rice::define_module_under(rb_mRbCV, "VideoIORegistry");
+  Rice::Module DNN = Rice::define_module_under(rb_mRbCV, "DNN");
+  Rice::Module Aruco = Rice::define_module_under(rb_mRbCV, "Aruco");
+  Rice::Module Barcode = Rice::define_module_under(rb_mRbCV, "Barcode");
+  Rice::Module MCC = Rice::define_module_under(rb_mRbCV, "MCC");
+  Rice::Module CCM = Rice::define_module_under(rb_mRbCV, "CCM");
+  Rice::Module Segmentation = Rice::define_module_under(rb_mRbCV, "Segmentation");
+  Rice::Module SLAM = Rice::define_module_under(rb_mRbCV, "SLAM");
+  Rice::Module Viz3D = Rice::define_module_under(rb_mRbCV, "Viz3D");
   class_of<cv::Algorithm> = protect(rb_define_class_under, rb_mRbCV.value(), "Algorithm", rb_cObject);
   protect(rb_gc_register_mark_object, class_of<cv::Algorithm>);
   rb_define_method(class_of<cv::Algorithm>, "initialize_copy", no_copy, 1);
@@ -11031,6 +25994,14 @@ void init_generated() {
   protect(rb_gc_register_mark_object, class_of<cv::GFTTDetector>);
   rb_define_method(class_of<cv::GFTTDetector>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::GFTTDetector>, allocate<Root<cv::GFTTDetector>>);
+  class_of<cv::DISK> = protect(rb_define_class_under, rb_mRbCV.value(), "DISK", class_of<cv::Feature2D>);
+  protect(rb_gc_register_mark_object, class_of<cv::DISK>);
+  rb_define_method(class_of<cv::DISK>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::DISK>, allocate<Root<cv::DISK>>);
+  class_of<cv::XFeat> = protect(rb_define_class_under, rb_mRbCV.value(), "XFeat", class_of<cv::Feature2D>);
+  protect(rb_gc_register_mark_object, class_of<cv::XFeat>);
+  rb_define_method(class_of<cv::XFeat>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::XFeat>, allocate<Root<cv::XFeat>>);
   class_of<cv::SimpleBlobDetector> = protect(rb_define_class_under, rb_mRbCV.value(), "SimpleBlobDetector", class_of<cv::Feature2D>);
   protect(rb_gc_register_mark_object, class_of<cv::SimpleBlobDetector>);
   rb_define_method(class_of<cv::SimpleBlobDetector>, "initialize_copy", no_copy, 1);
@@ -11039,6 +26010,14 @@ void init_generated() {
   protect(rb_gc_register_mark_object, class_of<cv::SimpleBlobDetector::Params>);
   rb_define_method(class_of<cv::SimpleBlobDetector::Params>, "initialize_copy", copy<cv::SimpleBlobDetector::Params>, 1);
   rb_define_alloc_func(class_of<cv::SimpleBlobDetector::Params>, allocate<Root<cv::SimpleBlobDetector::Params>>);
+  class_of<cv::ALIKED> = protect(rb_define_class_under, rb_mRbCV.value(), "ALIKED", class_of<cv::Feature2D>);
+  protect(rb_gc_register_mark_object, class_of<cv::ALIKED>);
+  rb_define_method(class_of<cv::ALIKED>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::ALIKED>, allocate<Root<cv::ALIKED>>);
+  class_of<cv::ALIKED::Params> = protect(rb_define_class_under, class_of<cv::ALIKED>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::ALIKED::Params>);
+  rb_define_method(class_of<cv::ALIKED::Params>, "initialize_copy", copy<cv::ALIKED::Params>, 1);
+  rb_define_alloc_func(class_of<cv::ALIKED::Params>, allocate<Root<cv::ALIKED::Params>>);
   class_of<cv::DescriptorMatcher> = protect(rb_define_class_under, rb_mRbCV.value(), "DescriptorMatcher", class_of<cv::Algorithm>);
   protect(rb_gc_register_mark_object, class_of<cv::DescriptorMatcher>);
   rb_define_method(class_of<cv::DescriptorMatcher>, "initialize_copy", no_copy, 1);
@@ -11051,6 +26030,10 @@ void init_generated() {
   protect(rb_gc_register_mark_object, class_of<cv::FlannBasedMatcher>);
   rb_define_method(class_of<cv::FlannBasedMatcher>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::FlannBasedMatcher>, allocate<Root<cv::FlannBasedMatcher>>);
+  class_of<cv::LightGlueMatcher> = protect(rb_define_class_under, rb_mRbCV.value(), "LightGlueMatcher", class_of<cv::DescriptorMatcher>);
+  protect(rb_gc_register_mark_object, class_of<cv::LightGlueMatcher>);
+  rb_define_method(class_of<cv::LightGlueMatcher>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::LightGlueMatcher>, allocate<Root<cv::LightGlueMatcher>>);
   class_of<cv::ANNIndex> = protect(rb_define_class_under, rb_mRbCV.value(), "ANNIndex", rb_cObject);
   protect(rb_gc_register_mark_object, class_of<cv::ANNIndex>);
   rb_define_method(class_of<cv::ANNIndex>, "initialize_copy", no_copy, 1);
@@ -11067,6 +26050,350 @@ void init_generated() {
   protect(rb_gc_register_mark_object, class_of<cv::VideoWriter>);
   rb_define_method(class_of<cv::VideoWriter>, "initialize_copy", no_copy, 1);
   rb_define_alloc_func(class_of<cv::VideoWriter>, allocate<Root<cv::VideoWriter>>);
+  class_of<cv::BackgroundSubtractor> = protect(rb_define_class_under, rb_mRbCV.value(), "BackgroundSubtractor", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::BackgroundSubtractor>);
+  rb_define_method(class_of<cv::BackgroundSubtractor>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::BackgroundSubtractor>);
+  class_of<cv::BackgroundSubtractorMOG2> = protect(rb_define_class_under, rb_mRbCV.value(), "BackgroundSubtractorMOG2", class_of<cv::BackgroundSubtractor>);
+  protect(rb_gc_register_mark_object, class_of<cv::BackgroundSubtractorMOG2>);
+  rb_define_method(class_of<cv::BackgroundSubtractorMOG2>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::BackgroundSubtractorMOG2>, allocate<Root<cv::BackgroundSubtractorMOG2>>);
+  class_of<cv::BackgroundSubtractorKNN> = protect(rb_define_class_under, rb_mRbCV.value(), "BackgroundSubtractorKNN", class_of<cv::BackgroundSubtractor>);
+  protect(rb_gc_register_mark_object, class_of<cv::BackgroundSubtractorKNN>);
+  rb_define_method(class_of<cv::BackgroundSubtractorKNN>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::BackgroundSubtractorKNN>, allocate<Root<cv::BackgroundSubtractorKNN>>);
+  class_of<cv::ECCParameters> = protect(rb_define_class_under, rb_mRbCV.value(), "ECCParameters", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::ECCParameters>);
+  rb_define_method(class_of<cv::ECCParameters>, "initialize_copy", copy<cv::ECCParameters>, 1);
+  rb_define_alloc_func(class_of<cv::ECCParameters>, allocate<Root<cv::ECCParameters>>);
+  class_of<cv::KalmanFilter> = protect(rb_define_class_under, rb_mRbCV.value(), "KalmanFilter", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::KalmanFilter>);
+  rb_define_method(class_of<cv::KalmanFilter>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::KalmanFilter>, allocate<Root<cv::KalmanFilter>>);
+  class_of<cv::DenseOpticalFlow> = protect(rb_define_class_under, rb_mRbCV.value(), "DenseOpticalFlow", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::DenseOpticalFlow>);
+  rb_define_method(class_of<cv::DenseOpticalFlow>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::DenseOpticalFlow>);
+  class_of<cv::SparseOpticalFlow> = protect(rb_define_class_under, rb_mRbCV.value(), "SparseOpticalFlow", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::SparseOpticalFlow>);
+  rb_define_method(class_of<cv::SparseOpticalFlow>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::SparseOpticalFlow>);
+  class_of<cv::FarnebackOpticalFlow> = protect(rb_define_class_under, rb_mRbCV.value(), "FarnebackOpticalFlow", class_of<cv::DenseOpticalFlow>);
+  protect(rb_gc_register_mark_object, class_of<cv::FarnebackOpticalFlow>);
+  rb_define_method(class_of<cv::FarnebackOpticalFlow>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::FarnebackOpticalFlow>, allocate<Root<cv::FarnebackOpticalFlow>>);
+  class_of<cv::VariationalRefinement> = protect(rb_define_class_under, rb_mRbCV.value(), "VariationalRefinement", class_of<cv::DenseOpticalFlow>);
+  protect(rb_gc_register_mark_object, class_of<cv::VariationalRefinement>);
+  rb_define_method(class_of<cv::VariationalRefinement>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::VariationalRefinement>, allocate<Root<cv::VariationalRefinement>>);
+  class_of<cv::DISOpticalFlow> = protect(rb_define_class_under, rb_mRbCV.value(), "DISOpticalFlow", class_of<cv::DenseOpticalFlow>);
+  protect(rb_gc_register_mark_object, class_of<cv::DISOpticalFlow>);
+  rb_define_method(class_of<cv::DISOpticalFlow>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::DISOpticalFlow>, allocate<Root<cv::DISOpticalFlow>>);
+  class_of<cv::SparsePyrLKOpticalFlow> = protect(rb_define_class_under, rb_mRbCV.value(), "SparsePyrLKOpticalFlow", class_of<cv::SparseOpticalFlow>);
+  protect(rb_gc_register_mark_object, class_of<cv::SparsePyrLKOpticalFlow>);
+  rb_define_method(class_of<cv::SparsePyrLKOpticalFlow>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::SparsePyrLKOpticalFlow>, allocate<Root<cv::SparsePyrLKOpticalFlow>>);
+  class_of<cv::Tracker> = protect(rb_define_class_under, rb_mRbCV.value(), "Tracker", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::Tracker>);
+  rb_define_method(class_of<cv::Tracker>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::Tracker>);
+  class_of<cv::TrackerMIL> = protect(rb_define_class_under, rb_mRbCV.value(), "TrackerMIL", class_of<cv::Tracker>);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerMIL>);
+  rb_define_method(class_of<cv::TrackerMIL>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TrackerMIL>, allocate<Root<cv::TrackerMIL>>);
+  class_of<cv::TrackerMIL::Params> = protect(rb_define_class_under, class_of<cv::TrackerMIL>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerMIL::Params>);
+  rb_define_method(class_of<cv::TrackerMIL::Params>, "initialize_copy", copy<cv::TrackerMIL::Params>, 1);
+  rb_define_alloc_func(class_of<cv::TrackerMIL::Params>, allocate<Root<cv::TrackerMIL::Params>>);
+  class_of<cv::TrackerDaSiamRPN> = protect(rb_define_class_under, rb_mRbCV.value(), "TrackerDaSiamRPN", class_of<cv::Tracker>);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerDaSiamRPN>);
+  rb_define_method(class_of<cv::TrackerDaSiamRPN>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TrackerDaSiamRPN>, allocate<Root<cv::TrackerDaSiamRPN>>);
+  class_of<cv::TrackerDaSiamRPN::Params> = protect(rb_define_class_under, class_of<cv::TrackerDaSiamRPN>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerDaSiamRPN::Params>);
+  rb_define_method(class_of<cv::TrackerDaSiamRPN::Params>, "initialize_copy", copy<cv::TrackerDaSiamRPN::Params>, 1);
+  rb_define_alloc_func(class_of<cv::TrackerDaSiamRPN::Params>, allocate<Root<cv::TrackerDaSiamRPN::Params>>);
+  class_of<cv::TrackerNano> = protect(rb_define_class_under, rb_mRbCV.value(), "TrackerNano", class_of<cv::Tracker>);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerNano>);
+  rb_define_method(class_of<cv::TrackerNano>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TrackerNano>, allocate<Root<cv::TrackerNano>>);
+  class_of<cv::TrackerNano::Params> = protect(rb_define_class_under, class_of<cv::TrackerNano>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerNano::Params>);
+  rb_define_method(class_of<cv::TrackerNano::Params>, "initialize_copy", copy<cv::TrackerNano::Params>, 1);
+  rb_define_alloc_func(class_of<cv::TrackerNano::Params>, allocate<Root<cv::TrackerNano::Params>>);
+  class_of<cv::TrackerVit> = protect(rb_define_class_under, rb_mRbCV.value(), "TrackerVit", class_of<cv::Tracker>);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerVit>);
+  rb_define_method(class_of<cv::TrackerVit>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TrackerVit>, allocate<Root<cv::TrackerVit>>);
+  class_of<cv::TrackerVit::Params> = protect(rb_define_class_under, class_of<cv::TrackerVit>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::TrackerVit::Params>);
+  rb_define_method(class_of<cv::TrackerVit::Params>, "initialize_copy", copy<cv::TrackerVit::Params>, 1);
+  rb_define_alloc_func(class_of<cv::TrackerVit::Params>, allocate<Root<cv::TrackerVit::Params>>);
+  class_of<cv::Tonemap> = protect(rb_define_class_under, rb_mRbCV.value(), "Tonemap", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::Tonemap>);
+  rb_define_method(class_of<cv::Tonemap>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::Tonemap>, allocate<Root<cv::Tonemap>>);
+  class_of<cv::TonemapDrago> = protect(rb_define_class_under, rb_mRbCV.value(), "TonemapDrago", class_of<cv::Tonemap>);
+  protect(rb_gc_register_mark_object, class_of<cv::TonemapDrago>);
+  rb_define_method(class_of<cv::TonemapDrago>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TonemapDrago>, allocate<Root<cv::TonemapDrago>>);
+  class_of<cv::TonemapReinhard> = protect(rb_define_class_under, rb_mRbCV.value(), "TonemapReinhard", class_of<cv::Tonemap>);
+  protect(rb_gc_register_mark_object, class_of<cv::TonemapReinhard>);
+  rb_define_method(class_of<cv::TonemapReinhard>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TonemapReinhard>, allocate<Root<cv::TonemapReinhard>>);
+  class_of<cv::TonemapMantiuk> = protect(rb_define_class_under, rb_mRbCV.value(), "TonemapMantiuk", class_of<cv::Tonemap>);
+  protect(rb_gc_register_mark_object, class_of<cv::TonemapMantiuk>);
+  rb_define_method(class_of<cv::TonemapMantiuk>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::TonemapMantiuk>, allocate<Root<cv::TonemapMantiuk>>);
+  class_of<cv::AlignExposures> = protect(rb_define_class_under, rb_mRbCV.value(), "AlignExposures", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::AlignExposures>);
+  rb_define_method(class_of<cv::AlignExposures>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::AlignExposures>);
+  class_of<cv::AlignMTB> = protect(rb_define_class_under, rb_mRbCV.value(), "AlignMTB", class_of<cv::AlignExposures>);
+  protect(rb_gc_register_mark_object, class_of<cv::AlignMTB>);
+  rb_define_method(class_of<cv::AlignMTB>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::AlignMTB>, allocate<Root<cv::AlignMTB>>);
+  class_of<cv::CalibrateCRF> = protect(rb_define_class_under, rb_mRbCV.value(), "CalibrateCRF", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::CalibrateCRF>);
+  rb_define_method(class_of<cv::CalibrateCRF>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::CalibrateCRF>);
+  class_of<cv::CalibrateDebevec> = protect(rb_define_class_under, rb_mRbCV.value(), "CalibrateDebevec", class_of<cv::CalibrateCRF>);
+  protect(rb_gc_register_mark_object, class_of<cv::CalibrateDebevec>);
+  rb_define_method(class_of<cv::CalibrateDebevec>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::CalibrateDebevec>, allocate<Root<cv::CalibrateDebevec>>);
+  class_of<cv::CalibrateRobertson> = protect(rb_define_class_under, rb_mRbCV.value(), "CalibrateRobertson", class_of<cv::CalibrateCRF>);
+  protect(rb_gc_register_mark_object, class_of<cv::CalibrateRobertson>);
+  rb_define_method(class_of<cv::CalibrateRobertson>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::CalibrateRobertson>, allocate<Root<cv::CalibrateRobertson>>);
+  class_of<cv::MergeExposures> = protect(rb_define_class_under, rb_mRbCV.value(), "MergeExposures", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::MergeExposures>);
+  rb_define_method(class_of<cv::MergeExposures>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::MergeExposures>);
+  class_of<cv::MergeDebevec> = protect(rb_define_class_under, rb_mRbCV.value(), "MergeDebevec", class_of<cv::MergeExposures>);
+  protect(rb_gc_register_mark_object, class_of<cv::MergeDebevec>);
+  rb_define_method(class_of<cv::MergeDebevec>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::MergeDebevec>, allocate<Root<cv::MergeDebevec>>);
+  class_of<cv::MergeMertens> = protect(rb_define_class_under, rb_mRbCV.value(), "MergeMertens", class_of<cv::MergeExposures>);
+  protect(rb_gc_register_mark_object, class_of<cv::MergeMertens>);
+  rb_define_method(class_of<cv::MergeMertens>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::MergeMertens>, allocate<Root<cv::MergeMertens>>);
+  class_of<cv::MergeRobertson> = protect(rb_define_class_under, rb_mRbCV.value(), "MergeRobertson", class_of<cv::MergeExposures>);
+  protect(rb_gc_register_mark_object, class_of<cv::MergeRobertson>);
+  rb_define_method(class_of<cv::MergeRobertson>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::MergeRobertson>, allocate<Root<cv::MergeRobertson>>);
+  class_of<cv::ccm::ColorCorrectionModel> = protect(rb_define_class_under, CCM.value(), "ColorCorrectionModel", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::ccm::ColorCorrectionModel>);
+  rb_define_method(class_of<cv::ccm::ColorCorrectionModel>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::ccm::ColorCorrectionModel>, allocate<Root<cv::ccm::ColorCorrectionModel>>);
+  class_of<cv::segmentation::IntelligentScissorsMB> = protect(rb_define_class_under, Segmentation.value(), "IntelligentScissorsMB", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::segmentation::IntelligentScissorsMB>);
+  rb_define_method(class_of<cv::segmentation::IntelligentScissorsMB>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::segmentation::IntelligentScissorsMB>, allocate<Root<cv::segmentation::IntelligentScissorsMB>>);
+  class_of<cv::StereoMatcher> = protect(rb_define_class_under, rb_mRbCV.value(), "StereoMatcher", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::StereoMatcher>);
+  rb_define_method(class_of<cv::StereoMatcher>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::StereoMatcher>);
+  class_of<cv::StereoBM> = protect(rb_define_class_under, rb_mRbCV.value(), "StereoBM", class_of<cv::StereoMatcher>);
+  protect(rb_gc_register_mark_object, class_of<cv::StereoBM>);
+  rb_define_method(class_of<cv::StereoBM>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::StereoBM>, allocate<Root<cv::StereoBM>>);
+  class_of<cv::StereoSGBM> = protect(rb_define_class_under, rb_mRbCV.value(), "StereoSGBM", class_of<cv::StereoMatcher>);
+  protect(rb_gc_register_mark_object, class_of<cv::StereoSGBM>);
+  rb_define_method(class_of<cv::StereoSGBM>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::StereoSGBM>, allocate<Root<cv::StereoSGBM>>);
+  class_of<cv::QRCodeEncoder> = protect(rb_define_class_under, rb_mRbCV.value(), "QRCodeEncoder", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::QRCodeEncoder>);
+  rb_define_method(class_of<cv::QRCodeEncoder>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::QRCodeEncoder>, allocate<Root<cv::QRCodeEncoder>>);
+  class_of<cv::QRCodeEncoder::Params> = protect(rb_define_class_under, class_of<cv::QRCodeEncoder>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::QRCodeEncoder::Params>);
+  rb_define_method(class_of<cv::QRCodeEncoder::Params>, "initialize_copy", copy<cv::QRCodeEncoder::Params>, 1);
+  rb_define_alloc_func(class_of<cv::QRCodeEncoder::Params>, allocate<Root<cv::QRCodeEncoder::Params>>);
+  class_of<cv::GraphicalCodeDetector> = protect(rb_define_class_under, rb_mRbCV.value(), "GraphicalCodeDetector", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::GraphicalCodeDetector>);
+  rb_define_method(class_of<cv::GraphicalCodeDetector>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::GraphicalCodeDetector>);
+  class_of<cv::QRCodeDetector> = protect(rb_define_class_under, rb_mRbCV.value(), "QRCodeDetector", class_of<cv::GraphicalCodeDetector>);
+  protect(rb_gc_register_mark_object, class_of<cv::QRCodeDetector>);
+  rb_define_method(class_of<cv::QRCodeDetector>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::QRCodeDetector>, allocate<Root<cv::QRCodeDetector>>);
+  class_of<cv::QRCodeDetectorAruco> = protect(rb_define_class_under, rb_mRbCV.value(), "QRCodeDetectorAruco", class_of<cv::GraphicalCodeDetector>);
+  protect(rb_gc_register_mark_object, class_of<cv::QRCodeDetectorAruco>);
+  rb_define_method(class_of<cv::QRCodeDetectorAruco>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::QRCodeDetectorAruco>, allocate<Root<cv::QRCodeDetectorAruco>>);
+  class_of<cv::QRCodeDetectorAruco::Params> = protect(rb_define_class_under, class_of<cv::QRCodeDetectorAruco>, "Params", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::QRCodeDetectorAruco::Params>);
+  rb_define_method(class_of<cv::QRCodeDetectorAruco::Params>, "initialize_copy", copy<cv::QRCodeDetectorAruco::Params>, 1);
+  rb_define_alloc_func(class_of<cv::QRCodeDetectorAruco::Params>, allocate<Root<cv::QRCodeDetectorAruco::Params>>);
+  class_of<cv::CirclesGridFinderParameters> = protect(rb_define_class_under, rb_mRbCV.value(), "CirclesGridFinderParameters", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::CirclesGridFinderParameters>);
+  rb_define_method(class_of<cv::CirclesGridFinderParameters>, "initialize_copy", copy<cv::CirclesGridFinderParameters>, 1);
+  rb_define_alloc_func(class_of<cv::CirclesGridFinderParameters>, allocate<Root<cv::CirclesGridFinderParameters>>);
+  class_of<cv::aruco::Board> = protect(rb_define_class_under, Aruco.value(), "Board", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::Board>);
+  rb_define_method(class_of<cv::aruco::Board>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::aruco::Board>, allocate<Root<cv::aruco::Board>>);
+  class_of<cv::aruco::GridBoard> = protect(rb_define_class_under, Aruco.value(), "GridBoard", class_of<cv::aruco::Board>);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::GridBoard>);
+  rb_define_method(class_of<cv::aruco::GridBoard>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::aruco::GridBoard>, allocate<Root<cv::aruco::GridBoard>>);
+  class_of<cv::aruco::CharucoBoard> = protect(rb_define_class_under, Aruco.value(), "CharucoBoard", class_of<cv::aruco::Board>);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::CharucoBoard>);
+  rb_define_method(class_of<cv::aruco::CharucoBoard>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::aruco::CharucoBoard>, allocate<Root<cv::aruco::CharucoBoard>>);
+  class_of<cv::aruco::DetectorParameters> = protect(rb_define_class_under, Aruco.value(), "DetectorParameters", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::DetectorParameters>);
+  rb_define_method(class_of<cv::aruco::DetectorParameters>, "initialize_copy", copy<cv::aruco::DetectorParameters>, 1);
+  rb_define_alloc_func(class_of<cv::aruco::DetectorParameters>, allocate<Root<cv::aruco::DetectorParameters>>);
+  class_of<cv::aruco::RefineParameters> = protect(rb_define_class_under, Aruco.value(), "RefineParameters", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::RefineParameters>);
+  rb_define_method(class_of<cv::aruco::RefineParameters>, "initialize_copy", copy<cv::aruco::RefineParameters>, 1);
+  rb_define_alloc_func(class_of<cv::aruco::RefineParameters>, allocate<Root<cv::aruco::RefineParameters>>);
+  class_of<cv::aruco::ArucoDetector> = protect(rb_define_class_under, Aruco.value(), "ArucoDetector", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::ArucoDetector>);
+  rb_define_method(class_of<cv::aruco::ArucoDetector>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::aruco::ArucoDetector>, allocate<Root<cv::aruco::ArucoDetector>>);
+  class_of<cv::aruco::Dictionary> = protect(rb_define_class_under, Aruco.value(), "Dictionary", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::Dictionary>);
+  rb_define_method(class_of<cv::aruco::Dictionary>, "initialize_copy", copy<cv::aruco::Dictionary>, 1);
+  rb_define_alloc_func(class_of<cv::aruco::Dictionary>, allocate<Root<cv::aruco::Dictionary>>);
+  class_of<cv::barcode::BarcodeDetector> = protect(rb_define_class_under, Barcode.value(), "BarcodeDetector", class_of<cv::GraphicalCodeDetector>);
+  protect(rb_gc_register_mark_object, class_of<cv::barcode::BarcodeDetector>);
+  rb_define_method(class_of<cv::barcode::BarcodeDetector>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::barcode::BarcodeDetector>, allocate<Root<cv::barcode::BarcodeDetector>>);
+  class_of<cv::aruco::CharucoParameters> = protect(rb_define_class_under, Aruco.value(), "CharucoParameters", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::CharucoParameters>);
+  rb_define_method(class_of<cv::aruco::CharucoParameters>, "initialize_copy", copy<cv::aruco::CharucoParameters>, 1);
+  rb_define_alloc_func(class_of<cv::aruco::CharucoParameters>, allocate<Root<cv::aruco::CharucoParameters>>);
+  class_of<cv::aruco::CharucoDetector> = protect(rb_define_class_under, Aruco.value(), "CharucoDetector", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::aruco::CharucoDetector>);
+  rb_define_method(class_of<cv::aruco::CharucoDetector>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::aruco::CharucoDetector>, allocate<Root<cv::aruco::CharucoDetector>>);
+  class_of<cv::FaceDetectorYN> = protect(rb_define_class_under, rb_mRbCV.value(), "FaceDetectorYN", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::FaceDetectorYN>);
+  rb_define_method(class_of<cv::FaceDetectorYN>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::FaceDetectorYN>, allocate<Root<cv::FaceDetectorYN>>);
+  class_of<cv::FaceRecognizerSF> = protect(rb_define_class_under, rb_mRbCV.value(), "FaceRecognizerSF", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::FaceRecognizerSF>);
+  rb_define_method(class_of<cv::FaceRecognizerSF>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::FaceRecognizerSF>, allocate<Root<cv::FaceRecognizerSF>>);
+  class_of<cv::mcc::CChecker> = protect(rb_define_class_under, MCC.value(), "CChecker", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::mcc::CChecker>);
+  rb_define_method(class_of<cv::mcc::CChecker>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::mcc::CChecker>, allocate<Root<cv::mcc::CChecker>>);
+  class_of<cv::mcc::DetectorParametersMCC> = protect(rb_define_class_under, MCC.value(), "DetectorParametersMCC", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::mcc::DetectorParametersMCC>);
+  rb_define_method(class_of<cv::mcc::DetectorParametersMCC>, "initialize_copy", copy<cv::mcc::DetectorParametersMCC>, 1);
+  rb_define_alloc_func(class_of<cv::mcc::DetectorParametersMCC>, allocate<Root<cv::mcc::DetectorParametersMCC>>);
+  class_of<cv::mcc::CCheckerDetector> = protect(rb_define_class_under, MCC.value(), "CCheckerDetector", class_of<cv::Algorithm>);
+  protect(rb_gc_register_mark_object, class_of<cv::mcc::CCheckerDetector>);
+  rb_define_method(class_of<cv::mcc::CCheckerDetector>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::mcc::CCheckerDetector>, allocate<Root<cv::mcc::CCheckerDetector>>);
+  class_of<cv::dnn::LayerInfo> = protect(rb_define_class_under, DNN.value(), "LayerInfo", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::LayerInfo>);
+  rb_define_method(class_of<cv::dnn::LayerInfo>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::dnn::LayerInfo>);
+  class_of<cv::dnn::Layer> = protect(rb_define_class_under, DNN.value(), "Layer", class_of<cv::dnn::LayerInfo>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::Layer>);
+  rb_define_method(class_of<cv::dnn::Layer>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::dnn::Layer>);
+  class_of<cv::dnn::Net> = protect(rb_define_class_under, DNN.value(), "Net", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::Net>);
+  rb_define_method(class_of<cv::dnn::Net>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::Net>, allocate<Root<cv::dnn::Net>>);
+  class_of<cv::dnn::Image2BlobParams> = protect(rb_define_class_under, DNN.value(), "Image2BlobParams", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::Image2BlobParams>);
+  rb_define_method(class_of<cv::dnn::Image2BlobParams>, "initialize_copy", copy<cv::dnn::Image2BlobParams>, 1);
+  rb_define_alloc_func(class_of<cv::dnn::Image2BlobParams>, allocate<Root<cv::dnn::Image2BlobParams>>);
+  class_of<cv::dnn::Model> = protect(rb_define_class_under, DNN.value(), "Model", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::Model>);
+  rb_define_method(class_of<cv::dnn::Model>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::Model>, allocate<Root<cv::dnn::Model>>);
+  class_of<cv::dnn::ClassificationModel> = protect(rb_define_class_under, DNN.value(), "ClassificationModel", class_of<cv::dnn::Model>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::ClassificationModel>);
+  rb_define_method(class_of<cv::dnn::ClassificationModel>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::ClassificationModel>, allocate<Root<cv::dnn::ClassificationModel>>);
+  class_of<cv::dnn::KeypointsModel> = protect(rb_define_class_under, DNN.value(), "KeypointsModel", class_of<cv::dnn::Model>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::KeypointsModel>);
+  rb_define_method(class_of<cv::dnn::KeypointsModel>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::KeypointsModel>, allocate<Root<cv::dnn::KeypointsModel>>);
+  class_of<cv::dnn::SegmentationModel> = protect(rb_define_class_under, DNN.value(), "SegmentationModel", class_of<cv::dnn::Model>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::SegmentationModel>);
+  rb_define_method(class_of<cv::dnn::SegmentationModel>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::SegmentationModel>, allocate<Root<cv::dnn::SegmentationModel>>);
+  class_of<cv::dnn::DetectionModel> = protect(rb_define_class_under, DNN.value(), "DetectionModel", class_of<cv::dnn::Model>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::DetectionModel>);
+  rb_define_method(class_of<cv::dnn::DetectionModel>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::DetectionModel>, allocate<Root<cv::dnn::DetectionModel>>);
+  class_of<cv::dnn::TextRecognitionModel> = protect(rb_define_class_under, DNN.value(), "TextRecognitionModel", class_of<cv::dnn::Model>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::TextRecognitionModel>);
+  rb_define_method(class_of<cv::dnn::TextRecognitionModel>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::TextRecognitionModel>, allocate<Root<cv::dnn::TextRecognitionModel>>);
+  class_of<cv::dnn::TextDetectionModel> = protect(rb_define_class_under, DNN.value(), "TextDetectionModel", class_of<cv::dnn::Model>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::TextDetectionModel>);
+  rb_define_method(class_of<cv::dnn::TextDetectionModel>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::dnn::TextDetectionModel>);
+  class_of<cv::dnn::TextDetectionModel_EAST> = protect(rb_define_class_under, DNN.value(), "TextDetectionModelEAST", class_of<cv::dnn::TextDetectionModel>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::TextDetectionModel_EAST>);
+  rb_define_method(class_of<cv::dnn::TextDetectionModel_EAST>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::TextDetectionModel_EAST>, allocate<Root<cv::dnn::TextDetectionModel_EAST>>);
+  class_of<cv::dnn::TextDetectionModel_DB> = protect(rb_define_class_under, DNN.value(), "TextDetectionModelDB", class_of<cv::dnn::TextDetectionModel>);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::TextDetectionModel_DB>);
+  rb_define_method(class_of<cv::dnn::TextDetectionModel_DB>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::dnn::TextDetectionModel_DB>, allocate<Root<cv::dnn::TextDetectionModel_DB>>);
+  class_of<cv::dnn::Tokenizer> = protect(rb_define_class_under, DNN.value(), "Tokenizer", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::dnn::Tokenizer>);
+  rb_define_method(class_of<cv::dnn::Tokenizer>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::dnn::Tokenizer>);
+  class_of<cv::TriangleRasterizeSettings> = protect(rb_define_class_under, rb_mRbCV.value(), "TriangleRasterizeSettings", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::TriangleRasterizeSettings>);
+  rb_define_method(class_of<cv::TriangleRasterizeSettings>, "initialize_copy", copy<cv::TriangleRasterizeSettings>, 1);
+  rb_define_alloc_func(class_of<cv::TriangleRasterizeSettings>, allocate<Root<cv::TriangleRasterizeSettings>>);
+  class_of<cv::Octree> = protect(rb_define_class_under, rb_mRbCV.value(), "Octree", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::Octree>);
+  rb_define_method(class_of<cv::Octree>, "initialize_copy", no_copy, 1);
+  rb_undef_alloc_func(class_of<cv::Octree>);
+  class_of<cv::RgbdNormals> = protect(rb_define_class_under, rb_mRbCV.value(), "RgbdNormals", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::RgbdNormals>);
+  rb_define_method(class_of<cv::RgbdNormals>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::RgbdNormals>, allocate<Root<cv::RgbdNormals>>);
+  class_of<cv::Odometry> = protect(rb_define_class_under, rb_mRbCV.value(), "Odometry", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::Odometry>);
+  rb_define_method(class_of<cv::Odometry>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::Odometry>, allocate<Root<cv::Odometry>>);
+  class_of<cv::OdometryFrame> = protect(rb_define_class_under, rb_mRbCV.value(), "OdometryFrame", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::OdometryFrame>);
+  rb_define_method(class_of<cv::OdometryFrame>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::OdometryFrame>, allocate<Root<cv::OdometryFrame>>);
+  class_of<cv::OdometrySettings> = protect(rb_define_class_under, rb_mRbCV.value(), "OdometrySettings", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::OdometrySettings>);
+  rb_define_method(class_of<cv::OdometrySettings>, "initialize_copy", copy<cv::OdometrySettings>, 1);
+  rb_define_alloc_func(class_of<cv::OdometrySettings>, allocate<Root<cv::OdometrySettings>>);
+  class_of<cv::slam::OdometryParams> = protect(rb_define_class_under, SLAM.value(), "OdometryParams", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::slam::OdometryParams>);
+  rb_define_method(class_of<cv::slam::OdometryParams>, "initialize_copy", copy<cv::slam::OdometryParams>, 1);
+  rb_define_alloc_func(class_of<cv::slam::OdometryParams>, allocate<Root<cv::slam::OdometryParams>>);
+  class_of<cv::slam::VisualOdometry> = protect(rb_define_class_under, SLAM.value(), "VisualOdometry", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::slam::VisualOdometry>);
+  rb_define_method(class_of<cv::slam::VisualOdometry>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::slam::VisualOdometry>, allocate<Root<cv::slam::VisualOdometry>>);
+  class_of<cv::Volume> = protect(rb_define_class_under, rb_mRbCV.value(), "Volume", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::Volume>);
+  rb_define_method(class_of<cv::Volume>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::Volume>, allocate<Root<cv::Volume>>);
+  class_of<cv::VolumeSettings> = protect(rb_define_class_under, rb_mRbCV.value(), "VolumeSettings", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::VolumeSettings>);
+  rb_define_method(class_of<cv::VolumeSettings>, "initialize_copy", copy<cv::VolumeSettings>, 1);
+  rb_define_alloc_func(class_of<cv::VolumeSettings>, allocate<Root<cv::VolumeSettings>>);
+  class_of<cv::Stitcher> = protect(rb_define_class_under, rb_mRbCV.value(), "Stitcher", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::Stitcher>);
+  rb_define_method(class_of<cv::Stitcher>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::Stitcher>, allocate<Root<cv::Stitcher>>);
+  class_of<cv::PyRotationWarper> = protect(rb_define_class_under, rb_mRbCV.value(), "RotationWarper", rb_cObject);
+  protect(rb_gc_register_mark_object, class_of<cv::PyRotationWarper>);
+  rb_define_method(class_of<cv::PyRotationWarper>, "initialize_copy", no_copy, 1);
+  rb_define_alloc_func(class_of<cv::PyRotationWarper>, allocate<Root<cv::PyRotationWarper>>);
   protect(rb_define_const, class_of<cv::ocl::Device>, "TYPE_DEFAULT", put(static_cast<long long>(cv::ocl::Device::TYPE_DEFAULT)));
   protect(rb_define_const, class_of<cv::ocl::Device>, "TYPE_CPU", put(static_cast<long long>(cv::ocl::Device::TYPE_CPU)));
   protect(rb_define_const, class_of<cv::ocl::Device>, "TYPE_GPU", put(static_cast<long long>(cv::ocl::Device::TYPE_GPU)));
@@ -11155,6 +26482,178 @@ void init_generated() {
   protect(rb_define_const, class_of<cv::ANNIndex>, "DIST_ANGULAR", put(static_cast<long long>(cv::ANNIndex::DIST_ANGULAR)));
   protect(rb_define_const, class_of<cv::ANNIndex>, "DIST_HAMMING", put(static_cast<long long>(cv::ANNIndex::DIST_HAMMING)));
   protect(rb_define_const, class_of<cv::ANNIndex>, "DIST_DOTPRODUCT", put(static_cast<long long>(cv::ANNIndex::DIST_DOTPRODUCT)));
+  protect(rb_define_const, class_of<cv::DISOpticalFlow>, "PRESET_ULTRAFAST", put(static_cast<long long>(cv::DISOpticalFlow::PRESET_ULTRAFAST)));
+  protect(rb_define_const, class_of<cv::DISOpticalFlow>, "PRESET_FAST", put(static_cast<long long>(cv::DISOpticalFlow::PRESET_FAST)));
+  protect(rb_define_const, class_of<cv::DISOpticalFlow>, "PRESET_MEDIUM", put(static_cast<long long>(cv::DISOpticalFlow::PRESET_MEDIUM)));
+  protect(rb_define_const, CCM.value(), "CCM_LINEAR", put(static_cast<long long>(cv::ccm::CCM_LINEAR)));
+  protect(rb_define_const, CCM.value(), "CCM_AFFINE", put(static_cast<long long>(cv::ccm::CCM_AFFINE)));
+  protect(rb_define_const, CCM.value(), "INITIAL_METHOD_WHITE_BALANCE", put(static_cast<long long>(cv::ccm::INITIAL_METHOD_WHITE_BALANCE)));
+  protect(rb_define_const, CCM.value(), "INITIAL_METHOD_LEAST_SQUARE", put(static_cast<long long>(cv::ccm::INITIAL_METHOD_LEAST_SQUARE)));
+  protect(rb_define_const, CCM.value(), "COLORCHECKER_MACBETH", put(static_cast<long long>(cv::ccm::COLORCHECKER_MACBETH)));
+  protect(rb_define_const, CCM.value(), "COLORCHECKER_VINYL", put(static_cast<long long>(cv::ccm::COLORCHECKER_VINYL)));
+  protect(rb_define_const, CCM.value(), "COLORCHECKER_DIGITAL_SG", put(static_cast<long long>(cv::ccm::COLORCHECKER_DIGITAL_SG)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_SRGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_SRGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_SRGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_SRGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_ADOBE_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_ADOBE_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_ADOBE_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_ADOBE_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_WIDE_GAMUT_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_WIDE_GAMUT_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_WIDE_GAMUT_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_WIDE_GAMUT_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_PRO_PHOTO_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_PRO_PHOTO_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_PRO_PHOTO_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_PRO_PHOTO_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_DCI_P3_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_DCI_P3_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_DCI_P3_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_DCI_P3_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_APPLE_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_APPLE_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_APPLE_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_APPLE_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_REC_709_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_REC_709_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_REC_709_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_REC_709_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_REC_2020_RGB", put(static_cast<long long>(cv::ccm::COLOR_SPACE_REC_2020_RGB)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_REC_2020_RGBL", put(static_cast<long long>(cv::ccm::COLOR_SPACE_REC_2020_RGBL)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D65_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D65_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D50_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D50_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D65_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D65_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D50_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D50_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_A_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_A_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_A_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_A_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D55_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D55_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D55_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D55_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D75_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D75_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_D75_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_D75_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_E_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_E_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_XYZ_E_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_XYZ_E_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D65_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D65_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D50_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D50_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D65_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D65_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D50_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D50_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_A_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_A_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_A_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_A_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D55_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D55_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D55_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D55_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D75_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D75_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_D75_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_D75_10)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_E_2", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_E_2)));
+  protect(rb_define_const, CCM.value(), "COLOR_SPACE_LAB_E_10", put(static_cast<long long>(cv::ccm::COLOR_SPACE_LAB_E_10)));
+  protect(rb_define_const, CCM.value(), "LINEARIZATION_IDENTITY", put(static_cast<long long>(cv::ccm::LINEARIZATION_IDENTITY)));
+  protect(rb_define_const, CCM.value(), "LINEARIZATION_GAMMA", put(static_cast<long long>(cv::ccm::LINEARIZATION_GAMMA)));
+  protect(rb_define_const, CCM.value(), "LINEARIZATION_COLORPOLYFIT", put(static_cast<long long>(cv::ccm::LINEARIZATION_COLORPOLYFIT)));
+  protect(rb_define_const, CCM.value(), "LINEARIZATION_COLORLOGPOLYFIT", put(static_cast<long long>(cv::ccm::LINEARIZATION_COLORLOGPOLYFIT)));
+  protect(rb_define_const, CCM.value(), "LINEARIZATION_GRAYPOLYFIT", put(static_cast<long long>(cv::ccm::LINEARIZATION_GRAYPOLYFIT)));
+  protect(rb_define_const, CCM.value(), "LINEARIZATION_GRAYLOGPOLYFIT", put(static_cast<long long>(cv::ccm::LINEARIZATION_GRAYLOGPOLYFIT)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_CIE76", put(static_cast<long long>(cv::ccm::DISTANCE_CIE76)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_CIE94_GRAPHIC_ARTS", put(static_cast<long long>(cv::ccm::DISTANCE_CIE94_GRAPHIC_ARTS)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_CIE94_TEXTILES", put(static_cast<long long>(cv::ccm::DISTANCE_CIE94_TEXTILES)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_CIE2000", put(static_cast<long long>(cv::ccm::DISTANCE_CIE2000)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_CMC_1TO1", put(static_cast<long long>(cv::ccm::DISTANCE_CMC_1TO1)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_CMC_2TO1", put(static_cast<long long>(cv::ccm::DISTANCE_CMC_2TO1)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_RGB", put(static_cast<long long>(cv::ccm::DISTANCE_RGB)));
+  protect(rb_define_const, CCM.value(), "DISTANCE_RGBL", put(static_cast<long long>(cv::ccm::DISTANCE_RGBL)));
+  protect(rb_define_const, class_of<cv::StereoMatcher>, "DISP_SHIFT", put(static_cast<long long>(cv::StereoMatcher::DISP_SHIFT)));
+  protect(rb_define_const, class_of<cv::StereoMatcher>, "DISP_SCALE", put(static_cast<long long>(cv::StereoMatcher::DISP_SCALE)));
+  protect(rb_define_const, class_of<cv::StereoBM>, "PREFILTER_NORMALIZED_RESPONSE", put(static_cast<long long>(cv::StereoBM::PREFILTER_NORMALIZED_RESPONSE)));
+  protect(rb_define_const, class_of<cv::StereoBM>, "PREFILTER_XSOBEL", put(static_cast<long long>(cv::StereoBM::PREFILTER_XSOBEL)));
+  protect(rb_define_const, class_of<cv::StereoSGBM>, "MODE_SGBM", put(static_cast<long long>(cv::StereoSGBM::MODE_SGBM)));
+  protect(rb_define_const, class_of<cv::StereoSGBM>, "MODE_HH", put(static_cast<long long>(cv::StereoSGBM::MODE_HH)));
+  protect(rb_define_const, class_of<cv::StereoSGBM>, "MODE_SGBM_3WAY", put(static_cast<long long>(cv::StereoSGBM::MODE_SGBM_3WAY)));
+  protect(rb_define_const, class_of<cv::StereoSGBM>, "MODE_HH4", put(static_cast<long long>(cv::StereoSGBM::MODE_HH4)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_AUTO", put(static_cast<long long>(cv::QRCodeEncoder::MODE_AUTO)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_NUMERIC", put(static_cast<long long>(cv::QRCodeEncoder::MODE_NUMERIC)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_ALPHANUMERIC", put(static_cast<long long>(cv::QRCodeEncoder::MODE_ALPHANUMERIC)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_BYTE", put(static_cast<long long>(cv::QRCodeEncoder::MODE_BYTE)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_ECI", put(static_cast<long long>(cv::QRCodeEncoder::MODE_ECI)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_KANJI", put(static_cast<long long>(cv::QRCodeEncoder::MODE_KANJI)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "MODE_STRUCTURED_APPEND", put(static_cast<long long>(cv::QRCodeEncoder::MODE_STRUCTURED_APPEND)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "CORRECT_LEVEL_L", put(static_cast<long long>(cv::QRCodeEncoder::CORRECT_LEVEL_L)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "CORRECT_LEVEL_M", put(static_cast<long long>(cv::QRCodeEncoder::CORRECT_LEVEL_M)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "CORRECT_LEVEL_Q", put(static_cast<long long>(cv::QRCodeEncoder::CORRECT_LEVEL_Q)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "CORRECT_LEVEL_H", put(static_cast<long long>(cv::QRCodeEncoder::CORRECT_LEVEL_H)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "ECI_SHIFT_JIS", put(static_cast<long long>(cv::QRCodeEncoder::ECI_SHIFT_JIS)));
+  protect(rb_define_const, class_of<cv::QRCodeEncoder>, "ECI_UTF8", put(static_cast<long long>(cv::QRCodeEncoder::ECI_UTF8)));
+  protect(rb_define_const, class_of<cv::CirclesGridFinderParameters>, "SYMMETRIC_GRID", put(static_cast<long long>(cv::CirclesGridFinderParameters::SYMMETRIC_GRID)));
+  protect(rb_define_const, class_of<cv::CirclesGridFinderParameters>, "ASYMMETRIC_GRID", put(static_cast<long long>(cv::CirclesGridFinderParameters::ASYMMETRIC_GRID)));
+  protect(rb_define_const, Aruco.value(), "CORNER_REFINE_NONE", put(static_cast<long long>(cv::aruco::CORNER_REFINE_NONE)));
+  protect(rb_define_const, Aruco.value(), "CORNER_REFINE_SUBPIX", put(static_cast<long long>(cv::aruco::CORNER_REFINE_SUBPIX)));
+  protect(rb_define_const, Aruco.value(), "CORNER_REFINE_CONTOUR", put(static_cast<long long>(cv::aruco::CORNER_REFINE_CONTOUR)));
+  protect(rb_define_const, Aruco.value(), "CORNER_REFINE_APRILTAG", put(static_cast<long long>(cv::aruco::CORNER_REFINE_APRILTAG)));
+  protect(rb_define_const, Aruco.value(), "DICT_4X4_50", put(static_cast<long long>(cv::aruco::DICT_4X4_50)));
+  protect(rb_define_const, Aruco.value(), "DICT_4X4_100", put(static_cast<long long>(cv::aruco::DICT_4X4_100)));
+  protect(rb_define_const, Aruco.value(), "DICT_4X4_250", put(static_cast<long long>(cv::aruco::DICT_4X4_250)));
+  protect(rb_define_const, Aruco.value(), "DICT_4X4_1000", put(static_cast<long long>(cv::aruco::DICT_4X4_1000)));
+  protect(rb_define_const, Aruco.value(), "DICT_5X5_50", put(static_cast<long long>(cv::aruco::DICT_5X5_50)));
+  protect(rb_define_const, Aruco.value(), "DICT_5X5_100", put(static_cast<long long>(cv::aruco::DICT_5X5_100)));
+  protect(rb_define_const, Aruco.value(), "DICT_5X5_250", put(static_cast<long long>(cv::aruco::DICT_5X5_250)));
+  protect(rb_define_const, Aruco.value(), "DICT_5X5_1000", put(static_cast<long long>(cv::aruco::DICT_5X5_1000)));
+  protect(rb_define_const, Aruco.value(), "DICT_6X6_50", put(static_cast<long long>(cv::aruco::DICT_6X6_50)));
+  protect(rb_define_const, Aruco.value(), "DICT_6X6_100", put(static_cast<long long>(cv::aruco::DICT_6X6_100)));
+  protect(rb_define_const, Aruco.value(), "DICT_6X6_250", put(static_cast<long long>(cv::aruco::DICT_6X6_250)));
+  protect(rb_define_const, Aruco.value(), "DICT_6X6_1000", put(static_cast<long long>(cv::aruco::DICT_6X6_1000)));
+  protect(rb_define_const, Aruco.value(), "DICT_7X7_50", put(static_cast<long long>(cv::aruco::DICT_7X7_50)));
+  protect(rb_define_const, Aruco.value(), "DICT_7X7_100", put(static_cast<long long>(cv::aruco::DICT_7X7_100)));
+  protect(rb_define_const, Aruco.value(), "DICT_7X7_250", put(static_cast<long long>(cv::aruco::DICT_7X7_250)));
+  protect(rb_define_const, Aruco.value(), "DICT_7X7_1000", put(static_cast<long long>(cv::aruco::DICT_7X7_1000)));
+  protect(rb_define_const, Aruco.value(), "DICT_ARUCO_ORIGINAL", put(static_cast<long long>(cv::aruco::DICT_ARUCO_ORIGINAL)));
+  protect(rb_define_const, Aruco.value(), "DICT_APRILTAG_16h5", put(static_cast<long long>(cv::aruco::DICT_APRILTAG_16h5)));
+  protect(rb_define_const, Aruco.value(), "DICT_APRILTAG_25h9", put(static_cast<long long>(cv::aruco::DICT_APRILTAG_25h9)));
+  protect(rb_define_const, Aruco.value(), "DICT_APRILTAG_36h10", put(static_cast<long long>(cv::aruco::DICT_APRILTAG_36h10)));
+  protect(rb_define_const, Aruco.value(), "DICT_APRILTAG_36h11", put(static_cast<long long>(cv::aruco::DICT_APRILTAG_36h11)));
+  protect(rb_define_const, Aruco.value(), "DICT_ARUCO_MIP_36h12", put(static_cast<long long>(cv::aruco::DICT_ARUCO_MIP_36h12)));
+  protect(rb_define_const, class_of<cv::FaceRecognizerSF>, "FR_COSINE", put(static_cast<long long>(cv::FaceRecognizerSF::FR_COSINE)));
+  protect(rb_define_const, class_of<cv::FaceRecognizerSF>, "FR_NORM_L2", put(static_cast<long long>(cv::FaceRecognizerSF::FR_NORM_L2)));
+  protect(rb_define_const, MCC.value(), "MCC24", put(static_cast<long long>(cv::mcc::MCC24)));
+  protect(rb_define_const, MCC.value(), "SG140", put(static_cast<long long>(cv::mcc::SG140)));
+  protect(rb_define_const, MCC.value(), "VINYL18", put(static_cast<long long>(cv::mcc::VINYL18)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_DEFAULT", put(static_cast<long long>(cv::dnn::DNN_BACKEND_DEFAULT)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_INFERENCE_ENGINE", put(static_cast<long long>(cv::dnn::DNN_BACKEND_INFERENCE_ENGINE)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_OPENCV", put(static_cast<long long>(cv::dnn::DNN_BACKEND_OPENCV)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_VKCOM", put(static_cast<long long>(cv::dnn::DNN_BACKEND_VKCOM)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_CUDA", put(static_cast<long long>(cv::dnn::DNN_BACKEND_CUDA)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_WEBNN", put(static_cast<long long>(cv::dnn::DNN_BACKEND_WEBNN)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_TIMVX", put(static_cast<long long>(cv::dnn::DNN_BACKEND_TIMVX)));
+  protect(rb_define_const, DNN.value(), "DNN_BACKEND_CANN", put(static_cast<long long>(cv::dnn::DNN_BACKEND_CANN)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_CPU", put(static_cast<long long>(cv::dnn::DNN_TARGET_CPU)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_OPENCL", put(static_cast<long long>(cv::dnn::DNN_TARGET_OPENCL)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_OPENCL_FP16", put(static_cast<long long>(cv::dnn::DNN_TARGET_OPENCL_FP16)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_MYRIAD", put(static_cast<long long>(cv::dnn::DNN_TARGET_MYRIAD)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_VULKAN", put(static_cast<long long>(cv::dnn::DNN_TARGET_VULKAN)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_FPGA", put(static_cast<long long>(cv::dnn::DNN_TARGET_FPGA)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_CUDA", put(static_cast<long long>(cv::dnn::DNN_TARGET_CUDA)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_CUDA_FP16", put(static_cast<long long>(cv::dnn::DNN_TARGET_CUDA_FP16)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_HDDL", put(static_cast<long long>(cv::dnn::DNN_TARGET_HDDL)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_NPU", put(static_cast<long long>(cv::dnn::DNN_TARGET_NPU)));
+  protect(rb_define_const, DNN.value(), "DNN_TARGET_CPU_FP16", put(static_cast<long long>(cv::dnn::DNN_TARGET_CPU_FP16)));
+  protect(rb_define_const, DNN.value(), "DNN_TRACE_NONE", put(static_cast<long long>(cv::dnn::DNN_TRACE_NONE)));
+  protect(rb_define_const, DNN.value(), "DNN_TRACE_ALL", put(static_cast<long long>(cv::dnn::DNN_TRACE_ALL)));
+  protect(rb_define_const, DNN.value(), "DNN_TRACE_OP", put(static_cast<long long>(cv::dnn::DNN_TRACE_OP)));
+  protect(rb_define_const, DNN.value(), "DNN_PROFILE_NONE", put(static_cast<long long>(cv::dnn::DNN_PROFILE_NONE)));
+  protect(rb_define_const, DNN.value(), "DNN_PROFILE_SUMMARY", put(static_cast<long long>(cv::dnn::DNN_PROFILE_SUMMARY)));
+  protect(rb_define_const, DNN.value(), "DNN_PROFILE_DETAILED", put(static_cast<long long>(cv::dnn::DNN_PROFILE_DETAILED)));
+  protect(rb_define_const, DNN.value(), "DNN_MODEL_GENERIC", put(static_cast<long long>(cv::dnn::DNN_MODEL_GENERIC)));
+  protect(rb_define_const, DNN.value(), "DNN_MODEL_ONNX", put(static_cast<long long>(cv::dnn::DNN_MODEL_ONNX)));
+  protect(rb_define_const, DNN.value(), "DNN_MODEL_TFLITE", put(static_cast<long long>(cv::dnn::DNN_MODEL_TFLITE)));
+  protect(rb_define_const, DNN.value(), "ENGINE_AUTO", put(static_cast<long long>(cv::dnn::ENGINE_AUTO)));
+  protect(rb_define_const, DNN.value(), "ENGINE_OPENCV", put(static_cast<long long>(cv::dnn::ENGINE_OPENCV)));
+  protect(rb_define_const, DNN.value(), "ENGINE_ORT", put(static_cast<long long>(cv::dnn::ENGINE_ORT)));
+  protect(rb_define_const, DNN.value(), "DNN_PMODE_NULL", put(static_cast<long long>(cv::dnn::DNN_PMODE_NULL)));
+  protect(rb_define_const, DNN.value(), "DNN_PMODE_CROP_CENTER", put(static_cast<long long>(cv::dnn::DNN_PMODE_CROP_CENTER)));
+  protect(rb_define_const, DNN.value(), "DNN_PMODE_LETTERBOX", put(static_cast<long long>(cv::dnn::DNN_PMODE_LETTERBOX)));
+  protect(rb_define_const, DNN.value(), "SOFT_NMS_METHOD_SOFTNMS_LINEAR", put(static_cast<long long>(cv::dnn::SoftNMSMethod::SOFTNMS_LINEAR)));
+  protect(rb_define_const, DNN.value(), "SOFT_NMS_METHOD_SOFTNMS_GAUSSIAN", put(static_cast<long long>(cv::dnn::SoftNMSMethod::SOFTNMS_GAUSSIAN)));
+  protect(rb_define_const, class_of<cv::RgbdNormals>, "RGBD_NORMALS_METHOD_FALS", put(static_cast<long long>(cv::RgbdNormals::RGBD_NORMALS_METHOD_FALS)));
+  protect(rb_define_const, class_of<cv::RgbdNormals>, "RGBD_NORMALS_METHOD_LINEMOD", put(static_cast<long long>(cv::RgbdNormals::RGBD_NORMALS_METHOD_LINEMOD)));
+  protect(rb_define_const, class_of<cv::RgbdNormals>, "RGBD_NORMALS_METHOD_SRI", put(static_cast<long long>(cv::RgbdNormals::RGBD_NORMALS_METHOD_SRI)));
+  protect(rb_define_const, class_of<cv::RgbdNormals>, "RGBD_NORMALS_METHOD_CROSS_PRODUCT", put(static_cast<long long>(cv::RgbdNormals::RGBD_NORMALS_METHOD_CROSS_PRODUCT)));
+  protect(rb_define_const, SLAM.value(), "NOT_INITIALIZED", put(static_cast<long long>(cv::slam::NOT_INITIALIZED)));
+  protect(rb_define_const, SLAM.value(), "INITIALIZING", put(static_cast<long long>(cv::slam::INITIALIZING)));
+  protect(rb_define_const, SLAM.value(), "TRACKING", put(static_cast<long long>(cv::slam::TRACKING)));
+  protect(rb_define_const, Viz3D.value(), "RENDER_SIMPLE", put(static_cast<long long>(cv::viz3d::RENDER_SIMPLE)));
+  protect(rb_define_const, Viz3D.value(), "RENDER_SHADING", put(static_cast<long long>(cv::viz3d::RENDER_SHADING)));
+  protect(rb_define_const, Viz3D.value(), "RENDER_WIREFRAME", put(static_cast<long long>(cv::viz3d::RENDER_WIREFRAME)));
+  protect(rb_define_const, class_of<cv::Volume>, "VOLUME_UNIT", put(static_cast<long long>(cv::Volume::VOLUME_UNIT)));
+  protect(rb_define_const, class_of<cv::Volume>, "VOXEL", put(static_cast<long long>(cv::Volume::VOXEL)));
+  protect(rb_define_const, class_of<cv::Stitcher>, "OK", put(static_cast<long long>(cv::Stitcher::OK)));
+  protect(rb_define_const, class_of<cv::Stitcher>, "ERR_NEED_MORE_IMGS", put(static_cast<long long>(cv::Stitcher::ERR_NEED_MORE_IMGS)));
+  protect(rb_define_const, class_of<cv::Stitcher>, "ERR_HOMOGRAPHY_EST_FAIL", put(static_cast<long long>(cv::Stitcher::ERR_HOMOGRAPHY_EST_FAIL)));
+  protect(rb_define_const, class_of<cv::Stitcher>, "ERR_CAMERA_PARAMS_ADJUST_FAIL", put(static_cast<long long>(cv::Stitcher::ERR_CAMERA_PARAMS_ADJUST_FAIL)));
+  protect(rb_define_const, class_of<cv::Stitcher>, "PANORAMA", put(static_cast<long long>(cv::Stitcher::PANORAMA)));
+  protect(rb_define_const, class_of<cv::Stitcher>, "SCANS", put(static_cast<long long>(cv::Stitcher::SCANS)));
   protect(rb_define_singleton_method, rb_mRbCV.value(), "border_interpolate", RUBY_METHOD_FUNC((method<border_interpolate_0>)), -1);
   protect(rb_define_method, rb_cMat.value(), "copy_make_border", RUBY_METHOD_FUNC((method<copy_make_border_1>)), -1);
   protect(rb_define_method, rb_cMat.value(), "add", RUBY_METHOD_FUNC((method<add_2>)), -1);
@@ -11779,6 +27278,24 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::GFTTDetector>, "k=", RUBY_METHOD_FUNC((method<gftt_detector_set_k_642>)), -1);
   protect(rb_define_method, class_of<cv::GFTTDetector>, "k", RUBY_METHOD_FUNC((method<gftt_detector_get_k_643>)), -1);
   protect(rb_define_method, class_of<cv::GFTTDetector>, "default_name", RUBY_METHOD_FUNC((method<gftt_detector_get_default_name_644>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "initialize", RUBY_METHOD_FUNC((method<disk_create_645>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::DISK>, "create_from_memory", RUBY_METHOD_FUNC((method<disk_create_646>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "max_keypoints=", RUBY_METHOD_FUNC((method<disk_set_max_keypoints_647>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "max_keypoints", RUBY_METHOD_FUNC((method<disk_get_max_keypoints_648>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "score_threshold=", RUBY_METHOD_FUNC((method<disk_set_score_threshold_649>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "score_threshold", RUBY_METHOD_FUNC((method<disk_get_score_threshold_650>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "image_size=", RUBY_METHOD_FUNC((method<disk_set_image_size_651>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "image_size", RUBY_METHOD_FUNC((method<disk_get_image_size_652>)), -1);
+  protect(rb_define_method, class_of<cv::DISK>, "default_name", RUBY_METHOD_FUNC((method<disk_get_default_name_653>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "initialize", RUBY_METHOD_FUNC((method<x_feat_create_654>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::XFeat>, "create_from_memory", RUBY_METHOD_FUNC((method<x_feat_create_655>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "max_keypoints=", RUBY_METHOD_FUNC((method<x_feat_set_max_keypoints_656>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "max_keypoints", RUBY_METHOD_FUNC((method<x_feat_get_max_keypoints_657>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "score_threshold=", RUBY_METHOD_FUNC((method<x_feat_set_score_threshold_658>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "score_threshold", RUBY_METHOD_FUNC((method<x_feat_get_score_threshold_659>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "input_size=", RUBY_METHOD_FUNC((method<x_feat_set_input_size_660>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "input_size", RUBY_METHOD_FUNC((method<x_feat_get_input_size_661>)), -1);
+  protect(rb_define_method, class_of<cv::XFeat>, "default_name", RUBY_METHOD_FUNC((method<x_feat_get_default_name_662>)), -1);
   protect(rb_define_method, class_of<cv::SimpleBlobDetector::Params>, "initialize", RUBY_METHOD_FUNC((method<new_simple_blob_detector_params>)), -1);
   protect(rb_define_method, class_of<cv::SimpleBlobDetector::Params>, "threshold_step", RUBY_METHOD_FUNC((method<simple_blob_detector_params_threshold_step>)), -1);
   protect(rb_define_method, class_of<cv::SimpleBlobDetector::Params>, "threshold_step=", RUBY_METHOD_FUNC((method<set_simple_blob_detector_params_threshold_step>)), -1);
@@ -11820,55 +27337,74 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::SimpleBlobDetector::Params>, "max_convexity=", RUBY_METHOD_FUNC((method<set_simple_blob_detector_params_max_convexity>)), -1);
   protect(rb_define_method, class_of<cv::SimpleBlobDetector::Params>, "collect_contours?", RUBY_METHOD_FUNC((method<simple_blob_detector_params_collect_contours>)), -1);
   protect(rb_define_method, class_of<cv::SimpleBlobDetector::Params>, "collect_contours=", RUBY_METHOD_FUNC((method<set_simple_blob_detector_params_collect_contours>)), -1);
-  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "initialize", RUBY_METHOD_FUNC((method<simple_blob_detector_create_686>)), -1);
-  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "params=", RUBY_METHOD_FUNC((method<simple_blob_detector_set_params_687>)), -1);
-  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "params", RUBY_METHOD_FUNC((method<simple_blob_detector_get_params_688>)), -1);
-  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "default_name", RUBY_METHOD_FUNC((method<simple_blob_detector_get_default_name_689>)), -1);
-  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "blob_contours", RUBY_METHOD_FUNC((method<simple_blob_detector_get_blob_contours_690>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "add", RUBY_METHOD_FUNC((method<descriptor_matcher_add_691>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "train_descriptors", RUBY_METHOD_FUNC((method<descriptor_matcher_get_train_descriptors_692>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "clear", RUBY_METHOD_FUNC((method<descriptor_matcher_clear_693>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "empty?", RUBY_METHOD_FUNC((method<descriptor_matcher_empty_694>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "mask_supported?", RUBY_METHOD_FUNC((method<descriptor_matcher_is_mask_supported_695>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "set_image_pair_info", RUBY_METHOD_FUNC((method<descriptor_matcher_set_image_pair_info_696>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "train", RUBY_METHOD_FUNC((method<descriptor_matcher_train_697>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "match", RUBY_METHOD_FUNC((method<descriptor_matcher_match_698, descriptor_matcher_match_701>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "knn_match", RUBY_METHOD_FUNC((method<descriptor_matcher_knn_match_699, descriptor_matcher_knn_match_702>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "radius_match", RUBY_METHOD_FUNC((method<descriptor_matcher_radius_match_700, descriptor_matcher_radius_match_703>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "write", RUBY_METHOD_FUNC((method<descriptor_matcher_write_704, descriptor_matcher_write_710, algorithm_write_110>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "read", RUBY_METHOD_FUNC((method<descriptor_matcher_read_705, descriptor_matcher_read_706>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "clone", RUBY_METHOD_FUNC((method<descriptor_matcher_clone_707>)), -1);
-  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "initialize", RUBY_METHOD_FUNC((method<descriptor_matcher_create_708, descriptor_matcher_create_709>)), -1);
-  protect(rb_define_method, class_of<cv::BFMatcher>, "initialize", RUBY_METHOD_FUNC((method<bf_matcher_bf_matcher_711>)), -1);
-  protect(rb_define_method, class_of<cv::FlannBasedMatcher>, "initialize", RUBY_METHOD_FUNC((method<flann_based_matcher_create_712>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "draw_keypoints", RUBY_METHOD_FUNC((method<draw_keypoints_713>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "draw_matches", RUBY_METHOD_FUNC((method<draw_matches_714, draw_matches_715>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "draw_matches_knn", RUBY_METHOD_FUNC((method<draw_matches_716>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "add_items", RUBY_METHOD_FUNC((method<ann_index_add_items_717>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "build", RUBY_METHOD_FUNC((method<ann_index_build_718>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "knn_search", RUBY_METHOD_FUNC((method<ann_index_knn_search_719>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "save", RUBY_METHOD_FUNC((method<ann_index_save_720>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "load", RUBY_METHOD_FUNC((method<ann_index_load_721>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "tree_number", RUBY_METHOD_FUNC((method<ann_index_get_tree_number_722>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "item_number", RUBY_METHOD_FUNC((method<ann_index_get_item_number_723>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "on_disk_build=", RUBY_METHOD_FUNC((method<ann_index_set_on_disk_build_724>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "seed=", RUBY_METHOD_FUNC((method<ann_index_set_seed_725>)), -1);
-  protect(rb_define_method, class_of<cv::ANNIndex>, "initialize", RUBY_METHOD_FUNC((method<ann_index_create_726>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imread", RUBY_METHOD_FUNC((method<imread_727>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imread_with_metadata", RUBY_METHOD_FUNC((method<imread_with_metadata_728>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imreadmulti", RUBY_METHOD_FUNC((method<imreadmulti_729, imreadmulti_730>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "imcount", RUBY_METHOD_FUNC((method<imcount_731>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "imwrite", RUBY_METHOD_FUNC((method<imwrite_732>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "imwrite_with_metadata", RUBY_METHOD_FUNC((method<imwrite_with_metadata_733>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imwritemulti", RUBY_METHOD_FUNC((method<imwritemulti_734>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imdecode", RUBY_METHOD_FUNC((method<imdecode_735>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imdecode_with_metadata", RUBY_METHOD_FUNC((method<imdecode_with_metadata_736>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imdecodemulti", RUBY_METHOD_FUNC((method<imdecodemulti_737>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "imencode", RUBY_METHOD_FUNC((method<imencode_738>)), -1);
-  protect(rb_define_method, rb_cMat.value(), "imencode_with_metadata", RUBY_METHOD_FUNC((method<imencode_with_metadata_739>)), -1);
-  protect(rb_define_singleton_method, rb_cMat.value(), "imencodemulti", RUBY_METHOD_FUNC((method<imencodemulti_740>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "image_reader?", RUBY_METHOD_FUNC((method<have_image_reader_741>)), -1);
-  protect(rb_define_singleton_method, rb_mRbCV.value(), "image_writer?", RUBY_METHOD_FUNC((method<have_image_writer_742>)), -1);
+  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "initialize", RUBY_METHOD_FUNC((method<simple_blob_detector_create_704>)), -1);
+  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "params=", RUBY_METHOD_FUNC((method<simple_blob_detector_set_params_705>)), -1);
+  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "params", RUBY_METHOD_FUNC((method<simple_blob_detector_get_params_706>)), -1);
+  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "default_name", RUBY_METHOD_FUNC((method<simple_blob_detector_get_default_name_707>)), -1);
+  protect(rb_define_method, class_of<cv::SimpleBlobDetector>, "blob_contours", RUBY_METHOD_FUNC((method<simple_blob_detector_get_blob_contours_708>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "initialize", RUBY_METHOD_FUNC((method<new_aliked_params>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "input_size", RUBY_METHOD_FUNC((method<aliked_params_input_size>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "input_size=", RUBY_METHOD_FUNC((method<set_aliked_params_input_size>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "normalize_descriptors?", RUBY_METHOD_FUNC((method<aliked_params_normalize_descriptors>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "normalize_descriptors=", RUBY_METHOD_FUNC((method<set_aliked_params_normalize_descriptors>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "engine", RUBY_METHOD_FUNC((method<aliked_params_engine>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "engine=", RUBY_METHOD_FUNC((method<set_aliked_params_engine>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "backend", RUBY_METHOD_FUNC((method<aliked_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "backend=", RUBY_METHOD_FUNC((method<set_aliked_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "target", RUBY_METHOD_FUNC((method<aliked_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED::Params>, "target=", RUBY_METHOD_FUNC((method<set_aliked_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::ALIKED>, "initialize", RUBY_METHOD_FUNC((method<aliked_create_720>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "add", RUBY_METHOD_FUNC((method<descriptor_matcher_add_721>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "train_descriptors", RUBY_METHOD_FUNC((method<descriptor_matcher_get_train_descriptors_722>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "clear", RUBY_METHOD_FUNC((method<descriptor_matcher_clear_723>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "empty?", RUBY_METHOD_FUNC((method<descriptor_matcher_empty_724>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "mask_supported?", RUBY_METHOD_FUNC((method<descriptor_matcher_is_mask_supported_725>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "set_image_pair_info", RUBY_METHOD_FUNC((method<descriptor_matcher_set_image_pair_info_726>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "train", RUBY_METHOD_FUNC((method<descriptor_matcher_train_727>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "match", RUBY_METHOD_FUNC((method<descriptor_matcher_match_728, descriptor_matcher_match_731>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "knn_match", RUBY_METHOD_FUNC((method<descriptor_matcher_knn_match_729, descriptor_matcher_knn_match_732>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "radius_match", RUBY_METHOD_FUNC((method<descriptor_matcher_radius_match_730, descriptor_matcher_radius_match_733>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "write", RUBY_METHOD_FUNC((method<descriptor_matcher_write_734, descriptor_matcher_write_740, algorithm_write_110>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "read", RUBY_METHOD_FUNC((method<descriptor_matcher_read_735, descriptor_matcher_read_736>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "clone", RUBY_METHOD_FUNC((method<descriptor_matcher_clone_737>)), -1);
+  protect(rb_define_method, class_of<cv::DescriptorMatcher>, "initialize", RUBY_METHOD_FUNC((method<descriptor_matcher_create_738, descriptor_matcher_create_739>)), -1);
+  protect(rb_define_method, class_of<cv::BFMatcher>, "initialize", RUBY_METHOD_FUNC((method<bf_matcher_bf_matcher_741>)), -1);
+  protect(rb_define_method, class_of<cv::FlannBasedMatcher>, "initialize", RUBY_METHOD_FUNC((method<flann_based_matcher_create_742>)), -1);
+  protect(rb_define_method, class_of<cv::LightGlueMatcher>, "initialize", RUBY_METHOD_FUNC((method<light_glue_matcher_create_743>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::LightGlueMatcher>, "create_from_memory", RUBY_METHOD_FUNC((method<light_glue_matcher_create_744>)), -1);
+  protect(rb_define_method, class_of<cv::LightGlueMatcher>, "set_pair_info", RUBY_METHOD_FUNC((method<light_glue_matcher_set_pair_info_745>)), -1);
+  protect(rb_define_method, class_of<cv::LightGlueMatcher>, "clear_pair_info", RUBY_METHOD_FUNC((method<light_glue_matcher_clear_pair_info_746>)), -1);
+  protect(rb_define_method, class_of<cv::LightGlueMatcher>, "keypoint_normalization=", RUBY_METHOD_FUNC((method<light_glue_matcher_set_keypoint_normalization_747>)), -1);
+  protect(rb_define_method, class_of<cv::LightGlueMatcher>, "keypoint_normalization", RUBY_METHOD_FUNC((method<light_glue_matcher_get_keypoint_normalization_748>)), -1);
+  protect(rb_define_method, class_of<cv::LightGlueMatcher>, "set_image_pair_info", RUBY_METHOD_FUNC((method<light_glue_matcher_set_image_pair_info_749>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_keypoints", RUBY_METHOD_FUNC((method<draw_keypoints_750>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "draw_matches", RUBY_METHOD_FUNC((method<draw_matches_751, draw_matches_752>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "draw_matches_knn", RUBY_METHOD_FUNC((method<draw_matches_753>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "add_items", RUBY_METHOD_FUNC((method<ann_index_add_items_754>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "build", RUBY_METHOD_FUNC((method<ann_index_build_755>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "knn_search", RUBY_METHOD_FUNC((method<ann_index_knn_search_756>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "save", RUBY_METHOD_FUNC((method<ann_index_save_757>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "load", RUBY_METHOD_FUNC((method<ann_index_load_758>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "tree_number", RUBY_METHOD_FUNC((method<ann_index_get_tree_number_759>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "item_number", RUBY_METHOD_FUNC((method<ann_index_get_item_number_760>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "on_disk_build=", RUBY_METHOD_FUNC((method<ann_index_set_on_disk_build_761>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "seed=", RUBY_METHOD_FUNC((method<ann_index_set_seed_762>)), -1);
+  protect(rb_define_method, class_of<cv::ANNIndex>, "initialize", RUBY_METHOD_FUNC((method<ann_index_create_763>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imread", RUBY_METHOD_FUNC((method<imread_764>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imread_with_metadata", RUBY_METHOD_FUNC((method<imread_with_metadata_765>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imreadmulti", RUBY_METHOD_FUNC((method<imreadmulti_766, imreadmulti_767>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "imcount", RUBY_METHOD_FUNC((method<imcount_768>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "imwrite", RUBY_METHOD_FUNC((method<imwrite_769>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "imwrite_with_metadata", RUBY_METHOD_FUNC((method<imwrite_with_metadata_770>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imwritemulti", RUBY_METHOD_FUNC((method<imwritemulti_771>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imdecode", RUBY_METHOD_FUNC((method<imdecode_772>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imdecode_with_metadata", RUBY_METHOD_FUNC((method<imdecode_with_metadata_773>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imdecodemulti", RUBY_METHOD_FUNC((method<imdecodemulti_774>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "imencode", RUBY_METHOD_FUNC((method<imencode_775>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "imencode_with_metadata", RUBY_METHOD_FUNC((method<imencode_with_metadata_776>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "imencodemulti", RUBY_METHOD_FUNC((method<imencodemulti_777>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "image_reader?", RUBY_METHOD_FUNC((method<have_image_reader_778>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "image_writer?", RUBY_METHOD_FUNC((method<have_image_writer_779>)), -1);
   protect(rb_define_method, class_of<cv::VideoDeviceInfo>, "initialize", RUBY_METHOD_FUNC((method<new_video_device_info>)), -1);
   protect(rb_define_method, class_of<cv::VideoDeviceInfo>, "cam_idx", RUBY_METHOD_FUNC((method<video_device_info_cam_idx>)), -1);
   protect(rb_define_method, class_of<cv::VideoDeviceInfo>, "cam_idx=", RUBY_METHOD_FUNC((method<set_video_device_info_cam_idx>)), -1);
@@ -11876,39 +27412,1181 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::VideoDeviceInfo>, "cam_name=", RUBY_METHOD_FUNC((method<set_video_device_info_cam_name>)), -1);
   protect(rb_define_method, class_of<cv::VideoDeviceInfo>, "backend", RUBY_METHOD_FUNC((method<video_device_info_backend>)), -1);
   protect(rb_define_method, class_of<cv::VideoDeviceInfo>, "backend=", RUBY_METHOD_FUNC((method<set_video_device_info_backend>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "initialize", RUBY_METHOD_FUNC((method<video_capture_video_capture_750, video_capture_video_capture_751, video_capture_video_capture_752, video_capture_video_capture_753>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "open?", RUBY_METHOD_FUNC((method<video_capture_is_opened_754>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "close", RUBY_METHOD_FUNC((method<video_capture_release_755>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "grab", RUBY_METHOD_FUNC((method<video_capture_grab_756>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "retrieve", RUBY_METHOD_FUNC((method<video_capture_retrieve_757>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "read", RUBY_METHOD_FUNC((method<video_capture_read_758>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "set", RUBY_METHOD_FUNC((method<video_capture_set_759>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "get", RUBY_METHOD_FUNC((method<video_capture_get_760>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "backend_name", RUBY_METHOD_FUNC((method<video_capture_get_backend_name_761>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "exception_mode=", RUBY_METHOD_FUNC((method<video_capture_set_exception_mode_762>)), -1);
-  protect(rb_define_method, class_of<cv::VideoCapture>, "exception_mode?", RUBY_METHOD_FUNC((method<video_capture_get_exception_mode_763>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::VideoCapture>, "wait_any", RUBY_METHOD_FUNC((method<video_capture_wait_any_764>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "initialize", RUBY_METHOD_FUNC((method<video_writer_video_writer_765, video_writer_video_writer_766, video_writer_video_writer_767, video_writer_video_writer_768>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "open?", RUBY_METHOD_FUNC((method<video_writer_is_opened_769>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "close", RUBY_METHOD_FUNC((method<video_writer_release_770>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "write", RUBY_METHOD_FUNC((method<video_writer_write_771>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "set", RUBY_METHOD_FUNC((method<video_writer_set_772>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "get", RUBY_METHOD_FUNC((method<video_writer_get_773>)), -1);
-  protect(rb_define_singleton_method, class_of<cv::VideoWriter>, "fourcc", RUBY_METHOD_FUNC((method<video_writer_fourcc_774>)), -1);
-  protect(rb_define_method, class_of<cv::VideoWriter>, "backend_name", RUBY_METHOD_FUNC((method<video_writer_get_backend_name_775>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_backend_name", RUBY_METHOD_FUNC((method<videoio_registry_get_backend_name_776>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "backends", RUBY_METHOD_FUNC((method<videoio_registry_get_backends_777>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "camera_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_camera_backends_778>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "stream_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_backends_779>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "stream_buffered_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_buffered_backends_780>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "writer_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_writer_backends_781>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "backend?", RUBY_METHOD_FUNC((method<videoio_registry_has_backend_782>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "backend_built_in?", RUBY_METHOD_FUNC((method<videoio_registry_is_backend_built_in_783>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_camera_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_camera_backend_plugin_version_784>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_stream_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_backend_plugin_version_785>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_stream_buffered_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_buffered_backend_plugin_version_786>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_writer_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_writer_backend_plugin_version_787>)), -1);
-  protect(rb_define_singleton_method, VideoIORegistry.value(), "enumerate_devices", RUBY_METHOD_FUNC((method<videoio_registry_enumerate_devices_788>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "initialize", RUBY_METHOD_FUNC((method<video_capture_video_capture_787, video_capture_video_capture_788, video_capture_video_capture_789, video_capture_video_capture_790>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "open?", RUBY_METHOD_FUNC((method<video_capture_is_opened_791>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "close", RUBY_METHOD_FUNC((method<video_capture_release_792>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "grab", RUBY_METHOD_FUNC((method<video_capture_grab_793>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "retrieve", RUBY_METHOD_FUNC((method<video_capture_retrieve_794>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "read", RUBY_METHOD_FUNC((method<video_capture_read_795>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "set", RUBY_METHOD_FUNC((method<video_capture_set_796>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "get", RUBY_METHOD_FUNC((method<video_capture_get_797>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "backend_name", RUBY_METHOD_FUNC((method<video_capture_get_backend_name_798>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "exception_mode=", RUBY_METHOD_FUNC((method<video_capture_set_exception_mode_799>)), -1);
+  protect(rb_define_method, class_of<cv::VideoCapture>, "exception_mode?", RUBY_METHOD_FUNC((method<video_capture_get_exception_mode_800>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::VideoCapture>, "wait_any", RUBY_METHOD_FUNC((method<video_capture_wait_any_801>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "initialize", RUBY_METHOD_FUNC((method<video_writer_video_writer_802, video_writer_video_writer_803, video_writer_video_writer_804, video_writer_video_writer_805>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "open?", RUBY_METHOD_FUNC((method<video_writer_is_opened_806>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "close", RUBY_METHOD_FUNC((method<video_writer_release_807>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "write", RUBY_METHOD_FUNC((method<video_writer_write_808>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "set", RUBY_METHOD_FUNC((method<video_writer_set_809>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "get", RUBY_METHOD_FUNC((method<video_writer_get_810>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::VideoWriter>, "fourcc", RUBY_METHOD_FUNC((method<video_writer_fourcc_811>)), -1);
+  protect(rb_define_method, class_of<cv::VideoWriter>, "backend_name", RUBY_METHOD_FUNC((method<video_writer_get_backend_name_812>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_backend_name", RUBY_METHOD_FUNC((method<videoio_registry_get_backend_name_813>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "backends", RUBY_METHOD_FUNC((method<videoio_registry_get_backends_814>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "camera_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_camera_backends_815>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "stream_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_backends_816>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "stream_buffered_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_buffered_backends_817>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "writer_backends", RUBY_METHOD_FUNC((method<videoio_registry_get_writer_backends_818>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "backend?", RUBY_METHOD_FUNC((method<videoio_registry_has_backend_819>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "backend_built_in?", RUBY_METHOD_FUNC((method<videoio_registry_is_backend_built_in_820>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_camera_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_camera_backend_plugin_version_821>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_stream_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_backend_plugin_version_822>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_stream_buffered_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_stream_buffered_backend_plugin_version_823>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "get_writer_backend_plugin_version", RUBY_METHOD_FUNC((method<videoio_registry_get_writer_backend_plugin_version_824>)), -1);
+  protect(rb_define_singleton_method, VideoIORegistry.value(), "enumerate_devices", RUBY_METHOD_FUNC((method<videoio_registry_enumerate_devices_825>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractor>, "apply", RUBY_METHOD_FUNC((method<background_subtractor_apply_826, background_subtractor_apply_827>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractor>, "background_image", RUBY_METHOD_FUNC((method<background_subtractor_get_background_image_828>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "history", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_history_829>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "history=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_history_830>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "n_mixtures", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_n_mixtures_831>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "n_mixtures=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_n_mixtures_832>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "background_ratio", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_background_ratio_833>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "background_ratio=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_background_ratio_834>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_threshold", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_var_threshold_835>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_threshold=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_var_threshold_836>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_threshold_gen", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_var_threshold_gen_837>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_threshold_gen=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_var_threshold_gen_838>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_init", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_var_init_839>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_init=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_var_init_840>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_min", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_var_min_841>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_min=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_var_min_842>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_max", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_var_max_843>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "var_max=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_var_max_844>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "complexity_reduction_threshold", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_complexity_reduction_threshold_845>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "complexity_reduction_threshold=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_complexity_reduction_threshold_846>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "detect_shadows?", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_detect_shadows_847>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "detect_shadows=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_detect_shadows_848>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "shadow_value", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_shadow_value_849>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "shadow_value=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_shadow_value_850>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "shadow_threshold", RUBY_METHOD_FUNC((method<background_subtractor_mog2_get_shadow_threshold_851>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "shadow_threshold=", RUBY_METHOD_FUNC((method<background_subtractor_mog2_set_shadow_threshold_852>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "apply", RUBY_METHOD_FUNC((method<background_subtractor_mog2_apply_853, background_subtractor_mog2_apply_854>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorMOG2>, "initialize", RUBY_METHOD_FUNC((method<create_background_subtractor_mog2_855>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "history", RUBY_METHOD_FUNC((method<background_subtractor_knn_get_history_856>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "history=", RUBY_METHOD_FUNC((method<background_subtractor_knn_set_history_857>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "n_samples", RUBY_METHOD_FUNC((method<background_subtractor_knn_get_n_samples_858>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "n_samples=", RUBY_METHOD_FUNC((method<background_subtractor_knn_set_n_samples_859>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "dist2_threshold", RUBY_METHOD_FUNC((method<background_subtractor_knn_get_dist2_threshold_860>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "dist2_threshold=", RUBY_METHOD_FUNC((method<background_subtractor_knn_set_dist2_threshold_861>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "knn_samples", RUBY_METHOD_FUNC((method<background_subtractor_knn_getk_nn_samples_862>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "knn_samples=", RUBY_METHOD_FUNC((method<background_subtractor_knn_setk_nn_samples_863>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "detect_shadows?", RUBY_METHOD_FUNC((method<background_subtractor_knn_get_detect_shadows_864>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "detect_shadows=", RUBY_METHOD_FUNC((method<background_subtractor_knn_set_detect_shadows_865>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "shadow_value", RUBY_METHOD_FUNC((method<background_subtractor_knn_get_shadow_value_866>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "shadow_value=", RUBY_METHOD_FUNC((method<background_subtractor_knn_set_shadow_value_867>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "shadow_threshold", RUBY_METHOD_FUNC((method<background_subtractor_knn_get_shadow_threshold_868>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "shadow_threshold=", RUBY_METHOD_FUNC((method<background_subtractor_knn_set_shadow_threshold_869>)), -1);
+  protect(rb_define_method, class_of<cv::BackgroundSubtractorKNN>, "initialize", RUBY_METHOD_FUNC((method<create_background_subtractor_knn_870>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "cam_shift", RUBY_METHOD_FUNC((method<cam_shift_871>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "mean_shift", RUBY_METHOD_FUNC((method<mean_shift_872>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "build_optical_flow_pyramid", RUBY_METHOD_FUNC((method<build_optical_flow_pyramid_873>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "calc_optical_flow_pyr_lk", RUBY_METHOD_FUNC((method<calc_optical_flow_pyr_lk_874>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "calc_optical_flow_farneback", RUBY_METHOD_FUNC((method<calc_optical_flow_farneback_875>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "compute_ecc", RUBY_METHOD_FUNC((method<compute_ecc_876>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_transform_ecc", RUBY_METHOD_FUNC((method<find_transform_ecc_877, find_transform_ecc_878>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_transform_ecc_with_mask", RUBY_METHOD_FUNC((method<find_transform_ecc_with_mask_879>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "initialize", RUBY_METHOD_FUNC((method<new_ecc_parameters>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "motion_type", RUBY_METHOD_FUNC((method<ecc_parameters_motion_type>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "motion_type=", RUBY_METHOD_FUNC((method<set_ecc_parameters_motion_type>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "criteria", RUBY_METHOD_FUNC((method<ecc_parameters_criteria>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "criteria=", RUBY_METHOD_FUNC((method<set_ecc_parameters_criteria>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "iters_per_level", RUBY_METHOD_FUNC((method<ecc_parameters_iters_per_level>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "iters_per_level=", RUBY_METHOD_FUNC((method<set_ecc_parameters_iters_per_level>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "gauss_filt_size", RUBY_METHOD_FUNC((method<ecc_parameters_gauss_filt_size>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "gauss_filt_size=", RUBY_METHOD_FUNC((method<set_ecc_parameters_gauss_filt_size>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "nlevels", RUBY_METHOD_FUNC((method<ecc_parameters_nlevels>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "nlevels=", RUBY_METHOD_FUNC((method<set_ecc_parameters_nlevels>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "interpolation", RUBY_METHOD_FUNC((method<ecc_parameters_interpolation>)), -1);
+  protect(rb_define_method, class_of<cv::ECCParameters>, "interpolation=", RUBY_METHOD_FUNC((method<set_ecc_parameters_interpolation>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_transform_ecc_multi_scale", RUBY_METHOD_FUNC((method<find_transform_ecc_multi_scale_893>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "state_pre", RUBY_METHOD_FUNC((method<kalman_filter_state_pre>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "state_pre=", RUBY_METHOD_FUNC((method<set_kalman_filter_state_pre>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "state_post", RUBY_METHOD_FUNC((method<kalman_filter_state_post>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "state_post=", RUBY_METHOD_FUNC((method<set_kalman_filter_state_post>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "transition_matrix", RUBY_METHOD_FUNC((method<kalman_filter_transition_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "transition_matrix=", RUBY_METHOD_FUNC((method<set_kalman_filter_transition_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "control_matrix", RUBY_METHOD_FUNC((method<kalman_filter_control_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "control_matrix=", RUBY_METHOD_FUNC((method<set_kalman_filter_control_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "measurement_matrix", RUBY_METHOD_FUNC((method<kalman_filter_measurement_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "measurement_matrix=", RUBY_METHOD_FUNC((method<set_kalman_filter_measurement_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "process_noise_cov", RUBY_METHOD_FUNC((method<kalman_filter_process_noise_cov>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "process_noise_cov=", RUBY_METHOD_FUNC((method<set_kalman_filter_process_noise_cov>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "measurement_noise_cov", RUBY_METHOD_FUNC((method<kalman_filter_measurement_noise_cov>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "measurement_noise_cov=", RUBY_METHOD_FUNC((method<set_kalman_filter_measurement_noise_cov>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "error_cov_pre", RUBY_METHOD_FUNC((method<kalman_filter_error_cov_pre>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "error_cov_pre=", RUBY_METHOD_FUNC((method<set_kalman_filter_error_cov_pre>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "gain", RUBY_METHOD_FUNC((method<kalman_filter_gain>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "gain=", RUBY_METHOD_FUNC((method<set_kalman_filter_gain>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "error_cov_post", RUBY_METHOD_FUNC((method<kalman_filter_error_cov_post>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "error_cov_post=", RUBY_METHOD_FUNC((method<set_kalman_filter_error_cov_post>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "initialize", RUBY_METHOD_FUNC((method<kalman_filter_kalman_filter_914>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "predict", RUBY_METHOD_FUNC((method<kalman_filter_predict_915>)), -1);
+  protect(rb_define_method, class_of<cv::KalmanFilter>, "correct", RUBY_METHOD_FUNC((method<kalman_filter_correct_916>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "read_optical_flow", RUBY_METHOD_FUNC((method<read_optical_flow_917>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "write_optical_flow", RUBY_METHOD_FUNC((method<write_optical_flow_918>)), -1);
+  protect(rb_define_method, class_of<cv::DenseOpticalFlow>, "calc", RUBY_METHOD_FUNC((method<dense_optical_flow_calc_919>)), -1);
+  protect(rb_define_method, class_of<cv::DenseOpticalFlow>, "collect_garbage", RUBY_METHOD_FUNC((method<dense_optical_flow_collect_garbage_920>)), -1);
+  protect(rb_define_method, class_of<cv::SparseOpticalFlow>, "calc", RUBY_METHOD_FUNC((method<sparse_optical_flow_calc_921>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_levels", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_num_levels_922>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_levels=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_num_levels_923>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "pyr_scale", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_pyr_scale_924>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "pyr_scale=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_pyr_scale_925>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "fast_pyramids?", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_fast_pyramids_926>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "fast_pyramids=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_fast_pyramids_927>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "win_size", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_win_size_928>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "win_size=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_win_size_929>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_iters", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_num_iters_930>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "num_iters=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_num_iters_931>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_n", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_poly_n_932>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_n=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_poly_n_933>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_sigma", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_poly_sigma_934>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "poly_sigma=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_poly_sigma_935>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "flags", RUBY_METHOD_FUNC((method<farneback_optical_flow_get_flags_936>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "flags=", RUBY_METHOD_FUNC((method<farneback_optical_flow_set_flags_937>)), -1);
+  protect(rb_define_method, class_of<cv::FarnebackOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<farneback_optical_flow_create_938>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "calc_uv", RUBY_METHOD_FUNC((method<variational_refinement_calc_uv_939>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "fixed_point_iterations", RUBY_METHOD_FUNC((method<variational_refinement_get_fixed_point_iterations_940>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "fixed_point_iterations=", RUBY_METHOD_FUNC((method<variational_refinement_set_fixed_point_iterations_941>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "sor_iterations", RUBY_METHOD_FUNC((method<variational_refinement_get_sor_iterations_942>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "sor_iterations=", RUBY_METHOD_FUNC((method<variational_refinement_set_sor_iterations_943>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "omega", RUBY_METHOD_FUNC((method<variational_refinement_get_omega_944>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "omega=", RUBY_METHOD_FUNC((method<variational_refinement_set_omega_945>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "alpha", RUBY_METHOD_FUNC((method<variational_refinement_get_alpha_946>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "alpha=", RUBY_METHOD_FUNC((method<variational_refinement_set_alpha_947>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "delta", RUBY_METHOD_FUNC((method<variational_refinement_get_delta_948>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "delta=", RUBY_METHOD_FUNC((method<variational_refinement_set_delta_949>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "gamma", RUBY_METHOD_FUNC((method<variational_refinement_get_gamma_950>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "gamma=", RUBY_METHOD_FUNC((method<variational_refinement_set_gamma_951>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "epsilon", RUBY_METHOD_FUNC((method<variational_refinement_get_epsilon_952>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "epsilon=", RUBY_METHOD_FUNC((method<variational_refinement_set_epsilon_953>)), -1);
+  protect(rb_define_method, class_of<cv::VariationalRefinement>, "initialize", RUBY_METHOD_FUNC((method<variational_refinement_create_954>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "finest_scale", RUBY_METHOD_FUNC((method<dis_optical_flow_get_finest_scale_955>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "finest_scale=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_finest_scale_956>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "coarsest_scale=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_coarsest_scale_957>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "coarsest_scale", RUBY_METHOD_FUNC((method<dis_optical_flow_get_coarsest_scale_958>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_size", RUBY_METHOD_FUNC((method<dis_optical_flow_get_patch_size_959>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_size=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_patch_size_960>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_stride", RUBY_METHOD_FUNC((method<dis_optical_flow_get_patch_stride_961>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "patch_stride=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_patch_stride_962>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "gradient_descent_iterations", RUBY_METHOD_FUNC((method<dis_optical_flow_get_gradient_descent_iterations_963>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "gradient_descent_iterations=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_gradient_descent_iterations_964>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_iterations", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_iterations_965>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_iterations=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_iterations_966>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_alpha", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_alpha_967>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_alpha=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_alpha_968>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_delta", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_delta_969>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_delta=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_delta_970>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_gamma", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_gamma_971>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_gamma=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_gamma_972>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_epsilon", RUBY_METHOD_FUNC((method<dis_optical_flow_get_variational_refinement_epsilon_973>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "variational_refinement_epsilon=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_variational_refinement_epsilon_974>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_mean_normalization?", RUBY_METHOD_FUNC((method<dis_optical_flow_get_use_mean_normalization_975>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_mean_normalization=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_use_mean_normalization_976>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_spatial_propagation?", RUBY_METHOD_FUNC((method<dis_optical_flow_get_use_spatial_propagation_977>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "use_spatial_propagation=", RUBY_METHOD_FUNC((method<dis_optical_flow_set_use_spatial_propagation_978>)), -1);
+  protect(rb_define_method, class_of<cv::DISOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<dis_optical_flow_create_979>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "win_size", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_win_size_980>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "win_size=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_win_size_981>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "max_level", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_max_level_982>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "max_level=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_max_level_983>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "term_criteria", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_term_criteria_984>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "term_criteria=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_term_criteria_985>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "flags", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_flags_986>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "flags=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_flags_987>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "min_eig_threshold", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_get_min_eig_threshold_988>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "min_eig_threshold=", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_set_min_eig_threshold_989>)), -1);
+  protect(rb_define_method, class_of<cv::SparsePyrLKOpticalFlow>, "initialize", RUBY_METHOD_FUNC((method<sparse_pyr_lk_optical_flow_create_990>)), -1);
+  protect(rb_define_method, class_of<cv::Tracker>, "init", RUBY_METHOD_FUNC((method<tracker_init_991>)), -1);
+  protect(rb_define_method, class_of<cv::Tracker>, "update", RUBY_METHOD_FUNC((method<tracker_update_992>)), -1);
+  protect(rb_define_method, class_of<cv::Tracker>, "tracking_score", RUBY_METHOD_FUNC((method<tracker_get_tracking_score_993>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_mil_params>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_init_in_radius", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_init_in_radius>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_init_in_radius=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_init_in_radius>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_init_max_neg_num", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_init_max_neg_num>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_init_max_neg_num=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_init_max_neg_num>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_search_win_size", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_search_win_size>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_search_win_size=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_search_win_size>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_in_radius", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_track_in_radius>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_in_radius=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_track_in_radius>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_max_pos_num", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_track_max_pos_num>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_max_pos_num=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_track_max_pos_num>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_max_neg_num", RUBY_METHOD_FUNC((method<tracker_mil_params_sampler_track_max_neg_num>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "sampler_track_max_neg_num=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_sampler_track_max_neg_num>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "feature_set_num_features", RUBY_METHOD_FUNC((method<tracker_mil_params_feature_set_num_features>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL::Params>, "feature_set_num_features=", RUBY_METHOD_FUNC((method<set_tracker_mil_params_feature_set_num_features>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerMIL>, "initialize", RUBY_METHOD_FUNC((method<tracker_mil_create_1009>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_da_siam_rpn_params>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "model", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_model>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "model=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_model>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "kernel_cls1", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_kernel_cls1>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "kernel_cls1=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_kernel_cls1>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "kernel_r1", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_kernel_r1>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "kernel_r1=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_kernel_r1>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "backend", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "backend=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "target", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN::Params>, "target=", RUBY_METHOD_FUNC((method<set_tracker_da_siam_rpn_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerDaSiamRPN>, "initialize", RUBY_METHOD_FUNC((method<tracker_da_siam_rpn_create_1021, tracker_da_siam_rpn_create_1022>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_nano_params>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backbone", RUBY_METHOD_FUNC((method<tracker_nano_params_backbone>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backbone=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_backbone>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "neckhead", RUBY_METHOD_FUNC((method<tracker_nano_params_neckhead>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "neckhead=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_neckhead>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backend", RUBY_METHOD_FUNC((method<tracker_nano_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "backend=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "target", RUBY_METHOD_FUNC((method<tracker_nano_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano::Params>, "target=", RUBY_METHOD_FUNC((method<set_tracker_nano_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerNano>, "initialize", RUBY_METHOD_FUNC((method<tracker_nano_create_1032, tracker_nano_create_1033>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "initialize", RUBY_METHOD_FUNC((method<new_tracker_vit_params>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "net", RUBY_METHOD_FUNC((method<tracker_vit_params_net>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "net=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_net>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "backend", RUBY_METHOD_FUNC((method<tracker_vit_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "backend=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_backend>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "target", RUBY_METHOD_FUNC((method<tracker_vit_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "target=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_target>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "meanvalue", RUBY_METHOD_FUNC((method<tracker_vit_params_meanvalue>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "meanvalue=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_meanvalue>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "stdvalue", RUBY_METHOD_FUNC((method<tracker_vit_params_stdvalue>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "stdvalue=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_stdvalue>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "tracking_score_threshold", RUBY_METHOD_FUNC((method<tracker_vit_params_tracking_score_threshold>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit::Params>, "tracking_score_threshold=", RUBY_METHOD_FUNC((method<set_tracker_vit_params_tracking_score_threshold>)), -1);
+  protect(rb_define_method, class_of<cv::TrackerVit>, "initialize", RUBY_METHOD_FUNC((method<tracker_vit_create_1047, tracker_vit_create_1048>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "inpaint", RUBY_METHOD_FUNC((method<inpaint_1049>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "fast_nl_means_denoising", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_1050, fast_nl_means_denoising_1051>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "fast_nl_means_denoising_colored", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_colored_1052>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "fast_nl_means_denoising_multi", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_multi_1053, fast_nl_means_denoising_multi_1054>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "fast_nl_means_denoising_colored_multi", RUBY_METHOD_FUNC((method<fast_nl_means_denoising_colored_multi_1055>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "denoise_tvl1", RUBY_METHOD_FUNC((method<denoise_tvl1_1056>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "process", RUBY_METHOD_FUNC((method<tonemap_process_1057>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "gamma", RUBY_METHOD_FUNC((method<tonemap_get_gamma_1058>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "gamma=", RUBY_METHOD_FUNC((method<tonemap_set_gamma_1059>)), -1);
+  protect(rb_define_method, class_of<cv::Tonemap>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_1060>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "saturation", RUBY_METHOD_FUNC((method<tonemap_drago_get_saturation_1061>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "saturation=", RUBY_METHOD_FUNC((method<tonemap_drago_set_saturation_1062>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "bias", RUBY_METHOD_FUNC((method<tonemap_drago_get_bias_1063>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "bias=", RUBY_METHOD_FUNC((method<tonemap_drago_set_bias_1064>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapDrago>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_drago_1065>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "intensity", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_intensity_1066>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "intensity=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_intensity_1067>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "light_adaptation", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_light_adaptation_1068>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "light_adaptation=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_light_adaptation_1069>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "color_adaptation", RUBY_METHOD_FUNC((method<tonemap_reinhard_get_color_adaptation_1070>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "color_adaptation=", RUBY_METHOD_FUNC((method<tonemap_reinhard_set_color_adaptation_1071>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapReinhard>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_reinhard_1072>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "scale", RUBY_METHOD_FUNC((method<tonemap_mantiuk_get_scale_1073>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "scale=", RUBY_METHOD_FUNC((method<tonemap_mantiuk_set_scale_1074>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "saturation", RUBY_METHOD_FUNC((method<tonemap_mantiuk_get_saturation_1075>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "saturation=", RUBY_METHOD_FUNC((method<tonemap_mantiuk_set_saturation_1076>)), -1);
+  protect(rb_define_method, class_of<cv::TonemapMantiuk>, "initialize", RUBY_METHOD_FUNC((method<create_tonemap_mantiuk_1077>)), -1);
+  protect(rb_define_method, class_of<cv::AlignExposures>, "process", RUBY_METHOD_FUNC((method<align_exposures_process_1078>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "process", RUBY_METHOD_FUNC((method<align_mtb_process_1079, align_mtb_process_1080>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "calculate_shift", RUBY_METHOD_FUNC((method<align_mtb_calculate_shift_1081>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "shift_mat", RUBY_METHOD_FUNC((method<align_mtb_shift_mat_1082>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "compute_bitmaps", RUBY_METHOD_FUNC((method<align_mtb_compute_bitmaps_1083>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "max_bits", RUBY_METHOD_FUNC((method<align_mtb_get_max_bits_1084>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "max_bits=", RUBY_METHOD_FUNC((method<align_mtb_set_max_bits_1085>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "exclude_range", RUBY_METHOD_FUNC((method<align_mtb_get_exclude_range_1086>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "exclude_range=", RUBY_METHOD_FUNC((method<align_mtb_set_exclude_range_1087>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "cut?", RUBY_METHOD_FUNC((method<align_mtb_get_cut_1088>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "cut=", RUBY_METHOD_FUNC((method<align_mtb_set_cut_1089>)), -1);
+  protect(rb_define_method, class_of<cv::AlignMTB>, "initialize", RUBY_METHOD_FUNC((method<create_align_mtb_1090>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateCRF>, "process", RUBY_METHOD_FUNC((method<calibrate_crf_process_1091>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "lambda", RUBY_METHOD_FUNC((method<calibrate_debevec_get_lambda_1092>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "lambda=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_lambda_1093>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "samples", RUBY_METHOD_FUNC((method<calibrate_debevec_get_samples_1094>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "samples=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_samples_1095>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "random?", RUBY_METHOD_FUNC((method<calibrate_debevec_get_random_1096>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "random=", RUBY_METHOD_FUNC((method<calibrate_debevec_set_random_1097>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateDebevec>, "initialize", RUBY_METHOD_FUNC((method<create_calibrate_debevec_1098>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "max_iter", RUBY_METHOD_FUNC((method<calibrate_robertson_get_max_iter_1099>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "max_iter=", RUBY_METHOD_FUNC((method<calibrate_robertson_set_max_iter_1100>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "threshold", RUBY_METHOD_FUNC((method<calibrate_robertson_get_threshold_1101>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "threshold=", RUBY_METHOD_FUNC((method<calibrate_robertson_set_threshold_1102>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "radiance", RUBY_METHOD_FUNC((method<calibrate_robertson_get_radiance_1103>)), -1);
+  protect(rb_define_method, class_of<cv::CalibrateRobertson>, "initialize", RUBY_METHOD_FUNC((method<create_calibrate_robertson_1104>)), -1);
+  protect(rb_define_method, class_of<cv::MergeExposures>, "process", RUBY_METHOD_FUNC((method<merge_exposures_process_1105>)), -1);
+  protect(rb_define_method, class_of<cv::MergeDebevec>, "process", RUBY_METHOD_FUNC((method<merge_debevec_process_1106, merge_debevec_process_1107>)), -1);
+  protect(rb_define_method, class_of<cv::MergeDebevec>, "initialize", RUBY_METHOD_FUNC((method<create_merge_debevec_1108>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "process", RUBY_METHOD_FUNC((method<merge_mertens_process_1109, merge_mertens_process_1110>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "contrast_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_contrast_weight_1111>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "contrast_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_contrast_weight_1112>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "saturation_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_saturation_weight_1113>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "saturation_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_saturation_weight_1114>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "exposure_weight", RUBY_METHOD_FUNC((method<merge_mertens_get_exposure_weight_1115>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "exposure_weight=", RUBY_METHOD_FUNC((method<merge_mertens_set_exposure_weight_1116>)), -1);
+  protect(rb_define_method, class_of<cv::MergeMertens>, "initialize", RUBY_METHOD_FUNC((method<create_merge_mertens_1117>)), -1);
+  protect(rb_define_method, class_of<cv::MergeRobertson>, "process", RUBY_METHOD_FUNC((method<merge_robertson_process_1118, merge_robertson_process_1119>)), -1);
+  protect(rb_define_method, class_of<cv::MergeRobertson>, "initialize", RUBY_METHOD_FUNC((method<create_merge_robertson_1120>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "decolor", RUBY_METHOD_FUNC((method<decolor_1121>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "seamless_clone", RUBY_METHOD_FUNC((method<seamless_clone_1122>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "color_change", RUBY_METHOD_FUNC((method<color_change_1123>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "illumination_change", RUBY_METHOD_FUNC((method<illumination_change_1124>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "texture_flattening", RUBY_METHOD_FUNC((method<texture_flattening_1125>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "edge_preserving_filter", RUBY_METHOD_FUNC((method<edge_preserving_filter_1126>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "detail_enhance", RUBY_METHOD_FUNC((method<detail_enhance_1127>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "pencil_sketch", RUBY_METHOD_FUNC((method<pencil_sketch_1128>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "stylization", RUBY_METHOD_FUNC((method<stylization_1129>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "correct_chromatic_aberration", RUBY_METHOD_FUNC((method<correct_chromatic_aberration_1130>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "load_chromatic_aberration_params", RUBY_METHOD_FUNC((method<load_chromatic_aberration_params_1131>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "gamma_correction", RUBY_METHOD_FUNC((method<ccm_gamma_correction_1132>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "initialize", RUBY_METHOD_FUNC((method<ccm_color_correction_model_color_correction_model_1133, ccm_color_correction_model_color_correction_model_1134, ccm_color_correction_model_color_correction_model_1135, ccm_color_correction_model_color_correction_model_1136>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "color_space=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_color_space_1137>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "ccm_type=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_ccm_type_1138>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "distance=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_distance_1139>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_1140>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization_gamma=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_gamma_1141>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "linearization_degree=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_linearization_degree_1142>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "set_saturated_threshold", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_saturated_threshold_1143>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weights_list=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_weights_list_1144>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weight_coeff=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_weight_coeff_1145>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "initial_method=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_initial_method_1146>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "max_count=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_max_count_1147>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "epsilon=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_epsilon_1148>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "rgb=", RUBY_METHOD_FUNC((method<ccm_color_correction_model_set_rgb_1149>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "compute", RUBY_METHOD_FUNC((method<ccm_color_correction_model_compute_1150>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "color_correction_matrix", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_color_correction_matrix_1151>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "loss", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_loss_1152>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "src_linear_rgb", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_src_linear_rgb_1153>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "ref_linear_rgb", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_ref_linear_rgb_1154>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "mask", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_mask_1155>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "weights", RUBY_METHOD_FUNC((method<ccm_color_correction_model_get_weights_1156>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "correct_image", RUBY_METHOD_FUNC((method<ccm_color_correction_model_correct_image_1157>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "write", RUBY_METHOD_FUNC((method<ccm_color_correction_model_write_1158>)), -1);
+  protect(rb_define_method, class_of<cv::ccm::ColorCorrectionModel>, "read", RUBY_METHOD_FUNC((method<ccm_color_correction_model_read_1159>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "initialize", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_intelligent_scissors_mb_1160>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "set_weights", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_weights_1161>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "gradient_magnitude_max_limit=", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_gradient_magnitude_max_limit_1162>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "edge_feature_zero_crossing_parameters=", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_edge_feature_zero_crossing_parameters_1163>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "set_edge_feature_canny_parameters", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_set_edge_feature_canny_parameters_1164>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "apply_image", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_apply_image_1165>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "apply_image_features", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_apply_image_features_1166>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "build_map", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_build_map_1167>)), -1);
+  protect(rb_define_method, class_of<cv::segmentation::IntelligentScissorsMB>, "get_contour", RUBY_METHOD_FUNC((method<segmentation_intelligent_scissors_mb_get_contour_1168>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "stereo_rectify", RUBY_METHOD_FUNC((method<stereo_rectify_1169>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "stereo_rectify_uncalibrated", RUBY_METHOD_FUNC((method<stereo_rectify_uncalibrated_1170>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "fisheye_stereo_rectify", RUBY_METHOD_FUNC((method<fisheye_stereo_rectify_1171>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "compute", RUBY_METHOD_FUNC((method<stereo_matcher_compute_1172>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "min_disparity", RUBY_METHOD_FUNC((method<stereo_matcher_get_min_disparity_1173>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "min_disparity=", RUBY_METHOD_FUNC((method<stereo_matcher_set_min_disparity_1174>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "num_disparities", RUBY_METHOD_FUNC((method<stereo_matcher_get_num_disparities_1175>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "num_disparities=", RUBY_METHOD_FUNC((method<stereo_matcher_set_num_disparities_1176>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "block_size", RUBY_METHOD_FUNC((method<stereo_matcher_get_block_size_1177>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "block_size=", RUBY_METHOD_FUNC((method<stereo_matcher_set_block_size_1178>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_window_size", RUBY_METHOD_FUNC((method<stereo_matcher_get_speckle_window_size_1179>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_window_size=", RUBY_METHOD_FUNC((method<stereo_matcher_set_speckle_window_size_1180>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_range", RUBY_METHOD_FUNC((method<stereo_matcher_get_speckle_range_1181>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "speckle_range=", RUBY_METHOD_FUNC((method<stereo_matcher_set_speckle_range_1182>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "disp12_max_diff", RUBY_METHOD_FUNC((method<stereo_matcher_get_disp12_max_diff_1183>)), -1);
+  protect(rb_define_method, class_of<cv::StereoMatcher>, "disp12_max_diff=", RUBY_METHOD_FUNC((method<stereo_matcher_set_disp12_max_diff_1184>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_type", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_type_1185>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_type=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_type_1186>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_size", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_size_1187>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_size=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_size_1188>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_cap", RUBY_METHOD_FUNC((method<stereo_bm_get_pre_filter_cap_1189>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "pre_filter_cap=", RUBY_METHOD_FUNC((method<stereo_bm_set_pre_filter_cap_1190>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "texture_threshold", RUBY_METHOD_FUNC((method<stereo_bm_get_texture_threshold_1191>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "texture_threshold=", RUBY_METHOD_FUNC((method<stereo_bm_set_texture_threshold_1192>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "uniqueness_ratio", RUBY_METHOD_FUNC((method<stereo_bm_get_uniqueness_ratio_1193>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "uniqueness_ratio=", RUBY_METHOD_FUNC((method<stereo_bm_set_uniqueness_ratio_1194>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "smaller_block_size", RUBY_METHOD_FUNC((method<stereo_bm_get_smaller_block_size_1195>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "smaller_block_size=", RUBY_METHOD_FUNC((method<stereo_bm_set_smaller_block_size_1196>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi1", RUBY_METHOD_FUNC((method<stereo_bm_get_roi1_1197>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi1=", RUBY_METHOD_FUNC((method<stereo_bm_set_roi1_1198>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi2", RUBY_METHOD_FUNC((method<stereo_bm_get_roi2_1199>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "roi2=", RUBY_METHOD_FUNC((method<stereo_bm_set_roi2_1200>)), -1);
+  protect(rb_define_method, class_of<cv::StereoBM>, "initialize", RUBY_METHOD_FUNC((method<stereo_bm_create_1201>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "pre_filter_cap", RUBY_METHOD_FUNC((method<stereo_sgbm_get_pre_filter_cap_1202>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "pre_filter_cap=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_pre_filter_cap_1203>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "uniqueness_ratio", RUBY_METHOD_FUNC((method<stereo_sgbm_get_uniqueness_ratio_1204>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "uniqueness_ratio=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_uniqueness_ratio_1205>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p1", RUBY_METHOD_FUNC((method<stereo_sgbm_get_p1_1206>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p1=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_p1_1207>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p2", RUBY_METHOD_FUNC((method<stereo_sgbm_get_p2_1208>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "p2=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_p2_1209>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "mode", RUBY_METHOD_FUNC((method<stereo_sgbm_get_mode_1210>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "mode=", RUBY_METHOD_FUNC((method<stereo_sgbm_set_mode_1211>)), -1);
+  protect(rb_define_method, class_of<cv::StereoSGBM>, "initialize", RUBY_METHOD_FUNC((method<stereo_sgbm_create_1212>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "filter_speckles", RUBY_METHOD_FUNC((method<filter_speckles_1213>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_valid_disparity_roi", RUBY_METHOD_FUNC((method<get_valid_disparity_roi_1214>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "validate_disparity", RUBY_METHOD_FUNC((method<validate_disparity_1215>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "reproject_image_to3d", RUBY_METHOD_FUNC((method<reproject_image_to3d_1216>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "init_camera_matrix2d", RUBY_METHOD_FUNC((method<init_camera_matrix2d_1217>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_extended", RUBY_METHOD_FUNC((method<calibrate_camera_1218>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera", RUBY_METHOD_FUNC((method<calibrate_camera_1219>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_ro_extended", RUBY_METHOD_FUNC((method<calibrate_camera_ro_1220>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_camera_ro", RUBY_METHOD_FUNC((method<calibrate_camera_ro_1221>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "stereo_calibrate_extended", RUBY_METHOD_FUNC((method<stereo_calibrate_1222>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "stereo_calibrate", RUBY_METHOD_FUNC((method<stereo_calibrate_1223, stereo_calibrate_1224>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "register_cameras_extended", RUBY_METHOD_FUNC((method<register_cameras_1225>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "register_cameras", RUBY_METHOD_FUNC((method<register_cameras_1226>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_multiview_extended", RUBY_METHOD_FUNC((method<calibrate_multiview_1227>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_multiview", RUBY_METHOD_FUNC((method<calibrate_multiview_1228>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_hand_eye", RUBY_METHOD_FUNC((method<calibrate_hand_eye_1229>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "calibrate_robot_world_hand_eye", RUBY_METHOD_FUNC((method<calibrate_robot_world_hand_eye_1230>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "fisheye_calibrate", RUBY_METHOD_FUNC((method<fisheye_calibrate_1231>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "fisheye_stereo_calibrate", RUBY_METHOD_FUNC((method<fisheye_stereo_calibrate_1232>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "initialize", RUBY_METHOD_FUNC((method<new_qr_code_encoder_params>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "version", RUBY_METHOD_FUNC((method<qr_code_encoder_params_version>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "version=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_version>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "correction_level", RUBY_METHOD_FUNC((method<qr_code_encoder_params_correction_level>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "correction_level=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_correction_level>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "mode", RUBY_METHOD_FUNC((method<qr_code_encoder_params_mode>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "mode=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_mode>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "structure_number", RUBY_METHOD_FUNC((method<qr_code_encoder_params_structure_number>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder::Params>, "structure_number=", RUBY_METHOD_FUNC((method<set_qr_code_encoder_params_structure_number>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "initialize", RUBY_METHOD_FUNC((method<qr_code_encoder_create_1242>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "encode", RUBY_METHOD_FUNC((method<qr_code_encoder_encode_1243>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeEncoder>, "encode_structured_append", RUBY_METHOD_FUNC((method<qr_code_encoder_encode_structured_append_1244>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "initialize", RUBY_METHOD_FUNC((method<qr_code_detector_qr_code_detector_1245>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "eps_x=", RUBY_METHOD_FUNC((method<qr_code_detector_set_eps_x_1246>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "eps_y=", RUBY_METHOD_FUNC((method<qr_code_detector_set_eps_y_1247>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "use_alignment_markers=", RUBY_METHOD_FUNC((method<qr_code_detector_set_use_alignment_markers_1248>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "decode_curved", RUBY_METHOD_FUNC((method<qr_code_detector_decode_curved_1249>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "detect_and_decode_curved", RUBY_METHOD_FUNC((method<qr_code_detector_detect_and_decode_curved_1250>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetector>, "get_encoding", RUBY_METHOD_FUNC((method<qr_code_detector_get_encoding_1251>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "initialize", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_qr_code_detector_aruco_1252, qr_code_detector_aruco_qr_code_detector_aruco_1268>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "initialize", RUBY_METHOD_FUNC((method<new_qr_code_detector_aruco_params>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "min_module_size_in_pyramid", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_min_module_size_in_pyramid>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "min_module_size_in_pyramid=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_min_module_size_in_pyramid>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_rotation", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_max_rotation>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_rotation=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_max_rotation>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_module_size_mismatch", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_max_module_size_mismatch>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_module_size_mismatch=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_max_module_size_mismatch>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_timing_pattern_mismatch", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_max_timing_pattern_mismatch>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_timing_pattern_mismatch=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_max_timing_pattern_mismatch>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_penalties", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_max_penalties>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_penalties=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_max_penalties>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_colors_mismatch", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_max_colors_mismatch>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "max_colors_mismatch=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_max_colors_mismatch>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "scale_timing_pattern_score", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_params_scale_timing_pattern_score>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco::Params>, "scale_timing_pattern_score=", RUBY_METHOD_FUNC((method<set_qr_code_detector_aruco_params_scale_timing_pattern_score>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "detector_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_detector_parameters_1269>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "detector_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_detector_parameters_1270>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_get_aruco_parameters_1271>)), -1);
+  protect(rb_define_method, class_of<cv::QRCodeDetectorAruco>, "aruco_parameters=", RUBY_METHOD_FUNC((method<qr_code_detector_aruco_set_aruco_parameters_1272>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners", RUBY_METHOD_FUNC((method<find_chessboard_corners_1273>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "check_chessboard", RUBY_METHOD_FUNC((method<check_chessboard_1274>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb_with_meta", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1275>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_chessboard_corners_sb", RUBY_METHOD_FUNC((method<find_chessboard_corners_sb_1276>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "estimate_chessboard_sharpness", RUBY_METHOD_FUNC((method<estimate_chessboard_sharpness_1277>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find4_quad_corner_subpix", RUBY_METHOD_FUNC((method<find4_quad_corner_subpix_1278>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_chessboard_corners", RUBY_METHOD_FUNC((method<draw_chessboard_corners_1279>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "initialize", RUBY_METHOD_FUNC((method<new_circles_grid_finder_parameters>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "density_neighborhood_size", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_density_neighborhood_size>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "density_neighborhood_size=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_density_neighborhood_size>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_density", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_min_density>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_density=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_min_density>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "kmeans_attempts", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_kmeans_attempts>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "kmeans_attempts=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_kmeans_attempts>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_distance_to_add_keypoint", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_min_distance_to_add_keypoint>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_distance_to_add_keypoint=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_min_distance_to_add_keypoint>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "keypoint_scale", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_keypoint_scale>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "keypoint_scale=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_keypoint_scale>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_graph_confidence", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_min_graph_confidence>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_graph_confidence=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_min_graph_confidence>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "vertex_gain", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_vertex_gain>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "vertex_gain=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_vertex_gain>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "vertex_penalty", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_vertex_penalty>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "vertex_penalty=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_vertex_penalty>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "existing_vertex_gain", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_existing_vertex_gain>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "existing_vertex_gain=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_existing_vertex_gain>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "edge_gain", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_edge_gain>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "edge_gain=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_edge_gain>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "edge_penalty", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_edge_penalty>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "edge_penalty=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_edge_penalty>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "convex_hull_factor", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_convex_hull_factor>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "convex_hull_factor=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_convex_hull_factor>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_rng_edge_switch_dist", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_min_rng_edge_switch_dist>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "min_rng_edge_switch_dist=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_min_rng_edge_switch_dist>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "grid_type", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_grid_type>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "grid_type=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_grid_type>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "square_size", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_square_size>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "square_size=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_square_size>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "max_rectified_distance", RUBY_METHOD_FUNC((method<circles_grid_finder_parameters_max_rectified_distance>)), -1);
+  protect(rb_define_method, class_of<cv::CirclesGridFinderParameters>, "max_rectified_distance=", RUBY_METHOD_FUNC((method<set_circles_grid_finder_parameters_max_rectified_distance>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_circles_grid", RUBY_METHOD_FUNC((method<find_circles_grid_1313, find_circles_grid_1314>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "initialize", RUBY_METHOD_FUNC((method<aruco_board_board_1315>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "dictionary", RUBY_METHOD_FUNC((method<aruco_board_get_dictionary_1316>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "obj_points", RUBY_METHOD_FUNC((method<aruco_board_get_obj_points_1317>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "ids", RUBY_METHOD_FUNC((method<aruco_board_get_ids_1318>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "right_bottom_corner", RUBY_METHOD_FUNC((method<aruco_board_get_right_bottom_corner_1319>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "match_image_points", RUBY_METHOD_FUNC((method<aruco_board_match_image_points_1320>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Board>, "generate_image", RUBY_METHOD_FUNC((method<aruco_board_generate_image_1321>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "initialize", RUBY_METHOD_FUNC((method<aruco_grid_board_grid_board_1322>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "grid_size", RUBY_METHOD_FUNC((method<aruco_grid_board_get_grid_size_1323>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "marker_length", RUBY_METHOD_FUNC((method<aruco_grid_board_get_marker_length_1324>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::GridBoard>, "marker_separation", RUBY_METHOD_FUNC((method<aruco_grid_board_get_marker_separation_1325>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "initialize", RUBY_METHOD_FUNC((method<aruco_charuco_board_charuco_board_1326>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "legacy_pattern=", RUBY_METHOD_FUNC((method<aruco_charuco_board_set_legacy_pattern_1327>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "legacy_pattern?", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_legacy_pattern_1328>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "chessboard_size", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_chessboard_size_1329>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "square_length", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_square_length_1330>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "marker_length", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_marker_length_1331>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "chessboard_corners", RUBY_METHOD_FUNC((method<aruco_charuco_board_get_chessboard_corners_1332>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoBoard>, "charuco_corners_collinear?", RUBY_METHOD_FUNC((method<aruco_charuco_board_check_charuco_corners_collinear_1333>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_detector_parameters>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_min", RUBY_METHOD_FUNC((method<aruco_detector_parameters_adaptive_thresh_win_size_min>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_min=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_adaptive_thresh_win_size_min>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_max", RUBY_METHOD_FUNC((method<aruco_detector_parameters_adaptive_thresh_win_size_max>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_max=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_adaptive_thresh_win_size_max>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_step", RUBY_METHOD_FUNC((method<aruco_detector_parameters_adaptive_thresh_win_size_step>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_win_size_step=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_adaptive_thresh_win_size_step>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_constant", RUBY_METHOD_FUNC((method<aruco_detector_parameters_adaptive_thresh_constant>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "adaptive_thresh_constant=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_adaptive_thresh_constant>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_perimeter_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_marker_perimeter_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_perimeter_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_marker_perimeter_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "max_marker_perimeter_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_max_marker_perimeter_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "max_marker_perimeter_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_max_marker_perimeter_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "polygonal_approx_accuracy_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_polygonal_approx_accuracy_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "polygonal_approx_accuracy_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_polygonal_approx_accuracy_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_corner_distance_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_corner_distance_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_corner_distance_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_corner_distance_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_distance_to_border", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_distance_to_border>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_distance_to_border=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_distance_to_border>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_distance_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_marker_distance_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_distance_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_marker_distance_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_group_distance", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_group_distance>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_group_distance=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_group_distance>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_method", RUBY_METHOD_FUNC((method<aruco_detector_parameters_corner_refinement_method>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_method=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_corner_refinement_method>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_win_size", RUBY_METHOD_FUNC((method<aruco_detector_parameters_corner_refinement_win_size>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_win_size=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_corner_refinement_win_size>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "relative_corner_refinment_win_size", RUBY_METHOD_FUNC((method<aruco_detector_parameters_relative_corner_refinment_win_size>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "relative_corner_refinment_win_size=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_relative_corner_refinment_win_size>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_max_iterations", RUBY_METHOD_FUNC((method<aruco_detector_parameters_corner_refinement_max_iterations>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_max_iterations=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_corner_refinement_max_iterations>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_min_accuracy", RUBY_METHOD_FUNC((method<aruco_detector_parameters_corner_refinement_min_accuracy>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "corner_refinement_min_accuracy=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_corner_refinement_min_accuracy>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "marker_border_bits", RUBY_METHOD_FUNC((method<aruco_detector_parameters_marker_border_bits>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "marker_border_bits=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_marker_border_bits>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "perspective_remove_pixel_per_cell", RUBY_METHOD_FUNC((method<aruco_detector_parameters_perspective_remove_pixel_per_cell>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "perspective_remove_pixel_per_cell=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_perspective_remove_pixel_per_cell>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "perspective_remove_ignored_margin_per_cell", RUBY_METHOD_FUNC((method<aruco_detector_parameters_perspective_remove_ignored_margin_per_cell>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "perspective_remove_ignored_margin_per_cell=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_perspective_remove_ignored_margin_per_cell>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "max_erroneous_bits_in_border_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_max_erroneous_bits_in_border_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "max_erroneous_bits_in_border_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_max_erroneous_bits_in_border_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_otsu_std_dev", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_otsu_std_dev>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_otsu_std_dev=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_otsu_std_dev>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "error_correction_rate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_error_correction_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "error_correction_rate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_error_correction_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_quad_decimate", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_quad_decimate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_quad_decimate=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_quad_decimate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_quad_sigma", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_quad_sigma>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_quad_sigma=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_quad_sigma>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_min_cluster_pixels", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_min_cluster_pixels>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_min_cluster_pixels=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_min_cluster_pixels>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_max_nmaxima", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_max_nmaxima>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_max_nmaxima=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_max_nmaxima>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_critical_rad", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_critical_rad>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_critical_rad=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_critical_rad>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_max_line_fit_mse", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_max_line_fit_mse>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_max_line_fit_mse=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_max_line_fit_mse>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_min_white_black_diff", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_min_white_black_diff>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_min_white_black_diff=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_min_white_black_diff>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_deglitch", RUBY_METHOD_FUNC((method<aruco_detector_parameters_april_tag_deglitch>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "april_tag_deglitch=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_april_tag_deglitch>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "detect_inverted_marker?", RUBY_METHOD_FUNC((method<aruco_detector_parameters_detect_inverted_marker>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "detect_inverted_marker=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_detect_inverted_marker>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "use_aruco3detection?", RUBY_METHOD_FUNC((method<aruco_detector_parameters_use_aruco3detection>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "use_aruco3detection=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_use_aruco3detection>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_side_length_canonical_img", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_side_length_canonical_img>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_side_length_canonical_img=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_side_length_canonical_img>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_length_ratio_original_img", RUBY_METHOD_FUNC((method<aruco_detector_parameters_min_marker_length_ratio_original_img>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "min_marker_length_ratio_original_img=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_min_marker_length_ratio_original_img>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "valid_bit_id_threshold", RUBY_METHOD_FUNC((method<aruco_detector_parameters_valid_bit_id_threshold>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "valid_bit_id_threshold=", RUBY_METHOD_FUNC((method<set_aruco_detector_parameters_valid_bit_id_threshold>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "read_detector_parameters", RUBY_METHOD_FUNC((method<aruco_detector_parameters_read_detector_parameters_1405>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::DetectorParameters>, "write_detector_parameters", RUBY_METHOD_FUNC((method<aruco_detector_parameters_write_detector_parameters_1406>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_refine_parameters>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "min_rep_distance", RUBY_METHOD_FUNC((method<aruco_refine_parameters_min_rep_distance>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "min_rep_distance=", RUBY_METHOD_FUNC((method<set_aruco_refine_parameters_min_rep_distance>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "error_correction_rate", RUBY_METHOD_FUNC((method<aruco_refine_parameters_error_correction_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "error_correction_rate=", RUBY_METHOD_FUNC((method<set_aruco_refine_parameters_error_correction_rate>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "check_all_orders?", RUBY_METHOD_FUNC((method<aruco_refine_parameters_check_all_orders>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "check_all_orders=", RUBY_METHOD_FUNC((method<set_aruco_refine_parameters_check_all_orders>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "read_refine_parameters", RUBY_METHOD_FUNC((method<aruco_refine_parameters_read_refine_parameters_1414>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::RefineParameters>, "write_refine_parameters", RUBY_METHOD_FUNC((method<aruco_refine_parameters_write_refine_parameters_1415>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "initialize", RUBY_METHOD_FUNC((method<aruco_aruco_detector_aruco_detector_1416, aruco_aruco_detector_aruco_detector_1417>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_1418>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers_with_confidence", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_with_confidence_1419>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_detected_markers", RUBY_METHOD_FUNC((method<aruco_aruco_detector_refine_detected_markers_1420>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detect_markers_multi_dict", RUBY_METHOD_FUNC((method<aruco_aruco_detector_detect_markers_multi_dict_1421>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionary", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_dictionary_1422>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionary=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_dictionary_1423>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionaries", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_dictionaries_1424>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "dictionaries=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_dictionaries_1425>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detector_parameters", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_detector_parameters_1426>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "detector_parameters=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_detector_parameters_1427>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_parameters", RUBY_METHOD_FUNC((method<aruco_aruco_detector_get_refine_parameters_1428>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "refine_parameters=", RUBY_METHOD_FUNC((method<aruco_aruco_detector_set_refine_parameters_1429>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "write", RUBY_METHOD_FUNC((method<aruco_aruco_detector_write_1430, algorithm_write_110>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::ArucoDetector>, "read", RUBY_METHOD_FUNC((method<aruco_aruco_detector_read_1431>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_detected_markers", RUBY_METHOD_FUNC((method<aruco_draw_detected_markers_1432>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_dictionary>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "bytes_list", RUBY_METHOD_FUNC((method<aruco_dictionary_bytes_list>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "bytes_list=", RUBY_METHOD_FUNC((method<set_aruco_dictionary_bytes_list>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "marker_size", RUBY_METHOD_FUNC((method<aruco_dictionary_marker_size>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "marker_size=", RUBY_METHOD_FUNC((method<set_aruco_dictionary_marker_size>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "max_correction_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_max_correction_bits>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "max_correction_bits=", RUBY_METHOD_FUNC((method<set_aruco_dictionary_max_correction_bits>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "read_dictionary", RUBY_METHOD_FUNC((method<aruco_dictionary_read_dictionary_1440>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "write_dictionary", RUBY_METHOD_FUNC((method<aruco_dictionary_write_dictionary_1441>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "identify", RUBY_METHOD_FUNC((method<aruco_dictionary_identify_1442, aruco_dictionary_identify_1443>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "get_distance_to_id", RUBY_METHOD_FUNC((method<aruco_dictionary_get_distance_to_id_1444, aruco_dictionary_get_distance_to_id_1445>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "generate_image_marker", RUBY_METHOD_FUNC((method<aruco_dictionary_generate_image_marker_1446>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::aruco::Dictionary>, "get_byte_list_from_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_get_byte_list_from_bits_1447>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::aruco::Dictionary>, "get_bits_from_byte_list", RUBY_METHOD_FUNC((method<aruco_dictionary_get_bits_from_byte_list_1448>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::Dictionary>, "get_marker_bits", RUBY_METHOD_FUNC((method<aruco_dictionary_get_marker_bits_1449>)), -1);
+  protect(rb_define_singleton_method, Aruco.value(), "get_predefined_dictionary", RUBY_METHOD_FUNC((method<aruco_get_predefined_dictionary_1450>)), -1);
+  protect(rb_define_singleton_method, Aruco.value(), "extend_dictionary", RUBY_METHOD_FUNC((method<aruco_extend_dictionary_1451>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "initialize", RUBY_METHOD_FUNC((method<barcode_barcode_detector_barcode_detector_1452, barcode_barcode_detector_barcode_detector_1453>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "decode_with_type", RUBY_METHOD_FUNC((method<barcode_barcode_detector_decode_with_type_1454>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detect_and_decode_with_type", RUBY_METHOD_FUNC((method<barcode_barcode_detector_detect_and_decode_with_type_1455>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "downsampling_threshold", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_downsampling_threshold_1456>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "downsampling_threshold=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_downsampling_threshold_1457>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detector_scales", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_detector_scales_1458>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "detector_scales=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_detector_scales_1459>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "gradient_threshold", RUBY_METHOD_FUNC((method<barcode_barcode_detector_get_gradient_threshold_1460>)), -1);
+  protect(rb_define_method, class_of<cv::barcode::BarcodeDetector>, "gradient_threshold=", RUBY_METHOD_FUNC((method<barcode_barcode_detector_set_gradient_threshold_1461>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "initialize", RUBY_METHOD_FUNC((method<new_aruco_charuco_parameters>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "camera_matrix", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_camera_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "camera_matrix=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_camera_matrix>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "dist_coeffs", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_dist_coeffs>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "dist_coeffs=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_dist_coeffs>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "min_markers", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_min_markers>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "min_markers=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_min_markers>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "try_refine_markers?", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_try_refine_markers>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "try_refine_markers=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_try_refine_markers>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "check_markers?", RUBY_METHOD_FUNC((method<aruco_charuco_parameters_check_markers>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoParameters>, "check_markers=", RUBY_METHOD_FUNC((method<set_aruco_charuco_parameters_check_markers>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "initialize", RUBY_METHOD_FUNC((method<aruco_charuco_detector_charuco_detector_1473>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "board", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_board_1474>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "board=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_board_1475>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "charuco_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_charuco_parameters_1476>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "charuco_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_charuco_parameters_1477>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detector_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_detector_parameters_1478>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detector_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_detector_parameters_1479>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "refine_parameters", RUBY_METHOD_FUNC((method<aruco_charuco_detector_get_refine_parameters_1480>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "refine_parameters=", RUBY_METHOD_FUNC((method<aruco_charuco_detector_set_refine_parameters_1481>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detect_board", RUBY_METHOD_FUNC((method<aruco_charuco_detector_detect_board_1482>)), -1);
+  protect(rb_define_method, class_of<cv::aruco::CharucoDetector>, "detect_diamonds", RUBY_METHOD_FUNC((method<aruco_charuco_detector_detect_diamonds_1483>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_detected_corners_charuco", RUBY_METHOD_FUNC((method<aruco_draw_detected_corners_charuco_1484>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "draw_detected_diamonds", RUBY_METHOD_FUNC((method<aruco_draw_detected_diamonds_1485>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "input_size=", RUBY_METHOD_FUNC((method<face_detector_yn_set_input_size_1486>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "input_size", RUBY_METHOD_FUNC((method<face_detector_yn_get_input_size_1487>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "score_threshold=", RUBY_METHOD_FUNC((method<face_detector_yn_set_score_threshold_1488>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "score_threshold", RUBY_METHOD_FUNC((method<face_detector_yn_get_score_threshold_1489>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "nms_threshold=", RUBY_METHOD_FUNC((method<face_detector_yn_set_nms_threshold_1490>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "nms_threshold", RUBY_METHOD_FUNC((method<face_detector_yn_get_nms_threshold_1491>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "top_k=", RUBY_METHOD_FUNC((method<face_detector_yn_set_top_k_1492>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "top_k", RUBY_METHOD_FUNC((method<face_detector_yn_get_top_k_1493>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "detect", RUBY_METHOD_FUNC((method<face_detector_yn_detect_1494>)), -1);
+  protect(rb_define_method, class_of<cv::FaceDetectorYN>, "initialize", RUBY_METHOD_FUNC((method<face_detector_yn_create_1495, face_detector_yn_create_1496>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "align_crop", RUBY_METHOD_FUNC((method<face_recognizer_sf_align_crop_1497>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "feature", RUBY_METHOD_FUNC((method<face_recognizer_sf_feature_1498>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "match", RUBY_METHOD_FUNC((method<face_recognizer_sf_match_1499>)), -1);
+  protect(rb_define_method, class_of<cv::FaceRecognizerSF>, "initialize", RUBY_METHOD_FUNC((method<face_recognizer_sf_create_1500, face_recognizer_sf_create_1501>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_1502>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "decode", RUBY_METHOD_FUNC((method<graphical_code_detector_decode_1503>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_and_decode", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_and_decode_1504>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_multi_1505>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "decode_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_decode_multi_1506>)), -1);
+  protect(rb_define_method, class_of<cv::GraphicalCodeDetector>, "detect_and_decode_multi", RUBY_METHOD_FUNC((method<graphical_code_detector_detect_and_decode_multi_1507>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "initialize", RUBY_METHOD_FUNC((method<mcc_c_checker_create_1508>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "target=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_target_1509>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "box=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_box_1510>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_rgb=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_charts_rgb_1511>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_y_cb_cr=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_charts_y_cb_cr_1512>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "cost=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_cost_1513>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "center=", RUBY_METHOD_FUNC((method<mcc_c_checker_set_center_1514>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "target", RUBY_METHOD_FUNC((method<mcc_c_checker_get_target_1515>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "box", RUBY_METHOD_FUNC((method<mcc_c_checker_get_box_1516>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "color_charts", RUBY_METHOD_FUNC((method<mcc_c_checker_get_color_charts_1517>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "get_charts_rgb", RUBY_METHOD_FUNC((method<mcc_c_checker_get_charts_rgb_1518>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "charts_y_cb_cr", RUBY_METHOD_FUNC((method<mcc_c_checker_get_charts_y_cb_cr_1519>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "cost", RUBY_METHOD_FUNC((method<mcc_c_checker_get_cost_1520>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CChecker>, "center", RUBY_METHOD_FUNC((method<mcc_c_checker_get_center_1521>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "initialize", RUBY_METHOD_FUNC((method<new_mcc_detector_parameters_mcc>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_min", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_adaptive_thresh_win_size_min>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_min=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_min>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_max", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_adaptive_thresh_win_size_max>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_max=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_max>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_step", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_adaptive_thresh_win_size_step>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_win_size_step=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_adaptive_thresh_win_size_step>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_constant", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_adaptive_thresh_constant>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "adaptive_thresh_constant=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_adaptive_thresh_constant>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contours_area_rate", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_contours_area_rate>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contours_area_rate=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_contours_area_rate>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contours_area", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_contours_area>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contours_area=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_contours_area>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "confidence_threshold", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_confidence_threshold>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "confidence_threshold=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_confidence_threshold>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contour_solidity", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_contour_solidity>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contour_solidity=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_contour_solidity>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "find_candidates_approx_poly_dp_eps_multiplier", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_find_candidates_approx_poly_dp_eps_multiplier>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "find_candidates_approx_poly_dp_eps_multiplier=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_find_candidates_approx_poly_dp_eps_multiplier>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "border_width", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_border_width>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "border_width=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_border_width>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "b0factor", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_b0factor>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "b0factor=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_b0factor>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "max_error", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_max_error>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "max_error=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_max_error>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contour_points_allowed", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_contour_points_allowed>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contour_points_allowed=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_contour_points_allowed>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contour_length_allowed", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_contour_length_allowed>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_contour_length_allowed=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_contour_length_allowed>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_inter_contour_distance", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_inter_contour_distance>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_inter_contour_distance=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_inter_contour_distance>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_inter_checker_distance", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_inter_checker_distance>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_inter_checker_distance=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_inter_checker_distance>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_image_size", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_image_size>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_image_size=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_image_size>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_group_size", RUBY_METHOD_FUNC((method<mcc_detector_parameters_mcc_min_group_size>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::DetectorParametersMCC>, "min_group_size=", RUBY_METHOD_FUNC((method<set_mcc_detector_parameters_mcc_min_group_size>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "process", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_process_1559, mcc_c_checker_detector_process_1560>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "best_color_checker", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_best_color_checker_1561>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "list_color_checker", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_list_color_checker_1562>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "initialize", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_create_1563, mcc_c_checker_detector_create_1564>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "draw", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_draw_1565>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "ref_colors", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_ref_colors_1566>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "detection_params=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_detection_params_1567>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "color_chart_type=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_color_chart_type_1568>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "use_dnn_model=", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_set_use_dnn_model_1569>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "use_dnn_model?", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_use_dnn_model_1570>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "detection_params", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_detection_params_1571>)), -1);
+  protect(rb_define_method, class_of<cv::mcc::CCheckerDetector>, "color_chart_type", RUBY_METHOD_FUNC((method<mcc_c_checker_detector_get_color_chart_type_1572>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "get_available_targets", RUBY_METHOD_FUNC((method<dnn_get_available_targets_1573>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "blobs", RUBY_METHOD_FUNC((method<dnn_layer_info_blobs>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "blobs=", RUBY_METHOD_FUNC((method<set_dnn_layer_info_blobs>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "name", RUBY_METHOD_FUNC((method<dnn_layer_info_name>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "type", RUBY_METHOD_FUNC((method<dnn_layer_info_type>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::LayerInfo>, "output_name_to_index", RUBY_METHOD_FUNC((method<dnn_layer_info_output_name_to_index_1578>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Layer>, "preferable_target", RUBY_METHOD_FUNC((method<dnn_layer_preferable_target>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Layer>, "finalize", RUBY_METHOD_FUNC((method<dnn_layer_finalize_1580>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Layer>, "run", RUBY_METHOD_FUNC((method<dnn_layer_run_1581>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "initialize", RUBY_METHOD_FUNC((method<dnn_net_net_1582>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::dnn::Net>, "read_from_model_optimizer", RUBY_METHOD_FUNC((method<dnn_net_read_from_model_optimizer_1583>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::dnn::Net>, "read_from_model_optimizer_buffer", RUBY_METHOD_FUNC((method<dnn_net_read_from_model_optimizer_1584>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "empty?", RUBY_METHOD_FUNC((method<dnn_net_empty_1585>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "dump", RUBY_METHOD_FUNC((method<dnn_net_dump_1586>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "dump_to_file", RUBY_METHOD_FUNC((method<dnn_net_dump_to_file_1587>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "dump_to_pbtxt", RUBY_METHOD_FUNC((method<dnn_net_dump_to_pbtxt_1588>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "add_layer", RUBY_METHOD_FUNC((method<dnn_net_add_layer_1589>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "add_layer_to_prev", RUBY_METHOD_FUNC((method<dnn_net_add_layer_to_prev_1590>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer_id", RUBY_METHOD_FUNC((method<dnn_net_get_layer_id_1591>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "layer_names", RUBY_METHOD_FUNC((method<dnn_net_get_layer_names_1592>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer", RUBY_METHOD_FUNC((method<dnn_net_get_layer_1593, dnn_net_get_layer_1594>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "connect", RUBY_METHOD_FUNC((method<dnn_net_connect_1595>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "register_output", RUBY_METHOD_FUNC((method<dnn_net_register_output_1596>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "inputs_names=", RUBY_METHOD_FUNC((method<dnn_net_set_inputs_names_1597>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "set_input_shape", RUBY_METHOD_FUNC((method<dnn_net_set_input_shape_1598>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "forward", RUBY_METHOD_FUNC((method<dnn_net_forward_1599, dnn_net_forward_1600>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "forward_and_retrieve", RUBY_METHOD_FUNC((method<dnn_net_forward_1601>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "preferable_backend=", RUBY_METHOD_FUNC((method<dnn_net_set_preferable_backend_1602>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "preferable_target=", RUBY_METHOD_FUNC((method<dnn_net_set_preferable_target_1603>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "finalize_net", RUBY_METHOD_FUNC((method<dnn_net_finalize_net_1604>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "tracing_mode=", RUBY_METHOD_FUNC((method<dnn_net_set_tracing_mode_1605>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "tracing_mode", RUBY_METHOD_FUNC((method<dnn_net_get_tracing_mode_1606>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "profiling_mode=", RUBY_METHOD_FUNC((method<dnn_net_set_profiling_mode_1607>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "profiling_mode", RUBY_METHOD_FUNC((method<dnn_net_get_profiling_mode_1608>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "model_format", RUBY_METHOD_FUNC((method<dnn_net_get_model_format_1609>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "set_input", RUBY_METHOD_FUNC((method<dnn_net_set_input_1610>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "set_param", RUBY_METHOD_FUNC((method<dnn_net_set_param_1611, dnn_net_set_param_1612>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_param", RUBY_METHOD_FUNC((method<dnn_net_get_param_1613, dnn_net_get_param_1614>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "unconnected_out_layers", RUBY_METHOD_FUNC((method<dnn_net_get_unconnected_out_layers_1615>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "unconnected_out_layers_names", RUBY_METHOD_FUNC((method<dnn_net_get_unconnected_out_layers_names_1616>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layer_shapes", RUBY_METHOD_FUNC((method<dnn_net_get_layer_shapes_1617>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_flops", RUBY_METHOD_FUNC((method<dnn_net_get_flops_1618>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "layer_types", RUBY_METHOD_FUNC((method<dnn_net_get_layer_types_1619>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_layers_count", RUBY_METHOD_FUNC((method<dnn_net_get_layers_count_1620>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "get_memory_consumption", RUBY_METHOD_FUNC((method<dnn_net_get_memory_consumption_1621>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_fusion", RUBY_METHOD_FUNC((method<dnn_net_enable_fusion_1622>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_winograd", RUBY_METHOD_FUNC((method<dnn_net_enable_winograd_1623>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_tf32", RUBY_METHOD_FUNC((method<dnn_net_enable_tf32_1624>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "perf_profile", RUBY_METHOD_FUNC((method<dnn_net_get_perf_profile_1625>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "enable_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_enable_kv_cache_1626>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "disable_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_disable_kv_cache_1627>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "reset_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_reset_kv_cache_1628>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "reserve_kv_cache", RUBY_METHOD_FUNC((method<dnn_net_reserve_kv_cache_1629>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Net>, "print_perf_profile", RUBY_METHOD_FUNC((method<dnn_net_print_perf_profile_1630>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_tflite", RUBY_METHOD_FUNC((method<dnn_read_net_from_tflite_1631>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_tflite_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_tflite_1632>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net", RUBY_METHOD_FUNC((method<dnn_read_net_1633>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_1634>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_model_optimizer", RUBY_METHOD_FUNC((method<dnn_read_net_from_model_optimizer_1635>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_model_optimizer_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_model_optimizer_1636>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_onnx", RUBY_METHOD_FUNC((method<dnn_read_net_from_onnx_1637, dnn_read_net_from_onnx_1638>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "read_net_from_onnx_buffer", RUBY_METHOD_FUNC((method<dnn_read_net_from_onnx_1639>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "read_tensor_from_onnx", RUBY_METHOD_FUNC((method<dnn_read_tensor_from_onnx_1640>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "blob_from_image", RUBY_METHOD_FUNC((method<dnn_blob_from_image_1641>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "blob_from_images", RUBY_METHOD_FUNC((method<dnn_blob_from_images_1642>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "initialize", RUBY_METHOD_FUNC((method<new_dnn_image2_blob_params>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "scalefactor", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_scalefactor>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "scalefactor=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_scalefactor>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "size", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_size>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "size=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_size>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "mean", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_mean>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "mean=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_mean>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "swap_rb?", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_swap_rb>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "swap_rb=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_swap_rb>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "ddepth", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_ddepth>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "ddepth=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_ddepth>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "datalayout", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_datalayout>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "datalayout=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_datalayout>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "paddingmode", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_paddingmode>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "paddingmode=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_paddingmode>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "border_value", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_border_value>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "border_value=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_border_value>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "interpolation", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_interpolation>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "interpolation=", RUBY_METHOD_FUNC((method<set_dnn_image2_blob_params_interpolation>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "blob_rect_to_image_rect", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_blob_rect_to_image_rect_1662>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Image2BlobParams>, "blob_rects_to_image_rects", RUBY_METHOD_FUNC((method<dnn_image2_blob_params_blob_rects_to_image_rects_1663>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "blob_from_image_with_params", RUBY_METHOD_FUNC((method<dnn_blob_from_image_with_params_1664>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "blob_from_images_with_params", RUBY_METHOD_FUNC((method<dnn_blob_from_images_with_params_1665>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "images_from_blob", RUBY_METHOD_FUNC((method<dnn_images_from_blob_1666>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "nms_boxes", RUBY_METHOD_FUNC((method<dnn_nms_boxes_1667>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "nms_boxes_rotated", RUBY_METHOD_FUNC((method<dnn_nms_boxes_1668>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "nms_boxes_batched", RUBY_METHOD_FUNC((method<dnn_nms_boxes_batched_1669>)), -1);
+  protect(rb_define_singleton_method, DNN.value(), "soft_nms_boxes", RUBY_METHOD_FUNC((method<dnn_soft_nms_boxes_1670>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "initialize", RUBY_METHOD_FUNC((method<dnn_model_model_1671, dnn_model_model_1672>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_size=", RUBY_METHOD_FUNC((method<dnn_model_set_input_size_1673>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "set_input_size", RUBY_METHOD_FUNC((method<dnn_model_set_input_size_1674>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_mean=", RUBY_METHOD_FUNC((method<dnn_model_set_input_mean_1675>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_scale=", RUBY_METHOD_FUNC((method<dnn_model_set_input_scale_1676>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_crop=", RUBY_METHOD_FUNC((method<dnn_model_set_input_crop_1677>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "input_swap_rb=", RUBY_METHOD_FUNC((method<dnn_model_set_input_swap_rb_1678>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "output_names=", RUBY_METHOD_FUNC((method<dnn_model_set_output_names_1679>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "set_input_params", RUBY_METHOD_FUNC((method<dnn_model_set_input_params_1680>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "predict", RUBY_METHOD_FUNC((method<dnn_model_predict_1681>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "preferable_backend=", RUBY_METHOD_FUNC((method<dnn_model_set_preferable_backend_1682>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "preferable_target=", RUBY_METHOD_FUNC((method<dnn_model_set_preferable_target_1683>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "enable_winograd", RUBY_METHOD_FUNC((method<dnn_model_enable_winograd_1684>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Model>, "enable_tf32", RUBY_METHOD_FUNC((method<dnn_model_enable_tf32_1685>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_classification_model_classification_model_1686, dnn_classification_model_classification_model_1687>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "enable_softmax_post_processing=", RUBY_METHOD_FUNC((method<dnn_classification_model_set_enable_softmax_post_processing_1688>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "enable_softmax_post_processing?", RUBY_METHOD_FUNC((method<dnn_classification_model_get_enable_softmax_post_processing_1689>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::ClassificationModel>, "classify", RUBY_METHOD_FUNC((method<dnn_classification_model_classify_1690>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::KeypointsModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_keypoints_model_keypoints_model_1691, dnn_keypoints_model_keypoints_model_1692>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::KeypointsModel>, "estimate", RUBY_METHOD_FUNC((method<dnn_keypoints_model_estimate_1693>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::SegmentationModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_segmentation_model_segmentation_model_1694, dnn_segmentation_model_segmentation_model_1695>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::SegmentationModel>, "segment", RUBY_METHOD_FUNC((method<dnn_segmentation_model_segment_1696>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_detection_model_detection_model_1697, dnn_detection_model_detection_model_1698>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "nms_across_classes=", RUBY_METHOD_FUNC((method<dnn_detection_model_set_nms_across_classes_1699>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "nms_across_classes?", RUBY_METHOD_FUNC((method<dnn_detection_model_get_nms_across_classes_1700>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::DetectionModel>, "detect", RUBY_METHOD_FUNC((method<dnn_detection_model_detect_1701>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_text_recognition_model_1702, dnn_text_recognition_model_text_recognition_model_1703>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "decode_type=", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_decode_type_1704>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "decode_type", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_get_decode_type_1705>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "set_decode_opts_ctc_prefix_beam_search", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_decode_opts_ctc_prefix_beam_search_1706>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "vocabulary=", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_set_vocabulary_1707>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "vocabulary", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_get_vocabulary_1708>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextRecognitionModel>, "recognize", RUBY_METHOD_FUNC((method<dnn_text_recognition_model_recognize_1709, dnn_text_recognition_model_recognize_1710>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel>, "detect", RUBY_METHOD_FUNC((method<dnn_text_detection_model_detect_1711>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel>, "detect_text_rectangles", RUBY_METHOD_FUNC((method<dnn_text_detection_model_detect_text_rectangles_1712>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_text_detection_model_east_1713, dnn_text_detection_model_east_text_detection_model_east_1714>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "confidence_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_set_confidence_threshold_1715>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "confidence_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_get_confidence_threshold_1716>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "nms_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_set_nms_threshold_1717>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_EAST>, "nms_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_east_get_nms_threshold_1718>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "initialize", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_text_detection_model_db_1719, dnn_text_detection_model_db_text_detection_model_db_1720>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "binary_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_binary_threshold_1721>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "binary_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_binary_threshold_1722>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "polygon_threshold=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_polygon_threshold_1723>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "polygon_threshold", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_polygon_threshold_1724>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "unclip_ratio=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_unclip_ratio_1725>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "unclip_ratio", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_unclip_ratio_1726>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "max_candidates=", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_set_max_candidates_1727>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::TextDetectionModel_DB>, "max_candidates", RUBY_METHOD_FUNC((method<dnn_text_detection_model_db_get_max_candidates_1728>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::dnn::Tokenizer>, "load", RUBY_METHOD_FUNC((method<dnn_tokenizer_load_1729>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Tokenizer>, "encode", RUBY_METHOD_FUNC((method<dnn_tokenizer_encode_1730, dnn_tokenizer_encode_1731>)), -1);
+  protect(rb_define_method, class_of<cv::dnn::Tokenizer>, "decode", RUBY_METHOD_FUNC((method<dnn_tokenizer_decode_1732>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "load_point_cloud", RUBY_METHOD_FUNC((method<load_point_cloud_1733>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "save_point_cloud", RUBY_METHOD_FUNC((method<save_point_cloud_1734>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "remove_statistical_outliers", RUBY_METHOD_FUNC((method<remove_statistical_outliers_1735>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "remove_radius_outliers", RUBY_METHOD_FUNC((method<remove_radius_outliers_1736>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "orient_normals", RUBY_METHOD_FUNC((method<orient_normals_1737>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "orient_normals_consistent", RUBY_METHOD_FUNC((method<orient_normals_consistent_1738>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "estimate_median_spacing", RUBY_METHOD_FUNC((method<estimate_median_spacing_1739>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "create_mesh_bpa", RUBY_METHOD_FUNC((method<create_mesh_bpa_1740>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "bounding_box3d", RUBY_METHOD_FUNC((method<bounding_box3d_1741>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "oriented_bounding_box3d", RUBY_METHOD_FUNC((method<oriented_bounding_box3d_1742>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "approx_enclosing_sphere3d", RUBY_METHOD_FUNC((method<approx_enclosing_sphere3d_1743>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "gaussian_splat_ply_prop_names", RUBY_METHOD_FUNC((method<get_gaussian_splat_ply_prop_names_1744>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "decode_gaussian_splats", RUBY_METHOD_FUNC((method<decode_gaussian_splats_1745>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "decode_gaussian_splats_packed", RUBY_METHOD_FUNC((method<decode_gaussian_splats_packed_1746>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "load_gaussian_splats", RUBY_METHOD_FUNC((method<load_gaussian_splats_1747>)), -1);
+  protect(rb_define_singleton_method, rb_cMat.value(), "load_mesh", RUBY_METHOD_FUNC((method<load_mesh_1748>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "save_mesh", RUBY_METHOD_FUNC((method<save_mesh_1749>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "shading_type=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_shading_type_1750>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "culling_mode=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_culling_mode_1751>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "gl_compatible_mode=", RUBY_METHOD_FUNC((method<triangle_rasterize_settings_set_gl_compatible_mode_1752>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize", RUBY_METHOD_FUNC((method<triangle_rasterize_1753>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize_depth", RUBY_METHOD_FUNC((method<triangle_rasterize_depth_1754>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "triangle_rasterize_color", RUBY_METHOD_FUNC((method<triangle_rasterize_color_1755>)), -1);
+  protect(rb_define_singleton_method, class_of<cv::Octree>, "create_with_resolution", RUBY_METHOD_FUNC((method<octree_create_with_resolution_1756>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "insert_point", RUBY_METHOD_FUNC((method<octree_insert_point_1757>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "point_in_bound?", RUBY_METHOD_FUNC((method<octree_is_point_in_bound_1758>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "empty?", RUBY_METHOD_FUNC((method<octree_empty_1759>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "clear", RUBY_METHOD_FUNC((method<octree_clear_1760>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "delete_point", RUBY_METHOD_FUNC((method<octree_delete_point_1761>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "point_cloud_by_octree", RUBY_METHOD_FUNC((method<octree_get_point_cloud_by_octree_1762>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "radius_nn_search", RUBY_METHOD_FUNC((method<octree_radius_nn_search_1763>)), -1);
+  protect(rb_define_method, class_of<cv::Octree>, "knn_search", RUBY_METHOD_FUNC((method<octree_knn_search_1764>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "initialize", RUBY_METHOD_FUNC((method<rgbd_normals_create_1765>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "apply", RUBY_METHOD_FUNC((method<rgbd_normals_apply_1766>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "cache", RUBY_METHOD_FUNC((method<rgbd_normals_cache_1767>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "rows", RUBY_METHOD_FUNC((method<rgbd_normals_get_rows_1768>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "rows=", RUBY_METHOD_FUNC((method<rgbd_normals_set_rows_1769>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "cols", RUBY_METHOD_FUNC((method<rgbd_normals_get_cols_1770>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "cols=", RUBY_METHOD_FUNC((method<rgbd_normals_set_cols_1771>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "window_size", RUBY_METHOD_FUNC((method<rgbd_normals_get_window_size_1772>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "window_size=", RUBY_METHOD_FUNC((method<rgbd_normals_set_window_size_1773>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "depth", RUBY_METHOD_FUNC((method<rgbd_normals_get_depth_1774>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "k", RUBY_METHOD_FUNC((method<rgbd_normals_get_k_1775>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "k=", RUBY_METHOD_FUNC((method<rgbd_normals_set_k_1776>)), -1);
+  protect(rb_define_method, class_of<cv::RgbdNormals>, "method", RUBY_METHOD_FUNC((method<rgbd_normals_get_method_1777>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "register_depth", RUBY_METHOD_FUNC((method<register_depth_1778>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "depth_to3d_sparse", RUBY_METHOD_FUNC((method<depth_to3d_sparse_1779>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "depth_to3d", RUBY_METHOD_FUNC((method<depth_to3d_1780>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "rescale_depth", RUBY_METHOD_FUNC((method<rescale_depth_1781>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "warp_frame", RUBY_METHOD_FUNC((method<warp_frame_1782>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "find_planes", RUBY_METHOD_FUNC((method<find_planes_1783>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "initialize", RUBY_METHOD_FUNC((method<odometry_odometry_1784, odometry_odometry_1785, odometry_odometry_1786>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "prepare_frame", RUBY_METHOD_FUNC((method<odometry_prepare_frame_1787>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "prepare_frames", RUBY_METHOD_FUNC((method<odometry_prepare_frames_1788>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "compute", RUBY_METHOD_FUNC((method<odometry_compute_1789, odometry_compute_1790, odometry_compute_1791>)), -1);
+  protect(rb_define_method, class_of<cv::Odometry>, "normals_computer", RUBY_METHOD_FUNC((method<odometry_get_normals_computer_1792>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "initialize", RUBY_METHOD_FUNC((method<odometry_frame_odometry_frame_1793>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "image", RUBY_METHOD_FUNC((method<odometry_frame_get_image_1794>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "gray_image", RUBY_METHOD_FUNC((method<odometry_frame_get_gray_image_1795>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "depth", RUBY_METHOD_FUNC((method<odometry_frame_get_depth_1796>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "processed_depth", RUBY_METHOD_FUNC((method<odometry_frame_get_processed_depth_1797>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "mask", RUBY_METHOD_FUNC((method<odometry_frame_get_mask_1798>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "normals", RUBY_METHOD_FUNC((method<odometry_frame_get_normals_1799>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "pyramid_levels", RUBY_METHOD_FUNC((method<odometry_frame_get_pyramid_levels_1800>)), -1);
+  protect(rb_define_method, class_of<cv::OdometryFrame>, "get_pyramid_at", RUBY_METHOD_FUNC((method<odometry_frame_get_pyramid_at_1801>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "initialize", RUBY_METHOD_FUNC((method<odometry_settings_odometry_settings_1802>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "camera_matrix=", RUBY_METHOD_FUNC((method<odometry_settings_set_camera_matrix_1803>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "camera_matrix", RUBY_METHOD_FUNC((method<odometry_settings_get_camera_matrix_1804>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "iter_counts=", RUBY_METHOD_FUNC((method<odometry_settings_set_iter_counts_1805>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "iter_counts", RUBY_METHOD_FUNC((method<odometry_settings_get_iter_counts_1806>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_depth=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_depth_1807>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_depth", RUBY_METHOD_FUNC((method<odometry_settings_get_min_depth_1808>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_depth_1809>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth", RUBY_METHOD_FUNC((method<odometry_settings_get_max_depth_1810>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth_diff=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_depth_diff_1811>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_depth_diff", RUBY_METHOD_FUNC((method<odometry_settings_get_max_depth_diff_1812>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_points_part=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_points_part_1813>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_points_part", RUBY_METHOD_FUNC((method<odometry_settings_get_max_points_part_1814>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_size=", RUBY_METHOD_FUNC((method<odometry_settings_set_sobel_size_1815>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_size", RUBY_METHOD_FUNC((method<odometry_settings_get_sobel_size_1816>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_scale=", RUBY_METHOD_FUNC((method<odometry_settings_set_sobel_scale_1817>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "sobel_scale", RUBY_METHOD_FUNC((method<odometry_settings_get_sobel_scale_1818>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_win_size=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_win_size_1819>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_win_size", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_win_size_1820>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_diff_threshold=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_diff_threshold_1821>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_diff_threshold", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_diff_threshold_1822>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_method=", RUBY_METHOD_FUNC((method<odometry_settings_set_normal_method_1823>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "normal_method", RUBY_METHOD_FUNC((method<odometry_settings_get_normal_method_1824>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "angle_threshold=", RUBY_METHOD_FUNC((method<odometry_settings_set_angle_threshold_1825>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "angle_threshold", RUBY_METHOD_FUNC((method<odometry_settings_get_angle_threshold_1826>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_translation=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_translation_1827>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_translation", RUBY_METHOD_FUNC((method<odometry_settings_get_max_translation_1828>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_rotation=", RUBY_METHOD_FUNC((method<odometry_settings_set_max_rotation_1829>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "max_rotation", RUBY_METHOD_FUNC((method<odometry_settings_get_max_rotation_1830>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitude=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_gradient_magnitude_1831>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitude", RUBY_METHOD_FUNC((method<odometry_settings_get_min_gradient_magnitude_1832>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitudes=", RUBY_METHOD_FUNC((method<odometry_settings_set_min_gradient_magnitudes_1833>)), -1);
+  protect(rb_define_method, class_of<cv::OdometrySettings>, "min_gradient_magnitudes", RUBY_METHOD_FUNC((method<odometry_settings_get_min_gradient_magnitudes_1834>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "initialize", RUBY_METHOD_FUNC((method<new_slam_odometry_params>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_inliers", RUBY_METHOD_FUNC((method<slam_odometry_params_min_init_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_inliers=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_min_init_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_parallax_deg", RUBY_METHOD_FUNC((method<slam_odometry_params_min_init_parallax_deg>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_parallax_deg=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_min_init_parallax_deg>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_points", RUBY_METHOD_FUNC((method<slam_odometry_params_min_init_points>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_init_points=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_min_init_points>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "hf_ratio_thresh", RUBY_METHOD_FUNC((method<slam_odometry_params_hf_ratio_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "hf_ratio_thresh=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_hf_ratio_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_growth_parallax_deg", RUBY_METHOD_FUNC((method<slam_odometry_params_min_growth_parallax_deg>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "min_growth_parallax_deg=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_min_growth_parallax_deg>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "essential_ransac_thresh", RUBY_METHOD_FUNC((method<slam_odometry_params_essential_ransac_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "essential_ransac_thresh=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_essential_ransac_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "essential_ransac_confidence", RUBY_METHOD_FUNC((method<slam_odometry_params_essential_ransac_confidence>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "essential_ransac_confidence=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_essential_ransac_confidence>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_reproj_thresh", RUBY_METHOD_FUNC((method<slam_odometry_params_pnp_reproj_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_reproj_thresh=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_pnp_reproj_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_min_inliers", RUBY_METHOD_FUNC((method<slam_odometry_params_pnp_min_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_min_inliers=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_pnp_min_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_ransac_iters", RUBY_METHOD_FUNC((method<slam_odometry_params_pnp_ransac_iters>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_ransac_iters=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_pnp_ransac_iters>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_confidence", RUBY_METHOD_FUNC((method<slam_odometry_params_pnp_confidence>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "pnp_confidence=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_pnp_confidence>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "motion_model_radius", RUBY_METHOD_FUNC((method<slam_odometry_params_motion_model_radius>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "motion_model_radius=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_motion_model_radius>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "motion_model_radius_wide", RUBY_METHOD_FUNC((method<slam_odometry_params_motion_model_radius_wide>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "motion_model_radius_wide=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_motion_model_radius_wide>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "motion_model_min_matches", RUBY_METHOD_FUNC((method<slam_odometry_params_motion_model_min_matches>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "motion_model_min_matches=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_motion_model_min_matches>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "desc_proj_thresh", RUBY_METHOD_FUNC((method<slam_odometry_params_desc_proj_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "desc_proj_thresh=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_desc_proj_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "optical_flow_min_inliers", RUBY_METHOD_FUNC((method<slam_odometry_params_optical_flow_min_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "optical_flow_min_inliers=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_optical_flow_min_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_min_frames", RUBY_METHOD_FUNC((method<slam_odometry_params_kf_min_frames>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_min_frames=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_kf_min_frames>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_max_frames", RUBY_METHOD_FUNC((method<slam_odometry_params_kf_max_frames>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_max_frames=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_kf_max_frames>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_inlier_ratio", RUBY_METHOD_FUNC((method<slam_odometry_params_kf_inlier_ratio>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_inlier_ratio=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_kf_inlier_ratio>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_min_inliers", RUBY_METHOD_FUNC((method<slam_odometry_params_kf_min_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_min_inliers=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_kf_min_inliers>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_rot_thresh_deg", RUBY_METHOD_FUNC((method<slam_odometry_params_kf_rot_thresh_deg>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_rot_thresh_deg=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_kf_rot_thresh_deg>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_trans_thresh", RUBY_METHOD_FUNC((method<slam_odometry_params_kf_trans_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "kf_trans_thresh=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_kf_trans_thresh>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_top_k", RUBY_METHOD_FUNC((method<slam_odometry_params_local_map_top_k>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_top_k=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_local_map_top_k>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_neighbor_k", RUBY_METHOD_FUNC((method<slam_odometry_params_local_map_neighbor_k>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_neighbor_k=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_local_map_neighbor_k>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_radius", RUBY_METHOD_FUNC((method<slam_odometry_params_local_map_radius>)), -1);
+  protect(rb_define_method, class_of<cv::slam::OdometryParams>, "local_map_radius=", RUBY_METHOD_FUNC((method<set_slam_odometry_params_local_map_radius>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "initialize", RUBY_METHOD_FUNC((method<slam_visual_odometry_create_1886>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "process_frame", RUBY_METHOD_FUNC((method<slam_visual_odometry_process_frame_1887>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "reset", RUBY_METHOD_FUNC((method<slam_visual_odometry_reset_1888>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "state", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_state_1889>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "last_pose", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_last_pose_1890>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "num_keyframes", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_num_keyframes_1891>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "num_map_points", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_num_map_points_1892>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "trajectory", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_trajectory_1893>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "params", RUBY_METHOD_FUNC((method<slam_visual_odometry_get_params_1894>)), -1);
+  protect(rb_define_method, class_of<cv::slam::VisualOdometry>, "params=", RUBY_METHOD_FUNC((method<slam_visual_odometry_set_params_1895>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_perspective", RUBY_METHOD_FUNC((method<viz3d_set_perspective_1896>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_grid_visible", RUBY_METHOD_FUNC((method<viz3d_set_grid_visible_1897>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_sun", RUBY_METHOD_FUNC((method<viz3d_set_sun_1898>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_sky", RUBY_METHOD_FUNC((method<viz3d_set_sky_1899>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_box", RUBY_METHOD_FUNC((method<viz3d_show_box_1900>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_plane", RUBY_METHOD_FUNC((method<viz3d_show_plane_1901>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_sphere", RUBY_METHOD_FUNC((method<viz3d_show_sphere_1902>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_mesh2", RUBY_METHOD_FUNC((method<viz3d_show_mesh_1903>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_points", RUBY_METHOD_FUNC((method<viz3d_show_points_1904>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_gaussian_splats", RUBY_METHOD_FUNC((method<viz3d_show_gaussian_splats_1905>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_rgbd", RUBY_METHOD_FUNC((method<viz3d_show_rgbd_1906>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "show_lines", RUBY_METHOD_FUNC((method<viz3d_show_lines_1907>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_object_position", RUBY_METHOD_FUNC((method<viz3d_set_object_position_1908>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "set_object_rotation", RUBY_METHOD_FUNC((method<viz3d_set_object_rotation_1909>)), -1);
+  protect(rb_define_singleton_method, Viz3D.value(), "destroy_object", RUBY_METHOD_FUNC((method<viz3d_destroy_object_1910>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "initialize", RUBY_METHOD_FUNC((method<volume_volume_1911>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "integrate", RUBY_METHOD_FUNC((method<volume_integrate_1912, volume_integrate_1913, volume_integrate_1914>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "raycast", RUBY_METHOD_FUNC((method<volume_raycast_1915, volume_raycast_1917>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "raycast_color", RUBY_METHOD_FUNC((method<volume_raycast_1916>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "raycast_ex_color", RUBY_METHOD_FUNC((method<volume_raycast_1918>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "fetch_normals", RUBY_METHOD_FUNC((method<volume_fetch_normals_1919>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "fetch_points_normals", RUBY_METHOD_FUNC((method<volume_fetch_points_normals_1920>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "fetch_points_normals_colors", RUBY_METHOD_FUNC((method<volume_fetch_points_normals_colors_1921>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "reset", RUBY_METHOD_FUNC((method<volume_reset_1922>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "visible_blocks", RUBY_METHOD_FUNC((method<volume_get_visible_blocks_1923>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "total_volume_units", RUBY_METHOD_FUNC((method<volume_get_total_volume_units_1924>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "get_bounding_box", RUBY_METHOD_FUNC((method<volume_get_bounding_box_1925>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "enable_growth=", RUBY_METHOD_FUNC((method<volume_set_enable_growth_1926>)), -1);
+  protect(rb_define_method, class_of<cv::Volume>, "enable_growth?", RUBY_METHOD_FUNC((method<volume_get_enable_growth_1927>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "initialize", RUBY_METHOD_FUNC((method<volume_settings_volume_settings_1928>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_width=", RUBY_METHOD_FUNC((method<volume_settings_set_integrate_width_1929>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_width", RUBY_METHOD_FUNC((method<volume_settings_get_integrate_width_1930>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_height=", RUBY_METHOD_FUNC((method<volume_settings_set_integrate_height_1931>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "integrate_height", RUBY_METHOD_FUNC((method<volume_settings_get_integrate_height_1932>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_width=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_width_1933>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_width", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_width_1934>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_height=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_height_1935>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_height", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_height_1936>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "depth_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_depth_factor_1937>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "depth_factor", RUBY_METHOD_FUNC((method<volume_settings_get_depth_factor_1938>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "voxel_size=", RUBY_METHOD_FUNC((method<volume_settings_set_voxel_size_1939>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "voxel_size", RUBY_METHOD_FUNC((method<volume_settings_get_voxel_size_1940>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "tsdf_truncate_distance=", RUBY_METHOD_FUNC((method<volume_settings_set_tsdf_truncate_distance_1941>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "tsdf_truncate_distance", RUBY_METHOD_FUNC((method<volume_settings_get_tsdf_truncate_distance_1942>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "gradient_delta_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_gradient_delta_factor_1943>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "gradient_delta_factor", RUBY_METHOD_FUNC((method<volume_settings_get_gradient_delta_factor_1944>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_unit_hide_threshold=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_unit_hide_threshold_1945>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_unit_hide_threshold", RUBY_METHOD_FUNC((method<volume_settings_get_volume_unit_hide_threshold_1946>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_depth=", RUBY_METHOD_FUNC((method<volume_settings_set_max_depth_1947>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_depth", RUBY_METHOD_FUNC((method<volume_settings_get_max_depth_1948>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_weight=", RUBY_METHOD_FUNC((method<volume_settings_set_max_weight_1949>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "max_weight", RUBY_METHOD_FUNC((method<volume_settings_get_max_weight_1950>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_step_factor=", RUBY_METHOD_FUNC((method<volume_settings_set_raycast_step_factor_1951>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "raycast_step_factor", RUBY_METHOD_FUNC((method<volume_settings_get_raycast_step_factor_1952>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_pose=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_pose_1953>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_pose", RUBY_METHOD_FUNC((method<volume_settings_get_volume_pose_1954>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_resolution=", RUBY_METHOD_FUNC((method<volume_settings_set_volume_resolution_1955>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_resolution", RUBY_METHOD_FUNC((method<volume_settings_get_volume_resolution_1956>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "volume_strides", RUBY_METHOD_FUNC((method<volume_settings_get_volume_strides_1957>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_integrate_intrinsics=", RUBY_METHOD_FUNC((method<volume_settings_set_camera_integrate_intrinsics_1958>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_integrate_intrinsics", RUBY_METHOD_FUNC((method<volume_settings_get_camera_integrate_intrinsics_1959>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_raycast_intrinsics=", RUBY_METHOD_FUNC((method<volume_settings_set_camera_raycast_intrinsics_1960>)), -1);
+  protect(rb_define_method, class_of<cv::VolumeSettings>, "camera_raycast_intrinsics", RUBY_METHOD_FUNC((method<volume_settings_get_camera_raycast_intrinsics_1961>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "initialize", RUBY_METHOD_FUNC((method<stitcher_create_1962>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "registration_resol", RUBY_METHOD_FUNC((method<stitcher_registration_resol_1963>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "registration_resol=", RUBY_METHOD_FUNC((method<stitcher_set_registration_resol_1964>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "seam_estimation_resol", RUBY_METHOD_FUNC((method<stitcher_seam_estimation_resol_1965>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "seam_estimation_resol=", RUBY_METHOD_FUNC((method<stitcher_set_seam_estimation_resol_1966>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "compositing_resol", RUBY_METHOD_FUNC((method<stitcher_compositing_resol_1967>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "compositing_resol=", RUBY_METHOD_FUNC((method<stitcher_set_compositing_resol_1968>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "pano_confidence_thresh", RUBY_METHOD_FUNC((method<stitcher_pano_confidence_thresh_1969>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "pano_confidence_thresh=", RUBY_METHOD_FUNC((method<stitcher_set_pano_confidence_thresh_1970>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "wave_correction?", RUBY_METHOD_FUNC((method<stitcher_wave_correction_1971>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "wave_correction=", RUBY_METHOD_FUNC((method<stitcher_set_wave_correction_1972>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "interpolation_flags", RUBY_METHOD_FUNC((method<stitcher_interpolation_flags_1973>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "interpolation_flags=", RUBY_METHOD_FUNC((method<stitcher_set_interpolation_flags_1974>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "estimate_transform", RUBY_METHOD_FUNC((method<stitcher_estimate_transform_1975>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "compose_panorama", RUBY_METHOD_FUNC((method<stitcher_compose_panorama_1976, stitcher_compose_panorama_1977>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "stitch", RUBY_METHOD_FUNC((method<stitcher_stitch_1978, stitcher_stitch_1979>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "component", RUBY_METHOD_FUNC((method<stitcher_component_1980>)), -1);
+  protect(rb_define_method, class_of<cv::Stitcher>, "work_scale", RUBY_METHOD_FUNC((method<stitcher_work_scale_1981>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "initialize", RUBY_METHOD_FUNC((method<py_rotation_warper_py_rotation_warper_1982>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_point", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_point_1983>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_point_backward", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_point_backward_1984>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "build_maps", RUBY_METHOD_FUNC((method<py_rotation_warper_build_maps_1985>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_1986>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_backward", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_backward_1987>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "warp_roi", RUBY_METHOD_FUNC((method<py_rotation_warper_warp_roi_1988>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "scale", RUBY_METHOD_FUNC((method<py_rotation_warper_get_scale_1989>)), -1);
+  protect(rb_define_method, class_of<cv::PyRotationWarper>, "scale=", RUBY_METHOD_FUNC((method<py_rotation_warper_set_scale_1990>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "named_window", RUBY_METHOD_FUNC((method<named_window_1991>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "destroy_window", RUBY_METHOD_FUNC((method<destroy_window_1992>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "destroy_all_windows", RUBY_METHOD_FUNC((method<destroy_all_windows_1993>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "current_ui_framework", RUBY_METHOD_FUNC((method<current_ui_framework_1994>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "start_window_thread", RUBY_METHOD_FUNC((method<start_window_thread_1995>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "wait_key_ex", RUBY_METHOD_FUNC((method<wait_key_ex_1996>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "wait_key", RUBY_METHOD_FUNC((method<wait_key_1997>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "poll_key", RUBY_METHOD_FUNC((method<poll_key_1998>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "imshow", RUBY_METHOD_FUNC((method<imshow_1999>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "resize_window", RUBY_METHOD_FUNC((method<resize_window_2000, resize_window_2001>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "move_window", RUBY_METHOD_FUNC((method<move_window_2002>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_window_property", RUBY_METHOD_FUNC((method<set_window_property_2003>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_window_title", RUBY_METHOD_FUNC((method<set_window_title_2004>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_window_property", RUBY_METHOD_FUNC((method<get_window_property_2005>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_window_image_rect", RUBY_METHOD_FUNC((method<get_window_image_rect_2006>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "select_roi", RUBY_METHOD_FUNC((method<select_roi_2007, select_roi_2008>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "select_rois", RUBY_METHOD_FUNC((method<select_rois_2009>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "get_trackbar_pos", RUBY_METHOD_FUNC((method<get_trackbar_pos_2010>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_pos", RUBY_METHOD_FUNC((method<set_trackbar_pos_2011>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_max", RUBY_METHOD_FUNC((method<set_trackbar_max_2012>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "set_trackbar_min", RUBY_METHOD_FUNC((method<set_trackbar_min_2013>)), -1);
+  protect(rb_define_method, rb_cMat.value(), "add_text", RUBY_METHOD_FUNC((method<add_text_2014>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "display_overlay", RUBY_METHOD_FUNC((method<display_overlay_2015>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "display_status_bar", RUBY_METHOD_FUNC((method<display_status_bar_2016>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "save_window_parameters", RUBY_METHOD_FUNC((method<save_window_parameters_2017>)), -1);
+  protect(rb_define_singleton_method, rb_mRbCV.value(), "load_window_parameters", RUBY_METHOD_FUNC((method<load_window_parameters_2018>)), -1);
+  protect(rb_define_method, class_of<cv::TriangleRasterizeSettings>, "initialize", RUBY_METHOD_FUNC((method<new_triangle_rasterize_settings>)), -1);
 }
 
 }  // namespace rbcv

@@ -6,7 +6,11 @@
 #include <opencv2/features.hpp>
 #include <opencv2/geometry.hpp>
 #include <opencv2/imgproc.hpp>
+#include <opencv2/objdetect.hpp>
+#include <opencv2/video.hpp>
+#include <opencv2/stitching.hpp>
 #include <opencv2/videoio.hpp>
+#include <fstream>
 
 namespace rbcv {
 
@@ -141,6 +145,237 @@ enum IndexState { INDEX_NEW, INDEX_ON_DISK, INDEX_FILLED, INDEX_FILLED_ON_DISK, 
 inline void check_index(bool ok, int state, const char* message) {
   if (state == INDEX_BROKEN) message = "the index cannot be used after a failure";
   if (!ok || state == INDEX_BROKEN) throw Rice::Exception(rb_eError, "%s", message);
+}
+
+// These classes use the settings of new and of the setters to look into buffers that apply or calc has made.
+enum ModelState { MODEL_NEW, MODEL_READY, MODEL_CHANGED };
+
+inline int size_state(const cv::Mat& image) { return (image.rows << 15 | image.cols) + 1; }
+inline cv::Size state_size(int state) { return {(state - 1) & 32767, (state - 1) >> 15}; }
+
+// TrackerMIL takes random boxes of 9 pixels or more out of the object, made of two halves, until they fit.
+inline void check_box(const cv::Mat& image, const cv::Rect& box) {
+  require(image.rows < 1 << 15 && image.cols < 1 << 15, "the image is too large");
+  require(box.x >= 0 && box.y >= 0 && box.width > 0 && box.height > 0 && box.width < image.cols - 1 - box.x &&
+              box.height < image.rows - 1 - box.y,
+          "the box must be inside the image");
+  int w = box.width - 1, h = box.height - 1;
+  require(std::max(w * (h / 2), w / 2 * h) * 2 >= 9, "the box is too small");
+}
+
+inline void check_photo(const cv::Mat& image, float sigma_s, float sigma_r) {
+  require(image.type() == CV_8UC3, "the image must have the type CV_8UC3");
+  require(image.rows > 1 && image.cols > 1, "the image is too small");
+  require(sigma_s > 0 && sigma_s < 1e6 && sigma_r > 0 && sigma_r < 1e6, "sigma is out of range");
+}
+
+// For small images, OpenCV chooses the scales from the width alone. The patches then reach out of flat images.
+inline void check_dis(cv::DenseOpticalFlow& flow, const cv::Mat& image) {
+  auto* dis = dynamic_cast<cv::DISOpticalFlow*>(&flow);
+  if (!dis || image.empty() || image.dims != 2) return;
+  int patch = dis->getPatchSize(), finest = dis->getFinestScale();
+  require(patch > 0 && dis->getPatchStride() > 0 && finest >= 0, "the patch size and the scales must be positive");
+  int shorter = std::min(image.cols, image.rows), longer = std::max(image.cols, image.rows);
+  double possible = std::min(std::log2(longer / (4.0 * patch)) + 0.5, std::log2(std::max(shorter / patch, 1)));
+  if (possible >= finest && dis->getCoarsestScale() >= finest) return;
+  int chosen = finest == 3 || finest == 4 ? 12 : 8;
+  int coarsest = std::max(0, static_cast<int>(std::floor(std::log2(2.0 * image.cols / (5 * chosen)))));
+  require(shorter >> coarsest >= chosen, "the image is too small");
+}
+
+inline void check_farneback(int poly_n, int window) {
+  require(poly_n > 0 && poly_n < 100, "poly_n is out of range");
+  require(window > 0 && window < 10000, "the window size is out of range");
+}
+
+inline void check_align(const cv::Mat& image, int max_bits, int type) {
+  require(max_bits > 0, "max_bits must be positive");
+  require(image.type() == type, type == CV_8UC1 ? "the image must have the type CV_8UC1" : "the image must have the type CV_8UC3");
+  require(image.dims == 2 && image.rows > 1 && image.cols > 1, "the image is too small");
+}
+
+// OpenCV reads any image as CV_8UC3, and any mask with the size of the image.
+inline void check_cloning(const cv::Mat& image, const cv::Mat& mask = cv::Mat()) {
+  require(image.type() == CV_8UC3 && image.dims == 2, "the image must have the type CV_8UC3");
+  require(image.rows > 2 && image.cols > 2, "the image is too small");
+  require(mask.empty() || (mask.depth() == CV_8U && mask.channels() != 2 && mask.channels() <= 4 &&
+                           mask.size() == image.size()),
+          "the mask must have the type CV_8UC1 and the size of the image");
+}
+
+inline void check_windows(int part, int search) {
+  require(part > 0 && search > 0, "the window sizes must be positive");
+}
+
+inline void check_camera(const cv::Mat& k) {
+  require(k.dims == 2 && k.rows == 3 && k.cols == 3 && k.channels() == 1, "the camera matrix must be 3x3");
+}
+
+// Without a limit, some functions run until the result no longer changes, which may never happen.
+inline void check_criteria(cv::TermCriteria& criteria) {
+  criteria.type &= cv::TermCriteria::COUNT | cv::TermCriteria::EPS;
+  if (criteria.type & cv::TermCriteria::COUNT) return;
+  criteria.type |= cv::TermCriteria::COUNT;
+  criteria.maxCount = 1000;
+}
+
+inline void check_finite(const cv::Point3f& p) {
+  require(std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z), "the point must be finite");
+}
+
+// The length of the longest side of the box around the points.
+inline double cloud_span(const cv::Mat& points) {
+  cv::Mat list = points.channels() == 1 && points.rows == 3 && points.cols != 3 ? cv::Mat(points.t()) : points.clone();
+  list = list.reshape(1, static_cast<int>(list.total() * list.channels() / 3));
+  double span = 0;
+  for (int axis = 0; axis < 3; ++axis) {
+    double min, max;
+    cv::minMaxLoc(list.col(axis), &min, &max);
+    span = std::max(span, max - min);
+  }
+  return span;
+}
+
+// OpenCV computes the size of the cube and the number of levels with shifts of an int.
+inline void check_octree(double resolution, const cv::Mat& points) {
+  require(points.depth() == CV_32F && points.total() * points.channels() % 3 == 0 && !points.empty() &&
+              cv::checkRange(points),
+          "the points must be finite numbers of the type CV_32FC3");
+  double span = cloud_span(points);
+  require(span > 0.5 && span < 1 << 30, "the points must span more than 0.5; multiply them");
+  double levels = std::ceil(std::log2(std::exp2(std::ceil(std::log2(span))) / resolution));
+  require(levels >= 1 && levels <= 30, "the resolution must be smaller than the points span, but not much smaller");
+}
+
+inline void check_depth_points(const cv::Mat& depth, const cv::Mat& k, const cv::Mat& points) {
+  check_camera(k);
+  require(depth.dims == 2 && depth.channels() == 1 && points.dims == 2 && points.channels() == 2,
+          "depth must have one channel and the points two");
+  cv::Mat list;
+  points.convertTo(list, CV_64F);
+  for (auto i = list.begin<cv::Vec2d>(); i != list.end<cv::Vec2d>(); ++i)
+    require((*i)[0] >= 0 && (*i)[0] < depth.cols && (*i)[1] >= 0 && (*i)[1] < depth.rows, "a point is outside the image");
+}
+
+// OpenCV reads the number of a level from the start of a row, as many rows as there are columns.
+inline cv::Mat one_per_level(const cv::Mat& values, int type) {
+  if (values.empty()) return values;
+  require(values.dims <= 2 && values.channels() == 1 && values.total() <= 32, "give one number for each level");
+  cv::Mat column, square;
+  values.clone().reshape(1, static_cast<int>(values.total())).convertTo(column, type);
+  cv::repeat(column, 1, column.rows, square);
+  return square;
+}
+
+inline void check_triangles(const cv::Mat& indices, const cv::Mat& vertices) {
+  if (indices.empty()) return;
+  double min, max;
+  cv::minMaxLoc(indices.reshape(1), &min, &max);
+  require(min >= 0 && max < static_cast<double>(vertices.total() * vertices.channels() / 3),
+          "there is no vertex with the number of the triangle");
+}
+
+inline void check_ids(const cv::Mat& ids, size_t count, int type = CV_32S) {
+  require(ids.empty() || (ids.type() == type || ids.type() == CV_32S && ids.total() == count * CV_MAT_CN(type)) &&
+                             ids.isContinuous(),
+          "ids must have the type CV_32S");
+  require(ids.empty() || ids.total() * ids.channels() == count * CV_MAT_CN(type), "there must be one id for each marker");
+}
+
+inline void check_markers(const std::vector<cv::Mat>& corners) {
+  for (auto& marker : corners)
+    require(marker.type() == CV_32FC2 && marker.total() == 4 && marker.isContinuous(),
+            "a marker must be four points of the type CV_32FC2");
+}
+
+// The search tree of OpenCV splits the points at their average, and never ends when that is not a number.
+inline void check_cloud(const cv::Mat& points) {
+  require(points.depth() <= CV_64F && cv::checkRange(points, true, nullptr, -1e15, 1e15), "the points must be finite numbers");
+}
+
+inline double scale_cloud(cv::Mat& points) {
+  if (points.empty() || points.total() * points.channels() % 3 != 0) return 1;
+  double span = cloud_span(points);
+  if (span == 0 || (span > 0.5 && span < 1 << 29)) return 1;
+  double scale = std::exp2(-std::floor(std::log2(span)));
+  cv::Mat scaled;  // convertTo writes into the memory of a Mat that has the right type already
+  points.convertTo(scaled, CV_32F, scale);
+  points = scaled;
+  return scale;
+}
+
+inline void check_views(const std::vector<cv::Mat>& objects, const std::vector<std::vector<cv::Mat>>& images,
+                        const std::vector<cv::Size>& sizes, const cv::Mat& mask, const cv::Mat& models, const cv::Mat& flags) {
+  require(!objects.empty() && !images.empty() && images.size() == sizes.size(), "there must be one image size for each camera");
+  require(mask.type() == CV_8UC1 || mask.type() == CV_BoolC1, "the detection mask must have the type CV_8UC1");
+  require(mask.isContinuous() && mask.rows == static_cast<int>(images.size()) && mask.cols == static_cast<int>(objects.size()),
+          "the detection mask must have a row for each camera and a column for each frame");
+  require(models.type() == CV_8UC1 && models.total() == images.size(), "there must be one model of the type CV_8UC1 for each camera");
+  require(flags.empty() || (flags.type() == CV_32SC1 && flags.total() == images.size()),
+          "there must be one flag of the type CV_32SC1 for each camera");
+  size_t count = objects[0].total() * objects[0].channels() / 3;
+  for (auto& object : objects)
+    require(object.type() == objects[0].type() && object.size() == objects[0].size() && object.isContinuous(),
+            "all frames must have the same number of object points");
+  for (size_t camera = 0; camera < images.size(); ++camera) {
+    require(images[camera].size() == objects.size(), "there must be image points for each frame");
+    for (size_t frame = 0; frame < objects.size(); ++frame) {
+      if (!mask.at<uchar>(static_cast<int>(camera), static_cast<int>(frame))) continue;
+      const cv::Mat& points = images[camera][frame];
+      require(points.depth() == CV_32F && points.isContinuous() && points.total() * points.channels() == 2 * count,
+              "the image points must have the type CV_32FC2 and the number of the object points");
+    }
+  }
+}
+
+// Its three members can be set to anything.
+inline void check_dictionary(const cv::aruco::Dictionary& d) {
+  int size = d.markerSize;
+  require(size > 0 && size < 100 && d.bytesList.type() == CV_8UC4 && d.bytesList.rows > 0 &&
+              d.bytesList.cols == (size * size + 7) / 8,
+          "the dictionary is not valid");
+}
+
+// OpenCV computes the size of its model as an int, from numbers that can be set to anything.
+inline void check_background_model(cv::BackgroundSubtractor& b, const cv::Mat& image) {
+  double values = 1;
+  if (auto* knn = dynamic_cast<cv::BackgroundSubtractorKNN*>(&b)) {
+    require(knn->getNSamples() > 0, "n_samples must be positive");
+    values = 3.0 * knn->getNSamples() * (image.channels() + 1);
+  } else if (auto* mog2 = dynamic_cast<cv::BackgroundSubtractorMOG2*>(&b)) {
+    require(mog2->getNMixtures() > 0, "n_mixtures must be positive");
+    values = 1.0 * mog2->getNMixtures() * (image.channels() + 2);
+  }
+  require(values * image.total() < INT_MAX, "the image is too large for so many samples");
+}
+
+inline void check_shapes(const std::vector<cv::MatShape>& shapes, const std::vector<int>& types) {
+  require(!shapes.empty() && shapes.size() == types.size(), "give the shape and the type of each input");
+}
+
+// OpenCV only logs a failure to write points.
+inline void check_writable(const std::string& path, const cv::Mat& vertices) {
+  require(!vertices.empty(), "there are no points");
+  std::string extension = path.substr(path.rfind('.') + 1);
+  require(extension == "ply" || extension == "PLY" || extension == "obj" || extension == "OBJ",
+          "the file name must end with .ply or .obj");
+  check(std::ofstream(path).good(), "cannot write the file", path);
+}
+
+enum StitcherState { STITCHER_NEW, STITCHER_ESTIMATED, STITCHER_COMPOSED };
+
+inline void check_masks(const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks) {
+  require(masks.empty() || masks.size() == images.size(), "there must be one mask for each image");
+  for (size_t i = 0; i < masks.size(); ++i)
+    require(masks[i].type() == CV_8UC1 && masks[i].size() == images[i].size(),
+            "a mask must have the type CV_8UC1 and the size of its image");
+}
+
+inline void check_status(cv::Stitcher::Status status) {
+  const char* message = status == cv::Stitcher::ERR_NEED_MORE_IMGS ? "the images do not overlap enough"
+                        : status == cv::Stitcher::ERR_HOMOGRAPHY_EST_FAIL ? "cannot find how the images fit together"
+                                                                          : "cannot adjust the cameras";
+  check(status == cv::Stitcher::OK, message);
 }
 
 }  // namespace rbcv
