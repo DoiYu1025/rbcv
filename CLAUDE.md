@@ -59,7 +59,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
   - `OPENCV_ENABLE_NONFREE` の機能は OpenCV の仕組みに従う。メソッドは常に作り、OpenCV が無効なら `RbCV::Error` になる。既定と CI のビルドは無効のまま（`RbCV::NONFREE`）。
 - 対応は OpenCV 5.1 以降だけ（5.0 にはないヘッダーを使う。`extconf.rb` が確かめる）。4 系との互換コードは入れない。Ubuntu の `libopencv-dev` は 4 系なので使えない。
 - 雛形は `bundle gem` の標準に従う。
-- 作者名は `DoiYu`。GitHub のアカウント名は `DoiYu1025` なので、URL はそのまま使う。
+- 作者名は `Doiyun`（GitHub と RubyGems.org のアカウントも同じ）。
 - gemspec は `git ls-files` でファイルを集める。新しいファイルは `git add` してから gem をビルドする。
 
 ## 進め方

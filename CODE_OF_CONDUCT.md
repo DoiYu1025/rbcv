@@ -7,4 +7,4 @@
 * When interpreting the words and actions of others, participants should always assume good intentions.
 * Behaviour which can be reasonably considered harassment will not be tolerated.
 
-If you have any concerns about behaviour within this project, please open an issue at https://github.com/DoiYu1025/rbcv/issues.
+If you have any concerns about behaviour within this project, please open an issue at https://github.com/Doiyun/rbcv/issues.

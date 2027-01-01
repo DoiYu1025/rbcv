@@ -27,7 +27,7 @@ Leave out `ruby-dev` if your Ruby comes from rbenv, mise or another version mana
 Then build OpenCV:
 
 ```bash
-git clone https://github.com/DoiYu1025/rbcv
+git clone https://github.com/Doiyun/rbcv
 rbcv/bin/build-opencv ~/.local/opencv5
 export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
 ```
@@ -46,7 +46,7 @@ Without Bundler, run `gem install rbcv`.
 
 The gem looks for the modules of opencv_contrib when it is installed, and works without them. Homebrew's OpenCV and `bin/build-opencv` include them. `RbCV::CONTRIB_MODULES` lists what was found; the methods and classes of other modules do not exist. After changing OpenCV, install the gem again. `gem install rbcv -- --without-contrib` leaves all of them out.
 
-RbCV follows OpenCV on patents and licenses: what OpenCV builds by default is included. Being part of OpenCV does not mean that nobody has a patent on an algorithm. The module surface_matching (`PPFMatch3D`), for example, [names patents](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt). It is up to you to check that you may use what you use. [docs/full-api-plan.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/full-api-plan.md) lists the cases that we know of (in Japanese).
+RbCV follows OpenCV on patents and licenses: what OpenCV builds by default is included. Being part of OpenCV does not mean that nobody has a patent on an algorithm. The module surface_matching (`PPFMatch3D`), for example, [names patents](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt). It is up to you to check that you may use what you use. [docs/full-api-plan.md](https://github.com/Doiyun/rbcv/blob/main/docs/full-api-plan.md) lists the cases that we know of (in Japanese).
 
 OpenCV keeps some methods behind its option `OPENCV_ENABLE_NONFREE`, because they are known to be patented or have other restrictions. They are SURF, BM3D denoising, `TonemapDurand` and KinectFusion (`Kinfu`, `ColoredKinfu` and `LargeKinfu`). RbCV has them, but they raise `RbCV::Error` unless OpenCV was built with the option:
 
@@ -69,7 +69,7 @@ contours = binary.find_contours(:external, :approx_simple).contours
 image.draw_contours(contours, -1, [0, 0, 255], thickness: 3).imwrite("out.png")
 ```
 
-Symbols such as `:bgr2gray` stand for the constants of OpenCV, here `RbCV::COLOR_BGR2GRAY`, which work too. [The list of symbols](https://github.com/DoiYu1025/rbcv/blob/main/docs/symbols.md) has all of them.
+Symbols such as `:bgr2gray` stand for the constants of OpenCV, here `RbCV::COLOR_BGR2GRAY`, which work too. [The list of symbols](https://github.com/Doiyun/rbcv/blob/main/docs/symbols.md) has all of them.
 
 Find red areas and get their position:
 
@@ -206,7 +206,7 @@ puts code.text unless code.text.empty?
 - Points, sizes and rectangles are `RbCV::Point`, `Size` and `Rect` objects. As arguments, arrays such as `[x, y]` work too, and `[[x, y], ...]` for a list of points.
 - `image[x, y]` has x first, `image.crop` makes a copy, and `Mat` has no operators such as `+`.
 
-[Coming from OpenCV](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.md) ([日本語](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.ja.md)) explains the differences, also for users of Python. To look up a function by its name in OpenCV, see the tables for [the main modules](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names.md) and [opencv_contrib](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names-contrib.md).
+[Coming from OpenCV](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.md) ([日本語](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.ja.md)) explains the differences, also for users of Python. To look up a function by its name in OpenCV, see the tables for [the main modules](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names.md) and [opencv_contrib](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names-contrib.md).
 
 The names of all arguments are in the documentation of the gem: `ri RbCV::Mat#gaussian_blur`, or the completion of irb. Ruby itself cannot show them, because the methods are written in C++.
 
@@ -233,23 +233,23 @@ RbCV passes data to OpenCV, which is written in C++. RbCV rejects arguments and 
 - **Do not pass strings from users to `VideoCapture.new` or `open`.** It takes more than paths: FFmpeg also opens URLs and playlists, and GStreamer runs pipelines. Pass an `IO`, or check the path first. A video itself can also name other files; set the environment variable `OPENCV_FFMPEG_CAPTURE_OPTIONS` to `protocol_whitelist;file` to allow only local ones.
 - **Limit the size of images from users.** A small file can become a very large image. OpenCV stops at 2^30 pixels, which is 3 GB; lower that with the environment variable `OPENCV_IO_MAX_IMAGE_PIXELS`.
 - Update OpenCV and the libraries it reads images and videos with, such as libpng and FFmpeg. If you need to process files from strangers, do it in a process with few permissions.
-- Report a vulnerability in private, as [SECURITY.md](https://github.com/DoiYu1025/rbcv/blob/main/SECURITY.md) says.
+- Report a vulnerability in private, as [SECURITY.md](https://github.com/Doiyun/rbcv/blob/main/SECURITY.md) says.
 
-See [sig/generated.rbs](https://github.com/DoiYu1025/rbcv/blob/main/sig/generated.rbs) and [sig/rbcv.rbs](https://github.com/DoiYu1025/rbcv/blob/main/sig/rbcv.rbs) for every method and constant.
+See [sig/generated.rbs](https://github.com/Doiyun/rbcv/blob/main/sig/generated.rbs) and [sig/rbcv.rbs](https://github.com/Doiyun/rbcv/blob/main/sig/rbcv.rbs) for every method and constant.
 
 ## Examples
 
-[examples/](https://github.com/DoiYu1025/rbcv/tree/main/examples) has programs for common tasks, such as finding an object in a photo, cutting out the foreground, following motion in a video and calibrating a camera. They come with links to images to try them with.
+[examples/](https://github.com/Doiyun/rbcv/tree/main/examples) has programs for common tasks, such as finding an object in a photo, cutting out the foreground, following motion in a video and calibrating a camera. They come with links to images to try them with.
 
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
-To install this gem onto your local machine, run `bundle exec rake install`. `bin/check-gem` installs it into an empty directory and tries it there. [docs/releasing.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/releasing.md) explains how to release a new version (in Japanese).
+To install this gem onto your local machine, run `bundle exec rake install`. `bin/check-gem` installs it into an empty directory and tries it there. [docs/releasing.md](https://github.com/Doiyun/rbcv/blob/main/docs/releasing.md) explains how to release a new version (in Japanese).
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/DoiYu1025/rbcv. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [code of conduct](https://github.com/DoiYu1025/rbcv/blob/main/CODE_OF_CONDUCT.md).
+Bug reports and pull requests are welcome on GitHub at https://github.com/Doiyun/rbcv. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [code of conduct](https://github.com/Doiyun/rbcv/blob/main/CODE_OF_CONDUCT.md).
 
 ## License
 
@@ -257,4 +257,4 @@ The gem is available as open source under the terms of the [MIT License](https:/
 
 ## Code of Conduct
 
-Everyone interacting in the RbCV project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/DoiYu1025/rbcv/blob/main/CODE_OF_CONDUCT.md).
+Everyone interacting in the RbCV project's codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/Doiyun/rbcv/blob/main/CODE_OF_CONDUCT.md).

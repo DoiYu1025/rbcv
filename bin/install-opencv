@@ -23,7 +23,7 @@ $sudo apt-get install -y -qq --no-install-recommends pkg-config \
 
 archive=$(mktemp)
 trap 'rm -f "$archive"' EXIT
-url=${OPENCV_RELEASES:-https://github.com/DoiYu1025/rbcv/releases/download}/$tag/opencv.tar.gz
+url=${OPENCV_RELEASES:-https://github.com/Doiyun/rbcv/releases/download}/$tag/opencv.tar.gz
 if ! curl -fsSL --retry 3 "$url" -o "$archive"; then
   echo "No prebuilt OpenCV at $url" >&2
   echo "Build it instead: ${sudo:+sudo }bin/build-opencv /usr/local && ${sudo:+sudo }ldconfig" >&2
