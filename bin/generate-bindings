@@ -368,6 +368,17 @@ check_auto_kernel(true, sigma * 8);  // the last blur is up to 8 times as wide
     "SIFT.setSigma": "check_auto_kernel(true, sigma * 8);",
     "ximgproc.segmentation.GraphSegmentation.processImage": "check_auto_kernel(true, self->getSigma());",
     "ximgproc.segmentation.SelectiveSearchSegmentation.addGraphSegmentation": "check_auto_kernel(true, g->getSigma());",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.addStrategy": "s.replace(std::make_shared<FreshStrategy>(s.pointer()));",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.switchToSingleStrategy": "self.state() = SEARCH_SWITCHED;",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.switchToSelectiveSearchFast": "self.state() = SEARCH_SWITCHED;",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.switchToSelectiveSearchQuality": "self.state() = SEARCH_SWITCHED;",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.clearStrategies": "self.state() = 0;",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.clearImages": "if (self.state() == SEARCH_PROCESSED) self.state() = SEARCH_CHANGED;",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.clearGraphSegmentations": "if (self.state() == SEARCH_PROCESSED) self.state() = SEARCH_CHANGED;",
+    "ximgproc.segmentation.SelectiveSearchSegmentation.process": """
+require(self.state() != SEARCH_CHANGED, "set the base image and call switch_to_single_strategy or the like again");
+if (self.state() == SEARCH_SWITCHED) self.state() = SEARCH_PROCESSED;
+""",
     "find4QuadCornerSubpix": "check_corner_regions(img, corners.m, region_size);",
     "GaussianBlur": "check_auto_kernel(ksize.width <= 0 || ksize.height <= 0, std::max(sigmaX, sigmaY));",
     "getGaussianKernel": "check_auto_kernel(ksize <= 0, sigma);",

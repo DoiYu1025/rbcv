@@ -240,6 +240,7 @@ class Ref {
   T& operator*() const { return *object_; }
   T* operator->() const { return object_.get(); }
   cv::Ptr<T> pointer() const { return cv::Ptr<T>(object_); }
+  void replace(std::shared_ptr<T> object) { object_ = std::move(object); }
   int& state() const { return instance_->state; }
   int size() const { return instance_->size; }
   Instance<Root<T>>* holder() const { return instance_; }
@@ -310,6 +311,34 @@ inline Mat& writable(VALUE v) {
   return mat;
 }
 
+// The items of an Array, and a new Array. Unlike Rice::Array and Rice::Object, they do not register every item
+// with the GC, which takes longer than all of the rest. Keep them on the stack, where the GC finds them.
+class Items {
+public:
+  explicit Items(VALUE v) : v_(RB_TYPE_P(v, T_ARRAY) ? v : Rice::Array(v).value()) {}
+  ~Items() { RB_GC_GUARD(v_); }
+  long size() const { return RARRAY_LEN(v_); }
+  VALUE value() const { return v_; }
+  // nil if reading another item made the Array shorter
+  VALUE operator[](long i) const { return rb_ary_entry(v_, i); }
+
+private:
+  VALUE v_;
+};
+class List {
+public:
+  explicit List(size_t capacity = 0) : v_(protect(rb_ary_new_capa, static_cast<long>(capacity))) {}
+  ~List() { RB_GC_GUARD(v_); }
+  void push(VALUE item) { protect(rb_ary_push, v_, item); }
+  template <typename T>
+  void push(T) = delete; // a number needs put()
+  VALUE value() const { return v_; }
+
+private:
+  VALUE v_;
+};
+inline VALUE member(VALUE v, const char* name) { return protect(rb_funcall, v, rb_intern(name), 0); }
+
 inline void get(VALUE v, Rice::Object& out) { out = Rice::Object(v); }
 
 inline bool is_number(VALUE v) { return RB_INTEGER_TYPE_P(v) || RB_FLOAT_TYPE_P(v); }
@@ -318,9 +347,19 @@ inline void get(VALUE v, bool& out) {
   if (v != Qtrue && v != Qfalse) throw Rice::Exception(rb_eTypeError, "expected true or false");
   out = v == Qtrue;
 }
-inline void get(VALUE v, int& out) { out = convert<int>(v); }
-inline void get(VALUE v, double& out) { out = convert<double>(v); }
-inline void get(VALUE v, float& out) { out = static_cast<float>(convert<double>(v)); }
+// The usual numbers are read without a call that could raise.
+inline void get(VALUE v, int& out) {
+  long n = RB_FIXNUM_P(v) ? RB_FIX2LONG(v) : LONG_MAX;
+  out = n >= INT_MIN && n <= INT_MAX ? static_cast<int>(n) : convert<int>(v);
+}
+inline void get(VALUE v, double& out) {
+  out = RB_FLOAT_TYPE_P(v) ? RFLOAT_VALUE(v) : RB_FIXNUM_P(v) ? static_cast<double>(RB_FIX2LONG(v)) : convert<double>(v);
+}
+inline void get(VALUE v, float& out) {
+  double n;
+  get(v, n);
+  out = static_cast<float>(n);
+}
 // Unlike the others, rejects a Float.
 inline void get(VALUE v, int64_t& out) {
   if (!RB_INTEGER_TYPE_P(v)) throw Rice::Exception(rb_eTypeError, "expected an Integer");
@@ -374,19 +413,19 @@ inline void get(VALUE v, std::vector<uchar>& out) {
   RB_GC_GUARD(s);
 }
 
-inline bool is_a(VALUE v, const Rice::Class& klass) { return RTEST(protect(rb_obj_is_kind_of, v, klass.value())); }
+inline bool is_a(VALUE v, const Rice::Class& klass) { return RTEST(rb_obj_is_kind_of(v, klass.value())); }
 // The Array for an object of klass, such as a Point. Anything else stays as it is.
 inline VALUE array_of(VALUE v, const Rice::Class& klass) {
-  return is_a(v, klass) ? protect(rb_funcall, v, rb_intern("to_a"), 0) : v;
+  return !RB_TYPE_P(v, T_ARRAY) && is_a(v, klass) ? protect(rb_funcall, v, rb_intern("to_a"), 0) : v;
 }
 // Reads exactly N numbers from an Array, or from an object of klass.
 template <typename T, size_t N>
 void get_numbers(VALUE v, const Rice::Class& klass, const char* form, T (&out)[N]) {
   v = array_of(v, klass);
   if (!RB_TYPE_P(v, T_ARRAY)) throw Rice::Exception(rb_eTypeError, "expected %s", form);
-  Rice::Array a(v);
+  Items a(v);
   if (a.size() != static_cast<long>(N)) throw std::invalid_argument(std::string("expected ") + form);
-  for (size_t i = 0; i < N; ++i) get(a[i].value(), out[i]);
+  for (size_t i = 0; i < N; ++i) get(a[i], out[i]);
 }
 template <typename T>
 void get(VALUE v, cv::Point_<T>& out) {
@@ -427,16 +466,16 @@ void get(VALUE v, cv::Rect_<T>& out) {
 inline void get(VALUE v, cv::Scalar& out) {
   out = cv::Scalar();
   if (!RB_TYPE_P(v, T_ARRAY)) return get(v, out[0]);
-  Rice::Array a(v);
+  Items a(v);
   if (a.size() < 1 || a.size() > 4) throw std::invalid_argument("a color must have 1 to 4 values");
-  for (long i = 0; i < a.size(); ++i) get(a[i].value(), out[static_cast<int>(i)]);
+  for (long i = 0; i < a.size(); ++i) get(a[i], out[static_cast<int>(i)]);
 }
 inline void get(VALUE v, cv::TermCriteria& out) {
-  Rice::Array a(v);
+  Items a(v);
   if (a.size() != 3) throw std::invalid_argument("expected criteria: [type, max_count, epsilon]");
-  get(a[0].value(), out.type);
-  get(a[1].value(), out.maxCount);
-  get(a[2].value(), out.epsilon);
+  get(a[0], out.type);
+  get(a[1], out.maxCount);
+  get(a[2], out.epsilon);
 }
 // 0...3, 0..2 or 2..
 inline void get(VALUE v, cv::Range& out) {
@@ -450,31 +489,28 @@ inline void get(VALUE v, cv::Range& out) {
 inline void get(VALUE v, cv::RotatedRect& out) {
   if (!RTEST(protect(rb_obj_is_kind_of, v, rb_cRotatedRect.value())))
     throw Rice::Exception(rb_eTypeError, "expected a RbCV::RotatedRect");
-  Rice::Object o(v);
-  get(o.call("center").value(), out.center);
-  get(o.call("size").value(), out.size);
-  get(o.call("angle").value(), out.angle);
+  get(member(v, "center"), out.center);
+  get(member(v, "size"), out.size);
+  get(member(v, "angle"), out.angle);
 }
 
 inline void get(VALUE v, cv::KeyPoint& out) {
   if (!RTEST(protect(rb_obj_is_kind_of, v, rb_cKeyPoint.value())))
     throw Rice::Exception(rb_eTypeError, "expected a RbCV::KeyPoint");
-  Rice::Object o(v);
-  get(o.call("pt").value(), out.pt);
-  get(o.call("size").value(), out.size);
-  get(o.call("angle").value(), out.angle);
-  get(o.call("response").value(), out.response);
-  get(o.call("octave").value(), out.octave);
-  get(o.call("class_id").value(), out.class_id);
+  get(member(v, "pt"), out.pt);
+  get(member(v, "size"), out.size);
+  get(member(v, "angle"), out.angle);
+  get(member(v, "response"), out.response);
+  get(member(v, "octave"), out.octave);
+  get(member(v, "class_id"), out.class_id);
 }
 inline void get(VALUE v, cv::DMatch& out) {
   if (!RTEST(protect(rb_obj_is_kind_of, v, rb_cDMatch.value())))
     throw Rice::Exception(rb_eTypeError, "expected a RbCV::DMatch");
-  Rice::Object o(v);
-  get(o.call("query_idx").value(), out.queryIdx);
-  get(o.call("train_idx").value(), out.trainIdx);
-  get(o.call("img_idx").value(), out.imgIdx);
-  get(o.call("distance").value(), out.distance);
+  get(member(v, "query_idx"), out.queryIdx);
+  get(member(v, "train_idx"), out.trainIdx);
+  get(member(v, "img_idx"), out.imgIdx);
+  get(member(v, "distance"), out.distance);
 }
 
 template <typename T>
@@ -560,11 +596,11 @@ inline void get(VALUE v, std::vector<cv::Point>& out) {
 }
 template <typename T>
 void get(VALUE v, std::vector<T>& out) {
-  Rice::Array a(v);
+  Items a(v);
   out.clear();
   for (long i = 0; i < a.size(); ++i) {
     T item;
-    get(a[i].value(), item);
+    get(a[i], item);
     out.push_back(std::move(item));
   }
 }
@@ -586,11 +622,11 @@ inline void get(VALUE v, cv::Mat& out) {
       out = cv::Mat(numbers, true);
     } else {
       std::vector<cv::Point> points;
-      Rice::Array a(v);
+      Items a(v);
       for (long i = 0; i < a.size(); ++i) {
-        Rice::Array point(array_of(a[i].value(), rb_cPoint));
+        Items point(array_of(a[i], rb_cPoint));
         for (long j = 0; j < point.size(); ++j)
-          if (!RB_INTEGER_TYPE_P(point[j].value()))
+          if (!RB_INTEGER_TYPE_P(point[j]))
             throw std::invalid_argument("points in an Array must be Integers; use Mat.from_array for other types");
         points.emplace_back();
         get(point.value(), points.back());
@@ -663,9 +699,9 @@ struct LineSegments : cv::Mat {
 inline void get(VALUE v, LineSegments& out) {
   if (!RB_TYPE_P(v, T_ARRAY)) return get(v, static_cast<cv::Mat&>(out));
   std::vector<cv::Vec4f> lines;
-  Rice::Array a(v);
+  Items a(v);
   for (long i = 0; i < a.size(); ++i) {
-    VALUE line = a[i].value();
+    VALUE line = a[i];
     if (!is_a(line, rb_cLineSegment) && protect(rb_respond_to, line, rb_intern("line")))
       line = protect(rb_funcall, line, rb_intern("line"), 0);
     if (!is_a(line, rb_cLineSegment)) throw Rice::Exception(rb_eTypeError, "expected RbCV::LineSegment objects");
@@ -700,10 +736,10 @@ template <typename T>
 void get(VALUE v, FlannParams<T>& out) {
   if (!RB_TYPE_P(v, T_HASH)) throw Rice::Exception(rb_eTypeError, "expected a Hash");
   if (std::is_same_v<T, cv::flann::IndexParams>) static_cast<cvflann::IndexParams*>(out.object->params)->clear();
-  Rice::Array pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
+  Items pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
   for (long i = 0; i < pairs.size(); ++i) {
-    Rice::Array pair(pairs[i].value());
-    set_flann_param(*out.object, Rice::String(protect(rb_obj_as_string, pair[0].value())).str(), pair[1].value());
+    Items pair(pairs[i]);
+    set_flann_param(*out.object, Rice::String(protect(rb_obj_as_string, pair[0])).str(), pair[1]);
   }
 }
 
@@ -732,19 +768,19 @@ inline cv::dnn::DictValue dict_value(VALUE v) {
   if (RB_INTEGER_TYPE_P(v)) return cv::dnn::DictValue(static_cast<int64_t>(convert<long long>(v)));
   if (RB_FLOAT_TYPE_P(v)) return cv::dnn::DictValue(convert<double>(v));
   if (!RB_TYPE_P(v, T_ARRAY)) return cv::dnn::DictValue(Rice::String(v).str());
-  Rice::Array a(v);
+  Items a(v);
   if (a.size() == 0) throw std::invalid_argument("a setting is an empty Array");
   auto list = [&](auto item) {
     std::vector<decltype(item)> items;
     get(v, items);
     return items;
   };
-  if (RB_TYPE_P(a[0].value(), T_STRING)) {
+  if (RB_TYPE_P(a[0], T_STRING)) {
     auto items = list(std::string());
     return cv::dnn::DictValue::arrayString(items.begin(), static_cast<int>(items.size()));
   }
   for (long i = 0; i < a.size(); ++i)
-    if (!RB_INTEGER_TYPE_P(a[i].value())) {
+    if (!RB_INTEGER_TYPE_P(a[i])) {
       auto items = list(double());
       return cv::dnn::DictValue::arrayReal(items.begin(), static_cast<int>(items.size()));
     }
@@ -755,15 +791,15 @@ inline cv::dnn::DictValue dict_value(VALUE v) {
 // The settings of a layer. blobs: its weights, as Mats.
 inline void get(VALUE v, cv::dnn::LayerParams& out) {
   if (!RB_TYPE_P(v, T_HASH)) throw Rice::Exception(rb_eTypeError, "expected a Hash");
-  Rice::Array pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
+  Items pairs(protect(rb_funcall, v, rb_intern("to_a"), 0));
   for (long i = 0; i < pairs.size(); ++i) {
-    Rice::Array pair(pairs[i].value());
-    std::string name = Rice::String(protect(rb_obj_as_string, pair[0].value())).str();
+    Items pair(pairs[i]);
+    std::string name = Rice::String(protect(rb_obj_as_string, pair[0])).str();
     if (name == "blobs") {
-      get(pair[1].value(), out.blobs);
+      get(pair[1], out.blobs);
       for (auto& blob : out.blobs) blob = blob.clone();
     } else {
-      out.set(name, dict_value(pair[1].value()));
+      out.set(name, dict_value(pair[1]));
     }
   }
 }
@@ -787,9 +823,9 @@ struct InOutList {
   std::vector<cv::Mat> mats;
 };
 inline void get(VALUE v, InOutList& out) {
-  Rice::Array a(v);
+  Items a(v);
   out.object = v;
-  for (long i = 0; i < a.size(); ++i) out.mats.push_back(writable(a[i].value()).m);
+  for (long i = 0; i < a.size(); ++i) out.mats.push_back(writable(a[i]).m);
 }
 
 // ---- OpenCV -> Ruby: put(value) ----
@@ -800,6 +836,7 @@ VALUE put(T v) {
   if constexpr (std::is_enum_v<T>) return protect(rb_ll2inum, static_cast<long long>(v));
   else if constexpr (std::is_floating_point_v<T>) return protect(rb_float_new, static_cast<double>(v));
   else if constexpr (std::is_unsigned_v<T>) return protect(rb_ull2inum, static_cast<unsigned long long>(v));
+  else if (RB_FIXABLE(static_cast<long long>(v))) return RB_LONG2FIX(static_cast<long>(v));
   else return protect(rb_ll2inum, static_cast<long long>(v));
 }
 inline VALUE put(const std::string& s) {
@@ -822,8 +859,8 @@ inline VALUE put(cv::Ptr<float>&& n) { return n ? put(*n) : Qnil; }
 inline VALUE put(Contour&& c) { return Rice::detail::To_Ruby<Contour>().convert(std::move(c)); }
 
 inline VALUE put_list(std::initializer_list<VALUE> values) {
-  Rice::Array a;
-  for (VALUE v : values) a.push(Rice::Object(v));
+  List a;
+  for (VALUE v : values) a.push(v);
   return a.value();
 }
 // Several results of a method, as an object of klass, which define_result made.
@@ -832,13 +869,13 @@ inline VALUE put_result(VALUE klass, std::initializer_list<VALUE> values) {
 }
 // The same for lists with one value for each object.
 inline VALUE put_rows(VALUE klass, std::initializer_list<VALUE> lists) {
-  Rice::Array result;
+  List result;
   long size = RARRAY_LEN(*lists.begin());
   for (long i = 0; i < size; ++i) {
     VALUE values = protect(rb_ary_new);
     // nil if this method has no such list, or OpenCV left it shorter.
     for (VALUE list : lists) protect(rb_ary_push, values, NIL_P(list) ? Qnil : rb_ary_entry(list, i));
-    result.push(Rice::Object(protect(rb_apply, klass, rb_intern("new"), values)));
+    result.push(protect(rb_apply, klass, rb_intern("new"), values));
   }
   return result.value();
 }
@@ -846,8 +883,8 @@ inline VALUE put_rows(VALUE klass, std::initializer_list<VALUE> lists) {
 void define_result(VALUE& klass, VALUE owner, const char* name, std::initializer_list<const char*> members);
 template <typename Item, typename T>
 VALUE put_member(const std::vector<Item>& items, T Item::*member) {
-  Rice::Array a;
-  for (const auto& item : items) a.push(Rice::Object(put(item.*member)));
+  List a;
+  for (const auto& item : items) a.push(put(item.*member));
   return a.value();
 }
 template <typename T, int N, std::enable_if_t<(N > 1), int> = 0>
@@ -862,8 +899,8 @@ inline VALUE put(const cv::TermCriteria& c) {
   return put_result(rb_cTermCriteria.value(), {put(c.type), put(c.maxCount), put(c.epsilon)});
 }
 inline VALUE put(const cv::MatShape& shape) {
-  Rice::Array a;
-  for (size_t i = 0; i < shape.size(); ++i) a.push(Rice::Object(put(shape[i])));
+  List a;
+  for (size_t i = 0; i < shape.size(); ++i) a.push(put(shape[i]));
   return a.value();
 }
 template <typename T>
@@ -874,8 +911,8 @@ VALUE put(const cv::Rect_<T>& r) {
 }
 template <typename T, int N>
 VALUE put(const cv::Vec<T, N>& v) {
-  Rice::Array a;
-  for (int i = 0; i < N; ++i) a.push(Rice::Object(put(v[i])));
+  List a;
+  for (int i = 0; i < N; ++i) a.push(put(v[i]));
   return a.value();
 }
 inline VALUE put(const cv::Vec2d& v) { return put(cv::Point2d(v[0], v[1])); }
@@ -892,17 +929,14 @@ inline VALUE put(const cv::Vec6f& v) {
 }
 inline VALUE put(const cv::Scalar& s) { return put(static_cast<const cv::Vec4d&>(s)); }
 inline VALUE put(const cv::RotatedRect& r) {
-  return rb_cRotatedRect.call("new", Rice::Object(put(r.center)), Rice::Object(put(r.size)),
-                              Rice::Object(put(r.angle))).value();
+  return put_result(rb_cRotatedRect.value(), {put(r.center), put(r.size), put(r.angle)});
 }
 inline VALUE put(const cv::KeyPoint& k) {
-  return rb_cKeyPoint.call("new", Rice::Object(put(k.pt)), Rice::Object(put(k.size)), Rice::Object(put(k.angle)),
-                           Rice::Object(put(k.response)), Rice::Object(put(k.octave)),
-                           Rice::Object(put(k.class_id))).value();
+  return put_result(rb_cKeyPoint.value(), {put(k.pt), put(k.size), put(k.angle), put(k.response),
+                                                put(k.octave), put(k.class_id)});
 }
 inline VALUE put(const cv::DMatch& m) {
-  return rb_cDMatch.call("new", Rice::Object(put(m.queryIdx)), Rice::Object(put(m.trainIdx)),
-                         Rice::Object(put(m.imgIdx)), Rice::Object(put(m.distance))).value();
+  return put_result(rb_cDMatch.value(), {put(m.queryIdx), put(m.trainIdx), put(m.imgIdx), put(m.distance)});
 }
 template <typename T, std::enable_if_t<is_bound<T>, int> = 0>
 VALUE put(T&& object) { return wrap<T>(std::make_shared<T>(std::move(object))); }
@@ -917,14 +951,14 @@ VALUE put_node(cv::FileNode&& node, const Ref<T>& self) {
 }
 // Regions, as outlines or as all of their points.
 inline VALUE put(std::vector<std::vector<cv::Point>>&& regions) {
-  Rice::Array a;
-  for (auto& points : regions) a.push(Rice::Object(put(Contour{std::move(points)})));
+  List a;
+  for (auto& points : regions) a.push(put(Contour{std::move(points)}));
   return a.value();
 }
 template <typename T>
 VALUE put(std::vector<T>&& items) {
-  Rice::Array a;
-  for (auto& item : items) a.push(Rice::Object(put(std::move(item))));
+  List a(items.size());
+  for (auto& item : items) a.push(put(std::move(item)));
   return a.value();
 }
 inline VALUE put(InOut& v) {
@@ -935,13 +969,13 @@ inline VALUE put(InOut& v) {
 }
 inline VALUE put(InOutList& v) { return v.object; }
 inline VALUE put(Faces&& faces) {
-  Rice::Array a;
+  List a;
   for (int i = 0; i < faces.rows; ++i) {
     const float* n = faces.ptr<float>(i);
-    a.push(Rice::Object(put_result(rb_cDetectedFace.value(), {
+    a.push(put_result(rb_cDetectedFace.value(), {
       put(cv::Rect(cvRound(n[0]), cvRound(n[1]), cvRound(n[2]), cvRound(n[3]))), put(cv::Point2f(n[4], n[5])),
       put(cv::Point2f(n[6], n[7])), put(cv::Point2f(n[8], n[9])), put(cv::Point2f(n[10], n[11])),
-      put(cv::Point2f(n[12], n[13])), put(n[14])})));
+      put(cv::Point2f(n[12], n[13])), put(n[14])}));
   }
   return a.value();
 }
@@ -949,11 +983,11 @@ inline VALUE put(Faces&& faces) {
 // A list with what convert makes from the numbers of each element of m.
 template <typename F>
 VALUE put_each(const cv::Mat& m, F convert) {
-  Rice::Array a;
+  List a;
   if (m.empty()) return a.value();
   cv::Mat rows;
   m.reshape(1, static_cast<int>(m.total())).convertTo(rows, CV_64F);
-  for (int i = 0; i < rows.rows; ++i) a.push(Rice::Object(convert(rows.ptr<double>(i))));
+  for (int i = 0; i < rows.rows; ++i) a.push(convert(rows.ptr<double>(i)));
   return a.value();
 }
 template <typename T = double>
@@ -990,12 +1024,12 @@ inline VALUE put_half(const cv::Mat& m, int half) {
   return size == 3 ? put(cv::Point3f(n[0], n[1], n[2])) : put(cv::Point2f(n[0], n[1]));
 }
 inline VALUE put_components(const cv::Mat& stats, const cv::Mat& centroids) {
-  Rice::Array a;
+  List a;
   for (int i = 0; i < stats.rows; ++i) {
     const int* n = stats.ptr<int>(i);
-    a.push(Rice::Object(put_result(rb_cConnectedComponent.value(), {
+    a.push(put_result(rb_cConnectedComponent.value(), {
       put(cv::Rect(n[cv::CC_STAT_LEFT], n[cv::CC_STAT_TOP], n[cv::CC_STAT_WIDTH], n[cv::CC_STAT_HEIGHT])),
-      put(n[cv::CC_STAT_AREA]), put(cv::Point2d(centroids.at<double>(i, 0), centroids.at<double>(i, 1)))})));
+      put(n[cv::CC_STAT_AREA]), put(cv::Point2d(centroids.at<double>(i, 0), centroids.at<double>(i, 1)))}));
   }
   return a.value();
 }
@@ -1006,8 +1040,8 @@ inline VALUE put_points(cv::Mat&& m) {
   return put(Contour{std::vector<cv::Point>(m.begin<cv::Point>(), m.end<cv::Point>())});
 }
 inline VALUE put_points(std::vector<cv::Mat>&& mats) {
-  Rice::Array a;
-  for (auto& m : mats) a.push(Rice::Object(put_points(std::move(m))));
+  List a;
+  for (auto& m : mats) a.push(put_points(std::move(m)));
   return a.value();
 }
 

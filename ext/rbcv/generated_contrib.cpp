@@ -23720,6 +23720,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_switch_to_single_strat
   float sigma = 0.8f;
   args.optional("sigma", sigma);
   args.done();
+  self.state() = SEARCH_SWITCHED;
   without_gvl([&] { self->switchToSingleStrategy(k, sigma); });
   return args.self();
 }
@@ -23735,6 +23736,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_switch_to_selective_se
   float sigma = 0.8f;
   args.optional("sigma", sigma);
   args.done();
+  self.state() = SEARCH_SWITCHED;
   without_gvl([&] { self->switchToSelectiveSearchFast(base_k, inc_k, sigma); });
   return args.self();
 }
@@ -23750,6 +23752,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_switch_to_selective_se
   float sigma = 0.8f;
   args.optional("sigma", sigma);
   args.done();
+  self.state() = SEARCH_SWITCHED;
   without_gvl([&] { self->switchToSelectiveSearchQuality(base_k, inc_k, sigma); });
   return args.self();
 }
@@ -23770,6 +23773,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_clear_images_4016(Args
   Ref<cv::ximgproc::segmentation::SelectiveSearchSegmentation> self;
   args.receiver(self);
   args.done();
+  if (self.state() == SEARCH_PROCESSED) self.state() = SEARCH_CHANGED;
   without_gvl([&] { self->clearImages(); });
   return args.self();
 }
@@ -23791,6 +23795,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_clear_graph_segmentati
   Ref<cv::ximgproc::segmentation::SelectiveSearchSegmentation> self;
   args.receiver(self);
   args.done();
+  if (self.state() == SEARCH_PROCESSED) self.state() = SEARCH_CHANGED;
   without_gvl([&] { self->clearGraphSegmentations(); });
   return args.self();
 }
@@ -23802,6 +23807,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_add_strategy_4019(Args
   Ref<cv::ximgproc::segmentation::SelectiveSearchSegmentationStrategy> s;
   args.required("s", s);
   args.done();
+  s.replace(std::make_shared<FreshStrategy>(s.pointer()));
   without_gvl([&] { self->addStrategy(s.pointer()); });
   return args.self();
 }
@@ -23811,6 +23817,7 @@ VALUE ximgproc_segmentation_selective_search_segmentation_clear_strategies_4020(
   Ref<cv::ximgproc::segmentation::SelectiveSearchSegmentation> self;
   args.receiver(self);
   args.done();
+  self.state() = 0;
   without_gvl([&] { self->clearStrategies(); });
   return args.self();
 }
@@ -23821,6 +23828,8 @@ VALUE ximgproc_segmentation_selective_search_segmentation_process_4021(Args& arg
   args.receiver(self);
   args.done();
   std::vector<cv::Rect> rects{};
+  require(self.state() != SEARCH_CHANGED, "set the base image and call switch_to_single_strategy or the like again");
+  if (self.state() == SEARCH_SWITCHED) self.state() = SEARCH_PROCESSED;
   without_gvl([&] { self->process(rects); });
   return put(std::move(rects));
 }

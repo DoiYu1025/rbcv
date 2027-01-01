@@ -221,8 +221,8 @@ VALUE mat_empty(Args& args) {
 
 template <typename T>
 VALUE numbers(const cv::Mat& pixel) {
-  Array result;
-  for (int i = 0; i < pixel.channels(); ++i) result.push(pixel.ptr<T>()[i]);
+  List result;
+  for (int i = 0; i < pixel.channels(); ++i) result.push(put(pixel.ptr<T>()[i]));
   return result.value();
 }
 
@@ -250,44 +250,57 @@ VALUE mat_at(Args& args) {
 VALUE mat_shape(Args& args) {
   args.done();
   const cv::Mat& m = self_mat(args);
-  Array result;
-  for (int i = 0; i < m.dims; ++i) result.push(m.size[i]);
+  List result;
+  for (int i = 0; i < m.dims; ++i) result.push(put(m.size[i]));
   return result.value();
 }
 
-// wide: CV_64F, CV_64S or CV_64U
-VALUE element(const cv::Mat& wide, const uchar* p) {
-  int n = wide.channels();
-  auto number = [&](int i) {
-    switch (wide.depth()) {
-      case CV_64F: return put(reinterpret_cast<const double*>(p)[i]);
-      case CV_64U: return put(reinterpret_cast<const uint64_t*>(p)[i]);
-      default: return put(reinterpret_cast<const int64_t*>(p)[i]);
-    }
-  };
-  if (n == 1) return number(0);
-  Array a;
-  for (int i = 0; i < n; ++i) a.push(Object(number(i)));
-  return a.value();
+// A part of a Mat of CV_64F, CV_64S or CV_64U.
+struct Part {
+  const cv::Mat& mat;
+  const uchar* data;
+  int dim;
+};
+VALUE number_at(const Part& part, int i) {
+  switch (part.mat.depth()) {
+    case CV_64F: return rb_float_new(reinterpret_cast<const double*>(part.data)[i]);
+    case CV_64U: return rb_ull2inum(reinterpret_cast<const uint64_t*>(part.data)[i]);
+    default: return rb_ll2inum(reinterpret_cast<const int64_t*>(part.data)[i]);
+  }
 }
-VALUE nested(const cv::Mat& wide, const uchar* p, int dim) {
-  if (dim == wide.dims) return element(wide, p);
-  Array a;
-  for (int i = 0; i < wide.size[dim]; ++i) a.push(Object(nested(wide, p + wide.step[dim] * i, dim + 1)));
-  return a.value();
+// Ruby may jump out of this, so nothing here can have a destructor. One protect() for all numbers is much
+// faster than one for each.
+VALUE nested(VALUE pointer) {
+  const Part& part = *reinterpret_cast<const Part*>(pointer);
+  bool pixel = part.dim == part.mat.dims;
+  int size = pixel ? part.mat.channels() : part.mat.size[part.dim];
+  if (pixel && size == 1) return number_at(part, 0);
+  VALUE list = rb_ary_new_capa(size);
+  for (int i = 0; i < size; ++i) {
+    if (pixel) {
+      rb_ary_push(list, number_at(part, i));
+    } else {
+      Part inner{part.mat, part.data + part.mat.step[part.dim] * i, part.dim + 1};
+      rb_ary_push(list, nested(reinterpret_cast<VALUE>(&inner)));
+    }
+  }
+  return list;
 }
 VALUE mat_to_a(Args& args) {
   args.done();
   cv::Mat wide = self_mat(args);
   int depth = wide.depth();
   bool real = depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F;
-  if (wide.empty()) return Array().value();
+  if (wide.empty()) return List().value();
   if (depth != CV_64S && depth != CV_64U) cv::Mat(wide).convertTo(wide, real ? CV_64F : CV_64S);
-  return nested(wide, wide.data, 0);
+  Part all{wide, wide.data, 0};
+  return protect(nested, reinterpret_cast<VALUE>(&all));
 }
 
 // The numbers of a point, or an Array.
-Array numbers_of(VALUE v) { return Array(array_of(array_of(v, rb_cPoint), rb_cPoint3)); }
+Items numbers_of(VALUE v) { return Items(array_of(array_of(v, rb_cPoint), rb_cPoint3)); }
+void read_number(VALUE v, double& out) { get(v, out); }
+void read_number(VALUE v, int64_t& out) { out = RB_FIXNUM_P(v) ? RB_FIX2LONG(v) : convert<int64_t>(v); }
 
 // Rows of numbers, or of one Array or point per element if type has several channels.
 VALUE mat_from_array(Args& args) {
@@ -296,26 +309,28 @@ VALUE mat_from_array(Args& args) {
   args.required("rows", list);
   args.required("type", type);
   args.done();
-  Array rows(list);
+  Items rows(list.value());
   checked_bytes(0, 0, type);
-  int height = static_cast<int>(rows.size()), width = height ? static_cast<int>(numbers_of(rows[0].value()).size()) : 0;
+  int height = static_cast<int>(rows.size()), width = height ? static_cast<int>(numbers_of(rows[0]).size()) : 0;
   int cn = CV_MAT_CN(type), depth = CV_MAT_DEPTH(type);
   bool real = depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F;
   checked_bytes(height, width, CV_64FC(cn));
   cv::Mat wide(height, width, CV_MAKETYPE(real ? CV_64F : CV_64S, cn)), result;
   for (int y = 0; y < height; ++y) {
-    Array row = numbers_of(rows[y].value());
+    Items row = numbers_of(rows[y]);
     if (row.size() != width) throw std::invalid_argument("every row must have the same size");
     for (int x = 0; x < width; ++x) {
-      Object element(row[x].value());
-      if (cn > 1) element = numbers_of(element.value());
-      if (cn > 1 && Array(element).size() != cn)
-        throw std::invalid_argument("expected " + std::to_string(cn) + " numbers per element");
-      for (int i = 0; i < cn; ++i) {
-        VALUE number = cn > 1 ? Array(element)[i].value() : element.value();
-        if (real) wide.ptr<double>(y, x)[i] = convert<double>(number);
-        else wide.ptr<int64_t>(y, x)[i] = convert<int64_t>(number);
+      auto read = [&](VALUE number, int i) {
+        if (real) read_number(number, wide.ptr<double>(y, x)[i]);
+        else read_number(number, wide.ptr<int64_t>(y, x)[i]);
+      };
+      if (cn == 1) {
+        read(row[x], 0);
+        continue;
       }
+      Items element = numbers_of(row[x]);
+      if (element.size() != cn) throw std::invalid_argument("expected " + std::to_string(cn) + " numbers per element");
+      for (int i = 0; i < cn; ++i) read(element[i], i);
     }
   }
   wide.convertTo(result, depth);
@@ -366,11 +381,11 @@ VALUE file_node_children(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   args.done();
-  Array result;
+  List result;
   for (const auto& child : *self) {
     Object node(wrap(std::make_shared<cv::FileNode>(child)));
     instance<cv::FileNode>(node).storage = self.storage();
-    result.push(node);
+    result.push(node.value());
   }
   return result.value();
 }

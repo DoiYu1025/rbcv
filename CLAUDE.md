@@ -7,16 +7,17 @@ OpenCV 5 の Ruby バインディング（gem 名 `rbcv`、モジュール名 `R
 ```sh
 export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"  # opencv5.pc の場所。未設定だとビルドできない
 bin/setup                                      # 依存 gem のインストール
-bundle exec rake                               # clobber + ビルド + テスト + RuboCop（約 30 秒）
+bundle exec rake                               # clobber + ビルド + テスト + 型定義の検証 + RuboCop（約 30 秒）
 bundle exec rake compile                       # ビルドだけ
+bundle exec rake compile -- --without-contrib  # 追加モジュールなしでビルドする
 bundle exec ruby -Itest test/test_mat.rb       # 1 ファイルだけテスト（先に compile）
 bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）。FUZZ_ONLY='^DNN' で絞れる
-rbs -I sig validate                            # 型定義の検証
+bundle exec rake rbs                           # 型定義の検証だけ
 bin/generate-bindings                          # 生成ファイルの作り直し（Python 3 が必要。利用者には不要）
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 分）
 ```
 
-CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリコン、Homebrew の OpenCV）で動く。macOS だけの失敗の調べ方は `.claude/rules/extension.md` にある。
+CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリコン、Homebrew の OpenCV）で動く。Ubuntu では、追加モジュールなしのテストと fuzz も動かす。macOS だけの失敗の調べ方は `.claude/rules/extension.md` にある。
 クラウドのセッションでは、SessionStart フックの `bin/cloud-setup` が OpenCV を `/usr/local` に入れるので、`PKG_CONFIG_PATH` は不要。
 `bin/build-opencv` を変えたブランチには、ビルド済みの OpenCV がまだない。CI が作る（PR を開くか main に push）まで、`bin/build-opencv /usr/local && ldconfig` でビルドする。
 

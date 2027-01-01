@@ -435,4 +435,22 @@ class TestContrib < Minitest::Test
       flunk "#{name}: #{e.message}"
     end
   end
+
+  # OpenCV uses the histograms of the last image again, which are too few for an image with more regions.
+  needs(:ximgproc) do
+    segmentation = XImgProc::Segmentation
+    noise = Mat.from_binary(Random.new(3).bytes(40 * 40 * 3), 40, 40, CV_8UC3)
+    strategy = segmentation::SelectiveSearchSegmentationStrategyColor.new
+    search = segmentation::SelectiveSearchSegmentation.new.add_strategy(strategy)
+    search.add_graph_segmentation(segmentation::GraphSegmentation.new(0.5, 1, 1))
+
+    assert_equal 1, search.add_image(Mat.new(8, 8, CV_8UC3)).process.size
+    assert_operator search.clear_images.add_image(noise).process.size, :>, 1000
+
+    search.base_image = Mat.new(8, 8, CV_8UC3)
+    search.switch_to_single_strategy.process
+    search.clear_images.add_image(noise)
+    assert_raises(ArgumentError) { search.process }
+    assert_kind_of Array, search.clear_strategies.add_strategy(strategy).process
+  end
 end

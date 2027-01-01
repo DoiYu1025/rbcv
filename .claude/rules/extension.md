@@ -31,6 +31,11 @@ paths:
 - 小数を整数にすると、範囲外の値と NaN は、x86 ではどれも負の最小値になる。ARM では、大きすぎる値は最大値、NaN は 0 になる。最大値に大きさを足すと負になり、OpenCV の範囲の検査を通る（`find4QuadCornerSubpix`、RLOF）。座標の範囲は、OpenCV に渡す前に調べる。
 - `fork` の後は OpenCL を使えない。fuzz は OpenCL を切って走る。
 
+## 速さ
+
+- 要素ごとに `Rice::Object` や `Rice::Array` を作らない。1 つずつ GC に登録するので、ほかの処理の何十倍もかかる。配列は `Items` で読み、`List` で作る（フル HD のカラー画像の `to_a` は、これと `protect` をまとめることで 6.1 秒から 0.2 秒になった）。
+- 整数は `put` してから `List` に入れる（`push` は `VALUE` しか受け取らない）。
+
 ## GVL
 
 - 重い処理は `without_gvl` で囲む。中で Ruby の API を呼ばない。

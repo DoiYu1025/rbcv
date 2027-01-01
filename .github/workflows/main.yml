@@ -89,6 +89,37 @@ jobs:
       - name: Run the default task
         run: bundle exec rake
 
+  # What the default task leaves out.
+  more:
+    needs: [opencv, publish-opencv]
+    if: ${{ !cancelled() && needs.opencv.result == 'success' && needs.publish-opencv.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Without opencv_contrib
+            run: bundle exec rake compile test -- --without-contrib
+          # Random calls, so a failure can be older than the change. The output says how to repeat it.
+          # Not on macOS, where the memory of a process cannot be limited.
+          - name: Fuzz
+            run: bundle exec rake compile && bundle exec ruby -Ilib test/fuzz.rb 60
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install OpenCV
+        run: bin/install-opencv
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: '4.1'
+          bundler-cache: true
+      - name: ${{ matrix.name }}
+        run: ${{ matrix.run }}
+
   # With OpenCV from Homebrew, as the README says. It has all modules of opencv_contrib and OPENCV_ENABLE_NONFREE.
   macos:
     runs-on: macos-26

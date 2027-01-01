@@ -82,6 +82,7 @@ DEPENDENCIES
   rake (>= 13.0)
   rake-compiler
   rbcv!
+  rbs
   rubocop
 
 CHECKSUMS
