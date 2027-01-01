@@ -49,7 +49,7 @@ paths:
 - FLANN の設定は Hash（`{ algorithm: RbCV::FLANN::FLANN_INDEX_KDTREE, trees: 4 }`）。知らない名前は `ArgumentError`。
 - C++ の `operator()` は `apply`。`Mat` の演算子（`+` など）は作らない。飽和するか、行列の積かが、書き方から分からないため。
 - OpenCV の `detail` 名前空間は `RbCV::Detail`。
-- 座標は常に x, y の順。点は `Point`、大きさは `Size`、四角形は `Rect` で返し、引数では `[x, y]`、`[幅, 高さ]`、`[x, y, 幅, 高さ]` も受け取る。描画の座標は整数なので `round` を使う。色は BGR 順の数値の配列か、数値 1 つ。
+- 座標は常に x, y の順。点は `Point`、大きさは `Size`、四角形は `Rect` で返し、引数では `[x, y]`、`[幅, 高さ]`、`[x, y, 幅, 高さ]` も受け取る。描画の座標は整数なので `round` を使う。色は BGR 順の数値の配列か、数値 1 つ。`fill`、`[]=`、`Mat.new` の色は、数値 1 つなら全チャンネル、配列ならチャンネルと同じ数を求める。描画は OpenCV と同じ `Scalar`（数値 1 つは最初のチャンネルだけ）。
 - 整数の点の集まりは `Contour`、それ以外は `Mat`。
 - `nil` や `false` で失敗を表さない（`VideoCapture#read` の `nil` は動画の終わり）。検出するメソッドは、見つからなければ `nil` か空の結果を返す。
 - `Mat#==` は、形、型、画素の値がすべて同じかを返す。

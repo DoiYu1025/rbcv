@@ -2,6 +2,7 @@
 
 - `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers
 - `Mat.from_array`, `Mat#to_a`, `Mat#shape`, crop and pixel access
+- `Mat.new` with a color, `Mat#fill`, `Mat#[]=`, `Mat#size`, `Mat#width` and `Mat#height`
 - `Mat#convert_to` changes the type of the elements, as `convertTo` does in C++
 - A guide to the differences from OpenCV, in English and Japanese, and tables of all names
 - `RbCV::Contour`, `RbCV::RotatedRect`, `RbCV::KeyPoint` and `RbCV::DMatch`

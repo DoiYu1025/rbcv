@@ -103,7 +103,7 @@ image.gaussian_blur([5, 5], 0, nil, RbCV::BORDER_REFLECT)
 
 ## 戻り値
 
-処理の結果は、すべて戻り値で受け取ります。レシーバーや引数が書き換わるのは、[描画](#描画)のように、OpenCV でも入力を書き換えることになっている処理だけです。
+処理の結果は、すべて戻り値で受け取ります。レシーバーや引数が書き換わるのは、`fill` と `[]=`、それに[描画](#描画)のように OpenCV でも入力を書き換えることになっている処理だけです。
 
 ### 結果が 1 つのとき
 
@@ -167,7 +167,7 @@ puts "チェスボードが見つかりません" unless corners
 ## Mat
 
 ```ruby
-black = RbCV::Mat.new(480, 640, RbCV::CV_8UC3) # 行数、列数、型。中身は必ず 0 になります
+black = RbCV::Mat.new(480, 640, RbCV::CV_8UC3) # 行数、列数、型。中身は 0 になります
 matrix = RbCV::Mat.from_array([[1.0, 2.0], [3.0, 4.0]], RbCV::CV_64FC1)
 matrix.to_a
 matrix.shape   # [行数, 列数]。NumPy と違い、チャンネル数は含みません
@@ -178,22 +178,24 @@ black.channels
 |---|---|
 | `Mat::zeros(rows, cols, type)` | `RbCV::Mat.new(rows, cols, type)` |
 | `Mat::eye(3, 3, CV_64F)` | `RbCV::Mat.new(3, 3, RbCV::CV_64FC1).set_identity` |
-| `Mat(rows, cols, type, Scalar(255, 0, 0))` | `RbCV::Mat.new(rows, cols, type).add([255, 0, 0])` |
+| `Mat(rows, cols, type, Scalar(255, 0, 0))` | `RbCV::Mat.new(rows, cols, type, [255, 0, 0])` |
 | `img.at<Vec3b>(y, x)`、`img[y, x]` | `image[x, y]`。**x が先です。** チャンネルごとの値が配列で返ります |
+| `img.at<Vec3b>(y, x) = Vec3b(0, 0, 255)`、`img[y, x] = (0, 0, 255)` | `image[x, y] = [0, 0, 255]` |
 | `img(Rect(x, y, w, h))`、`img[y:y+h, x:x+w]` | `image.crop(x, y, w, h)`、`image.crop(rect)`。**結果はコピーです** |
-| `img = 0`、`img.setTo(color)` | `image.rectangle([0, 0], [image.cols, image.rows], color, thickness: RbCV::FILLED)` |
+| `img = 0`、`img.setTo(color)` | `image.fill(0)`、`image.fill(color)` |
+| `img.setTo(color, mask)`、`img[mask > 0] = color` | `image.fill(color, mask)` |
 | `a + b`、`a - b`、`a & b`、`a > 10` | `a.add(b)`、`a.subtract(b)`、`a.bitwise_and(b)`、`a.compare(10, RbCV::CMP_GT)` |
 | `a.mul(b)` | `a.multiply(b)` |
 | 行列の積 `a * b`、`a @ b` | `a.gemm(b, 1, nil, 0)` |
 | `a.t()`、`a.inv()` | `a.transpose`、`a.invert.matrix` |
 | `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(RbCV::CV_32FC1, 1 / 255.0)`。チャンネル数は変わりません |
 | `img.clone()`、`img.copy()` | `image.dup` |
-| `img.size()` | `image.cols`、`image.rows` |
+| `img.size()` | `image.size`（`Size`）。`image.width` と `image.height` もあります |
 | `img.data`、`img.tobytes()` | `image.to_binary`。逆の変換は `RbCV::Mat.from_binary(data, rows, cols, type)` |
 
 - `+` などの演算子はありません。上限を超えた値がどうなるのか、`*` が行列の積なのかが、式を見ただけでは分からないためです。
 - 別々の `Mat` が画素を共有することはありません。C++ や NumPy と違い、`crop` で切り抜いた画像に描き込んでも、元の画像は変わりません。
-- 画素を 1 つずつ書き換えるメソッドはありません。描画のメソッドを使うか、配列や文字列から `Mat` を作ってください。
+- たくさんの画素を 1 つずつ書き換えると時間がかかります。マスクを使うか、配列や文字列から `Mat` を作ってください。
 - `==` は、2 つの `Mat` の形、型、値がすべて同じかどうかを返します。画素ごとに比べるときは `compare` を使います。
 - `b = a` と書いても、画像はコピーされません。Ruby のほかのオブジェクトと同じく、どちらも同じ `Mat` を指します。
 
@@ -207,6 +209,14 @@ black.channels
 image.add(10)          # すべてのチャンネルに足す
 image.add([10, 0, 0])  # 青だけに足す
 image.in_range([0, 0, 200], [50, 50, 255])
+```
+
+`fill`、`[]=`、`Mat.new` の色も同じです。数値を 1 つだけ渡すか、チャンネルと同じ数だけ渡します。
+
+```ruby
+image.fill([255, 0, 0])             # 画像全体
+image.fill(0, mask: image.in_range([200, 0, 0], [255, 50, 50]))
+image[10, 20] = [0, 0, 255]         # 1 画素。x、y の順
 ```
 
 描画では、数値 1 つは OpenCV と同じく `Scalar(数値)` として扱われます。たとえば `image.circle([9, 9], 5, 255)` は青い円になります。

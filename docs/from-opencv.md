@@ -98,7 +98,7 @@ image.gaussian_blur([5, 5], 0, nil, RbCV::BORDER_REFLECT)
 
 ## Results
 
-Outputs are what the method returns. Methods do not change their arguments or the receiver, except where OpenCV says that a function modifies its input, such as in [drawing](#drawing).
+Outputs are what the method returns. Methods do not change their arguments or the receiver, except where OpenCV says that a function modifies its input, such as in [drawing](#drawing), and `fill` and `[]=`.
 
 **One output** is the result itself: `image.gaussian_blur([5, 5], 0)` is a `Mat`.
 
@@ -154,7 +154,7 @@ Here the values are not only in another form. Consider this when you port code t
 ## Mat
 
 ```ruby
-black = RbCV::Mat.new(480, 640, RbCV::CV_8UC3) # rows, columns, type; always filled with 0
+black = RbCV::Mat.new(480, 640, RbCV::CV_8UC3) # rows, columns, type; filled with 0
 matrix = RbCV::Mat.from_array([[1.0, 2.0], [3.0, 4.0]], RbCV::CV_64FC1)
 matrix.to_a
 matrix.shape   # [rows, cols]; the channels are not part of it, as they are in NumPy
@@ -165,22 +165,24 @@ black.channels
 |---|---|
 | `Mat::zeros(rows, cols, type)` | `RbCV::Mat.new(rows, cols, type)` |
 | `Mat::eye(3, 3, CV_64F)` | `RbCV::Mat.new(3, 3, RbCV::CV_64FC1).set_identity` |
-| `Mat(rows, cols, type, Scalar(255, 0, 0))` | `RbCV::Mat.new(rows, cols, type).add([255, 0, 0])` |
+| `Mat(rows, cols, type, Scalar(255, 0, 0))` | `RbCV::Mat.new(rows, cols, type, [255, 0, 0])` |
 | `img.at<Vec3b>(y, x)`, `img[y, x]` | `image[x, y]`, an `Array` with one number for each channel. **x comes first** |
+| `img.at<Vec3b>(y, x) = Vec3b(0, 0, 255)`, `img[y, x] = (0, 0, 255)` | `image[x, y] = [0, 0, 255]` |
 | `img(Rect(x, y, w, h))`, `img[y:y+h, x:x+w]` | `image.crop(x, y, w, h)` or `image.crop(rect)`. **It is a copy** |
-| `img = 0`, `img.setTo(color)` | `image.rectangle([0, 0], [image.cols, image.rows], color, thickness: RbCV::FILLED)` |
+| `img = 0`, `img.setTo(color)` | `image.fill(0)`, `image.fill(color)` |
+| `img.setTo(color, mask)`, `img[mask > 0] = color` | `image.fill(color, mask)` |
 | `a + b`, `a - b`, `a & b`, `a > 10` | `a.add(b)`, `a.subtract(b)`, `a.bitwise_and(b)`, `a.compare(10, RbCV::CMP_GT)` |
 | `a.mul(b)` | `a.multiply(b)` |
 | `a * b` for matrices, `a @ b` | `a.gemm(b, 1, nil, 0)` |
 | `a.t()`, `a.inv()` | `a.transpose`, `a.invert.matrix` |
 | `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(RbCV::CV_32FC1, 1 / 255.0)`. The channels stay as they are |
 | `img.clone()`, `img.copy()` | `image.dup` |
-| `img.size()` | `image.cols` and `image.rows` |
+| `img.size()` | `image.size`, a `Size`; also `image.width` and `image.height` |
 | `img.data`, `img.tobytes()` | `image.to_binary`, and `RbCV::Mat.from_binary(data, rows, cols, type)` |
 
 - There are no operators such as `+`. In Ruby they would not show whether they saturate, or whether `*` is a product of matrices.
 - A `Mat` never shares its pixels with another one. Drawing on the result of `crop` does not change the original, although it does in C++ and NumPy.
-- Single pixels cannot be assigned. Draw them, or make a `Mat` from an `Array` or a `String`.
+- Assigning many pixels one by one is slow. Use a mask, or make a `Mat` from an `Array` or a `String`.
 - `==` tells whether two `Mat` objects have the same shape, type and values. Use `compare` for one result for each pixel.
 - `b = a` is the same object, as always in Ruby.
 
@@ -194,6 +196,14 @@ Colors are in the order blue, green, red, as in OpenCV.
 image.add(10)          # all channels
 image.add([10, 0, 0])  # only blue
 image.in_range([0, 0, 200], [50, 50, 255])
+```
+
+`fill`, `[]=` and the color of `Mat.new` work in the same way. They take one number for all channels, or as many numbers as there are channels:
+
+```ruby
+image.fill([255, 0, 0])             # the whole image
+image.fill(0, mask: image.in_range([200, 0, 0], [255, 50, 50]))
+image[10, 20] = [0, 0, 255]         # one pixel: x, y
 ```
 
 In drawing, one number is `Scalar(number)`, as in OpenCV: `image.circle([9, 9], 5, 255)` is blue.

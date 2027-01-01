@@ -1,5 +1,7 @@
 #include "rbcv.hpp"
 #include <opencv2/highgui.hpp>
+#include <climits>
+#include <cmath>
 #include <cstring>
 #include <map>
 
@@ -98,15 +100,66 @@ size_t checked_bytes(int rows, int cols, int type) {
 
 const cv::Mat& self_mat(const Args& args) { return to_mat(args.self()).m; }
 
+bool is_real(int depth) { return depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F; }
+
+// The numbers of a point, or an Array.
+Items numbers_of(VALUE v) { return Items(array_of(array_of(v, rb_cPoint), rb_cPoint3)); }
+void read_number(VALUE v, double& out) { get(v, out); }
+void read_number(VALUE v, int64_t& out) { out = RB_FIXNUM_P(v) ? RB_FIX2LONG(v) : convert<int64_t>(v); }
+
+// A Mat of one element with a color: one number for all channels, or one for each. Numbers outside of the range
+// of the type become its smallest or largest value.
+cv::Mat color_element(VALUE color, int type) {
+  int cn = CV_MAT_CN(type), depth = CV_MAT_DEPTH(type);
+  bool whole = depth == CV_64S || depth == CV_64U, real = is_real(depth);
+  cv::Mat wide(1, 1, CV_MAKETYPE(whole ? CV_64S : CV_64F, cn)), element;
+  auto read = [&](VALUE number, int i) {
+    if (whole) return read_number(number, wide.ptr<int64_t>()[i]);
+    double& out = wide.ptr<double>()[i];
+    read_number(number, out);
+    if (std::isnan(out) && !real) throw std::invalid_argument("the color must not be NaN");
+    if (!real) out = std::clamp(out, static_cast<double>(INT_MIN), static_cast<double>(depth == CV_32U ? UINT_MAX : INT_MAX));
+  };
+  if (RTEST(rb_obj_is_kind_of(color, rb_cNumeric))) {
+    for (int i = 0; i < cn; ++i) read(color, i);
+  } else {
+    Items numbers = numbers_of(color);
+    if (numbers.size() != cn)
+      throw std::invalid_argument("expected one number, or " + std::to_string(cn) + " numbers for the channels");
+    for (int i = 0; i < cn; ++i) read(numbers[i], i);
+  }
+  wide.convertTo(element, depth);
+  return element;
+}
+
+// Mat::setTo() takes up to 4 channels.
+void fill(cv::Mat& m, const cv::Mat& element) {
+  if (m.empty()) return;
+  size_t size = m.elemSize();
+  const cv::Mat* mats[] = {&m, nullptr};
+  uchar* data;
+  cv::NAryMatIterator plane(mats, &data, 1);
+  for (size_t p = 0; p < plane.nplanes; ++p, ++plane) {
+    size_t bytes = plane.size * size, done = size;
+    std::memcpy(data, element.data, size);
+    for (; done < bytes; done += std::min(done, bytes - done)) std::memcpy(data + done, data, std::min(done, bytes - done));
+  }
+}
+
 VALUE mat_new(Args& args) {
   int rows, cols, type = CV_8UC1;
   args.required("rows", rows);
   args.required("cols", cols);
+  Object color;
   args.optional("type", type);
+  args.optional("color", color);
   args.done();
   size_t bytes = checked_bytes(rows, cols, type);
+  cv::Mat element;
+  if (!NIL_P(color.value())) element = color_element(color.value(), type);
   cv::Mat m(rows, cols, type);
-  if (bytes) std::memset(m.data, 0, bytes);  // setTo() rejects more than 4 channels
+  if (!element.empty()) fill(m, element);
+  else if (bytes) std::memset(m.data, 0, bytes);
   return put(std::move(m));
 }
 
@@ -226,15 +279,18 @@ VALUE numbers(const cv::Mat& pixel) {
   return result.value();
 }
 
+cv::Mat pixel_at(const cv::Mat& m, int x, int y) {
+  if (x < 0 || y < 0 || x >= m.cols || y >= m.rows) throw std::out_of_range("pixel is outside the image");
+  return m(cv::Rect(x, y, 1, 1));
+}
+
 VALUE mat_at(Args& args) {
   int x, y;
   args.required("x", x);
   args.required("y", y);
   args.done();
   const cv::Mat& m = self_mat(args);
-  if (x < 0 || y < 0 || x >= m.cols || y >= m.rows)
-    throw std::out_of_range("pixel is outside the image");
-  cv::Mat pixel = m(cv::Rect(x, y, 1, 1)), wide;
+  cv::Mat pixel = pixel_at(m, x, y), wide;
   switch (m.depth()) {
     case CV_64S: return numbers<int64_t>(pixel);
     case CV_64U: return numbers<uint64_t>(pixel);
@@ -245,6 +301,45 @@ VALUE mat_at(Args& args) {
       pixel.convertTo(wide, CV_64S);
       return numbers<int64_t>(wide);
   }
+}
+
+VALUE mat_set_at(Args& args) {
+  int x, y;
+  Object color;
+  args.required("x", x);
+  args.required("y", y);
+  args.required("color", color);
+  args.done();
+  cv::Mat& m = writable(args.self()).m;
+  cv::Mat pixel = pixel_at(m, x, y);
+  fill(pixel, color_element(color.value(), m.type()));
+  return color.value();
+}
+
+VALUE mat_fill(Args& args) {
+  Object color;
+  cv::Mat mask;
+  args.required("color", color);
+  args.optional("mask", mask);
+  args.done();
+  cv::Mat& m = writable(args.self()).m;
+  cv::Mat element = color_element(color.value(), m.type());
+  if (mask.empty()) {
+    fill(m, element);
+  } else {
+    if (mask.type() != CV_8UC1 || mask.size != m.size)
+      throw std::invalid_argument("the mask must have the type CV_8UC1 and the size of the image");
+    cv::Mat filled(m.size, m.type());
+    fill(filled, element);
+    filled.copyTo(m, mask.data == m.data ? mask.clone() : mask);
+  }
+  return args.self();
+}
+
+VALUE mat_size(Args& args) {
+  args.done();
+  const cv::Mat& m = self_mat(args);
+  return put(cv::Size(m.cols, m.rows));
 }
 
 VALUE mat_shape(Args& args) {
@@ -290,17 +385,12 @@ VALUE mat_to_a(Args& args) {
   args.done();
   cv::Mat wide = self_mat(args);
   int depth = wide.depth();
-  bool real = depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F;
+  bool real = is_real(depth);
   if (wide.empty()) return List().value();
   if (depth != CV_64S && depth != CV_64U) cv::Mat(wide).convertTo(wide, real ? CV_64F : CV_64S);
   Part all{wide, wide.data, 0};
   return protect(nested, reinterpret_cast<VALUE>(&all));
 }
-
-// The numbers of a point, or an Array.
-Items numbers_of(VALUE v) { return Items(array_of(array_of(v, rb_cPoint), rb_cPoint3)); }
-void read_number(VALUE v, double& out) { get(v, out); }
-void read_number(VALUE v, int64_t& out) { out = RB_FIXNUM_P(v) ? RB_FIX2LONG(v) : convert<int64_t>(v); }
 
 // Rows of numbers, or of one Array or point per element if type has several channels.
 VALUE mat_from_array(Args& args) {
@@ -313,7 +403,7 @@ VALUE mat_from_array(Args& args) {
   checked_bytes(0, 0, type);
   int height = static_cast<int>(rows.size()), width = height ? static_cast<int>(numbers_of(rows[0]).size()) : 0;
   int cn = CV_MAT_CN(type), depth = CV_MAT_DEPTH(type);
-  bool real = depth == CV_16F || depth == CV_16BF || depth == CV_32F || depth == CV_64F;
+  bool real = is_real(depth);
   checked_bytes(height, width, CV_64FC(cn));
   cv::Mat wide(height, width, CV_MAKETYPE(real ? CV_64F : CV_64S, cn)), result;
   for (int y = 0; y < height; ++y) {
@@ -520,11 +610,12 @@ void init() {
   define(rb_cMat,
          {{"new", method<mat_new>}, {"from_binary", method<mat_from_binary>}, {"from_array", method<mat_from_array>}},
          {{"rows", method<mat_number<rows>>}, {"cols", method<mat_number<cols>>}, {"shape", method<mat_shape>},
+          {"width", method<mat_number<cols>>}, {"height", method<mat_number<rows>>}, {"size", method<mat_size>},
           {"channels", method<mat_number<channels>>}, {"type", method<mat_number<type>>}, {"empty?", method<mat_empty>},
           {"dup", method<mat_dup>}, {"==", method<mat_equal>}, {"inspect", method<mat_inspect>},
           {"to_binary", method<mat_to_binary>}, {"to_a", method<mat_to_a>}, {"crop", method<mat_crop, mat_crop_rect>},
           {"convert_to", method<mat_convert_to>},
-          {"[]", method<mat_at>}});
+          {"[]", method<mat_at>}, {"[]=", method<mat_set_at>}, {"fill", method<mat_fill>}});
   define(class_of<cv::FileNode>, {}, {{"children", method<file_node_children>}, {"value", method<file_node_value>}});
   define(rb_mRbCV, {{"set_mouse_callback", method<set_mouse_callback>}, {"create_trackbar", method<create_trackbar>},
                     {"create_button", method<create_button>}}, {});

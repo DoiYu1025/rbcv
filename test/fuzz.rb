@@ -80,6 +80,7 @@ class FuzzCall
   FLOATS = [0, 0.5, 1.5, -1, 3, 255, 1e308, Float::NAN, Float::INFINITY].freeze
   HANDWRITTEN = [
     ["Mat", :crop, false, ["int int int int", "Rect"]], ["Mat", :[], false, ["int int"]],
+    ["Mat", :[]=, false, ["int int Scalar", "int int double"]], ["Mat", :fill, false, ["Scalar Mat?", "double Mat?"]],
     ["Mat", :convert_to, false, ["int double? double?"]],
     ["RbCV", :create_trackbar, true, ["String String int int"]], ["RbCV", :set_mouse_callback, true, ["String"]],
     ["RbCV", :create_button, true, ["String int? bool?"]], ["Mat", :to_a, false, [""]],
@@ -118,7 +119,8 @@ class FuzzCall
     SKIPPED.include?(name) || SLOW.include?(name) || owner == "Viz3D" || owner == "DNN::Tokenizer" ||
       (%w[RbCV Mat].include?(owner) && name.match?(WINDOWS) && name != :create_hanning_window)
   end.freeze
-  MODIFYING = ALL.select { |_, _, _, overloads| overloads.any?(/InOut/) }.map { |signature| signature[1] }.freeze
+  MODIFYING = ALL.select { |_, _, _, overloads| overloads.any?(/InOut/) }.map { |signature| signature[1] }
+                 .push(:fill, :[]=).freeze
   ONLY = Regexp.new(ENV.fetch("FUZZ_ONLY", ""))
   SIGNATURES = ALL.select { |owner, name| "#{owner}##{name}".match?(ONLY) }.freeze
   CALLS = FuzzUsual::CALLS + (RbCV::CONTRIB_MODULES.empty? ? [] : FuzzUsual::CONTRIB_CALLS)
@@ -581,7 +583,7 @@ if ARGV[0] == "replay"
 end
 
 covered = (FUZZ_SIGNATURES + FuzzCall::HANDWRITTEN).map { |signature| signature.first(2) }
-trivial = %i[rows cols shape channels type empty? dup size each ==]
+trivial = %i[rows cols width height shape channels type empty? dup size each ==]
 missing = [RbCV::Mat, RbCV::Contour].flat_map do |owner|
   names = owner.instance_methods(false) - trivial - (owner == RbCV::Contour ? %i[to_a] : [])
   names.reject { |name| covered.include?([owner.name.delete_prefix("RbCV::"), name]) }
