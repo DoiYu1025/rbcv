@@ -38,12 +38,8 @@ struct Mat {
   cv::Mat m;
   ssize_t bytes;
 
-  explicit Mat(cv::Mat&& src) : m(std::move(src)), bytes(m.total() * m.elemSize()) {
-    rb_gc_adjust_memory_usage(bytes);
-    // The call above only counts; Ruby checks the count on its own malloc.
-    // Without this, a loop that only makes Mats never triggers GC.
-    ruby_xfree(ruby_xmalloc(1));
-  }
+  Mat() : bytes(0) {}  // before initialize
+  explicit Mat(cv::Mat&& src) : m(std::move(src)), bytes(m.total() * m.elemSize()) { count(bytes); }
   Mat(Mat&& o) noexcept : m(std::move(o.m)), bytes(std::exchange(o.bytes, 0)) {}
   Mat(const Mat&) = delete;
   Mat& operator=(const Mat&) = delete;
@@ -53,8 +49,17 @@ struct Mat {
   void replace(cv::Mat&& src) {
     m = std::move(src);
     ssize_t now = m.total() * m.elemSize();
-    rb_gc_adjust_memory_usage(now - bytes);
+    ssize_t more = now - bytes;
     bytes = now;
+    count(more);
+  }
+
+private:
+  static void count(ssize_t more) {
+    rb_gc_adjust_memory_usage(more);
+    // The call above only counts; Ruby checks the count on its own malloc.
+    // Without this, a loop that only makes Mats never triggers GC.
+    if (more > 0) ruby_xfree(ruby_xmalloc(1));
   }
 };
 

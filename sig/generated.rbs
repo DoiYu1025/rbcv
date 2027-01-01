@@ -3311,7 +3311,7 @@ module RbCV
     def min_distance: () -> Float
     def block_size=: (Integer block_size) -> self
     def block_size: () -> Integer
-    def gradient_size=: (Integer gradient_size_) -> self
+    def gradient_size=: (Integer gradient_size) -> self
     def gradient_size: () -> Integer
     def harris_detector=: (bool val) -> self
     def harris_detector?: () -> bool
@@ -6044,10 +6044,10 @@ module RbCV
   end
 
   class Reg::MapperPyramid < Reg::Mapper
-    def num_lev_: () -> Integer
-    def num_lev_=: (Integer num_lev_) -> self
-    def num_iter_per_scale_: () -> Integer
-    def num_iter_per_scale_=: (Integer num_iter_per_scale_) -> self
+    def num_lev: () -> Integer
+    def num_lev=: (Integer num_lev) -> self
+    def num_iter_per_scale: () -> Integer
+    def num_iter_per_scale=: (Integer num_iter_per_scale) -> self
     def initialize: (Reg::Mapper base_mapper) -> void
     def calculate: (input img1, input img2, ?Reg::Map pos_init, ?init: Reg::Map) -> Reg::Map
     def map: () -> Reg::Map
@@ -7002,15 +7002,15 @@ module RbCV
 
   class XFeatures2D::HarrisLaplaceFeatureDetector < Feature2D
     def initialize: (?Integer pos_num_octaves, ?Numeric pos_corn_thresh, ?Numeric pos_dog_thresh, ?Integer pos_max_corners, ?Integer pos_num_layers, ?num_octaves: Integer, ?corn_thresh: Numeric, ?dog_thresh: Numeric, ?max_corners: Integer, ?num_layers: Integer) -> void
-    def num_octaves=: (Integer num_octaves_) -> self
+    def num_octaves=: (Integer num_octaves) -> self
     def num_octaves: () -> Integer
-    def corn_thresh=: (Numeric corn_thresh_) -> self
+    def corn_thresh=: (Numeric corn_thresh) -> self
     def corn_thresh: () -> Float
-    def dog_thresh=: (Numeric dog_thresh_) -> self
+    def dog_thresh=: (Numeric dog_thresh) -> self
     def dog_thresh: () -> Float
-    def max_corners=: (Integer max_corners_) -> self
+    def max_corners=: (Integer max_corners) -> self
     def max_corners: () -> Integer
-    def num_layers=: (Integer num_layers_) -> self
+    def num_layers=: (Integer num_layers) -> self
     def num_layers: () -> Integer
     def default_name: () -> String
   end

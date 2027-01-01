@@ -194,7 +194,20 @@ void fill(cv::Mat& m, const cv::Mat& element) {
   }
 }
 
-VALUE mat_new(Args& args) {
+// Mat and Contour: new and dup make an object of the receiver's class, which can be a subclass.
+template <typename T>
+VALUE allocate_data(VALUE klass) {
+  return detail::cpp_protect([&]() -> VALUE { return Data_Object<T>(T(), Class(klass)).value(); });
+}
+
+VALUE set_mat(VALUE self, cv::Mat&& m) {
+  Mat& mat = writable(self);
+  if (!mat.m.empty()) throw Rice::Exception(rb_eTypeError, "already initialized");
+  mat.replace(std::move(m));
+  return self;
+}
+
+VALUE mat_initialize(Args& args) {
   int rows, cols, type = CV_8UC1;
   args.required("rows", rows);
   args.required("cols", cols);
@@ -208,7 +221,7 @@ VALUE mat_new(Args& args) {
   cv::Mat m(rows, cols, type);
   if (!element.empty()) fill(m, element);
   else if (bytes) std::memset(m.data, 0, bytes);
-  return put(std::move(m));
+  return set_mat(args.self(), std::move(m));
 }
 
 VALUE mat_from_binary(Args& args) {
@@ -273,9 +286,11 @@ VALUE mat_convert_to(Args& args) {
   return put(std::move(dst));
 }
 
-VALUE mat_dup(Args& args) {
+VALUE mat_initialize_copy(Args& args) {
+  Object other;
+  args.required("other", other);
   args.done();
-  return put(self_mat(args).clone());
+  return set_mat(args.self(), to_mat(other).m.clone());
 }
 
 // Compares the bytes: a NaN equals itself, and 0.0 does not equal -0.0.
@@ -487,18 +502,30 @@ VALUE mat_from_points(Args& args) {
 
 // ---- Contours ----
 
-VALUE contour_new(Args& args) {
-  Contour result;
-  args.required("points", result.points);
+VALUE set_contour(VALUE self, std::vector<cv::Point>&& points) {
+  check_frozen(self);
+  Contour& contour = convert<Contour&>(self);
+  if (!contour.points.empty()) throw Rice::Exception(rb_eTypeError, "already initialized");
+  contour.points = std::move(points);
+  return self;
+}
+
+VALUE contour_initialize(Args& args) {
+  std::vector<cv::Point> points;
+  args.required("points", points);
   args.done();
-  return put(std::move(result));
+  return set_contour(args.self(), std::move(points));
 }
 
 const Contour& self_contour(const Args& args) { return convert<Contour&>(args.self()); }
 
-VALUE contour_dup(Args& args) {
+VALUE contour_initialize_copy(Args& args) {
+  Object other;
+  args.required("other", other);
   args.done();
-  return put(Contour(self_contour(args)));
+  if (!Data_Type<Contour>::is_descendant(other))
+    throw Rice::Exception(rb_eTypeError, "expected a RbCV::Contour, got %s", rb_obj_classname(other));
+  return set_contour(args.self(), std::vector<cv::Point>(convert<Contour&>(other).points));
 }
 
 VALUE contour_to_a(Args& args) {
@@ -682,15 +709,18 @@ void init() {
     for (auto& [name, function] : methods) protect(rb_define_method, owner, name, RUBY_METHOD_FUNC(function), -1);
   };
   // lib/rbcv.rb has more.
-  define(rb_cContour, {{"new", method<contour_new>}},
-         {{"to_a", method<contour_to_a>}, {"size", method<contour_size>}, {"dup", method<contour_dup>}});
+  rb_define_alloc_func(rb_cContour, allocate_data<Contour>);
+  rb_define_alloc_func(rb_cMat, allocate_data<Mat>);
+  define(rb_cContour, {},
+         {{"initialize", method<contour_initialize>}, {"initialize_copy", method<contour_initialize_copy>}, {"to_a", method<contour_to_a>}, {"size", method<contour_size>}});
   define(rb_cMat,
-         {{"new", method<mat_new>}, {"from_binary", method<mat_from_binary>}, {"from_array", method<mat_from_array>},
+         {{"from_binary", method<mat_from_binary>}, {"from_array", method<mat_from_array>},
           {"from_points", method<mat_from_points>}},
-         {{"rows", method<mat_number<rows>>}, {"cols", method<mat_number<cols>>}, {"shape", method<mat_shape>},
+         {{"initialize", method<mat_initialize>}, {"initialize_copy", method<mat_initialize_copy>},
+          {"rows", method<mat_number<rows>>}, {"cols", method<mat_number<cols>>}, {"shape", method<mat_shape>},
           {"width", method<mat_number<cols>>}, {"height", method<mat_number<rows>>}, {"size", method<mat_size>},
           {"channels", method<mat_number<channels>>}, {"type", method<mat_number<type>>}, {"empty?", method<mat_empty>},
-          {"dup", method<mat_dup>}, {"==", method<mat_equal>}, {"inspect", method<mat_inspect>},
+          {"==", method<mat_equal>}, {"inspect", method<mat_inspect>},
           {"to_binary", method<mat_to_binary>}, {"to_a", method<mat_to_a>}, {"crop", method<mat_crop, mat_crop_rect>},
           {"convert_to", method<mat_convert_to>},
           {"[]", method<mat_at>}, {"[]=", method<mat_set_at>}, {"fill", method<mat_fill>}});

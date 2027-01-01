@@ -103,7 +103,7 @@ class TestMat < Minitest::Test
     assert_raises(TypeError) { Mat.new(nil, 1) }
     assert_raises(TypeError) { Mat.from_binary(nil, 1, 1) }
     assert_raises(RangeError) { Mat.new(2**40, 1) }
-    assert_raises(StandardError) { Mat.allocate.rows }
+    assert_equal 0, Mat.allocate.rows
   end
 
   def test_opencv_errors_become_rbcv_error
@@ -179,5 +179,39 @@ class TestMat < Minitest::Test
     300.times { Mat.new(2000, 2000, RbCV::CV_8UC3) } # 3.6 GB in total
     peak_mb = File.read("/proc/self/status")[/VmHWM:\s+(\d+)/, 1].to_i / 1024
     assert_operator peak_mb, :<, 1000
+  end
+
+  class Photo < RbCV::Mat
+    attr_reader :title
+
+    def initialize(title, *)
+      super(*)
+      @title = title
+    end
+  end
+  private_constant :Photo
+
+  def test_subclass
+    photo = Photo.new("cat", 2, 3, :cv_8uc1, 7)
+    copy = photo.dup
+    copy[0, 0] = 1
+    assert_equal [Photo, "cat", [[7, 7, 7], [7, 7, 7]]], [photo.class, photo.title, photo.to_a]
+    assert_equal [Photo, "cat", [[1, 7, 7], [7, 7, 7]]], [copy.class, copy.title, copy.to_a]
+    assert_instance_of RbCV::Mat, photo.blur([1, 1])
+    outline = Class.new(RbCV::Contour)
+    assert_instance_of outline, outline.new([[1, 2]]).dup
+  end
+
+  def test_initialize_only_once
+    mat = RbCV::Mat.new(2, 2, :cv_8uc1)
+    assert_raises(TypeError) { mat.send(:initialize, 3, 3) }
+    assert_raises(TypeError) { mat.send(:initialize_copy, RbCV::Mat.new(3, 3)) }
+    assert_raises(TypeError) { RbCV::Contour.new([[1, 2]]).send(:initialize, [[3, 4]]) }
+    assert_raises(TypeError) { RbCV::Mat.allocate.send(:initialize_copy, 1) }
+    assert_raises(TypeError) { RbCV::Contour.allocate.send(:initialize_copy, 1) }
+    assert_empty RbCV::Mat.allocate
+    assert_predicate mat.dup.freeze.clone, :frozen?
+    refute_predicate mat.dup.freeze.dup, :frozen?
+    refute_predicate mat.freeze.clone(freeze: false), :frozen?
   end
 end

@@ -5320,8 +5320,8 @@ module RbCV
 
     # OpenCV: cv::GFTTDetector::setGradientSize
     #
-    #   gradient_size = gradient_size_ -> self
-    def gradient_size=(gradient_size_); end
+    #   gradient_size = gradient_size -> self
+    def gradient_size=(gradient_size); end
 
     # OpenCV: cv::GFTTDetector::getGradientSize
     #

@@ -100,15 +100,13 @@ module RbCV
   class Contour
     include Enumerable[Point]
 
-    def self.new: (Array[point] points) -> Contour
-                | (points: Array[point]) -> Contour
+    def initialize: (Array[point] points) -> void
+                  | (points: Array[point]) -> void
 
     def to_a: () -> Array[Point]
     def size: () -> Integer
     def each: () { (Point) -> void } -> self
             | () -> Enumerator[Point, self]
-    def clone: (?freeze: bool?) -> Contour
-    def dup: () -> Contour
     def ==: (untyped other) -> bool
     def eql?: (untyped other) -> bool
     def hash: () -> Integer
@@ -222,8 +220,8 @@ module RbCV
   # Functions of OpenCV are in generated.rbs. All arguments can also be passed as keywords.
   class Mat
     # Filled with 0 without a color.
-    def self.new: (Integer rows, Integer cols, ?mat_types pos_type, ?color? pos_color, ?type: mat_types, ?color: color?) -> Mat
-                | (rows: Integer, cols: Integer, ?type: mat_types, ?color: color?) -> Mat
+    def initialize: (Integer rows, Integer cols, ?mat_types pos_type, ?color? pos_color, ?type: mat_types, ?color: color?) -> void
+                  | (rows: Integer, cols: Integer, ?type: mat_types, ?color: color?) -> void
     def self.from_binary: (String data, Integer rows, Integer cols, ?mat_types pos_type, ?type: mat_types) -> Mat
                         | (data: String, rows: Integer, cols: Integer, ?type: mat_types) -> Mat
     # Rows of numbers, or of one Array per element if type has several channels.
@@ -241,8 +239,6 @@ module RbCV
     def channels: () -> Integer
     def type: () -> Integer
     def empty?: () -> bool
-    def clone: (?freeze: bool?) -> Mat
-    def dup: () -> Mat
     # Whether other is a Mat of the same shape and type with the same bytes. See compare for each element.
     def ==: (untyped other) -> bool
     # Such as #<RbCV::Mat 60x80 CV_8UC3>

@@ -8,6 +8,10 @@ cflags = pkg_config("opencv5", "cflags") or abort <<~MSG
     Linux: build it from source, see https://github.com/DoiYu1025/rbcv#installation
   If it is installed, add the directory of opencv5.pc to PKG_CONFIG_PATH.
 MSG
+version = pkg_config("opencv5", "modversion").to_s
+if Gem::Version.new(version) < Gem::Version.new("5.1")
+  abort "RbCV needs OpenCV 5.1 or later, but pkg-config found #{version}. Update it, or set PKG_CONFIG_PATH."
+end
 modules = %w[
   core flann geometry imgproc features imgcodecs videoio video photo stereo calib objdetect dnn ptcloud
   stitching highgui

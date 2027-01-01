@@ -1775,7 +1775,7 @@ def snake(name):
     for word, spelling in {"PnP": "Pnp", "P3P": "P3p", "OpenCL": "Opencl", "NaNs": "Nans", "NVidia": "Nvidia", "CPUs": "Cpus", "TFLite": "Tflite", "ROIs": "Rois", "OCRHMM": "OcrHmm", "2D": "2d", "3D": "3d"}.items():
         name = name.replace(word, spelling)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
-    return re.sub(r"([a-z\d])([A-Z])", r"\1_\2", name).lower()
+    return re.sub(r"([a-z\d])([A-Z])", r"\1_\2", name).lower().rstrip("_")
 
 
 # They compute the matrix with which warp_perspective and perspective_transform move points.

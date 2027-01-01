@@ -4346,17 +4346,17 @@ end
 module RbCV
   module Reg
   class MapperPyramid
-    #   num_lev_ -> Integer
-    def num_lev_; end
+    #   num_lev -> Integer
+    def num_lev; end
 
-    #   num_lev_ = num_lev_ -> self
-    def num_lev_=(num_lev_); end
+    #   num_lev = num_lev -> self
+    def num_lev=(num_lev); end
 
-    #   num_iter_per_scale_ -> Integer
-    def num_iter_per_scale_; end
+    #   num_iter_per_scale -> Integer
+    def num_iter_per_scale; end
 
-    #   num_iter_per_scale_ = num_iter_per_scale_ -> self
-    def num_iter_per_scale_=(num_iter_per_scale_); end
+    #   num_iter_per_scale = num_iter_per_scale -> self
+    def num_iter_per_scale=(num_iter_per_scale); end
 
     # OpenCV: cv::reg::MapperPyramid::MapperPyramid
     #
@@ -7689,8 +7689,8 @@ module RbCV
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::setNumOctaves
     #
-    #   num_octaves = num_octaves_ -> self
-    def num_octaves=(num_octaves_); end
+    #   num_octaves = num_octaves -> self
+    def num_octaves=(num_octaves); end
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::getNumOctaves
     #
@@ -7699,8 +7699,8 @@ module RbCV
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::setCornThresh
     #
-    #   corn_thresh = corn_thresh_ -> self
-    def corn_thresh=(corn_thresh_); end
+    #   corn_thresh = corn_thresh -> self
+    def corn_thresh=(corn_thresh); end
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::getCornThresh
     #
@@ -7709,8 +7709,8 @@ module RbCV
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::setDOGThresh
     #
-    #   dog_thresh = dog_thresh_ -> self
-    def dog_thresh=(dog_thresh_); end
+    #   dog_thresh = dog_thresh -> self
+    def dog_thresh=(dog_thresh); end
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::getDOGThresh
     #
@@ -7719,8 +7719,8 @@ module RbCV
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::setMaxCorners
     #
-    #   max_corners = max_corners_ -> self
-    def max_corners=(max_corners_); end
+    #   max_corners = max_corners -> self
+    def max_corners=(max_corners); end
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::getMaxCorners
     #
@@ -7729,8 +7729,8 @@ module RbCV
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::setNumLayers
     #
-    #   num_layers = num_layers_ -> self
-    def num_layers=(num_layers_); end
+    #   num_layers = num_layers -> self
+    def num_layers=(num_layers); end
 
     # OpenCV: cv::xfeatures2d::HarrisLaplaceFeatureDetector::getNumLayers
     #

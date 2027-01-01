@@ -6,19 +6,8 @@ require "rbcv/rbcv"
 
 # OpenCV 5 for Ruby. Most methods are defined by the extension.
 module RbCV
-  # Like Object#clone, for the classes of the extension, which define dup.
-  module CloneFromDup
-    def clone(freeze: nil)
-      freeze = frozen? if freeze.nil?
-      freeze ? dup.freeze : dup
-    end
-  end
-  private_constant :CloneFromDup
-
   # An image or a matrix.
   class Mat
-    include CloneFromDup
-
     # The points of a Mat with two or three channels or columns, as good_features_to_track and others return them.
     def points
       size = channels == 1 ? cols : channels
@@ -29,7 +18,6 @@ module RbCV
 
   # The outline of a shape, as returned by Mat#find_contours. Its points are Integers.
   class Contour
-    include CloneFromDup
     include Enumerable
 
     # Yields each Point.
