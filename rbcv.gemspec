@@ -5,20 +5,20 @@ require_relative "lib/rbcv/version"
 Gem::Specification.new do |spec|
   spec.name = "rbcv"
   spec.version = RbCV::VERSION
-  spec.authors = ["DoiYu1025"]
+  spec.authors = ["Doiyun"]
 
   spec.summary = "OpenCV 5 bindings for Ruby"
   spec.description = "Nearly all functions of OpenCV 5 with a Ruby-style API: image processing, video, " \
                      "neural networks, detection, calibration, and the modules of opencv_contrib if they are installed."
-  spec.homepage = "https://github.com/DoiYu1025/rbcv"
+  spec.homepage = "https://github.com/Doiyun/rbcv"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.3.0"
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
-  spec.metadata["source_code_uri"] = "https://github.com/DoiYu1025/rbcv/tree/main"
-  spec.metadata["changelog_uri"] = "https://github.com/DoiYu1025/rbcv/blob/main/CHANGELOG.md"
+  spec.metadata["source_code_uri"] = "https://github.com/Doiyun/rbcv/tree/main"
+  spec.metadata["changelog_uri"] = "https://github.com/Doiyun/rbcv/blob/main/CHANGELOG.md"
 
-  spec.metadata["documentation_uri"] = "https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.md"
-  spec.metadata["bug_tracker_uri"] = "https://github.com/DoiYu1025/rbcv/issues"
+  spec.metadata["documentation_uri"] = "https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.md"
+  spec.metadata["bug_tracker_uri"] = "https://github.com/Doiyun/rbcv/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
   # Specify which files should be added to the gem when it is released.

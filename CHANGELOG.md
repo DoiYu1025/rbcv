@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+## [0.1.1] - 2027-01-01
+
+- The author and the GitHub account are now named Doiyun, and the repository is at https://github.com/Doiyun/rbcv
+
 ## [0.1.0] - 2027-01-01
 
 - `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers

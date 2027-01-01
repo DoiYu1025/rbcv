@@ -5,7 +5,7 @@ require "mkmf-rice"
 cflags = pkg_config("opencv5", "cflags") or abort <<~MSG
   OpenCV 5 was not found by pkg-config. Install it first:
     macOS: brew install opencv
-    Linux: build it from source, see https://github.com/DoiYu1025/rbcv#installation
+    Linux: build it from source, see https://github.com/Doiyun/rbcv#installation
   If it is installed, add the directory of opencv5.pc to PKG_CONFIG_PATH.
 MSG
 version = pkg_config("opencv5", "modversion").to_s

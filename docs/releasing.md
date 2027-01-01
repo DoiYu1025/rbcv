@@ -1,6 +1,6 @@
 # 公開の手順
 
-RubyGems.org に新しい版を公開する手順。公開するのは `DoiYu1025` 本人だけで、CI からは公開しない。
+RubyGems.org に新しい版を公開する手順。公開するのは `Doiyun` 本人だけで、CI からは公開しない。
 
 同じ番号の版は、公開したら取り消しても二度と使えない。「3. 公開前の確認」までは何度でもやり直せる。
 
@@ -12,7 +12,7 @@ RubyGems.org に新しい版を公開する手順。公開するのは `DoiYu102
 - GitHub のリポジトリの Settings で「Private vulnerability reporting」を有効にする。`SECURITY.md` がこの窓口を案内している。次の結果が `{"enabled":true}` になればよい。
 
   ```sh
-  gh api repos/DoiYu1025/rbcv/private-vulnerability-reporting
+  gh api repos/Doiyun/rbcv/private-vulnerability-reporting
   ```
 
 ## 2. 公開する版の PR
