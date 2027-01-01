@@ -66,6 +66,9 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 
 - API を増やす、変えるときは、Ruby らしく使えるかを毎回確かめる。確かめ方、今の API の形、改良の候補は `.claude/rules/ruby-api.md` にある。
 - メソッドの追加には `add-opencv-binding` スキルを使う。
+- 文書を書く、直すときは、英語は `humanizer`、日本語は `yomiyasu` スキルで仕上げる。どちらも、原文や資料にない事実を足さない。足したほうがよい事実があれば、本文には入れずに利用者に伝える。
+  - `yomiyasu` は [nanaism/yomiyasu](https://github.com/nanaism/yomiyasu) 3.6.1（コミット `c39bffb`）のまま。手で編集しない。
+  - `humanizer` は [blader/humanizer](https://github.com/blader/humanizer) 5.0.2（コミット `4440bf2`）を、事実を書き足さないように変えたもの。本家から更新するときは、この変更を残す。
 - コミットの前に `bundle exec rake` を最後まで通し、RuboCop の指摘が 0 件なのを見てから push する。
 - 利用者から見える変更は `CHANGELOG.md` に書く。OpenCV と使い方や値が違うものは `docs/from-opencv.md` と日本語版にも書き、書いた内容は動かして確かめる。README の例は、書いたとおりに動かして確かめる。
 - 調べた結果、直さなかったものとその理由、確かめていないことは `docs/full-api-plan.md` に書く。数は、実行した出力から写す。
