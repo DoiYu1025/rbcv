@@ -53,21 +53,23 @@ OPENCV_ENABLE_NONFREE=ON bin/build-opencv ~/.local/opencv5-nonfree
 require "rbcv"
 
 image = RbCV::Mat.imread("in.png")
-gray = image.cvt_color(RbCV::COLOR_BGR2GRAY).gaussian_blur([5, 5], 0)
-binary = gray.threshold(0, 255, RbCV::THRESH_BINARY | RbCV::THRESH_OTSU).image
-contours = binary.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE).contours
+gray = image.cvt_color(:bgr2gray).gaussian_blur([5, 5], 0)
+binary = gray.threshold(0, 255, [:binary, :otsu]).image
+contours = binary.find_contours(:external, :approx_simple).contours
 
 image.draw_contours(contours, -1, [0, 0, 255], thickness: 3).imwrite("out.png")
 ```
 
+Symbols such as `:bgr2gray` stand for the constants of OpenCV, here `RbCV::COLOR_BGR2GRAY`, which work too. [The list of symbols](https://github.com/DoiYu1025/rbcv/blob/main/docs/symbols.md) has all of them.
+
 Find red areas and get their position:
 
 ```ruby
-kernel = RbCV::Mat.structuring_element(RbCV::MORPH_RECT, [3, 3])
-mask = image.cvt_color(RbCV::COLOR_BGR2HSV)
+kernel = RbCV::Mat.structuring_element(:rect, [3, 3])
+mask = image.cvt_color(:bgr2hsv)
             .in_range([0, 100, 100], [10, 255, 255])
-            .morphology_ex(RbCV::MORPH_OPEN, kernel)
-contours = mask.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE).contours
+            .morphology_ex(:open, kernel)
+contours = mask.find_contours(:external, :approx_simple).contours
 contours.each do |contour|
   next if contour.area < 100
 
@@ -79,8 +81,8 @@ end
 Find circles and lines, and draw them:
 
 ```ruby
-gray = image.cvt_color(RbCV::COLOR_BGR2GRAY).gaussian_blur([5, 5], 0)
-gray.hough_circles(RbCV::HOUGH_GRADIENT, 1, 20, param2: 30).each do |circle|
+gray = image.cvt_color(:bgr2gray).gaussian_blur([5, 5], 0)
+gray.hough_circles(:gradient, 1, 20, param2: 30).each do |circle|
   image.circle(circle.center.round, circle.radius.round, [0, 255, 0], thickness: 2)
 end
 gray.canny(50, 150).hough_lines_p(1, Math::PI / 180, 50, min_line_length: 50).each do |line|
@@ -102,7 +104,7 @@ Write a video:
 ```ruby
 codec = RbCV::VideoWriter.fourcc(*"mp4v".chars)
 RbCV::VideoWriter.open("out.mp4", codec, 30, [640, 480]) do |video|
-  60.times { |i| video << RbCV::Mat.new(480, 640, RbCV::CV_8UC3).circle([i * 10, 240], 20, [0, 0, 255], RbCV::FILLED) }
+  60.times { |i| video << RbCV::Mat.new(480, 640, :cv_8uc3).circle([i * 10, 240], 20, [0, 0, 255], :filled) }
 end
 ```
 
@@ -112,7 +114,7 @@ Find the same points in two images:
 orb = RbCV::ORB.new(nfeatures: 1000)
 first = orb.detect_and_compute(image1, nil)
 second = orb.detect_and_compute(image2, nil)
-matches = RbCV::BFMatcher.new(RbCV::NORM_HAMMING, true).match(first.descriptors, second.descriptors).min_by(50, &:distance)
+matches = RbCV::BFMatcher.new(:hamming, true).match(first.descriptors, second.descriptors).min_by(50, &:distance)
 
 RbCV::Mat.draw_matches(image1, first.keypoints, image2, second.keypoints, matches).imwrite("matches.png")
 ```
@@ -155,11 +157,11 @@ end
 Learn from examples, with the module ml of opencv_contrib:
 
 ```ruby
-samples = RbCV::Mat.from_array([[1, 1], [2, 1], [8, 9], [9, 8]], RbCV::CV_32FC1)
-labels = RbCV::Mat.from_array([[0], [0], [1], [1]], RbCV::CV_32SC1)
+samples = RbCV::Mat.from_array([[1, 1], [2, 1], [8, 9], [9, 8]], :cv_32fc1)
+labels = RbCV::Mat.from_array([[0], [0], [1], [1]], :cv_32sc1)
 svm = RbCV::ML::SVM.new
-svm.train(samples, RbCV::ML::ROW_SAMPLE, labels)
-svm.predict(RbCV::Mat.from_array([[7, 7]], RbCV::CV_32FC1)).results.to_a # => [[1.0]]
+svm.train(samples, :row_sample, labels)
+svm.predict(RbCV::Mat.from_array([[7, 7]], :cv_32fc1)).results.to_a # => [[1.0]]
 ```
 
 Read a QR code:
@@ -178,7 +180,7 @@ puts code.text unless code.text.empty?
 | `cv::GaussianBlur(src, dst, Size(5, 5), 0)` | `src.gaussian_blur([5, 5], 0)` |
 | `cv::contourArea(contour)` | `contour.area` (`mat.contour_area` for points in a `Mat`) |
 | `cv::merge(channels, dst)` | `RbCV::Mat.merge(channels)` |
-| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(RbCV::CV_32FC1, 1 / 255.0)` (the channels stay as they are) |
+| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(:cv_32fc1, 1 / 255.0)` (the channels stay as they are) |
 | `cv::getTickCount()`, `cv::setNumThreads(4)` | `RbCV.tick_count`, `RbCV.num_threads = 4` |
 | `cv::createCLAHE(2.0)`, `cv::ORB::create(1000)` | `RbCV::CLAHE.new(2.0)`, `RbCV::ORB.new(1000)` |
 | `clahe->getClipLimit()`, `clahe->setClipLimit(3)` | `clahe.clip_limit`, `clahe.clip_limit = 3` |
@@ -188,13 +190,16 @@ puts code.text unless code.text.empty?
 | `cv::ximgproc::thinning(src, dst)`, `cv::ml::SVM::create()` | `src.thinning`, `RbCV::ML::SVM.new` |
 | `cv::ocl::useOpenCL()`, `cv::fisheye::undistortImage(...)` | `RbCV::OCL.use_opencl?`, `mat.fisheye_undistort_image(...)` |
 
-- Arguments are in OpenCV's order, without the outputs. All can also be given as keywords: `gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_WRAP)`.
+- Arguments are in OpenCV's order, without the outputs. All can also be given as keywords: `gaussian_blur([5, 5], 0, border_type: :wrap)`.
+- A constant can be a symbol: its name in lower case, without the part that the whole group has in common. An `Array` combines flags: `[:binary, :otsu]`.
 - Several results come as one object, whose members have the names of the outputs: `mat.find_contours(...)` has `contours` and `hierarchy`.
 - Detectors that find several things return an `Array` with one object for each.
-- Points, sizes and rectangles are `RbCV::Point`, `Size` and `Rect` objects. As arguments, arrays such as `[x, y]` work too.
+- Points, sizes and rectangles are `RbCV::Point`, `Size` and `Rect` objects. As arguments, arrays such as `[x, y]` work too, and `[[x, y], ...]` for a list of points.
 - `image[x, y]` has x first, `image.crop` makes a copy, and `Mat` has no operators such as `+`.
 
 [Coming from OpenCV](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.md) ([日本語](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.ja.md)) explains the differences, also for users of Python. To look up a function by its name in OpenCV, see the tables for [the main modules](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names.md) and [opencv_contrib](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names-contrib.md).
+
+The names of all arguments are in the documentation of the gem: `ri RbCV::Mat#gaussian_blur`, or the completion of irb. Ruby itself cannot show them, because the methods are written in C++.
 
 ### Notes
 
@@ -206,7 +211,7 @@ puts code.text unless code.text.empty?
 - Failures raise `RbCV::Error`, including an unreadable file in `imread`. Detectors that find nothing return `nil` or empty results.
 - Windows (`imshow` and others) need an OpenCV with a GUI, such as Homebrew's. The one from `bin/build-opencv` has none, and they raise `RbCV::Error`.
 - Methods that do not modify a `Mat` release the GVL. Do not draw on a `Mat` while another thread is processing it.
-- `VideoCapture.new(io, RbCV::CAP_FFMPEG, [])` reads a video from an `IO` or `StringIO`.
+- `VideoCapture.new(io, :ffmpeg, [])` reads a video from an `IO` or `StringIO`.
 - An error in a block for a trackbar or the mouse is raised by the method that called it, such as `RbCV.wait_key`.
 - Other objects, such as `ORB` and `VideoCapture`, raise `RbCV::Error` when two threads use one at the same time. Make one for each thread.
 - `Mat#to_binary` and `Mat.from_binary` exchange raw pixels, for example with Numo::NArray.

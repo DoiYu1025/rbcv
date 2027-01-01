@@ -18,6 +18,13 @@ module RbCV
   # An image or a matrix.
   class Mat
     include CloneFromDup
+
+    # The points of a Mat with two or three channels or columns, as good_features_to_track and others return them.
+    def points
+      size = channels == 1 ? cols : channels
+      klass = { 2 => Point, 3 => Point3 }[size] or raise ArgumentError, "expected two or three numbers for each point"
+      to_a.flatten.each_slice(size).map { |numbers| klass.new(*numbers) }
+    end
   end
 
   # The outline of a shape, as returned by Mat#find_contours. Its points are Integers.

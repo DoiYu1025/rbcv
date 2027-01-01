@@ -21,6 +21,11 @@
 - `VideoCapture` from an `IO`
 - The modules of opencv_contrib that OpenCV was built with, such as `ML`, `Face`, `XImgProc`, `XFeatures2D`, `Optflow`, `Legacy` and `TrackerCSRT`; `RbCV::CONTRIB_MODULES` lists them
 - `Mat#==` compares the content, and `Mat#inspect` shows the size and type
+- `Mat#mean`, `Mat#sum` and `Mat#trace` return one number for each channel
 - `FileNode#value`, `FileNode#children` and `FileNode#each` read lists and maps in a `FileStorage`
+- Symbols for the constants of OpenCV: `image.cvt_color(:bgr2gray)`, `[:binary, :otsu]` for combined flags, and `params: { jpeg_quality: 90 }`. `docs/symbols.md` lists them
+- Arrays of points and small matrices as arguments, also with Floats; `Mat.from_points` and `Mat#points`
+- Arguments that a function reads and writes, such as the mask of `grab_cut`, can be left out with keywords
+- The documentation for `ri` and irb has the names of all arguments
 - Damaged models, cascades, point clouds and matrices in files raise `RbCV::Error` instead of crashing
 - What OpenCV keeps behind `OPENCV_ENABLE_NONFREE`, such as `XFeatures2D::SURF`. It raises `RbCV::Error` unless OpenCV was built with that option, and `RbCV::NONFREE` tells whether it was

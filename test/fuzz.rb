@@ -84,7 +84,7 @@ class FuzzCall
     ["Mat", :convert_to, false, ["int double? double?"]],
     ["RbCV", :create_trackbar, true, ["String String int int"]], ["RbCV", :set_mouse_callback, true, ["String"]],
     ["RbCV", :create_button, true, ["String int? bool?"]], ["Mat", :to_a, false, [""]],
-    ["Mat", :to_binary, false, [""]],
+    ["Mat", :to_binary, false, [""]], ["Mat", :points, false, [""]],
     ["Mat", :clone, false, [""]], ["Mat", :==, false, ["Mat"]], ["Mat", :inspect, false, [""]],
     ["FileNode", :children, false, [""]], ["FileNode", :value, false, [""]],
     ["Contour", :eql?, false, ["Mat"]], ["Contour", :hash, false, [""]], ["Contour", :inspect, false, [""]]
@@ -339,7 +339,8 @@ class FuzzCall
 
   # Leaves out some of the optional arguments.
   def given(types)
-    required = types.count { |type| !type.end_with?("?") }
+    # An optional argument may come before a required one.
+    required = (types.rindex { |type| !type.end_with?("?") } || -1) + 1
     types.first(rand(required..types.size)).map { |type| type.delete("?") }
   end
 
@@ -406,6 +407,8 @@ class FuzzCall
   end
 
   def any_input(type)
+    return rows_of_numbers if rand(6).zero?
+
     return mat if type == "InOut" || rand(6).positive?
 
     pick([-> { contour }, -> { Array.new(rand(1..5)) { float } }, -> { float }]).call
@@ -452,6 +455,14 @@ class FuzzCall
     count = @size.first
     rows, cols = pick([[3, 3], [3, 3], [2, 3], [3, 4], [3, 1], [1, 5], [count, 2], [count, 2], [count, 3], [count, 1]])
     Mat.from_array(Array.new(rows) { Array.new(cols) { rand(9).zero? ? float : rand(-9.0..9.0) } }, @real)
+  end
+
+  # Arrays that become points or a matrix.
+  def rows_of_numbers
+    return Array.new(rand(0..6)) { either(Point, near, near) } if rand(3).zero?
+
+    cols = rand(1..4)
+    Array.new(rand(1..6)) { Array.new(cols) { rand(2).zero? ? near : float } }
   end
 
   # Mats of one call mostly share size and depth; many functions need that.

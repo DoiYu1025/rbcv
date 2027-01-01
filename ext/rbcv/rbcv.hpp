@@ -378,6 +378,42 @@ inline void get(VALUE v, size_t& out) {
 template <typename T, std::enable_if_t<std::is_enum_v<T>, int> = 0>
 void get(VALUE v, T& out) { out = static_cast<T>(convert<int>(v)); }
 
+// The constants of OpenCV that an argument takes, and the symbols for them: :bgr2gray for COLOR_BGR2GRAY.
+struct Symbols {
+  bool flags;  // whether they can be combined, as in [:binary, :otsu]
+  std::vector<std::pair<const char*, long long>> values;
+  // Raises for an unknown name.
+  long long operator[](const std::string& name) const;
+};
+inline std::string symbol_name(VALUE v) { return Rice::String(protect(rb_sym2str, v)).str(); }
+// The value of an IMWRITE_* setting and similar ones: a number, true, false, or the rest of the name of a constant.
+// {png_strategy: :filtered} is IMWRITE_PNG_STRATEGY, IMWRITE_PNG_STRATEGY_FILTERED.
+void get_settings(VALUE hash, std::vector<int>& out, const Symbols& symbols);
+
+template <typename T>
+void get(VALUE v, T& out, const Symbols& symbols) {
+  if (RB_SYMBOL_P(v)) {
+    out = static_cast<T>(symbols[symbol_name(v)]);
+  } else if (symbols.flags && RB_TYPE_P(v, T_ARRAY)) {
+    long long sum = 0;
+    for (long i = 0; i < RARRAY_LEN(v); ++i) {
+      VALUE item = rb_ary_entry(v, i);
+      int n;
+      if (RB_SYMBOL_P(item)) sum |= symbols[symbol_name(item)];
+      else get(item, n), sum |= n;
+    }
+    out = static_cast<T>(sum);
+  } else {
+    get(v, out);
+  }
+}
+inline void get(VALUE v, std::vector<int>& out, const Symbols& symbols) {
+  if (RB_TYPE_P(v, T_HASH)) return get_settings(v, out, symbols);
+  Items a(v);
+  out.assign(a.size(), 0);
+  for (long i = 0; i < a.size(); ++i) get(a[i], out[i], symbols);
+}
+
 inline void get(VALUE v, std::string& out) { out = Rice::String(v).str(); }
 // One character, or true or false in a mask.
 inline void get(VALUE v, char& out) {
@@ -470,10 +506,11 @@ inline void get(VALUE v, cv::Scalar& out) {
   if (a.size() < 1 || a.size() > 4) throw std::invalid_argument("a color must have 1 to 4 values");
   for (long i = 0; i < a.size(); ++i) get(a[i], out[static_cast<int>(i)]);
 }
+extern const Symbols criteria_types;
 inline void get(VALUE v, cv::TermCriteria& out) {
   Items a(v);
   if (a.size() != 3) throw std::invalid_argument("expected criteria: [type, max_count, epsilon]");
-  get(a[0], out.type);
+  get(a[0], out.type, criteria_types);
   get(a[1], out.maxCount);
   get(a[2], out.epsilon);
 }
@@ -605,8 +642,37 @@ void get(VALUE v, std::vector<T>& out) {
   }
 }
 
-// A Mat, a Contour, points as [[x, y], ...] of Integers, or a color or number
-// (as in `image.add(10)`). nil means "none".
+// Points with 2 or 3 numbers. Only Integers become CV_32S, as drawing needs, and anything else CV_32F.
+inline cv::Mat points_of(const Items& a) {
+  if (a.size() == 0) return cv::Mat(0, 1, CV_32SC2);
+  if (a.size() > INT_MAX) throw std::invalid_argument("there are too many points");
+  long count = 0;
+  bool whole = true;
+  std::vector<double> numbers;
+  for (long i = 0; i < a.size(); ++i) {
+    Items point(array_of(array_of(a[i], rb_cPoint), rb_cPoint3));
+    if (i == 0) count = point.size();
+    if ((count != 2 && count != 3) || point.size() != count)
+      throw std::invalid_argument("expected points as [[x, y], ...] or [[x, y, z], ...]; use Mat.from_array for other lists");
+    for (long j = 0; j < count; ++j) {
+      VALUE number = point[j];
+      if (RB_INTEGER_TYPE_P(number)) {
+        int n;
+        get(number, n);  // fails for one that is too large
+        numbers.push_back(n);
+      } else {
+        whole = false;
+        numbers.emplace_back();
+        get(number, numbers.back());
+      }
+    }
+  }
+  cv::Mat result;
+  cv::Mat(numbers).reshape(static_cast<int>(count), static_cast<int>(a.size())).convertTo(result, whole ? CV_32S : CV_32F);
+  return result;
+}
+
+// A Mat, a Contour, points as [[x, y], ...], or a color or number (as in `image.add(10)`). nil means "none".
 inline void get(VALUE v, cv::Mat& out) {
   if (NIL_P(v)) {
     out = cv::Mat();
@@ -621,22 +687,48 @@ inline void get(VALUE v, cv::Mat& out) {
       get(v, numbers);
       out = cv::Mat(numbers, true);
     } else {
-      std::vector<cv::Point> points;
-      Items a(v);
-      for (long i = 0; i < a.size(); ++i) {
-        Items point(array_of(a[i], rb_cPoint));
-        for (long j = 0; j < point.size(); ++j)
-          if (!RB_INTEGER_TYPE_P(point[j]))
-            throw std::invalid_argument("points in an Array must be Integers; use Mat.from_array for other types");
-        points.emplace_back();
-        get(point.value(), points.back());
-      }
-      out = points.empty() ? cv::Mat(0, 1, CV_32SC2) : cv::Mat(points, true);
+      out = points_of(Items(v));
     }
   } else {
     out = to_mat(v).m;
   }
 }
+// For functions that only take points with Floats.
+inline void get_points(VALUE v, cv::Mat& out) {
+  get(v, out);
+  if (!Rice::Data_Type<Mat>::is_descendant(v) && out.depth() == CV_32S) out.convertTo(out, CV_32F);
+}
+// For functions that draw.
+inline void get_pixels(VALUE v, cv::Mat& out) {
+  get(v, out);
+  if (!RB_TYPE_P(v, T_ARRAY)) return;
+  if (out.type() == CV_32FC2) throw std::invalid_argument("the points must be Integers; Point#round rounds them");
+  if (out.type() != CV_32SC2) throw std::invalid_argument("expected points as [[x, y], ...]");
+}
+// [[1, 0], [0, 1]] is a matrix, and [1, 2] a column.
+inline void get_matrix(VALUE v, cv::Mat& out) {
+  if (!RB_TYPE_P(v, T_ARRAY) || RARRAY_LEN(v) == 0 || is_number(rb_ary_entry(v, 0))) return get(v, out);
+  Items rows(v);
+  std::vector<std::vector<double>> numbers;
+  get(v, numbers);
+  size_t width = numbers[0].size();
+  if (width == 0 || width > INT_MAX / 8 || numbers.size() > INT_MAX / 8) throw std::invalid_argument("invalid size of the matrix");
+  cv::Mat result(static_cast<int>(numbers.size()), static_cast<int>(width), CV_64F);
+  for (size_t y = 0; y < numbers.size(); ++y) {
+    if (numbers[y].size() != width) throw std::invalid_argument("every row must have the same size");
+    std::copy(numbers[y].begin(), numbers[y].end(), result.ptr<double>(static_cast<int>(y)));
+  }
+  out = result;
+}
+template <void (*read)(VALUE, cv::Mat&)>
+void get_each(VALUE v, std::vector<cv::Mat>& out) {
+  Items a(v);
+  out.assign(a.size(), cv::Mat());
+  for (long i = 0; i < a.size(); ++i) read(a[i], out[i]);
+}
+inline void get_points(VALUE v, std::vector<cv::Mat>& out) { get_each<get_points>(v, out); }
+inline void get_pixels(VALUE v, std::vector<cv::Mat>& out) { get_each<get_pixels>(v, out); }
+inline void get_matrix(VALUE v, std::vector<cv::Mat>& out) { get_each<get_matrix>(v, out); }
 
 // An image, or a number or color for all pixels of another one. As a Mat, OpenCV takes a color for an image if the
 // other one is as small, and the result can get the type of the number.
@@ -817,6 +909,18 @@ inline void get(VALUE v, InOut& out) {
   out.object = v;
   if (!NIL_P(v)) out.m = writable(v).m;
 }
+// An Array or a Contour becomes a new Mat.
+template <typename Get>
+void get_as(VALUE v, InOut& out, Get read) {
+  if (!RB_TYPE_P(v, T_ARRAY) && !Rice::Data_Type<Contour>::is_descendant(v)) return get(v, out);
+  read(v, out.m);
+}
+inline void get_points(VALUE v, InOut& out) {
+  get_as(v, out, [](VALUE points, cv::Mat& m) { get_points(points, m); });
+}
+inline void get_matrix(VALUE v, InOut& out) {
+  get_as(v, out, [](VALUE rows, cv::Mat& m) { get_matrix(rows, m); });
+}
 // Mats whose pixels the function modifies.
 struct InOutList {
   VALUE object = Qnil;
@@ -990,6 +1094,14 @@ VALUE put_each(const cv::Mat& m, F convert) {
   for (int i = 0; i < rows.rows; ++i) a.push(convert(rows.ptr<double>(i)));
   return a.value();
 }
+// Of the four numbers of a Scalar, those of the channels.
+inline int channels_of(const cv::Mat& m) { return m.channels(); }
+inline int channels_of(const std::vector<cv::Mat>& mats) { return mats.empty() ? 1 : mats[0].channels(); }
+inline VALUE put_channels(const cv::Scalar& s, int channels) {
+  List a;
+  for (int i = 0; i < std::min(channels, 4); ++i) a.push(put(s[i]));
+  return a.value();
+}
 template <typename T = double>
 VALUE put_column(const cv::Mat& m, int column, double divisor = 1) {
   return put_each(m, [=](const double* n) { return put(static_cast<T>(n[column] / divisor)); });
@@ -1065,20 +1177,35 @@ class Args {
   }
 
   template <typename T>
-  void required(const char* name, T& out) { get(need(name), out); }
+  void receiver_points(T& out) { get_points(self_, out); }
+
+  // symbols: the names that the argument takes for constants.
+  template <typename T, typename... S>
+  void required(const char* name, T& out, const S&... symbols) { get(need(name), out, symbols...); }
   void required_path(const char* name, std::string& out) { get_path(need(name), out); }
   void required_bytes(const char* name, cv::Mat& out) { get_bytes(need(name), out); }
+  template <typename T>
+  void required_points(const char* name, T& out) { get_points(need(name), out); }
+  template <typename T>
+  void required_pixels(const char* name, T& out) { get_pixels(need(name), out); }
+  template <typename T>
+  void required_matrix(const char* name, T& out) { get_matrix(need(name), out); }
 
   // Keeps the default in out when the argument is omitted or nil.
-  template <typename T>
-  void optional(const char* name, T& out) {
-    VALUE v = take(name);
-    if (v != Qundef && !NIL_P(v)) get(v, out);
+  template <typename T, typename... S>
+  void optional(const char* name, T& out, const S&... symbols) {
+    if (VALUE v = given(name); !NIL_P(v)) get(v, out, symbols...);
   }
-
   void optional_path(const char* name, std::string& out) {
-    VALUE v = take(name);
-    if (v != Qundef && !NIL_P(v)) get_path(v, out);
+    if (VALUE v = given(name); !NIL_P(v)) get_path(v, out);
+  }
+  template <typename T>
+  void optional_points(const char* name, T& out) {
+    if (VALUE v = given(name); !NIL_P(v)) get_points(v, out);
+  }
+  template <typename T>
+  void optional_matrix(const char* name, T& out) {
+    if (VALUE v = given(name); !NIL_P(v)) get_matrix(v, out);
   }
 
   // Call after reading all arguments: rejects the ones that were not read.
@@ -1105,6 +1232,10 @@ class Args {
     if (index >= given_) return named;
     if (named != Qundef) throw std::invalid_argument(std::string("argument given twice: ") + name);
     return argv_[index];
+  }
+  VALUE given(const char* name) {
+    VALUE v = take(name);
+    return v == Qundef ? Qnil : v;
   }
   VALUE need(const char* name) {
     VALUE v = take(name);

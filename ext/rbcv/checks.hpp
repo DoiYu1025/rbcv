@@ -184,11 +184,15 @@ inline void check_matrix(const cv::FileNode& node) {
   check(total <= static_cast<double>(node["data"].size()), "the size of a matrix is damaged");
 }
 
+inline bool is_matrix(const cv::FileNode& node) {
+  return node.isMap() && !node["dt"].empty() && (!node["rows"].empty() || !node["sizes"].empty());
+}
+
 // Checks all matrices in the node.
 inline void check_matrices(const cv::FileNode& node, int depth = 0) {
   check(depth < 100, "the file is nested too deeply");
   if (!node.isMap() && !node.isSeq()) return;
-  if (node.isMap() && !node["dt"].empty() && (!node["rows"].empty() || !node["sizes"].empty())) return check_matrix(node);
+  if (is_matrix(node)) return check_matrix(node);
   for (const auto& child : node) {
     if (node.isSeq() && !child.isMap() && !child.isSeq()) return;  // a list of numbers, which may be long
     check_matrices(child, depth + 1);
@@ -226,6 +230,21 @@ inline void check_ply_header(const std::string& path) {
     if (line.compare(0, 7, "element") != 0 || !(words >> element >> name)) continue;
     check((words >> count) && count <= size, "the file has fewer elements than its header says", path);
   }
+}
+
+// initialize_copy, for dup and clone of a DescriptorMatcher.
+template <typename T>
+VALUE copy_matcher(VALUE self, VALUE other) {
+  return Rice::detail::cpp_protect([&]() -> VALUE {
+    Ref<T> source;
+    source.lock(other);
+    return initialize<T>(self, std::dynamic_pointer_cast<T>(source->clone()));
+  });
+}
+
+// An image for the sums of accumulate.
+inline void prepare_sum(cv::Mat& sum, const cv::Mat& src) {
+  if (sum.empty()) sum = cv::Mat::zeros(src.size(), CV_MAKETYPE(src.depth() == CV_64F ? CV_64F : CV_32F, src.channels()));
 }
 
 // ANNIndex mixes up its memory and its files when it is not used in this order.

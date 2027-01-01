@@ -59,7 +59,7 @@ module FuzzUsual
   def gray_code = StructuredLight::GrayCodePattern.new(16, 8)
 
   def wave(size = 60)
-    settings = { width: size, height: size, nbr_of_periods: 4, set_markers: false, method_id: StructuredLight::PSP }
+    settings = { width: size, height: size, nbr_of_periods: 4, markers: false, method_id: StructuredLight::PSP }
     StructuredLight::SinusoidalPattern.new(StructuredLight::SinusoidalPattern::Params.new(**settings))
   end
 

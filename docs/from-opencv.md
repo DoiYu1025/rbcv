@@ -9,6 +9,7 @@ To look up a single function, search for its OpenCV name in [the main modules](o
 - [An example](#an-example)
 - [Names](#names)
 - [Arguments](#arguments)
+- [Symbols for constants](#symbols-for-constants)
 - [Results](#results)
 - [Results that differ from OpenCV's](#results-that-differ-from-opencvs)
 - [Mat](#mat)
@@ -39,9 +40,9 @@ for contour in contours:
 In Ruby:
 
 ```ruby
-gray = image.cvt_color(RbCV::COLOR_BGR2GRAY)
-binary = gray.threshold(0, 255, RbCV::THRESH_OTSU).image
-binary.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE).contours.each do |contour|
+gray = image.cvt_color(:bgr2gray)
+binary = gray.threshold(0, 255, :otsu).image
+binary.find_contours(:external, :approx_simple).contours.each do |contour|
   image.rectangle(contour.bounding_rect, [0, 0, 255], thickness: 2) if contour.area > 100
 end
 ```
@@ -79,11 +80,11 @@ gray.canny(50, 150)
 image.gaussian_blur([5, 5], 0)
 
 # Every argument can be a keyword. This is the best way to skip the ones before it.
-image.gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_REFLECT)
-image.resize([0, 0], fx: 0.5, fy: 0.5)
+image.gaussian_blur([5, 5], 0, border_type: :reflect)
+image.resize(fx: 0.5, fy: 0.5)
 
 # nil stands for the default value, and for "no mask" or "no matrix" (cv::noArray() or None).
-image.gaussian_blur([5, 5], 0, nil, RbCV::BORDER_REFLECT)
+image.gaussian_blur([5, 5], 0, nil, :reflect)
 ```
 
 | C++ | RbCV |
@@ -91,10 +92,40 @@ image.gaussian_blur([5, 5], 0, nil, RbCV::BORDER_REFLECT)
 | `Point(1, 2)`, `Size(5, 5)`, `Rect(0, 0, 9, 9)` | `[1, 2]`, `[5, 5]`, `[0, 0, 9, 9]`, or `Point`, `Size` and `Rect` objects |
 | `Scalar(255, 0, 0)` | `[255, 0, 0]`, or one number |
 | `Range(1, 5)` | `1...5` |
-| `TermCriteria(type, count, epsilon)` | `[type, count, epsilon]` |
+| `TermCriteria(COUNT + EPS, 30, 0.01)` | `[[:count, :eps], 30, 0.01]` |
+| A list of points: `std::vector<Point2f>`, `np.float32([[0, 0], ...])` | `[[0, 0], [0.5, 1]]`, an `Array` of `Point`, a `Contour` or a `Mat`. See [points](#points-sizes-and-rectangles) |
+| A small matrix, as in `cv::filter2D` or for a camera | `[[0, -1, 0], [-1, 5, -1], [0, -1, 0]]`, or a `Mat` |
 | `std::vector<Mat>` | An `Array` of `Mat` |
-| `flann::KDTreeIndexParams(4)` | `{ algorithm: RbCV::FLANN::FLANN_INDEX_KDTREE, trees: 4 }` |
+| `flann::KDTreeIndexParams(4)` | `{ algorithm: :kdtree, trees: 4 }` |
 | A callback and `void* userdata` | A block |
+
+Some functions read and write the same argument, and need it although it is often empty, such as the mask of `cv::grabCut`. With keywords, leave it out:
+
+```ruby
+image.grab_cut(rect: [20, 20, 200, 200], iter_count: 1, mode: :init_with_rect).mask
+```
+
+In irb and with `ri RbCV::Mat#grab_cut`, the documentation shows the names of the arguments.
+
+## Symbols for constants
+
+Where OpenCV takes one of its constants, a symbol works too. [The list](symbols.md) has the symbols for every argument.
+
+```ruby
+image.cvt_color(RbCV::COLOR_BGR2GRAY) == image.cvt_color(:bgr2gray) # true
+
+gray.threshold(0, 255, [:binary, :otsu]) # THRESH_BINARY | THRESH_OTSU
+image.imencode(".jpg", params: { jpeg_quality: 90 }) # [IMWRITE_JPEG_QUALITY, 90]
+```
+
+- The symbol is the name in lower case, without the part that all constants of the group have in common: `COLOR_BGR2GRAY` is `:bgr2gray`, `FONT_HERSHEY_PLAIN` is `:hershey_plain`, and `CHAIN_APPROX_SIMPLE` is `:approx_simple`.
+- A symbol cannot begin with a digit, so a word of the group stays: `ROTATE_90_CLOCKWISE` is `:rotate_90_clockwise`.
+- Types of a `Mat` keep their whole name: `:cv_8uc3`. `CV_32F` is `:cv_32fc1`.
+- An `Array` combines flags, and may contain numbers: `[4, :fixed_range]`.
+- `flip` takes `:horizontal`, `:vertical` and `:both`, and the thickness in drawing `:filled`.
+- The settings of image files and videos can be a `Hash`.
+- Results are still numbers: `image.type == RbCV::CV_8UC3`.
+- An unknown symbol raises `ArgumentError`, with names that are similar.
 
 ## Results
 
@@ -111,14 +142,14 @@ result.max_loc.x
 
 gray.min_max_loc => { min_val:, max_val: } # only what you need
 
-gray.threshold(0, 255, RbCV::THRESH_OTSU).value # the threshold that Otsu's method chose
-gray.threshold(0, 255, RbCV::THRESH_OTSU).image
+gray.threshold(0, 255, :otsu).value # the threshold that Otsu's method chose
+gray.threshold(0, 255, :otsu).image
 ```
 
 **Detectors that find several things** return an `Array` with one object for each of them, where OpenCV has a matrix with one row for each, or several lists. The `Array` is empty when nothing was found; Python often gives `None`.
 
 ```ruby
-gray.hough_circles(RbCV::HOUGH_GRADIENT, 1, 20, param2: 30).each do |circle|
+gray.hough_circles(:gradient, 1, 20, param2: 30).each do |circle|
   image.circle(circle.center, circle.radius.round, [0, 255, 0])
 end
 
@@ -149,13 +180,15 @@ Here the values are not only in another form. Consider this when you port code t
 | `connected_components_with_stats` | The number of labels, and the matrices `stats` and `centroids` | `components`, where the index is the label. The first one is the background, as in OpenCV |
 | `FaceDetectorYN#detect` | A row of 15 numbers for each face | `DetectedFace` with a `Rect` of Integers |
 | `find_contours` | Points | `Contour` objects |
+| `mean`, `sum`, `trace` | Always four numbers | An `Array` with one number for each channel: `gray.mean` is `[89.3]` |
+| `mean_std_dev` | Matrices | `mean` and `stddev` are an `Array` with one number for each channel |
 | `clip_line` | Changes its arguments and returns a `bool` | The new line, or `nil` |
 
 ## Mat
 
 ```ruby
-black = RbCV::Mat.new(480, 640, RbCV::CV_8UC3) # rows, columns, type; filled with 0
-matrix = RbCV::Mat.from_array([[1.0, 2.0], [3.0, 4.0]], RbCV::CV_64FC1)
+black = RbCV::Mat.new(480, 640, :cv_8uc3) # rows, columns, type; filled with 0
+matrix = RbCV::Mat.from_array([[1.0, 2.0], [3.0, 4.0]], :cv_64fc1)
 matrix.to_a
 matrix.shape   # [rows, cols]; the channels are not part of it, as they are in NumPy
 black.channels
@@ -164,18 +197,18 @@ black.channels
 | C++ or NumPy | RbCV |
 |---|---|
 | `Mat::zeros(rows, cols, type)` | `RbCV::Mat.new(rows, cols, type)` |
-| `Mat::eye(3, 3, CV_64F)` | `RbCV::Mat.new(3, 3, RbCV::CV_64FC1).set_identity` |
+| `Mat::eye(3, 3, CV_64F)` | `RbCV::Mat.new(3, 3, :cv_64fc1).set_identity` |
 | `Mat(rows, cols, type, Scalar(255, 0, 0))` | `RbCV::Mat.new(rows, cols, type, [255, 0, 0])` |
 | `img.at<Vec3b>(y, x)`, `img[y, x]` | `image[x, y]`, an `Array` with one number for each channel. **x comes first** |
 | `img.at<Vec3b>(y, x) = Vec3b(0, 0, 255)`, `img[y, x] = (0, 0, 255)` | `image[x, y] = [0, 0, 255]` |
 | `img(Rect(x, y, w, h))`, `img[y:y+h, x:x+w]` | `image.crop(x, y, w, h)` or `image.crop(rect)`. **It is a copy** |
 | `img = 0`, `img.setTo(color)` | `image.fill(0)`, `image.fill(color)` |
 | `img.setTo(color, mask)`, `img[mask > 0] = color` | `image.fill(color, mask)` |
-| `a + b`, `a - b`, `a & b`, `a > 10` | `a.add(b)`, `a.subtract(b)`, `a.bitwise_and(b)`, `a.compare(10, RbCV::CMP_GT)` |
+| `a + b`, `a - b`, `a & b`, `a > 10` | `a.add(b)`, `a.subtract(b)`, `a.bitwise_and(b)`, `a.compare(10, :gt)` |
 | `a.mul(b)` | `a.multiply(b)` |
 | `a * b` for matrices, `a @ b` | `a.gemm(b, 1, nil, 0)` |
 | `a.t()`, `a.inv()` | `a.transpose`, `a.invert.matrix` |
-| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(RbCV::CV_32FC1, 1 / 255.0)`. The channels stay as they are |
+| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(:cv_32fc1, 1 / 255.0)`. The channels stay as they are |
 | `img.clone()`, `img.copy()` | `image.dup` |
 | `img.size()` | `image.size`, a `Size`; also `image.width` and `image.height` |
 | `img.data`, `img.tobytes()` | `image.to_binary`, and `RbCV::Mat.from_binary(data, rows, cols, type)` |
@@ -232,17 +265,32 @@ contour.map(&:x)
 contour.min_area_rect.angle
 ```
 
-Other points are a `Mat`, such as `RbCV::Mat.from_array([[[0.5, 1.5]], [[2.5, 3.5]]], RbCV::CV_32FC2)`. An `Array` of points can be given to a method instead of a `Mat` if all coordinates are Integers.
+Other points are a `Mat` with one point in each row. `Mat.from_points` makes one, and `Mat#points` gives its points:
+
+```ruby
+corners = gray.good_features_to_track(10, 0.01, 5).points # [Point, ...]
+RbCV::Mat.from_points([[0.5, 1.5], [2.5, 3.5]])
+```
+
+As an argument, an `Array` of points works as it is. It does not matter whether the coordinates are Integers, except in drawing:
+
+```ruby
+corners = RbCV::Contour.new([[30, 30], [30, 190], [190, 190], [190, 30]])
+matrix = corners.get_perspective_transform([[0, 0], [0, 99], [99, 99], [99, 0]])
+image.warp_perspective(matrix, [100, 100])
+```
+
+A `Mat` is never converted. OpenCV refuses one with Integers where it needs `CV_32F`.
 
 ## Drawing
 
 Drawing changes the receiver and returns it, so calls can be chained. Draw on a copy to keep the original:
 
 ```ruby
-marked = image.dup.circle([50, 50], 20, [0, 0, 255]).put_text("here", [10, 20], RbCV::FONT_HERSHEY_PLAIN, 1, [255, 255, 255])
+marked = image.dup.circle([50, 50], 20, [0, 0, 255]).put_text("here", [10, 20], :hershey_plain, 1, [255, 255, 255])
 ```
 
-Coordinates of pixels are Integers. The fraction of a Float is cut off, so use `round`: `image.circle(point.round, radius.round, color)`.
+Coordinates of pixels are Integers. The fraction of a Float is cut off, so use `round`: `image.circle(point.round, radius.round, color)`. Lists of points, as in `polylines`, raise `ArgumentError` for Floats.
 
 ## Classes
 
@@ -261,11 +309,12 @@ found.descriptors
 - `VideoCapture`, `VideoWriter` and `FileStorage` are open after `new`; there is no second step. Use the block form of `open`, which closes them.
 - `VideoCapture` is `Enumerable` and yields the frames, `VideoWriter` has `<<`, and `FileNode` is `Enumerable` too. `VideoCapture#read` returns the frame, or `nil` at the end.
 - `VideoCapture` has `width`, `height`, `fps` and `frame_count`. The other properties are read with `get`, as in OpenCV.
-- Most objects cannot be copied with `dup`. Those that only hold settings can, such as `SimpleBlobDetector::Params`.
+- Most objects cannot be copied with `dup`. Those that only hold settings can, such as `SimpleBlobDetector::Params`, and so can a `DescriptorMatcher`. `cv::DescriptorMatcher::clone(true)` is `matcher.copy(true)`.
+- `file["name"].value` reads a node of a `FileStorage` as a number, a `String`, a `Mat`, an `Array` or a `Hash`, and is `nil` if there is none.
 
 ```ruby
-RbCV::FileStorage.open("camera.yml", RbCV::FileStorage::WRITE) { |file| file.write("matrix", matrix) }
-RbCV::FileStorage.open("camera.yml", RbCV::FileStorage::READ) { |file| file["matrix"].mat }
+RbCV::FileStorage.open("camera.yml", :write) { |file| file.write("matrix", matrix) }
+RbCV::FileStorage.open("camera.yml", :read) { |file| file["matrix"].mat }
 ```
 
 ## Errors

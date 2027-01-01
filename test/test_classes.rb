@@ -156,7 +156,7 @@ class TestClasses < Minitest::Test
       assert_equal [train.to_a], matcher.train_descriptors.map(&:to_a)
       assert_predicate matcher.clear, :empty?
     end
-    assert_instance_of BFMatcher, BFMatcher.new.clone(true)
+    assert_instance_of BFMatcher, BFMatcher.new.copy(true)
   end
 
   def test_values
@@ -259,9 +259,12 @@ class TestClasses < Minitest::Test
           assert_predicate file["missing"], :empty?
           assert_equal([3, 0.5, "aあ"], %w[count rate name].map { |name| file[name].value })
           assert_equal %w[x y], file["names"].map(&:value)
+          values = %w[names nested missing].map { |name| file[name].value }
+          assert_equal [%w[x y], { "deep" => 2**40 }, nil], values
+          assert_equal matrix, file["matrix"].value
           assert_equal [2**40], file["nested"].children.map(&:value)
-          [-> { file["name"].real }, -> { file["count"].string }, -> { file["count"].mat }, -> { file["names"].value },
-           -> { file["missing"].value }].each { |call| assert_raises(Error, &call) }
+          [-> { file["name"].real }, -> { file["count"].string }, -> { file["count"].mat }]
+            .each { |call| assert_raises(Error, &call) }
           file["nested"]
         end
         assert_raises(Error) { escaped.keys }
