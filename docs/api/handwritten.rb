@@ -52,8 +52,6 @@ module RbCV
 
     def empty?; end
 
-    def dup; end
-
     # Whether other has the same shape, type and values. See compare for a result for each element.
     def ==(other); end
 
@@ -88,8 +86,6 @@ module RbCV
 
     # The number of points
     def size; end
-
-    def dup; end
   end
 
   class FileNode

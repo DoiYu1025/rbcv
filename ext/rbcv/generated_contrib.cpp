@@ -10680,7 +10680,7 @@ VALUE reg_mapper_grad_similar_get_map_3026(Args& args) {
   return wrap<cv::reg::Map>(std::move(result), class_of<cv::reg::Map>, self.holder());
 }
 
-VALUE reg_mapper_pyramid_num_lev_(Args& args) {
+VALUE reg_mapper_pyramid_num_lev(Args& args) {
   Ref<cv::reg::MapperPyramid> self;
   args.receiver(self);
   args.done();
@@ -10688,18 +10688,18 @@ VALUE reg_mapper_pyramid_num_lev_(Args& args) {
   return put(std::move(value));
 }
 
-VALUE set_reg_mapper_pyramid_num_lev_(Args& args) {
+VALUE set_reg_mapper_pyramid_num_lev(Args& args) {
   Ref<cv::reg::MapperPyramid> self;
   args.receiver(self);
   args.check_frozen();
   int value;
-  args.required("num_lev_", value);
+  args.required("num_lev", value);
   args.done();
   self->numLev_ = std::move(value);
   return args.self();
 }
 
-VALUE reg_mapper_pyramid_num_iter_per_scale_(Args& args) {
+VALUE reg_mapper_pyramid_num_iter_per_scale(Args& args) {
   Ref<cv::reg::MapperPyramid> self;
   args.receiver(self);
   args.done();
@@ -10707,12 +10707,12 @@ VALUE reg_mapper_pyramid_num_iter_per_scale_(Args& args) {
   return put(std::move(value));
 }
 
-VALUE set_reg_mapper_pyramid_num_iter_per_scale_(Args& args) {
+VALUE set_reg_mapper_pyramid_num_iter_per_scale(Args& args) {
   Ref<cv::reg::MapperPyramid> self;
   args.receiver(self);
   args.check_frozen();
   int value;
-  args.required("num_iter_per_scale_", value);
+  args.required("num_iter_per_scale", value);
   args.done();
   self->numIterPerScale_ = std::move(value);
   return args.self();
@@ -11033,10 +11033,10 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::reg::MapperGradSimilar>, "initialize", RUBY_METHOD_FUNC((method<reg_mapper_grad_similar_mapper_grad_similar_3024>)), -1);
   protect(rb_define_method, class_of<cv::reg::MapperGradSimilar>, "calculate", RUBY_METHOD_FUNC((method<reg_mapper_grad_similar_calculate_3025>)), -1);
   protect(rb_define_method, class_of<cv::reg::MapperGradSimilar>, "map", RUBY_METHOD_FUNC((method<reg_mapper_grad_similar_get_map_3026>)), -1);
-  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_lev_", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_num_lev_>)), -1);
-  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_lev_=", RUBY_METHOD_FUNC((method<set_reg_mapper_pyramid_num_lev_>)), -1);
-  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_iter_per_scale_", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_num_iter_per_scale_>)), -1);
-  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_iter_per_scale_=", RUBY_METHOD_FUNC((method<set_reg_mapper_pyramid_num_iter_per_scale_>)), -1);
+  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_lev", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_num_lev>)), -1);
+  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_lev=", RUBY_METHOD_FUNC((method<set_reg_mapper_pyramid_num_lev>)), -1);
+  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_iter_per_scale", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_num_iter_per_scale>)), -1);
+  protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "num_iter_per_scale=", RUBY_METHOD_FUNC((method<set_reg_mapper_pyramid_num_iter_per_scale>)), -1);
   protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "initialize", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_mapper_pyramid_3031>)), -1);
   protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "calculate", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_calculate_3032>)), -1);
   protect(rb_define_method, class_of<cv::reg::MapperPyramid>, "map", RUBY_METHOD_FUNC((method<reg_mapper_pyramid_get_map_3033>)), -1);
@@ -19911,7 +19911,7 @@ VALUE xfeatures2d_harris_laplace_feature_detector_set_num_octaves_3741(Args& arg
   args.receiver(self);
   args.check_frozen();
   int numOctaves_;
-  args.required("num_octaves_", numOctaves_);
+  args.required("num_octaves", numOctaves_);
   args.done();
   self->setNumOctaves(numOctaves_);
   return args.self();
@@ -19933,7 +19933,7 @@ VALUE xfeatures2d_harris_laplace_feature_detector_set_corn_thresh_3743(Args& arg
   args.receiver(self);
   args.check_frozen();
   float corn_thresh_;
-  args.required("corn_thresh_", corn_thresh_);
+  args.required("corn_thresh", corn_thresh_);
   args.done();
   self->setCornThresh(corn_thresh_);
   return args.self();
@@ -19955,7 +19955,7 @@ VALUE xfeatures2d_harris_laplace_feature_detector_set_dog_thresh_3745(Args& args
   args.receiver(self);
   args.check_frozen();
   float DOG_thresh_;
-  args.required("dog_thresh_", DOG_thresh_);
+  args.required("dog_thresh", DOG_thresh_);
   args.done();
   self->setDOGThresh(DOG_thresh_);
   return args.self();
@@ -19977,7 +19977,7 @@ VALUE xfeatures2d_harris_laplace_feature_detector_set_max_corners_3747(Args& arg
   args.receiver(self);
   args.check_frozen();
   int maxCorners_;
-  args.required("max_corners_", maxCorners_);
+  args.required("max_corners", maxCorners_);
   args.done();
   self->setMaxCorners(maxCorners_);
   return args.self();
@@ -19999,7 +19999,7 @@ VALUE xfeatures2d_harris_laplace_feature_detector_set_num_layers_3749(Args& args
   args.receiver(self);
   args.check_frozen();
   int num_layers_;
-  args.required("num_layers_", num_layers_);
+  args.required("num_layers", num_layers_);
   args.done();
   self->setNumLayers(num_layers_);
   return args.self();

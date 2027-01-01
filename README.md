@@ -4,7 +4,7 @@ OpenCV 5 bindings for Ruby. Covers all main modules of OpenCV: image processing,
 
 ## Installation
 
-RbCV needs Ruby 3.3 or later, a C++17 compiler and OpenCV 5. OpenCV 4 is not supported. Installing the gem compiles it, which takes a few minutes.
+RbCV needs Ruby 3.3 or later, a C++17 compiler and OpenCV 5.1 or later. OpenCV 4 and 5.0 are not supported. Installing the gem compiles it, which takes a few minutes.
 
 ### macOS
 
@@ -230,12 +230,12 @@ The names of all arguments are in the documentation of the gem: `ri RbCV::Mat#ga
 RbCV passes data to OpenCV, which is written in C++. RbCV rejects arguments and files that are known to make OpenCV crash, but it cannot find everything.
 
 - **Take models and indexes only from sources you trust.** Files for `DNN`, `FLANN::Index#load`, `ANNIndex#load`, `Face::Facemark` and `XImgProc::StructuredEdgeDetection` contain numbers that OpenCV uses as positions in memory. RbCV checks the models of `ML`, `Face::FaceRecognizer` and `CascadeClassifier`, and matrices in `FileStorage`, but not those.
-- **Do not pass strings from users to `VideoCapture.new`.** It takes more than paths: FFmpeg also opens URLs and playlists, and GStreamer runs pipelines. Pass an `IO`, or check the path first. A video itself can also name other files; set the environment variable `OPENCV_FFMPEG_CAPTURE_OPTIONS` to `protocol_whitelist;file` to allow only local ones.
+- **Do not pass strings from users to `VideoCapture.new` or `open`.** It takes more than paths: FFmpeg also opens URLs and playlists, and GStreamer runs pipelines. Pass an `IO`, or check the path first. A video itself can also name other files; set the environment variable `OPENCV_FFMPEG_CAPTURE_OPTIONS` to `protocol_whitelist;file` to allow only local ones.
 - **Limit the size of images from users.** A small file can become a very large image. OpenCV stops at 2^30 pixels, which is 3 GB; lower that with the environment variable `OPENCV_IO_MAX_IMAGE_PIXELS`.
 - Update OpenCV and the libraries it reads images and videos with, such as libpng and FFmpeg. If you need to process files from strangers, do it in a process with few permissions.
 - Report a vulnerability in private, as [SECURITY.md](https://github.com/DoiYu1025/rbcv/blob/main/SECURITY.md) says.
 
-See [sig/generated.rbs](sig/generated.rbs) and [sig/rbcv.rbs](sig/rbcv.rbs) for every method and constant.
+See [sig/generated.rbs](https://github.com/DoiYu1025/rbcv/blob/main/sig/generated.rbs) and [sig/rbcv.rbs](https://github.com/DoiYu1025/rbcv/blob/main/sig/rbcv.rbs) for every method and constant.
 
 ## Examples
 

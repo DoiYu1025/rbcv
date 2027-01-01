@@ -7,6 +7,10 @@ on:
 
   pull_request:
 
+  # Homebrew updates OpenCV at any time, and the gem must still compile then.
+  schedule:
+    - cron: "41 17 * * 3"
+
   workflow_dispatch:
 
 permissions:

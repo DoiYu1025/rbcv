@@ -4086,7 +4086,7 @@ VALUE file_storage_root_228(Args& args) {
   return put_node(std::move(result), self);
 }
 
-VALUE file_storage_operator__229(Args& args) {
+VALUE file_storage_operator_229(Args& args) {
   Ref<cv::FileStorage> self;
   args.receiver(self);
   std::string nodename;
@@ -4226,7 +4226,7 @@ VALUE file_storage_get_format_239(Args& args) {
   return put(std::move(result));
 }
 
-VALUE file_node_operator__240(Args& args) {
+VALUE file_node_operator_240(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   std::string nodename;
@@ -4237,7 +4237,7 @@ VALUE file_node_operator__240(Args& args) {
   return put_node(std::move(result), self);
 }
 
-VALUE file_node_operator__241(Args& args) {
+VALUE file_node_operator_241(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   int i;
@@ -11231,7 +11231,7 @@ VALUE gftt_detector_set_gradient_size_780(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int gradientSize_;
-  args.required("gradient_size_", gradientSize_);
+  args.required("gradient_size", gradientSize_);
   args.done();
   self->setGradientSize(gradientSize_);
   return args.self();
@@ -28409,7 +28409,7 @@ VALUE detail_matches_info_get_inliers_2235(Args& args) {
   return put(std::move(result));
 }
 
-VALUE detail_features_matcher_operator__2236(Args& args) {
+VALUE detail_features_matcher_operator_2236(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeaturesMatcher> self;
   args.receiver(self);
@@ -28425,7 +28425,7 @@ VALUE detail_features_matcher_operator__2236(Args& args) {
   return put(std::move(matches_info));
 }
 
-VALUE detail_features_matcher_operator__2237(Args& args) {
+VALUE detail_features_matcher_operator_2237(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::FeaturesMatcher> self;
   args.receiver(self);
@@ -28546,7 +28546,7 @@ VALUE detail_light_glue_features_matcher_set_score_threshold_2244(Args& args) {
   return args.self();
 }
 
-VALUE detail_estimator_operator__2245(Args& args) {
+VALUE detail_estimator_operator_2245(Args& args) {
   using namespace cv::detail;  // for default values
   Ref<cv::detail::Estimator> self;
   args.receiver(self);
@@ -30767,13 +30767,13 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::FileStorage>, "close_and_get_string", RUBY_METHOD_FUNC((method<file_storage_release_and_get_string_226>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "first_top_level_node", RUBY_METHOD_FUNC((method<file_storage_get_first_top_level_node_227>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "root", RUBY_METHOD_FUNC((method<file_storage_root_228>)), -1);
-  protect(rb_define_method, class_of<cv::FileStorage>, "[]", RUBY_METHOD_FUNC((method<file_storage_operator__229>)), -1);
+  protect(rb_define_method, class_of<cv::FileStorage>, "[]", RUBY_METHOD_FUNC((method<file_storage_operator_229>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "write", RUBY_METHOD_FUNC((method<file_storage_write_230, file_storage_write_231, file_storage_write_232, file_storage_write_233, file_storage_write_234, file_storage_write_235>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "write_comment", RUBY_METHOD_FUNC((method<file_storage_write_comment_236>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "start_write_struct", RUBY_METHOD_FUNC((method<file_storage_start_write_struct_237>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "end_write_struct", RUBY_METHOD_FUNC((method<file_storage_end_write_struct_238>)), -1);
   protect(rb_define_method, class_of<cv::FileStorage>, "format", RUBY_METHOD_FUNC((method<file_storage_get_format_239>)), -1);
-  protect(rb_define_method, class_of<cv::FileNode>, "[]", RUBY_METHOD_FUNC((method<file_node_operator__240, file_node_operator__241>)), -1);
+  protect(rb_define_method, class_of<cv::FileNode>, "[]", RUBY_METHOD_FUNC((method<file_node_operator_240, file_node_operator_241>)), -1);
   protect(rb_define_method, class_of<cv::FileNode>, "keys", RUBY_METHOD_FUNC((method<file_node_keys_242>)), -1);
   protect(rb_define_method, class_of<cv::FileNode>, "type", RUBY_METHOD_FUNC((method<file_node_type_243>)), -1);
   protect(rb_define_method, class_of<cv::FileNode>, "empty?", RUBY_METHOD_FUNC((method<file_node_empty_244>)), -1);
@@ -32684,7 +32684,7 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "confidence", RUBY_METHOD_FUNC((method<detail_matches_info_confidence>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "confidence=", RUBY_METHOD_FUNC((method<set_detail_matches_info_confidence>)), -1);
   protect(rb_define_method, class_of<cv::detail::MatchesInfo>, "inliers", RUBY_METHOD_FUNC((method<detail_matches_info_get_inliers_2235>)), -1);
-  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "apply", RUBY_METHOD_FUNC((method<detail_features_matcher_operator__2236, detail_features_matcher_operator__2237>)), -1);
+  protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "apply", RUBY_METHOD_FUNC((method<detail_features_matcher_operator_2236, detail_features_matcher_operator_2237>)), -1);
   protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "thread_safe?", RUBY_METHOD_FUNC((method<detail_features_matcher_is_thread_safe_2238>)), -1);
   protect(rb_define_method, class_of<cv::detail::FeaturesMatcher>, "collect_garbage", RUBY_METHOD_FUNC((method<detail_features_matcher_collect_garbage_2239>)), -1);
   protect(rb_define_method, class_of<cv::detail::BestOf2NearestMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_best_of2_nearest_matcher_best_of2_nearest_matcher_2240>)), -1);
@@ -32692,7 +32692,7 @@ void init_generated() {
   protect(rb_define_method, class_of<cv::detail::AffineBestOf2NearestMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_affine_best_of2_nearest_matcher_affine_best_of2_nearest_matcher_2242>)), -1);
   protect(rb_define_method, class_of<cv::detail::LightGlueFeaturesMatcher>, "initialize", RUBY_METHOD_FUNC((method<detail_light_glue_features_matcher_light_glue_features_matcher_2243>)), -1);
   protect(rb_define_method, class_of<cv::detail::LightGlueFeaturesMatcher>, "score_threshold=", RUBY_METHOD_FUNC((method<detail_light_glue_features_matcher_set_score_threshold_2244>)), -1);
-  protect(rb_define_method, class_of<cv::detail::Estimator>, "apply", RUBY_METHOD_FUNC((method<detail_estimator_operator__2245>)), -1);
+  protect(rb_define_method, class_of<cv::detail::Estimator>, "apply", RUBY_METHOD_FUNC((method<detail_estimator_operator_2245>)), -1);
   protect(rb_define_method, class_of<cv::detail::HomographyBasedEstimator>, "initialize", RUBY_METHOD_FUNC((method<detail_homography_based_estimator_homography_based_estimator_2246>)), -1);
   protect(rb_define_method, class_of<cv::detail::AffineBasedEstimator>, "initialize", RUBY_METHOD_FUNC((method<detail_affine_based_estimator_affine_based_estimator_2247>)), -1);
   protect(rb_define_method, class_of<cv::detail::BundleAdjusterBase>, "refinement_mask", RUBY_METHOD_FUNC((method<detail_bundle_adjuster_base_refinement_mask_2248>)), -1);
