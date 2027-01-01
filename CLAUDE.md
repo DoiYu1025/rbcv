@@ -37,6 +37,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - `test/fuzz_usual.rb`、`test/fuzz_usual_contrib.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
 - `docs/api/handwritten.rb`: 手書きの C++ のメソッドの説明。`docs/api` は gem に入る
 - `docs/from-opencv.md`: OpenCV との違いを説明する、利用者向けのガイド（英語）。日本語版は `docs/from-opencv.ja.md` で、直訳せず自然な日本語で書く。`test/test_docs.rb` が両方の例を動かし、コードが同じことを確かめる
+- `examples/`: そのまま動くサンプルプログラム。一覧と、画像の入手先、OpenCV の公式サンプルとの対応は `examples/README.md`。画像は入れず、公式のものを案内する。`test/test_examples.rb` が描いた画像で全部を動かす。gem に入る
 - `docs/releasing.md`: RubyGems.org への公開の手順
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 

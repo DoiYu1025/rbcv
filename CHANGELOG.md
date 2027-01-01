@@ -5,6 +5,7 @@
 - `Mat.new` with a color, `Mat#fill`, `Mat#[]=`, `Mat#size`, `Mat#width` and `Mat#height`
 - `Mat#convert_to` changes the type of the elements, as `convertTo` does in C++
 - A guide to the differences from OpenCV, in English and Japanese, and tables of all names
+- Programs for common tasks in `examples/`, such as calibration, panoramas and following motion
 - `RbCV::Contour`, `RbCV::RotatedRect`, `RbCV::KeyPoint` and `RbCV::DMatch`
 - Points, sizes, rectangles and termination criteria are `RbCV::Point`, `Point3`, `Size`, `Rect` and `TermCriteria`; arrays also work as arguments
 - Methods with several results return an object with names, such as `Mat::MinMaxLocResult`, and detectors return one object for each thing that they find, such as `DetectedFace`, `LineSegment` or `Mat::Circle`

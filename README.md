@@ -237,6 +237,10 @@ RbCV passes data to OpenCV, which is written in C++. RbCV rejects arguments and 
 
 See [sig/generated.rbs](sig/generated.rbs) and [sig/rbcv.rbs](sig/rbcv.rbs) for every method and constant.
 
+## Examples
+
+[examples/](https://github.com/DoiYu1025/rbcv/tree/main/examples) has programs for common tasks, such as finding an object in a photo, cutting out the foreground, following motion in a video and calibrating a camera. They come with links to images to try them with.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
