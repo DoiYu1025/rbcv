@@ -12,4 +12,6 @@ gem "rake-compiler"
 
 gem "minitest"
 
+gem "rbs"
+
 gem "rubocop"

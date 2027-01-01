@@ -375,6 +375,30 @@ inline void fit_shift_map(cv::Mat& image, cv::Mat& mask) {
 #endif
 
 #ifdef RBCV_XIMGPROC
+// Strategies of SelectiveSearchSegmentation keep what they computed for the image with the same number. OpenCV
+// counts from 0 in every call of process, so they would use the data of an old image, and read past its end.
+// Without a number they compute it again.
+class FreshStrategy final : public cv::ximgproc::segmentation::SelectiveSearchSegmentationStrategy {
+public:
+  using Strategy = cv::ximgproc::segmentation::SelectiveSearchSegmentationStrategy;
+  explicit FreshStrategy(cv::Ptr<Strategy> strategy) : strategy_(std::move(strategy)) {}
+  void setImage(cv::InputArray image, cv::InputArray regions, cv::InputArray sizes, int) override {
+    strategy_->setImage(image, regions, sizes, -1);
+  }
+  // OpenCV sorts by this, and sorting NaN can read past the end.
+  float get(int r1, int r2) override {
+    float score = strategy_->get(r1, r2);
+    return std::isnan(score) ? 0 : score;
+  }
+  void merge(int r1, int r2) override { strategy_->merge(r1, r2); }
+
+private:
+  cv::Ptr<Strategy> strategy_;
+};
+// The strategies that the methods switch_to_... make cannot be replaced. The states say whether they are in use,
+// have seen an image, and would now see another one.
+enum { SEARCH_SWITCHED = 1, SEARCH_PROCESSED, SEARCH_CHANGED };
+
 // OpenCV trusts the numbers in the file. Returns the size of the patches.
 inline int check_edge_model(const std::string& path) {
   cv::FileStorage file(path, cv::FileStorage::READ);

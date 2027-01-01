@@ -35,7 +35,7 @@ gem "rbcv", git: "https://github.com/DoiYu1025/rbcv"
 
 ### opencv_contrib
 
-The gem looks for the modules of opencv_contrib when it is installed, and works without them. Homebrew's OpenCV and `bin/build-opencv` include them. `RbCV::CONTRIB_MODULES` lists what was found; the methods and classes of other modules do not exist. After changing OpenCV, install the gem again.
+The gem looks for the modules of opencv_contrib when it is installed, and works without them. Homebrew's OpenCV and `bin/build-opencv` include them. `RbCV::CONTRIB_MODULES` lists what was found; the methods and classes of other modules do not exist. After changing OpenCV, install the gem again. `gem install rbcv -- --without-contrib` leaves all of them out.
 
 RbCV follows OpenCV on patents and licenses: what OpenCV builds by default is included. Being part of OpenCV does not mean that nobody has a patent on an algorithm. The module surface_matching (`PPFMatch3D`), for example, [names patents](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt). It is up to you to check that you may use what you use. [docs/full-api-plan.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/full-api-plan.md) lists the cases that we know of (in Japanese).
 
@@ -219,6 +219,7 @@ RbCV passes data to OpenCV, which is written in C++. RbCV rejects arguments and 
 - **Do not pass strings from users to `VideoCapture.new`.** It takes more than paths: FFmpeg also opens URLs and playlists, and GStreamer runs pipelines. Pass an `IO`, or check the path first. A video itself can also name other files; set the environment variable `OPENCV_FFMPEG_CAPTURE_OPTIONS` to `protocol_whitelist;file` to allow only local ones.
 - **Limit the size of images from users.** A small file can become a very large image. OpenCV stops at 2^30 pixels, which is 3 GB; lower that with the environment variable `OPENCV_IO_MAX_IMAGE_PIXELS`.
 - Update OpenCV and the libraries it reads images and videos with, such as libpng and FFmpeg. If you need to process files from strangers, do it in a process with few permissions.
+- Report a vulnerability in private, as [SECURITY.md](https://github.com/DoiYu1025/rbcv/blob/main/SECURITY.md) says.
 
 See [sig/generated.rbs](sig/generated.rbs) and [sig/rbcv.rbs](sig/rbcv.rbs) for every method and constant.
 

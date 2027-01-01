@@ -327,7 +327,7 @@ macOS で `test/fuzz.rb` を約 55 万回走らせ、落ちるもの、終わら
 
 `Octree#radius_nn_search_with_colors` も Linux で 1 回だけ落ち、同じ原因が疑われるが、そのときの記録がなく確かめられていない。
 
-fuzz は CI では走らせない。引数どおりに何十 GB も計算する呼び出し（`KalmanFilter.new(7, 2147483647)` など）が、メモリーを制限できない macOS では時間切れになり、本物の失敗と区別できない。
+fuzz は CI の macOS では走らせない（Linux では走らせる）。引数どおりに何十 GB も計算する呼び出し（`KalmanFilter.new(7, 2147483647)` など）が、メモリーを制限できない macOS では時間切れになり、本物の失敗と区別できない。
 
 ウィンドウとトラックバーは、macOS の CI で一時的なスクリプトを走らせて確かめた。Intel の Mac とカメラは確かめていない。
 
@@ -393,3 +393,9 @@ fuzz は CI では走らせない。引数どおりに何十 GB も計算する�
 - `Mat` のまま残したもの: `compute_correspond_epilines`（係数）、`find_non_zero`、`QRCodeDetector#detect` の四隅など、列の意味が座標や係数だけのもの。
 - 数値や色を足す、比べるなどの計算（`add`、`in_range` など 13 個）は、色を `Mat` で渡していたので、縦横が 1〜4 画素のカラー画像では色を画像とみなして形や値が変わった。`absdiff(10)` と `max(10)` は小数の `Mat` を返した。C++ と同じく `Scalar` で渡すようにした（`rbcv.hpp` の `Operand`）。数値 1 つは、`cv::add(image, 10, dst)` と同じく全チャンネルに効く。
 - `LineSegmentDetector#compare_segments` は、画像を省略すると必ず失敗していた。省略したら新しい画像に描く。
+
+## 公開前の改良
+
+- **変換の速さ:** フル HD のカラー画像で、`Mat#to_a` は 6.1 秒から 0.2 秒、`Mat.from_array` は 5.8 秒から 0.2 秒になった。要素ごとに `Rice::Object` を作り、GC に登録していたのが原因。結果は前と同じ（型ごとに比べた）。
+- **CI:** 追加モジュールなし（`--without-contrib`）のテスト、型定義の検証、Linux での fuzz を加えた。
+- **`SelectiveSearchSegmentation`:** 画像を入れ替えてもう一度 `process` を呼ぶと、OpenCV は前の画像のヒストグラムを使い、範囲の外を読み書きする。渡された strategy は毎回計算し直させる。`switch_to_...` が作る strategy には手が届かないので、画像を入れ替えたら `ArgumentError` にする。
