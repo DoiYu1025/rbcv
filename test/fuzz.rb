@@ -103,7 +103,8 @@ class FuzzCall
   WINDOWS = /window|trackbar|mouse_callback|wait_key|poll_key|imshow|select_roi|display_|current_ui|add_text\z/
   # They run as many iterations as they are told to.
   ITERATING = Regexp.union(/\AMat#(kmeans|solve_poly|denoise_tvl1|dt_filter|calc_optical_flow_farneback)/,
-                           /\AANNIndex#build/, /::(Superpixel\w+|ScanSegment)#/, /\A\w+(OpticalFlow|Refinement|Robertson)#/).freeze
+                           /\AANNIndex#build/, /::(Superpixel\w+|ScanSegment)#/,
+                           /\A\w+(OpticalFlow|Refinement|Robertson)#/).freeze
   FUZZ_CLASSES = [*FUZZ_PARENTS.flatten, *FUZZ_SIGNATURES.filter_map { |owner, name| owner if name == :new },
                   "FileNode", "Octree", "DNN::Layer", "Detail::Timelapser", "FontFace"].uniq.freeze
   # OpenCV may lack modules of opencv_contrib.
