@@ -32,7 +32,7 @@ rbcv/bin/build-opencv ~/.local/opencv5
 export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
 ```
 
-`JOBS` sets the number of parallel jobs (default 4). The build takes about 15 minutes with 4 jobs, and the result about 100 MB. `PKG_CONFIG_PATH` is only needed while the gem is installed, not to use it.
+`JOBS` sets the number of parallel jobs (default 4). The build takes about 15 minutes with 4 jobs, and the result about 130 MB. `PKG_CONFIG_PATH` is only needed while the gem is installed, not to use it.
 
 ### The gem
 
