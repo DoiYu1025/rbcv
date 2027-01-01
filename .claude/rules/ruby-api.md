@@ -46,7 +46,7 @@ paths:
 - 同じ名前で項目の違うオーバーロードは 1 つのクラスになり、ない項目は `nil`。
 - `Data` には `to_ary` を付けない（`x, y = point` は使えない）。分けるときは `=> { x:, y: }` か `*point` を使う。
 - イベント（トラックバーなど）はブロックで受け取る。ブロックの例外は、`wait_key` など、ブロックを呼び出したメソッドから送出する。
-- FLANN の設定は Hash（`{ algorithm: RbCV::FLANN::FLANN_INDEX_KDTREE, trees: 4 }`）。知らない名前は `ArgumentError`。
+- FLANN の設定は Hash（`{ algorithm: :kdtree, trees: 4 }`）。知らない名前は `ArgumentError`。
 - C++ の `operator()` は `apply`。`Mat` の演算子（`+` など）は作らない。飽和するか、行列の積かが、書き方から分からないため。
 - OpenCV の `detail` 名前空間は `RbCV::Detail`。
 - 座標は常に x, y の順。点は `Point`、大きさは `Size`、四角形は `Rect` で返し、引数では `[x, y]`、`[幅, 高さ]`、`[x, y, 幅, 高さ]` も受け取る。描画の座標は整数なので `round` を使う。色は BGR 順の数値の配列か、数値 1 つ。`fill`、`[]=`、`Mat.new` の色は、数値 1 つなら全チャンネル、配列ならチャンネルと同じ数を求める。描画は OpenCV と同じ `Scalar`（数値 1 つは最初のチャンネルだけ）。
@@ -55,10 +55,12 @@ paths:
 - `Mat#==` は、形、型、画素の値がすべて同じかを返す。
 - クラスのオブジェクトは、同時に 2 つのスレッドから使うと `RbCV::Error`。`dup` できるのは値だけのクラス（`SimpleBlobDetector::Params` など）。
 - 引数は、位置でもキーワードでも渡せる。
+- 定数を渡す引数は、シンボルも受け取る。列挙型の引数と、省略時の値が定数の引数は自動で決まる。ただの `int` は `SYMBOLS_BY_NAME`（引数の名前）か `SYMBOLS_BY_ARGUMENT`（関数と引数）に足す。列挙型になっていない定数の集まりは `SYMBOL_LISTS`、組み合わせられるものは `SYMBOL_FLAGS`。関数を足したら、`sig/generated.rbs` に `Integer` のまま残った引数がないかを見る。戻り値は数値のまま。
+- 点の配列は、`POINT_ARGUMENTS` の引数なら小数の点、`MATRIX_ARGUMENTS` なら行列、`PIXEL_ARGUMENTS` なら整数の点だけとして読む。どれでもない引数では、整数だけの配列は `CV_32S`、小数があれば `CV_32F` になる。`Mat` は変換しない。
+- 入力と出力を兼ねる引数のうち、なくても動くものは `OPTIONAL_INOUT` に足す。空で動くことを実行して確かめる。
+- `Scalar` を返すものは、チャンネルの数だけの配列にする（`put_channels`）。
+- 引数の名前は `docs/api`（`ri`、irb、rubydoc.info 用。実行されない）に出る。`Method#parameters` は `[[:rest]]` のまま。C++ で書いたメソッドを足したら、`docs/api/handwritten.rb` にも書く。
 
 ## 改良の候補
 
-まだ決めていない。どれも API が変わるので、進める前に利用者に確かめる。0.1.0 の公開前なら、互換性を気にせず直せる。
-
-- 定数で指定する引数（`COLOR_BGR2GRAY` など）を、シンボルでも渡せるようにするか。
-- `Method#parameters` が `[[:rest]]` になり、引数の名前が irb の補完などに出ない。
+今はない。見つけたら、進める前に利用者に確かめる。0.1.0 の公開前なら、互換性を気にせず直せる。

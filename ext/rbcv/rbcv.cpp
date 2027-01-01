@@ -1,4 +1,4 @@
-#include "rbcv.hpp"
+#include "generated.hpp"
 #include <opencv2/highgui.hpp>
 #include <climits>
 #include <cmath>
@@ -33,6 +33,48 @@ VALUE dispatch(int argc, const VALUE* argv, VALUE self, const Function* overload
   });
 }
 
+long long Symbols::operator[](const std::string& name) const {
+  for (auto& [known, value] : values)
+    if (name == known) return value;
+  // As Ruby does for a misspelled method.
+  std::vector<std::string> similar;
+  VALUE did_you_mean = rb_intern("DidYouMean");
+  if (values.size() > 12 && rb_const_defined(rb_cObject, did_you_mean)) {
+    Array names;
+    for (auto& [known, value] : values) names.push(String(known));
+    Object checker = Object(protect(rb_const_get, rb_cObject, did_you_mean)).const_get("SpellChecker");
+    Hash options;
+    options[Symbol("dictionary")] = names;
+    VALUE arguments = options.value();
+    Object instance(protect(rb_funcallv_kw, checker.value(), rb_intern("new"), 1, &arguments, RB_PASS_KEYWORDS));
+    for (auto found : Array(instance.call("correct", String(name)))) similar.push_back(String(Object(found).value()).str());
+  } else if (values.size() <= 12) {
+    for (auto& [known, value] : values) similar.push_back(known);
+  }
+  std::string message = "unknown symbol :" + name;
+  for (size_t i = 0; i < similar.size(); ++i) message += (i ? ", :" : values.size() > 12 ? "; did you mean :" : "; use :") + similar[i];
+  throw std::invalid_argument(message);
+}
+
+void get_settings(VALUE hash, std::vector<int>& out, const Symbols& symbols) {
+  Items pairs(protect(rb_funcall, hash, rb_intern("to_a"), 0));
+  for (long i = 0; i < pairs.size(); ++i) {
+    Items pair(pairs[i]);
+    VALUE key = pair[0], value = pair[1];
+    if (!RB_SYMBOL_P(key)) throw std::invalid_argument("expected a Hash with symbols as keys");
+    std::string name = symbol_name(key);
+    out.push_back(static_cast<int>(symbols[name]));
+    int n;
+    if (value == Qtrue || value == Qfalse) n = value == Qtrue;
+    else if (RB_SYMBOL_P(value)) n = static_cast<int>(symbols[name + "_" + symbol_name(value)]);
+    else get(value, n);
+    out.push_back(n);
+  }
+}
+
+const Symbols criteria_types{true, {{"count", cv::TermCriteria::COUNT}, {"max_iter", cv::TermCriteria::MAX_ITER},
+                                    {"eps", cv::TermCriteria::EPS}}};
+
 void define_result(VALUE& klass, VALUE owner, const char* name, std::initializer_list<const char*> members) {
   std::vector<VALUE> names;
   for (const char* member : members) names.push_back(ID2SYM(rb_intern(member)));
@@ -66,11 +108,17 @@ void set_flann_param(cv::flann::IndexParams& params, const std::string& name, VA
     params.setFloat(name, n);
   } else if (name == "algorithm") {
     cvflann::flann_algorithm_t algorithm;
-    get(value, algorithm);
+    get(value, algorithm, Symbols{false, {
+      {"linear", cvflann::FLANN_INDEX_LINEAR}, {"kdtree", cvflann::FLANN_INDEX_KDTREE}, {"kmeans", cvflann::FLANN_INDEX_KMEANS},
+      {"composite", cvflann::FLANN_INDEX_COMPOSITE}, {"kdtree_single", cvflann::FLANN_INDEX_KDTREE_SINGLE},
+      {"hierarchical", cvflann::FLANN_INDEX_HIERARCHICAL}, {"lsh", cvflann::FLANN_INDEX_LSH},
+      {"saved", cvflann::FLANN_INDEX_SAVED}, {"autotuned", cvflann::FLANN_INDEX_AUTOTUNED}}});
     params.setAlgorithm(algorithm);
   } else if (name == "centers_init") {
     cvflann::flann_centers_init_t centers;
-    get(value, centers);
+    get(value, centers, Symbols{false, {
+      {"random", cvflann::FLANN_CENTERS_RANDOM}, {"gonzales", cvflann::FLANN_CENTERS_GONZALES},
+      {"kmeanspp", cvflann::FLANN_CENTERS_KMEANSPP}, {"groupwise", cvflann::FLANN_CENTERS_GROUPWISE}}});
     cv::flann::KMeansIndexParams source(32, 11, centers);
     (*static_cast<cvflann::IndexParams*>(params.params))[name] = (*static_cast<cvflann::IndexParams*>(source.params))[name];
   } else if (name == "sorted" || name == "explore_all_trees" || name == "reorder") {
@@ -151,7 +199,7 @@ VALUE mat_new(Args& args) {
   args.required("rows", rows);
   args.required("cols", cols);
   Object color;
-  args.optional("type", type);
+  args.optional("type", type, symbols_mat_types);
   args.optional("color", color);
   args.done();
   size_t bytes = checked_bytes(rows, cols, type);
@@ -169,7 +217,7 @@ VALUE mat_from_binary(Args& args) {
   args.required("data", data);
   args.required("rows", rows);
   args.required("cols", cols);
-  args.optional("type", type);
+  args.optional("type", type, symbols_mat_types);
   args.done();
   size_t bytes = checked_bytes(rows, cols, type);
   VALUE s = String(data).value();
@@ -215,7 +263,7 @@ VALUE mat_crop_rect(Args& args) {
 VALUE mat_convert_to(Args& args) {
   int rtype;
   double alpha = 1, beta = 0;
-  args.required("rtype", rtype);
+  args.required("rtype", rtype, symbols_mat_types);
   args.optional("alpha", alpha);
   args.optional("beta", beta);
   args.done();
@@ -397,7 +445,7 @@ VALUE mat_from_array(Args& args) {
   Object list;
   int type;
   args.required("rows", list);
-  args.required("type", type);
+  args.required("type", type, symbols_mat_types);
   args.done();
   Items rows(list.value());
   checked_bytes(0, 0, type);
@@ -425,6 +473,15 @@ VALUE mat_from_array(Args& args) {
   }
   wide.convertTo(result, depth);
   if (result.empty()) result.create(height, width, type);
+  return put(std::move(result));
+}
+
+VALUE mat_from_points(Args& args) {
+  Object points;
+  args.required("points", points);
+  args.done();
+  cv::Mat result = points_of(Items(points.value()));
+  result.convertTo(result, CV_32F);
   return put(std::move(result));
 }
 
@@ -456,14 +513,31 @@ VALUE contour_size(Args& args) {
 
 // ---- Files ----
 
+// A number, a String, a Mat, an Array, a Hash, or nil for a node that is missing.
+VALUE node_value(const cv::FileNode& node, int depth = 0) {
+  check(depth < 100, "the file is nested too deeply");
+  if (node.isInt()) return put(static_cast<int64_t>(node));
+  if (node.isReal()) return put(node.real());
+  if (node.isString()) return put(node.string());
+  if (node.isSeq()) {
+    List list;
+    for (const auto& child : node) list.push(node_value(child, depth + 1));
+    return list.value();
+  }
+  if (!node.isMap()) return Qnil;
+  if (is_matrix(node)) {
+    check_matrix(node);
+    return put(node.mat());
+  }
+  Hash map;
+  for (const auto& child : node) protect(rb_hash_aset, map.value(), put(child.name()), node_value(child, depth + 1));
+  return map.value();
+}
 VALUE file_node_value(Args& args) {
   Ref<cv::FileNode> self;
   args.receiver(self);
   args.done();
-  if (self->isInt()) return put(static_cast<int64_t>(*self));
-  if (self->isReal()) return put(self->real());
-  if (self->isString()) return put(self->string());
-  throw Exception(rb_eError, "the node is no number and no string");
+  return node_value(*self);
 }
 
 // The nodes in a list or a map. Reading them with [] would start from the first one each time.
@@ -541,12 +615,15 @@ VALUE create_trackbar(Args& args) {
   return Qnil;
 }
 
+const Symbols button_types{true, {{"push_button", cv::QT_PUSH_BUTTON}, {"checkbox", cv::QT_CHECKBOX},
+                                  {"radiobox", cv::QT_RADIOBOX}, {"new_buttonbar", cv::QT_NEW_BUTTONBAR}}};
+
 VALUE create_button(Args& args) {
   std::string name;
   int type = cv::QT_PUSH_BUTTON;
   bool pressed = false;
   args.required("bar_name", name);
-  args.optional("type", type);
+  args.optional("type", type, button_types);
   args.optional("initial_button_state", pressed);
   args.done();
   Block* block = keep_block("button/" + name);
@@ -608,7 +685,8 @@ void init() {
   define(rb_cContour, {{"new", method<contour_new>}},
          {{"to_a", method<contour_to_a>}, {"size", method<contour_size>}, {"dup", method<contour_dup>}});
   define(rb_cMat,
-         {{"new", method<mat_new>}, {"from_binary", method<mat_from_binary>}, {"from_array", method<mat_from_array>}},
+         {{"new", method<mat_new>}, {"from_binary", method<mat_from_binary>}, {"from_array", method<mat_from_array>},
+          {"from_points", method<mat_from_points>}},
          {{"rows", method<mat_number<rows>>}, {"cols", method<mat_number<cols>>}, {"shape", method<mat_shape>},
           {"width", method<mat_number<cols>>}, {"height", method<mat_number<rows>>}, {"size", method<mat_size>},
           {"channels", method<mat_number<channels>>}, {"type", method<mat_number<type>>}, {"empty?", method<mat_empty>},

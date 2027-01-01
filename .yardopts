@@ -1,0 +1,7 @@
+--markup markdown
+docs/api/*.rb
+lib/**/*.rb
+-
+README.md
+CHANGELOG.md
+docs/symbols.md

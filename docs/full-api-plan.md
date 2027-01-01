@@ -407,3 +407,19 @@ fuzz は CI の macOS では走らせない（Linux では走らせる）。引�
   - `find_circles_grid` は、1x1 の模様で落ちる。円が 2 つ以上の模様だけを受け取る。
   - `Face::BIF.new` は、回転の数だけフィルターを作るので、大きな数では終わらない。1000 までにした。
   - `ShapeContextDistanceExtractor` は、`new` に負の数の区間を渡すと、`compute_distance` が確保したメモリの外に書く。`Face::MACE.new` は、負の大きさだと `salt` が終わらない。
+
+## API の最終確認
+
+公開前に、使う側のコードを一続きで書いて動かし、使いにくい点を直した。形の決まりは `.claude/rules/ruby-api.md` にある。
+
+意図して変えていないもの。
+
+- 戻り値の定数（`Mat#type`、`get` で読む値など）は数値のまま。どの定数の仲間か、宣言から分からないものがある。
+- `Method#parameters` は `[[:rest]]` のまま。オーバーロードが複数あるメソッドは、1 つの引数の並びで表せない。代わりに `docs/api` から `ri` と irb に引数の名前を出す。
+- `Mat` で渡された点の型は変換しない。大きいデータの複製を黙って作ることになり、型の間違いにも気付けなくなる。
+- `VariationalRefinement#calc_uv` の `flow_u` と `flow_v` は省略できない。空だと OpenCV が失敗する。
+- `FlannBasedMatcher` は、学習したデータごと複製できない。OpenCV に実装がなく、`dup` と `clone` は `RbCV::Error` になる。
+
+確かめていないこと。
+
+- `bm3d_denoising` の `dst_step1` を省いた呼び出し。特許のため、`OPENCV_ENABLE_NONFREE` が無効だと必ず失敗する。有効なときの C++ の実装が空の `Mat` を渡しているのは確かめた。

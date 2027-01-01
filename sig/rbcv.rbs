@@ -11,10 +11,13 @@ module RbCV
   type rect = Rect | [Integer, Integer, Integer, Integer]
   type rect2f = Rect | [Numeric, Numeric, Numeric, Numeric]
   # [type, max_count, epsilon]
-  type criteria = TermCriteria | [Integer, Integer, Numeric]
+  type button_types = Integer | :push_button | :checkbox | :radiobox | :new_buttonbar
+  type criteria_types = Integer | :count | :max_iter | :eps
+  type criteria = TermCriteria | [criteria_types | Array[criteria_types], Integer, Numeric]
   # Lines, or what LineSegmentDetector#detect finds.
   type line_segments = Mat | Array[LineSegment | LineSegmentDetector::Segment]
   # Points in an Array must be Integers. nil means "none".
+  type matrix = input | Array[Array[Numeric]]
   type input = Mat | Contour | Array[point] | color | nil
 
   # IO, StringIO, Tempfile and similar objects
@@ -35,7 +38,7 @@ module RbCV
   def self.create_trackbar: (String trackbar_name, String window_name, Integer value, Integer count) ?{ (Integer position) -> void } -> void
   def self.set_mouse_callback: (String window_name) ?{ (Integer event, Integer x, Integer y, Integer flags) -> void } -> void
   # Only in OpenCV built with Qt
-  def self.create_button: (String bar_name, ?Integer type, ?bool initial_button_state) ?{ (Integer state) -> void } -> void
+  def self.create_button: (String bar_name, ?button_types | Array[button_types] type, ?bool initial_button_state) ?{ (Integer state) -> void } -> void
 
   CV_8UC1: Integer
   CV_8UC2: Integer
@@ -180,10 +183,10 @@ module RbCV
 
   # When an algorithm stops. type: TERM_CRITERIA_COUNT, TERM_CRITERIA_EPS or both.
   class TermCriteria < Data
-    def self.new: (Integer type, Integer max_count, Numeric epsilon) -> TermCriteria
-                | (type: Integer, max_count: Integer, epsilon: Numeric) -> TermCriteria
+    def self.new: (criteria_types | Array[criteria_types] type, Integer max_count, Numeric epsilon) -> TermCriteria
+                | (type: criteria_types | Array[criteria_types], max_count: Integer, epsilon: Numeric) -> TermCriteria
 
-    attr_reader type: Integer
+    attr_reader type: criteria_types | Array[criteria_types]
     attr_reader max_count: Integer
     attr_reader epsilon: Numeric
     def to_a: () -> [Integer, Integer, Numeric]
@@ -219,13 +222,13 @@ module RbCV
   # Functions of OpenCV are in generated.rbs. All arguments can also be passed as keywords.
   class Mat
     # Filled with 0 without a color.
-    def self.new: (Integer rows, Integer cols, ?Integer pos_type, ?color? pos_color, ?type: Integer, ?color: color?) -> Mat
-                | (rows: Integer, cols: Integer, ?type: Integer, ?color: color?) -> Mat
-    def self.from_binary: (String data, Integer rows, Integer cols, ?Integer pos_type, ?type: Integer) -> Mat
-                        | (data: String, rows: Integer, cols: Integer, ?type: Integer) -> Mat
+    def self.new: (Integer rows, Integer cols, ?mat_types pos_type, ?color? pos_color, ?type: mat_types, ?color: color?) -> Mat
+                | (rows: Integer, cols: Integer, ?type: mat_types, ?color: color?) -> Mat
+    def self.from_binary: (String data, Integer rows, Integer cols, ?mat_types pos_type, ?type: mat_types) -> Mat
+                        | (data: String, rows: Integer, cols: Integer, ?type: mat_types) -> Mat
     # Rows of numbers, or of one Array per element if type has several channels.
-    def self.from_array: (Array[Point | Point3 | Array[Numeric | Point | Point3 | Array[Numeric]]] rows, Integer type) -> Mat
-                       | (Array[Point | Point3 | Array[Numeric | Point | Point3 | Array[Numeric]]] rows, type: Integer) -> Mat
+    def self.from_array: (Array[Point | Point3 | Array[Numeric | Point | Point3 | Array[Numeric]]] rows, mat_types type) -> Mat
+                       | (Array[Point | Point3 | Array[Numeric | Point | Point3 | Array[Numeric]]] rows, type: mat_types) -> Mat
 
     # -1 if there are more than two dimensions; see shape.
     def rows: () -> Integer
@@ -256,9 +259,14 @@ module RbCV
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
             | (x: Integer, y: Integer, width: Integer, height: Integer) -> Mat
             | (rect rect) -> Mat
+    # One point with Floats for each row, in the channels. The points have two or three numbers.
+    def self.from_points: (Array[point2f] | Array[point3f] points) -> Mat
+                        | (points: Array[point2f] | Array[point3f]) -> Mat
+    # The points of a Mat with two or three channels or columns, as good_features_to_track returns them.
+    def points: () -> (Array[Point] | Array[Point3])
     # A copy whose elements have the type rtype and the values value * alpha + beta. The channels stay as they are.
-    def convert_to: (Integer rtype, ?Numeric pos_alpha, ?Numeric pos_beta, ?alpha: Numeric, ?beta: Numeric) -> Mat
-                  | (rtype: Integer, ?alpha: Numeric, ?beta: Numeric) -> Mat
+    def convert_to: (mat_types rtype, ?Numeric pos_alpha, ?Numeric pos_beta, ?alpha: Numeric, ?beta: Numeric) -> Mat
+                  | (rtype: mat_types, ?alpha: Numeric, ?beta: Numeric) -> Mat
   end
 
   class KeyPoint < Data
@@ -320,7 +328,7 @@ module RbCV
     def children: () -> Array[FileNode]
     def each: () { (FileNode) -> void } -> self
             | () -> Enumerator[FileNode, self]
-    # Raises for a list, a map or nothing.
-    def value: () -> (Integer | Float | String)
+    # nil for a node that does not exist. A matrix is a Mat, and a map a Hash with Strings as keys.
+    def value: () -> untyped
   end
 end

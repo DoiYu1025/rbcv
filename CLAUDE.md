@@ -24,7 +24,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 ## 構成
 
 - `bin/generate-bindings`: ヘッダーから下のファイルを作る。contrib を含む OpenCV で実行する。メソッドの置き場所、例外にする戻り値などの個別の指定は、この先頭にまとめてある
-  - `ext/rbcv/generated.cpp`（本体）、`ext/rbcv/generated_contrib.cpp`（追加モジュール）、`ext/rbcv/generated.hpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`、`docs/opencv-names.md` と `docs/opencv-names-contrib.md`（OpenCV の名前との対応表）（どれも手で編集しない）
+  - `ext/rbcv/generated.cpp`（本体）、`ext/rbcv/generated_contrib.cpp`（追加モジュール）、`ext/rbcv/generated.hpp`、`sig/generated.rbs`、`test/fuzz_signatures.rb`、`docs/opencv-names.md` と `docs/opencv-names-contrib.md`（OpenCV の名前との対応表）、`docs/symbols.md`（定数の代わりのシンボルの一覧）、`docs/api/rbcv.rb` と `docs/api/rbcv_contrib.rb`（`ri` と irb に引数の名前を出すためのファイル。実行されない）（どれも手で編集しない）
 - `ext/rbcv/rbcv.hpp`: 共通部品（`Mat` と `Contour`、クラスの入れ物、型の変換、引数の読み取り、GVL）
 - `ext/rbcv/checks.hpp`: OpenCV が落ちる引数を拒否する検査。追加モジュールの分は `checks_contrib.hpp`、学習済みモデルなどのファイルの分は `checks_models.hpp`
 - `ext/rbcv/rbcv.cpp`: 手書きの部分（`Mat` の生成と画素、初期化）。生成したものと同じ `method<fn>` と `Args` で書く（Rice の `define_method` は `GC.compact` の後に壊れる）
@@ -34,6 +34,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
 - `test/fuzz_usual.rb`、`test/fuzz_usual_contrib.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
+- `docs/api/handwritten.rb`: 手書きの C++ のメソッドの説明。`docs/api` は gem に入る
 - `docs/from-opencv.md`: OpenCV との違いを説明する、利用者向けのガイド（英語）。日本語版は `docs/from-opencv.ja.md` で、直訳せず自然な日本語で書く。`test/test_docs.rb` が両方の例を動かし、コードが同じことを確かめる
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 

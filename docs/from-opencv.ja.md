@@ -14,6 +14,7 @@ RbCV では OpenCV 5 の機能を使えますが、Ruby らしく書けるよう
 - [コードの比較](#コードの比較)
 - [名前の付け方](#名前の付け方)
 - [引数](#引数)
+- [定数の代わりのシンボル](#定数の代わりのシンボル)
 - [戻り値](#戻り値)
 - [値や単位が OpenCV と違うもの](#値や単位が-opencv-と違うもの)
 - [Mat](#mat)
@@ -44,9 +45,9 @@ for contour in contours:
 RbCV では次のようになります。
 
 ```ruby
-gray = image.cvt_color(RbCV::COLOR_BGR2GRAY)
-binary = gray.threshold(0, 255, RbCV::THRESH_OTSU).image
-binary.find_contours(RbCV::RETR_EXTERNAL, RbCV::CHAIN_APPROX_SIMPLE).contours.each do |contour|
+gray = image.cvt_color(:bgr2gray)
+binary = gray.threshold(0, 255, :otsu).image
+binary.find_contours(:external, :approx_simple).contours.each do |contour|
   image.rectangle(contour.bounding_rect, [0, 0, 255], thickness: 2) if contour.area > 100
 end
 ```
@@ -84,11 +85,11 @@ gray.canny(50, 150)
 image.gaussian_blur([5, 5], 0)
 
 # どの引数もキーワードで渡せます。途中の引数を省略したいときに便利です。
-image.gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_REFLECT)
-image.resize([0, 0], fx: 0.5, fy: 0.5)
+image.gaussian_blur([5, 5], 0, border_type: :reflect)
+image.resize(fx: 0.5, fy: 0.5)
 
 # nil を渡すと省略時の値になります。マスクや行列を使わないとき（cv::noArray() や None）も nil です。
-image.gaussian_blur([5, 5], 0, nil, RbCV::BORDER_REFLECT)
+image.gaussian_blur([5, 5], 0, nil, :reflect)
 ```
 
 | C++ | RbCV |
@@ -96,10 +97,40 @@ image.gaussian_blur([5, 5], 0, nil, RbCV::BORDER_REFLECT)
 | `Point(1, 2)`、`Size(5, 5)`、`Rect(0, 0, 9, 9)` | `[1, 2]`、`[5, 5]`、`[0, 0, 9, 9]`。`Point`、`Size`、`Rect` のオブジェクトも渡せます |
 | `Scalar(255, 0, 0)` | `[255, 0, 0]`、または数値 1 つ |
 | `Range(1, 5)` | `1...5` |
-| `TermCriteria(type, count, epsilon)` | `[type, count, epsilon]` |
+| `TermCriteria(COUNT + EPS, 30, 0.01)` | `[[:count, :eps], 30, 0.01]` |
+| 点のリスト<br>`std::vector<Point2f>`、`np.float32([[0, 0], ...])` | `[[0, 0], [0.5, 1]]`、`Point` の配列、`Contour`、`Mat`（[点の渡し方](#点大きさ四角形)） |
+| `cv::filter2D` のカーネルやカメラ行列などの小さな行列 | `[[0, -1, 0], [-1, 5, -1], [0, -1, 0]]`、または `Mat` |
 | `std::vector<Mat>` | `Mat` の配列 |
-| `flann::KDTreeIndexParams(4)` | `{ algorithm: RbCV::FLANN::FLANN_INDEX_KDTREE, trees: 4 }` |
+| `flann::KDTreeIndexParams(4)` | `{ algorithm: :kdtree, trees: 4 }` |
 | コールバック関数と `void* userdata` | ブロック |
+
+`cv::grabCut` のマスクのように、入力と出力を兼ねる引数は、使わないときも OpenCV では省略できません。RbCV では、キーワードで書けば省略できます。
+
+```ruby
+image.grab_cut(rect: [20, 20, 200, 200], iter_count: 1, mode: :init_with_rect).mask
+```
+
+引数の名前は、irb の補完で表示されるドキュメントや、`ri RbCV::Mat#grab_cut` で確認できます。
+
+## 定数の代わりのシンボル
+
+OpenCV の定数を渡す引数には、シンボルも渡せます。引数ごとに使えるシンボルは[一覧](symbols.md)（英語）にあります。
+
+```ruby
+image.cvt_color(RbCV::COLOR_BGR2GRAY) == image.cvt_color(:bgr2gray) # true
+
+gray.threshold(0, 255, [:binary, :otsu]) # THRESH_BINARY | THRESH_OTSU
+image.imencode(".jpg", params: { jpeg_quality: 90 }) # [IMWRITE_JPEG_QUALITY, 90]
+```
+
+- シンボルは、定数名から同じ仲間に共通する部分を除いて、小文字にしたものです。`COLOR_BGR2GRAY` は `:bgr2gray`、`FONT_HERSHEY_PLAIN` は `:hershey_plain`、`CHAIN_APPROX_SIMPLE` は `:approx_simple` です。
+- シンボルは数字で始められないので、その場合は共通する部分を 1 語残します。`ROTATE_90_CLOCKWISE` は `:rotate_90_clockwise` です。
+- `Mat` の型は、`:cv_8uc3` のように名前をすべて書きます。`CV_32F` にあたるのは `:cv_32fc1` です。
+- 組み合わせて使うフラグは、配列で渡します。`[4, :fixed_range]` のように数値も混ぜられます。
+- `flip` の向きは `:horizontal`、`:vertical`、`:both`、描画の線の太さは `:filled`（塗りつぶし）でも指定できます。
+- 画像や動画を保存するときの設定は、ハッシュで渡せます。
+- シンボルを使えるのは引数だけで、戻り値は数値です。`image.type == RbCV::CV_8UC3` のように定数と比べてください。
+- 知らないシンボルを渡すと `ArgumentError` になり、似た名前の候補が表示されます。
 
 ## 戻り値
 
@@ -120,8 +151,8 @@ result.max_loc.x
 
 gray.min_max_loc => { min_val:, max_val: } # 必要なものだけを取り出す
 
-gray.threshold(0, 255, RbCV::THRESH_OTSU).value # 大津の方法で決まったしきい値
-gray.threshold(0, 255, RbCV::THRESH_OTSU).image
+gray.threshold(0, 255, :otsu).value # 大津の方法で決まったしきい値
+gray.threshold(0, 255, :otsu).image
 ```
 
 ### 複数のものを検出するとき
@@ -129,7 +160,7 @@ gray.threshold(0, 255, RbCV::THRESH_OTSU).image
 OpenCV は、検出結果を 1 行 1 件の行列や、項目ごとに分かれた複数のリストで返します。RbCV では、1 件を 1 つのオブジェクトにまとめた配列になります。何も見つからなければ空の配列です（Python では `None` になることがよくあります）。
 
 ```ruby
-gray.hough_circles(RbCV::HOUGH_GRADIENT, 1, 20, param2: 30).each do |circle|
+gray.hough_circles(:gradient, 1, 20, param2: 30).each do |circle|
   image.circle(circle.center, circle.radius.round, [0, 255, 0])
 end
 
@@ -162,13 +193,15 @@ puts "チェスボードが見つかりません" unless corners
 | `connected_components_with_stats` | ラベルの数と、行列の `stats` と `centroids` | `components` の配列。添え字がラベルの番号で、OpenCV と同じく先頭は背景です |
 | `FaceDetectorYN#detect` | 1 つの顔につき 15 個の数値 | `DetectedFace`。顔を囲む四角形の座標は整数に丸めています |
 | `find_contours` | 点のリスト | `Contour` の配列 |
+| `mean`、`sum`、`trace` | いつも 4 個の数値 | チャンネルと同じ数の配列。`gray.mean` なら `[89.3]` |
+| `mean_std_dev` | 行列 | `mean` と `stddev` は、チャンネルと同じ数の配列 |
 | `clip_line` | 引数を書き換え、`bool` を返す | 切り取った線分。画像の範囲にかからなければ `nil` |
 
 ## Mat
 
 ```ruby
-black = RbCV::Mat.new(480, 640, RbCV::CV_8UC3) # 行数、列数、型。中身は 0 になります
-matrix = RbCV::Mat.from_array([[1.0, 2.0], [3.0, 4.0]], RbCV::CV_64FC1)
+black = RbCV::Mat.new(480, 640, :cv_8uc3) # 行数、列数、型。中身は 0 になります
+matrix = RbCV::Mat.from_array([[1.0, 2.0], [3.0, 4.0]], :cv_64fc1)
 matrix.to_a
 matrix.shape   # [行数, 列数]。NumPy と違い、チャンネル数は含みません
 black.channels
@@ -177,18 +210,18 @@ black.channels
 | C++ や NumPy | RbCV |
 |---|---|
 | `Mat::zeros(rows, cols, type)` | `RbCV::Mat.new(rows, cols, type)` |
-| `Mat::eye(3, 3, CV_64F)` | `RbCV::Mat.new(3, 3, RbCV::CV_64FC1).set_identity` |
+| `Mat::eye(3, 3, CV_64F)` | `RbCV::Mat.new(3, 3, :cv_64fc1).set_identity` |
 | `Mat(rows, cols, type, Scalar(255, 0, 0))` | `RbCV::Mat.new(rows, cols, type, [255, 0, 0])` |
 | `img.at<Vec3b>(y, x)`、`img[y, x]` | `image[x, y]`。**x が先です。** チャンネルごとの値が配列で返ります |
 | `img.at<Vec3b>(y, x) = Vec3b(0, 0, 255)`、`img[y, x] = (0, 0, 255)` | `image[x, y] = [0, 0, 255]` |
 | `img(Rect(x, y, w, h))`、`img[y:y+h, x:x+w]` | `image.crop(x, y, w, h)`、`image.crop(rect)`。**結果はコピーです** |
 | `img = 0`、`img.setTo(color)` | `image.fill(0)`、`image.fill(color)` |
 | `img.setTo(color, mask)`、`img[mask > 0] = color` | `image.fill(color, mask)` |
-| `a + b`、`a - b`、`a & b`、`a > 10` | `a.add(b)`、`a.subtract(b)`、`a.bitwise_and(b)`、`a.compare(10, RbCV::CMP_GT)` |
+| `a + b`、`a - b`、`a & b`、`a > 10` | `a.add(b)`、`a.subtract(b)`、`a.bitwise_and(b)`、`a.compare(10, :gt)` |
 | `a.mul(b)` | `a.multiply(b)` |
 | 行列の積 `a * b`、`a @ b` | `a.gemm(b, 1, nil, 0)` |
 | `a.t()`、`a.inv()` | `a.transpose`、`a.invert.matrix` |
-| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(RbCV::CV_32FC1, 1 / 255.0)`。チャンネル数は変わりません |
+| `src.convertTo(dst, CV_32F, 1 / 255.0)` | `src.convert_to(:cv_32fc1, 1 / 255.0)`。チャンネル数は変わりません |
 | `img.clone()`、`img.copy()` | `image.dup` |
 | `img.size()` | `image.size`（`Size`）。`image.width` と `image.height` もあります |
 | `img.data`、`img.tobytes()` | `image.to_binary`。逆の変換は `RbCV::Mat.from_binary(data, rows, cols, type)` |
@@ -253,17 +286,32 @@ contour.map(&:x)
 contour.min_area_rect.angle
 ```
 
-座標が整数でない点は、`RbCV::Mat.from_array([[[0.5, 1.5]], [[2.5, 3.5]]], RbCV::CV_32FC2)` のように `Mat` で表します。座標がすべて整数なら、`Mat` の代わりに点の配列をそのままメソッドに渡せます。
+座標が整数でない点は、1 行に 1 点を入れた `Mat` で表します。点の配列からは `Mat.from_points` で作り、`Mat#points` で点の配列に戻せます。
+
+```ruby
+corners = gray.good_features_to_track(10, 0.01, 5).points # [Point, ...]
+RbCV::Mat.from_points([[0.5, 1.5], [2.5, 3.5]])
+```
+
+引数には、点の配列をそのまま渡せます。描画を除いて、座標が整数か小数かを気にする必要はありません。
+
+```ruby
+corners = RbCV::Contour.new([[30, 30], [30, 190], [190, 190], [190, 30]])
+matrix = corners.get_perspective_transform([[0, 0], [0, 99], [99, 99], [99, 0]])
+image.warp_perspective(matrix, [100, 100])
+```
+
+ただし、`Mat` を渡したときは型を変換しません。`CV_32F` が必要なところに整数の `Mat` を渡すと、OpenCV と同じくエラーになります。
 
 ## 描画
 
 描画のメソッドは、レシーバーの画像に直接描き込み、その画像自身を返します。そのため、続けて呼び出せます。元の画像を残したいときは、コピーに描いてください。
 
 ```ruby
-marked = image.dup.circle([50, 50], 20, [0, 0, 255]).put_text("here", [10, 20], RbCV::FONT_HERSHEY_PLAIN, 1, [255, 255, 255])
+marked = image.dup.circle([50, 50], 20, [0, 0, 255]).put_text("here", [10, 20], :hershey_plain, 1, [255, 255, 255])
 ```
 
-画素の座標は整数です。小数を渡すと小数点以下が切り捨てられるので、`image.circle(point.round, radius.round, color)` のように `round` で丸めてください。
+画素の座標は整数です。小数を渡すと小数点以下が切り捨てられるので、`image.circle(point.round, radius.round, color)` のように `round` で丸めてください。`polylines` のように点のリストを渡すメソッドでは、小数があると `ArgumentError` になります。
 
 ## クラス
 
@@ -283,11 +331,12 @@ found.descriptors
 - `VideoCapture` は `Enumerable` で、`each` などでフレームを順に取り出せます。`read` は次のフレームを返し、動画の終わりでは `nil` を返します。
 - `VideoCapture` には `width`、`height`、`fps`、`frame_count` があります。そのほかの情報は、OpenCV と同じく `get` で取得します。
 - `VideoWriter` には `<<` でフレームを書き込めます。`FileNode` も `Enumerable` です。
-- ほとんどのオブジェクトは `dup` でコピーできません。コピーできるのは、`SimpleBlobDetector::Params` のように設定だけを持つものです。
+- ほとんどのオブジェクトは `dup` でコピーできません。コピーできるのは、`SimpleBlobDetector::Params` のように設定だけを持つものと、`DescriptorMatcher` です。`cv::DescriptorMatcher::clone(true)` にあたるのは `matcher.copy(true)` です。
+- `file["name"].value` は、`FileStorage` の項目を、中身に応じて数値、文字列、`Mat`、配列、ハッシュのどれかで返します。項目がなければ `nil` です。
 
 ```ruby
-RbCV::FileStorage.open("camera.yml", RbCV::FileStorage::WRITE) { |file| file.write("matrix", matrix) }
-RbCV::FileStorage.open("camera.yml", RbCV::FileStorage::READ) { |file| file["matrix"].mat }
+RbCV::FileStorage.open("camera.yml", :write) { |file| file.write("matrix", matrix) }
+RbCV::FileStorage.open("camera.yml", :read) { |file| file["matrix"].mat }
 ```
 
 ## 例外

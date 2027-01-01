@@ -201,6 +201,21 @@ namespace ml_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_ml_sample_types{false, {{"row_sample", static_cast<long long>(cv::ml::ROW_SAMPLE)}, {"col_sample", static_cast<long long>(cv::ml::COL_SAMPLE)}}};
+const Symbols symbols_ml_k_nearest_types{false, {{"brute_force", static_cast<long long>(cv::ml::KNearest::BRUTE_FORCE)}, {"kdtree", static_cast<long long>(cv::ml::KNearest::KDTREE)}}};
+const Symbols symbols_ml_svm_types{false, {{"c_svc", static_cast<long long>(cv::ml::SVM::C_SVC)}, {"nu_svc", static_cast<long long>(cv::ml::SVM::NU_SVC)}, {"one_class", static_cast<long long>(cv::ml::SVM::ONE_CLASS)}, {"eps_svr", static_cast<long long>(cv::ml::SVM::EPS_SVR)}, {"nu_svr", static_cast<long long>(cv::ml::SVM::NU_SVR)}}};
+const Symbols symbols_ml_svm_kernel_types{false, {{"custom", static_cast<long long>(cv::ml::SVM::CUSTOM)}, {"linear", static_cast<long long>(cv::ml::SVM::LINEAR)}, {"poly", static_cast<long long>(cv::ml::SVM::POLY)}, {"rbf", static_cast<long long>(cv::ml::SVM::RBF)}, {"sigmoid", static_cast<long long>(cv::ml::SVM::SIGMOID)}, {"chi2", static_cast<long long>(cv::ml::SVM::CHI2)}, {"inter", static_cast<long long>(cv::ml::SVM::INTER)}}};
+const Symbols symbols_ml_svm_param_types{false, {{"c", static_cast<long long>(cv::ml::SVM::C)}, {"gamma", static_cast<long long>(cv::ml::SVM::GAMMA)}, {"p", static_cast<long long>(cv::ml::SVM::P)}, {"nu", static_cast<long long>(cv::ml::SVM::NU)}, {"coef", static_cast<long long>(cv::ml::SVM::COEF)}, {"degree", static_cast<long long>(cv::ml::SVM::DEGREE)}}};
+const Symbols symbols_ml_em_types{false, {{"spherical", static_cast<long long>(cv::ml::EM::COV_MAT_SPHERICAL)}, {"diagonal", static_cast<long long>(cv::ml::EM::COV_MAT_DIAGONAL)}, {"generic", static_cast<long long>(cv::ml::EM::COV_MAT_GENERIC)}, {"default", static_cast<long long>(cv::ml::EM::COV_MAT_DEFAULT)}}};
+const Symbols symbols_ml_boost_types{false, {{"discrete", static_cast<long long>(cv::ml::Boost::DISCRETE)}, {"real", static_cast<long long>(cv::ml::Boost::REAL)}, {"logit", static_cast<long long>(cv::ml::Boost::LOGIT)}, {"gentle", static_cast<long long>(cv::ml::Boost::GENTLE)}}};
+const Symbols symbols_ml_ann_mlp_training_methods{false, {{"backprop", static_cast<long long>(cv::ml::ANN_MLP::BACKPROP)}, {"rprop", static_cast<long long>(cv::ml::ANN_MLP::RPROP)}, {"anneal", static_cast<long long>(cv::ml::ANN_MLP::ANNEAL)}}};
+const Symbols symbols_ml_ann_mlp_activation_functions{false, {{"identity", static_cast<long long>(cv::ml::ANN_MLP::IDENTITY)}, {"sigmoid_sym", static_cast<long long>(cv::ml::ANN_MLP::SIGMOID_SYM)}, {"gaussian", static_cast<long long>(cv::ml::ANN_MLP::GAUSSIAN)}, {"relu", static_cast<long long>(cv::ml::ANN_MLP::RELU)}, {"leakyrelu", static_cast<long long>(cv::ml::ANN_MLP::LEAKYRELU)}}};
+const Symbols symbols_ml_logistic_regression_reg_kinds{false, {{"disable", static_cast<long long>(cv::ml::LogisticRegression::REG_DISABLE)}, {"l1", static_cast<long long>(cv::ml::LogisticRegression::REG_L1)}, {"l2", static_cast<long long>(cv::ml::LogisticRegression::REG_L2)}}};
+const Symbols symbols_ml_logistic_regression_methods{false, {{"batch", static_cast<long long>(cv::ml::LogisticRegression::BATCH)}, {"mini_batch", static_cast<long long>(cv::ml::LogisticRegression::MINI_BATCH)}}};
+const Symbols symbols_ml_svmsgd_svmsgd_type{false, {{"sgd", static_cast<long long>(cv::ml::SVMSGD::SGD)}, {"asgd", static_cast<long long>(cv::ml::SVMSGD::ASGD)}}};
+const Symbols symbols_ml_svmsgd_margin_type{false, {{"soft_margin", static_cast<long long>(cv::ml::SVMSGD::SOFT_MARGIN)}, {"hard_margin", static_cast<long long>(cv::ml::SVMSGD::HARD_MARGIN)}}};
+const Symbols symbols_ml_flags{true, {{"update_model", static_cast<long long>(cv::ml::StatModel::UPDATE_MODEL)}, {"raw_output", static_cast<long long>(cv::ml::StatModel::RAW_OUTPUT)}, {"compressed_input", static_cast<long long>(cv::ml::StatModel::COMPRESSED_INPUT)}, {"preprocessed_input", static_cast<long long>(cv::ml::StatModel::PREPROCESSED_INPUT)}, {"predict_auto", static_cast<long long>(cv::ml::DTrees::PREDICT_AUTO)}, {"predict_sum", static_cast<long long>(cv::ml::DTrees::PREDICT_SUM)}, {"predict_max_vote", static_cast<long long>(cv::ml::DTrees::PREDICT_MAX_VOTE)}, {"update_weights", static_cast<long long>(cv::ml::ANN_MLP::UPDATE_WEIGHTS)}, {"no_input_scale", static_cast<long long>(cv::ml::ANN_MLP::NO_INPUT_SCALE)}, {"no_output_scale", static_cast<long long>(cv::ml::ANN_MLP::NO_OUTPUT_SCALE)}}};
+
 VALUE ML_StatModel_CalcErrorResult;
 VALUE ML_StatModel_PredictResult;
 VALUE ML_NormalBayesClassifier_PredictProbResult;
@@ -370,7 +385,7 @@ VALUE ml_train_data_get_train_samples_2329(Args& args) {
   Ref<cv::ml::TrainData> self;
   args.receiver(self);
   int layout = ROW_SAMPLE;
-  args.optional("layout", layout);
+  args.optional("layout", layout, symbols_ml_sample_types);
   bool compressSamples = true;
   args.optional("compress_samples", compressSamples);
   bool compressVars = true;
@@ -660,7 +675,7 @@ VALUE ml_train_data_get_sub_matrix_2356(Args& args) {
   cv::Mat idx;
   args.required("idx", idx);
   int layout;
-  args.required("layout", layout);
+  args.required("layout", layout, symbols_ml_sample_types);
   args.done();
   check_sample_index(idx);
   cv::Mat result{};
@@ -673,7 +688,7 @@ VALUE ml_train_data_create_2357(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int layout;
-  args.required("layout", layout);
+  args.required("layout", layout, symbols_ml_sample_types);
   cv::Mat responses;
   args.required("responses", responses);
   cv::Mat varIdx = cv::Mat();
@@ -740,7 +755,7 @@ VALUE ml_stat_model_train_2362(Args& args) {
   Ref<cv::ml::TrainData> trainData;
   args.required("train_data", trainData);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_ml_flags);
   args.done();
   require(!trainData->getResponses().empty() || dynamic_cast<ml::EM*>(&*self), "the responses are empty");
   bool result{};
@@ -756,7 +771,7 @@ VALUE ml_stat_model_train_2363(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int layout;
-  args.required("layout", layout);
+  args.required("layout", layout, symbols_ml_sample_types);
   cv::Mat responses;
   args.required("responses", responses);
   args.done();
@@ -789,7 +804,7 @@ VALUE ml_stat_model_predict_2365(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_ml_flags);
   args.done();
   cv::Mat results{};
   auto* network = dynamic_cast<ml::ANN_MLP*>(&*self);
@@ -808,7 +823,7 @@ VALUE ml_normal_bayes_classifier_predict_prob_2366(Args& args) {
   cv::Mat inputs;
   args.required("inputs", inputs);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_ml_flags);
   args.done();
   cv::Mat outputs{};
   cv::Mat outputProbs{};
@@ -922,7 +937,7 @@ VALUE ml_k_nearest_set_algorithm_type_2376(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_ml_k_nearest_types);
   args.done();
   self->setAlgorithmType(val);
   return args.self();
@@ -982,7 +997,7 @@ VALUE ml_svm_set_type_2381(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_ml_svm_types);
   args.done();
   self->setType(val);
   return args.self();
@@ -1180,7 +1195,7 @@ VALUE ml_svm_set_kernel_2399(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int kernelType;
-  args.required("kernel_type", kernelType);
+  args.required("kernel_type", kernelType, symbols_ml_svm_kernel_types);
   args.done();
   self->setKernel(kernelType);
   return args.self();
@@ -1193,7 +1208,7 @@ VALUE ml_svm_train_auto_2400(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int layout;
-  args.required("layout", layout);
+  args.required("layout", layout, symbols_ml_sample_types);
   cv::Mat responses;
   args.required("responses", responses);
   int kFold = 10;
@@ -1262,7 +1277,7 @@ VALUE ml_svm_get_decision_function_2403(Args& args) {
 VALUE ml_svm_get_default_grid_ptr_2404(Args& args) {
   using namespace cv::ml;  // for default values
   int param_id;
-  args.required("param_id", param_id);
+  args.required("param_id", param_id, symbols_ml_svm_param_types);
   args.done();
   std::shared_ptr<cv::ml::ParamGrid> result;
   without_gvl([&] { result = cv::ml::SVM::getDefaultGridPtr(param_id); });
@@ -1328,7 +1343,7 @@ VALUE ml_em_set_covariance_matrix_type_2410(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_ml_em_types);
   args.done();
   self->setCovarianceMatrixType(val);
   return args.self();
@@ -1393,7 +1408,7 @@ VALUE ml_em_predict_2416(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_ml_flags);
   args.done();
   cv::Mat results{};
   check_em(*self);
@@ -1799,7 +1814,7 @@ VALUE ml_r_trees_get_votes_2450(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int flags;
-  args.required("flags", flags);
+  args.required("flags", flags, symbols_ml_flags);
   args.done();
   cv::Mat results{};
   require(samples.type() == CV_32FC1 && samples.cols == self->getVarCount(), "the samples must be CV_32FC1 with one column for each variable");
@@ -1847,7 +1862,7 @@ VALUE ml_boost_set_boost_type_2454(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_ml_boost_types);
   args.done();
   self->setBoostType(val);
   return args.self();
@@ -1926,7 +1941,7 @@ VALUE ml_ann_mlp_set_train_method_2461(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int method;
-  args.required("method", method);
+  args.required("method", method, symbols_ml_ann_mlp_training_methods);
   double param1 = 0;
   args.optional("param1", param1);
   double param2 = 0;
@@ -1952,7 +1967,7 @@ VALUE ml_ann_mlp_set_activation_function_2463(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int type;
-  args.required("type", type);
+  args.required("type", type, symbols_ml_ann_mlp_activation_functions);
   double param1 = 0;
   args.optional("param1", param1);
   double param2 = 0;
@@ -2342,7 +2357,7 @@ VALUE ml_logistic_regression_set_regularization_2498(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_ml_logistic_regression_reg_kinds);
   args.done();
   self->setRegularization(val);
   return args.self();
@@ -2364,7 +2379,7 @@ VALUE ml_logistic_regression_set_train_method_2500(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_ml_logistic_regression_methods);
   args.done();
   self->setTrainMethod(val);
   return args.self();
@@ -2421,7 +2436,7 @@ VALUE ml_logistic_regression_predict_2505(Args& args) {
   cv::Mat samples;
   args.required("samples", samples);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_ml_flags);
   args.done();
   cv::Mat results{};
   float result{};
@@ -2511,9 +2526,9 @@ VALUE ml_svmsgd_set_optimal_parameters_2513(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int svmsgdType = SVMSGD::ASGD;
-  args.optional("svmsgd_type", svmsgdType);
+  args.optional("svmsgd_type", svmsgdType, symbols_ml_svmsgd_svmsgd_type);
   int marginType = SVMSGD::SOFT_MARGIN;
-  args.optional("margin_type", marginType);
+  args.optional("margin_type", marginType, symbols_ml_svmsgd_margin_type);
   args.done();
   without_gvl([&] { self->setOptimalParameters(svmsgdType, marginType); });
   return args.self();
@@ -2535,7 +2550,7 @@ VALUE ml_svmsgd_set_svmsgd_type_2515(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int svmsgdType;
-  args.required("svmsgd_type", svmsgdType);
+  args.required("svmsgd_type", svmsgdType, symbols_ml_svmsgd_svmsgd_type);
   args.done();
   self->setSvmsgdType(svmsgdType);
   return args.self();
@@ -2557,7 +2572,7 @@ VALUE ml_svmsgd_set_margin_type_2517(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int marginType;
-  args.required("margin_type", marginType);
+  args.required("margin_type", marginType, symbols_ml_svmsgd_margin_type);
   args.done();
   self->setMarginType(marginType);
   return args.self();
@@ -3022,6 +3037,8 @@ namespace bgsegm_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+const Symbols symbols_bgsegm_lsbp_camera_motion_compensation{false, {{"none", static_cast<long long>(cv::bgsegm::LSBP_CAMERA_MOTION_COMPENSATION_NONE)}, {"lk", static_cast<long long>(cv::bgsegm::LSBP_CAMERA_MOTION_COMPENSATION_LK)}}};
 
 VALUE BgSegm_SyntheticSequenceGenerator_NextFrameResult;
 VALUE bgsegm_background_subtractor_mog_apply_2526(Args& args) {
@@ -3670,7 +3687,7 @@ VALUE bgsegm_background_subtractor_lsbp_get_background_image_2578(Args& args) {
 VALUE bgsegm_create_background_subtractor_gsoc_2579(Args& args) {
   using namespace cv::bgsegm;  // for default values
   int mc = LSBP_CAMERA_MOTION_COMPENSATION_NONE;
-  args.optional("mc", mc);
+  args.optional("mc", mc, symbols_bgsegm_lsbp_camera_motion_compensation);
   int nSamples = 20;
   args.optional("n_samples", nSamples);
   float replaceRate = 0.003f;
@@ -3702,7 +3719,7 @@ VALUE bgsegm_create_background_subtractor_gsoc_2579(Args& args) {
 VALUE bgsegm_create_background_subtractor_lsbp_2580(Args& args) {
   using namespace cv::bgsegm;  // for default values
   int mc = LSBP_CAMERA_MOTION_COMPENSATION_NONE;
-  args.optional("mc", mc);
+  args.optional("mc", mc, symbols_bgsegm_lsbp_camera_motion_compensation);
   int nSamples = 20;
   args.optional("n_samples", nSamples);
   int LSBPRadius = 16;
@@ -3895,6 +3912,8 @@ namespace bioinspired_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+const Symbols symbols_retina_colors{false, {{"random", static_cast<long long>(cv::bioinspired::RETINA_COLOR_RANDOM)}, {"diagonal", static_cast<long long>(cv::bioinspired::RETINA_COLOR_DIAGONAL)}, {"bayer", static_cast<long long>(cv::bioinspired::RETINA_COLOR_BAYER)}}};
 
 VALUE algorithm_write_120(Args& args) {
   Ref<cv::Algorithm> self;
@@ -4158,7 +4177,7 @@ VALUE bioinspired_retina_create_2602(Args& args) {
   bool colorMode;
   args.required("color_mode", colorMode);
   int colorSamplingMethod = RETINA_COLOR_BAYER;
-  args.optional("color_sampling_method", colorSamplingMethod);
+  args.optional("color_sampling_method", colorSamplingMethod, symbols_retina_colors);
   bool useRetinaLogSampling = false;
   args.optional("use_retina_log_sampling", useRetinaLogSampling);
   float reductionFactor = 1.0f;
@@ -4334,6 +4353,10 @@ namespace ccalib_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_omnidir_calibration_flags{true, {{"use_guess", static_cast<long long>(cv::omnidir::CALIB_USE_GUESS)}, {"fix_skew", static_cast<long long>(cv::omnidir::CALIB_FIX_SKEW)}, {"fix_k1", static_cast<long long>(cv::omnidir::CALIB_FIX_K1)}, {"fix_k2", static_cast<long long>(cv::omnidir::CALIB_FIX_K2)}, {"fix_p1", static_cast<long long>(cv::omnidir::CALIB_FIX_P1)}, {"fix_p2", static_cast<long long>(cv::omnidir::CALIB_FIX_P2)}, {"fix_xi", static_cast<long long>(cv::omnidir::CALIB_FIX_XI)}, {"fix_gamma", static_cast<long long>(cv::omnidir::CALIB_FIX_GAMMA)}, {"fix_center", static_cast<long long>(cv::omnidir::CALIB_FIX_CENTER)}}};
+const Symbols symbols_omnidir_rectification{false, {{"perspective", static_cast<long long>(cv::omnidir::RECTIFY_PERSPECTIVE)}, {"cylindrical", static_cast<long long>(cv::omnidir::RECTIFY_CYLINDRICAL)}, {"longlati", static_cast<long long>(cv::omnidir::RECTIFY_LONGLATI)}, {"stereographic", static_cast<long long>(cv::omnidir::RECTIFY_STEREOGRAPHIC)}}};
+const Symbols symbols_omnidir_point_types{false, {{"xyzrgb", static_cast<long long>(cv::omnidir::XYZRGB)}, {"xyz", static_cast<long long>(cv::omnidir::XYZ)}}};
+
 VALUE Mat_OmnidirProjectPointsResult;
 VALUE Mat_OmnidirInitUndistortRectifyMapResult;
 VALUE OmnidirCalibrateResult;
@@ -4345,15 +4368,15 @@ VALUE omnidir_project_points_2611(Args& args) {
   cv::Mat objectPoints;
   args.receiver(objectPoints);
   cv::Mat rvec;
-  args.required("rvec", rvec);
+  args.required_matrix("rvec", rvec);
   cv::Mat tvec;
-  args.required("tvec", tvec);
+  args.required_matrix("tvec", tvec);
   cv::Mat K;
-  args.required("k", K);
+  args.required_matrix("k", K);
   double xi;
   args.required("xi", xi);
   cv::Mat D;
-  args.required("d", D);
+  args.required_matrix("d", D);
   args.done();
   cv::Mat imagePoints{};
   cv::Mat jacobian{};
@@ -4366,11 +4389,11 @@ VALUE omnidir_undistort_points_2612(Args& args) {
   cv::Mat distorted;
   args.receiver(distorted);
   cv::Mat K;
-  args.required("k", K);
+  args.required_matrix("k", K);
   cv::Mat D;
-  args.required("d", D);
+  args.required_matrix("d", D);
   cv::Mat xi;
-  args.required("xi", xi);
+  args.required_matrix("xi", xi);
   cv::Mat R;
   args.required("r", R);
   args.done();
@@ -4384,9 +4407,9 @@ VALUE omnidir_init_undistort_rectify_map_2613(Args& args) {
   cv::Mat K;
   args.receiver(K);
   cv::Mat D;
-  args.required("d", D);
+  args.required_matrix("d", D);
   cv::Mat xi;
-  args.required("xi", xi);
+  args.required_matrix("xi", xi);
   cv::Mat R;
   args.required("r", R);
   cv::Mat P;
@@ -4394,9 +4417,9 @@ VALUE omnidir_init_undistort_rectify_map_2613(Args& args) {
   cv::Size size;
   args.required("size", size);
   int m1type;
-  args.required("m1type", m1type);
+  args.required("m1type", m1type, symbols_mat_types);
   int flags;
-  args.required("flags", flags);
+  args.required("flags", flags, symbols_omnidir_rectification);
   args.done();
   cv::Mat map1{};
   cv::Mat map2{};
@@ -4410,15 +4433,15 @@ VALUE omnidir_undistort_image_2614(Args& args) {
   cv::Mat distorted;
   args.receiver(distorted);
   cv::Mat K;
-  args.required("k", K);
+  args.required_matrix("k", K);
   cv::Mat D;
-  args.required("d", D);
+  args.required_matrix("d", D);
   cv::Mat xi;
-  args.required("xi", xi);
+  args.required_matrix("xi", xi);
   int flags;
-  args.required("flags", flags);
+  args.required("flags", flags, symbols_omnidir_rectification);
   cv::Mat Knew = cv::Mat();
-  args.optional("knew", Knew);
+  args.optional_matrix("knew", Knew);
   cv::Size new_size = Size();
   args.optional("new_size", new_size);
   cv::Mat R = cv::Mat::eye(3, 3, CV_64F);
@@ -4432,19 +4455,19 @@ VALUE omnidir_undistort_image_2614(Args& args) {
 VALUE omnidir_calibrate_2615(Args& args) {
   using namespace cv::omnidir;  // for default values
   std::vector<cv::Mat> objectPoints;
-  args.required("object_points", objectPoints);
+  args.required_points("object_points", objectPoints);
   std::vector<cv::Mat> imagePoints;
-  args.required("image_points", imagePoints);
+  args.required_points("image_points", imagePoints);
   cv::Size size;
   args.required("size", size);
   InOut K;
-  args.required("k", K);
+  args.optional_matrix("k", K);
   InOut xi;
-  args.required("xi", xi);
+  args.optional_matrix("xi", xi);
   InOut D;
-  args.required("d", D);
+  args.optional_matrix("d", D);
   int flags;
-  args.required("flags", flags);
+  args.required("flags", flags, symbols_omnidir_calibration_flags);
   cv::TermCriteria criteria;
   args.required("criteria", criteria);
   args.done();
@@ -4471,19 +4494,19 @@ VALUE omnidir_stereo_calibrate_2616(Args& args) {
   cv::Size imageSize2;
   args.required("image_size2", imageSize2);
   InOut K1;
-  args.required("k1", K1);
+  args.required_matrix("k1", K1);
   InOut xi1;
-  args.required("xi1", xi1);
+  args.required_matrix("xi1", xi1);
   InOut D1;
-  args.required("d1", D1);
+  args.required_matrix("d1", D1);
   InOut K2;
-  args.required("k2", K2);
+  args.required_matrix("k2", K2);
   InOut xi2;
-  args.required("xi2", xi2);
+  args.required_matrix("xi2", xi2);
   InOut D2;
-  args.required("d2", D2);
+  args.required_matrix("d2", D2);
   int flags;
-  args.required("flags", flags);
+  args.required("flags", flags, symbols_omnidir_calibration_flags);
   cv::TermCriteria criteria;
   args.required("criteria", criteria);
   args.done();
@@ -4520,23 +4543,23 @@ VALUE omnidir_stereo_reconstruct_2618(Args& args) {
   cv::Mat image2;
   args.required("image2", image2);
   cv::Mat K1;
-  args.required("k1", K1);
+  args.required_matrix("k1", K1);
   cv::Mat D1;
-  args.required("d1", D1);
+  args.required_matrix("d1", D1);
   cv::Mat xi1;
-  args.required("xi1", xi1);
+  args.required_matrix("xi1", xi1);
   cv::Mat K2;
-  args.required("k2", K2);
+  args.required_matrix("k2", K2);
   cv::Mat D2;
-  args.required("d2", D2);
+  args.required_matrix("d2", D2);
   cv::Mat xi2;
-  args.required("xi2", xi2);
+  args.required_matrix("xi2", xi2);
   cv::Mat R;
   args.required("r", R);
   cv::Mat T;
   args.required("t", T);
   int flag;
-  args.required("flag", flag);
+  args.required("flag", flag, symbols_omnidir_rectification);
   int numDisparities;
   args.required("num_disparities", numDisparities);
   int SADWindowSize;
@@ -4544,9 +4567,9 @@ VALUE omnidir_stereo_reconstruct_2618(Args& args) {
   cv::Size newSize = Size();
   args.optional("new_size", newSize);
   cv::Mat Knew = cv::Mat();
-  args.optional("knew", Knew);
+  args.optional_matrix("knew", Knew);
   int pointType = XYZRGB;
-  args.optional("point_type", pointType);
+  args.optional("point_type", pointType, symbols_omnidir_point_types);
   args.done();
   cv::Mat disparity{};
   cv::Mat image1Rec{};
@@ -4610,6 +4633,8 @@ namespace dnn_superres_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE dnn_superres_dnn_super_res_impl_create_2619(Args& args) {
   using namespace cv::dnn_superres;  // for default values
   args.done();
@@ -4651,7 +4676,7 @@ VALUE dnn_superres_dnn_super_res_impl_set_preferable_backend_2622(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int backendId;
-  args.required("backend_id", backendId);
+  args.required("backend_id", backendId, symbols_dnn_backend);
   args.done();
   self->setPreferableBackend(backendId);
   return args.self();
@@ -4663,7 +4688,7 @@ VALUE dnn_superres_dnn_super_res_impl_set_preferable_target_2623(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int targetId;
-  args.required("target_id", targetId);
+  args.required("target_id", targetId, symbols_dnn_target);
   args.done();
   self->setPreferableTarget(targetId);
   return args.self();
@@ -4770,6 +4795,8 @@ namespace face_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+
 
 VALUE Face_FaceRecognizer_PredictResult;
 VALUE Face_LoadDatasetListResult;
@@ -5094,7 +5121,7 @@ VALUE face_draw_facemarks_2650(Args& args) {
   InOut image;
   args.receiver(image);
   cv::Mat points;
-  args.required("points", points);
+  args.required_points("points", points);
   cv::Scalar color = Scalar(255,0,0);
   args.optional("color", color);
   args.done();
@@ -5624,6 +5651,9 @@ namespace fuzzy_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_ft_functions{false, {{"linear", static_cast<long long>(cv::ft::LINEAR)}, {"sinus", static_cast<long long>(cv::ft::SINUS)}}};
+const Symbols symbols_ft_algorithms{false, {{"one_step", static_cast<long long>(cv::ft::ONE_STEP)}, {"multi_step", static_cast<long long>(cv::ft::MULTI_STEP)}, {"iterative", static_cast<long long>(cv::ft::ITERATIVE)}}};
+
 VALUE Mat_Ft02dIterationResult;
 VALUE Mat_Ft12dPolynomialResult;
 VALUE ft_ft02d_components_2684(Args& args) {
@@ -5631,7 +5661,7 @@ VALUE ft_ft02d_components_2684(Args& args) {
   cv::Mat matrix;
   args.receiver(matrix);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
@@ -5647,7 +5677,7 @@ VALUE ft_ft02d_inverse_ft_2685(Args& args) {
   cv::Mat components;
   args.receiver(components);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   int width;
   args.required("width", width);
   int height;
@@ -5665,7 +5695,7 @@ VALUE ft_ft02d_process_2686(Args& args) {
   cv::Mat matrix;
   args.receiver(matrix);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
@@ -5681,7 +5711,7 @@ VALUE ft_ft02d_iteration_2687(Args& args) {
   cv::Mat matrix;
   args.receiver(matrix);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   cv::Mat mask;
   args.required("mask", mask);
   bool firstStop;
@@ -5729,7 +5759,7 @@ VALUE ft_ft12d_components_2690(Args& args) {
   cv::Mat matrix;
   args.receiver(matrix);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   args.done();
   cv::Mat components{};
   check_fuzzy(matrix, kernel);
@@ -5742,7 +5772,7 @@ VALUE ft_ft12d_polynomial_2691(Args& args) {
   cv::Mat matrix;
   args.receiver(matrix);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
@@ -5787,7 +5817,7 @@ VALUE ft_ft12d_process_2694(Args& args) {
   cv::Mat matrix;
   args.receiver(matrix);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
@@ -5803,7 +5833,7 @@ VALUE ft_ft12d_inverse_ft_2695(Args& args) {
   cv::Mat components;
   args.receiver(components);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   int width;
   args.required("width", width);
   int height;
@@ -5834,7 +5864,7 @@ VALUE ft_create_kernel_2696(Args& args) {
 VALUE ft_create_kernel_2697(Args& args) {
   using namespace cv::ft;  // for default values
   int function;
-  args.required("function", function);
+  args.required("function", function, symbols_ft_functions);
   int radius;
   args.required("radius", radius);
   int chn;
@@ -5855,9 +5885,9 @@ VALUE ft_inpaint_2698(Args& args) {
   int radius;
   args.required("radius", radius);
   int function;
-  args.required("function", function);
+  args.required("function", function, symbols_ft_functions);
   int algorithm;
-  args.required("algorithm", algorithm);
+  args.required("algorithm", algorithm, symbols_ft_algorithms);
   args.done();
   cv::Mat output{};
   require(radius > 0 && radius <= 1000, "the radius is out of range");
@@ -5872,7 +5902,7 @@ VALUE ft_filter_2699(Args& args) {
   cv::Mat image;
   args.receiver(image);
   cv::Mat kernel;
-  args.required("kernel", kernel);
+  args.required_matrix("kernel", kernel);
   args.done();
   cv::Mat output{};
   check_fuzzy(image, kernel);
@@ -5926,6 +5956,8 @@ namespace hfs_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+
 
 VALUE hfs_hfs_segment_set_seg_egb_threshold_i_2700(Args& args) {
   using namespace cv::hfs;  // for default values
@@ -6195,6 +6227,8 @@ namespace img_hash_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_img_hash_block_mean_hash_mode{false, {{"mode_0", static_cast<long long>(cv::img_hash::BLOCK_MEAN_HASH_MODE_0)}, {"mode_1", static_cast<long long>(cv::img_hash::BLOCK_MEAN_HASH_MODE_1)}}};
+
 VALUE img_hash_average_hash_create_2717(Args& args) {
   using namespace cv::img_hash;  // for default values
   args.done();
@@ -6221,7 +6255,7 @@ VALUE img_hash_block_mean_hash_set_mode_2719(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int mode;
-  args.required("mode", mode);
+  args.required("mode", mode, symbols_img_hash_block_mean_hash_mode);
   args.done();
   self->setMode(mode);
   return args.self();
@@ -6240,7 +6274,7 @@ VALUE img_hash_block_mean_hash_get_mean_2720(Args& args) {
 VALUE img_hash_block_mean_hash_create_2721(Args& args) {
   using namespace cv::img_hash;  // for default values
   int mode = BLOCK_MEAN_HASH_MODE_0;
-  args.optional("mode", mode);
+  args.optional("mode", mode, symbols_img_hash_block_mean_hash_mode);
   args.done();
   std::shared_ptr<cv::img_hash::BlockMeanHash> result;
   without_gvl([&] { result = cv::img_hash::BlockMeanHash::create(mode); });
@@ -6254,7 +6288,7 @@ VALUE img_hash_block_mean_hash_2722(Args& args) {
   cv::Mat inputArr;
   args.receiver(inputArr);
   int mode = BLOCK_MEAN_HASH_MODE_0;
-  args.optional("mode", mode);
+  args.optional("mode", mode, symbols_img_hash_block_mean_hash_mode);
   args.done();
   cv::Mat outputArr{};
   without_gvl([&] { cv::img_hash::blockMeanHash(inputArr, outputArr, mode); });
@@ -6546,6 +6580,8 @@ namespace intensity_transform_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE intensity_transform_log_transform_2740(Args& args) {
   using namespace cv::intensity_transform;  // for default values
   cv::Mat input;
@@ -6664,6 +6700,8 @@ namespace line_descriptor_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+
 
 VALUE LineDescriptor_BinaryDescriptor_ComputeResult;
 VALUE new_line_descriptor_key_line(Args& args) {
@@ -7400,7 +7438,7 @@ VALUE line_descriptor_draw_line_matches_2813(Args& args) {
   std::vector<char> matchesMask = std::vector<char>();
   args.optional("matches_mask", matchesMask);
   int flags = DrawLinesMatchesFlags::DEFAULT;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_draw_matches_flags);
   args.done();
   cv::Mat outImg{};
   if (matchesMask.empty()) matchesMask.assign(matches1to2.size(), 1);
@@ -7419,7 +7457,7 @@ VALUE line_descriptor_draw_keylines_2814(Args& args) {
   cv::Scalar color = Scalar::all( -1 );
   args.optional("color", color);
   int flags = DrawLinesMatchesFlags::DEFAULT;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_draw_matches_flags);
   args.done();
   cv::Mat outImage{};
   without_gvl([&] { cv::line_descriptor::drawKeylines(image, keylines, outImage, color, flags); });
@@ -7554,6 +7592,10 @@ namespace optflow_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_optflow_support_region_type{false, {{"fixed", static_cast<long long>(cv::optflow::SR_FIXED)}, {"cross", static_cast<long long>(cv::optflow::SR_CROSS)}}};
+const Symbols symbols_optflow_solver_type{false, {{"standart", static_cast<long long>(cv::optflow::ST_STANDART)}, {"bilinear", static_cast<long long>(cv::optflow::ST_BILINEAR)}}};
+const Symbols symbols_optflow_interpolation_type{false, {{"geo", static_cast<long long>(cv::optflow::INTERP_GEO)}, {"epic", static_cast<long long>(cv::optflow::INTERP_EPIC)}, {"ric", static_cast<long long>(cv::optflow::INTERP_RIC)}}};
+
 VALUE Mat_CalcMotionGradientResult;
 VALUE Mat_SegmentMotionResult;
 VALUE Mat_CalcOpticalFlowSparseRlofResult;
@@ -7562,7 +7604,7 @@ VALUE optflow_calc_optical_flow_sf_2815(Args& args) {
   cv::Mat from;
   args.receiver(from);
   cv::Mat to;
-  args.required("to", to);
+  args.required_points("to", to);
   int layers;
   args.required("layers", layers);
   int averaging_block_size;
@@ -7581,7 +7623,7 @@ VALUE optflow_calc_optical_flow_sf_2816(Args& args) {
   cv::Mat from;
   args.receiver(from);
   cv::Mat to;
-  args.required("to", to);
+  args.required_points("to", to);
   int layers;
   args.required("layers", layers);
   int averaging_block_size;
@@ -7620,7 +7662,7 @@ VALUE optflow_calc_optical_flow_sparse_to_dense_2817(Args& args) {
   cv::Mat from;
   args.receiver(from);
   cv::Mat to;
-  args.required("to", to);
+  args.required_points("to", to);
   int grid_step = 8;
   args.optional("grid_step", grid_step);
   int k = 128;
@@ -8066,7 +8108,7 @@ VALUE optflow_rlof_optical_flow_parameter_set_solver_type_2854(Args& args) {
   args.receiver(self);
   args.check_frozen();
   cv::optflow::SolverType val;
-  args.required("val", val);
+  args.required("val", val, symbols_optflow_solver_type);
   args.done();
   self->setSolverType(val);
   return args.self();
@@ -8088,7 +8130,7 @@ VALUE optflow_rlof_optical_flow_parameter_set_support_region_type_2856(Args& arg
   args.receiver(self);
   args.check_frozen();
   cv::optflow::SupportRegionType val;
-  args.required("val", val);
+  args.required("val", val, symbols_optflow_support_region_type);
   args.done();
   self->setSupportRegionType(val);
   return args.self();
@@ -8451,7 +8493,7 @@ VALUE optflow_dense_rlof_optical_flow_set_interpolation_2889(Args& args) {
   args.receiver(self);
   args.check_frozen();
   cv::optflow::InterpolationType val;
-  args.required("val", val);
+  args.required("val", val, symbols_optflow_interpolation_type);
   args.done();
   self->setInterpolation(val);
   return args.self();
@@ -8649,7 +8691,7 @@ VALUE optflow_dense_rlof_optical_flow_set_ricslic_type_2907(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int val;
-  args.required("val", val);
+  args.required("val", val, symbols_superpixel_types);
   args.done();
   self->setRICSLICType(val);
   return args.self();
@@ -8674,7 +8716,7 @@ VALUE optflow_dense_rlof_optical_flow_create_2909(Args& args) {
   cv::Size gridStep = Size(6, 6);
   args.optional("grid_step", gridStep);
   cv::optflow::InterpolationType interp_type = InterpolationType::INTERP_EPIC;
-  args.optional("interp_type", interp_type);
+  args.optional("interp_type", interp_type, symbols_optflow_interpolation_type);
   int epicK = 128;
   args.optional("epic_k", epicK);
   float epicSigma = 0.05f;
@@ -8684,7 +8726,7 @@ VALUE optflow_dense_rlof_optical_flow_create_2909(Args& args) {
   int ricSPSize = 15;
   args.optional("ric_sp_size", ricSPSize);
   int ricSLICType = 100;
-  args.optional("ric_slic_type", ricSLICType);
+  args.optional("ric_slic_type", ricSLICType, symbols_superpixel_types);
   bool use_post_proc = true;
   args.optional("use_post_proc", use_post_proc);
   float fgsLambda = 500.0f;
@@ -8775,7 +8817,7 @@ VALUE optflow_calc_optical_flow_dense_rlof_2915(Args& args) {
   cv::Size gridStep = Size(6, 6);
   args.optional("grid_step", gridStep);
   cv::optflow::InterpolationType interp_type = InterpolationType::INTERP_EPIC;
-  args.optional("interp_type", interp_type);
+  args.optional("interp_type", interp_type, symbols_optflow_interpolation_type);
   int epicK = 128;
   args.optional("epic_k", epicK);
   float epicSigma = 0.05f;
@@ -8785,7 +8827,7 @@ VALUE optflow_calc_optical_flow_dense_rlof_2915(Args& args) {
   int ricSPSize = 15;
   args.optional("ric_sp_size", ricSPSize);
   int ricSLICType = 100;
-  args.optional("ric_slic_type", ricSLICType);
+  args.optional("ric_slic_type", ricSLICType, symbols_superpixel_types);
   bool use_post_proc = true;
   args.optional("use_post_proc", use_post_proc);
   float fgsLambda = 500.0f;
@@ -8811,9 +8853,9 @@ VALUE optflow_calc_optical_flow_sparse_rlof_2916(Args& args) {
   cv::Mat nextImg;
   args.required("next_img", nextImg);
   cv::Mat prevPts;
-  args.required("prev_pts", prevPts);
+  args.required_points("prev_pts", prevPts);
   InOut nextPts;
-  args.required("next_pts", nextPts);
+  args.optional_points("next_pts", nextPts);
   Ref<cv::optflow::RLOFOpticalFlowParameter> rlofParam{Ptr<RLOFOpticalFlowParameter>()};
   args.optional("rlof_param", rlofParam);
   float forwardBackwardThreshold = 0;
@@ -8999,6 +9041,8 @@ namespace phase_unwrapping_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+
 
 VALUE new_phase_unwrapping_histogram_phase_unwrapping_params(Args& args) {
   auto result = std::make_shared<cv::phase_unwrapping::HistogramPhaseUnwrapping::Params>();
@@ -9200,6 +9244,8 @@ namespace plot_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+
 
 VALUE plot_plot2d_set_min_x_2933(Args& args) {
   using namespace cv::plot;  // for default values
@@ -9496,6 +9542,8 @@ namespace quality_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE Quality_QualityGMSD_ComputeResult;
 VALUE Quality_QualityMSE_ComputeResult;
 VALUE Quality_QualityPSNR_ComputeResult;
@@ -9618,7 +9666,7 @@ VALUE quality_quality_gmsd_compute_2962(Args& args) {
   args.done();
   cv::Scalar result{};
   without_gvl([&] { result = self->compute(cmp); });
-  return put(std::move(result));
+  return put_channels(result, channels_of(cmp));
 }
 
 VALUE quality_quality_gmsd_empty_2963(Args& args) {
@@ -9662,7 +9710,7 @@ VALUE quality_quality_gmsd_compute_2966(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityGMSD::compute(ref, cmp, qualityMap); });
-  return put_result(Quality_QualityGMSD_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualityGMSD_ComputeResult, {put_channels(result, channels_of(cmp)), put(std::move(qualityMap))});
 }
 
 VALUE quality_quality_mse_compute_2967(Args& args) {
@@ -9674,7 +9722,7 @@ VALUE quality_quality_mse_compute_2967(Args& args) {
   args.done();
   cv::Scalar result{};
   without_gvl([&] { result = self->compute(cmpImgs); });
-  return put(std::move(result));
+  return put_channels(result, channels_of(cmpImgs));
 }
 
 VALUE quality_quality_mse_empty_2968(Args& args) {
@@ -9718,7 +9766,7 @@ VALUE quality_quality_mse_compute_2971(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityMSE::compute(ref, cmp, qualityMap); });
-  return put_result(Quality_QualityMSE_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualityMSE_ComputeResult, {put_channels(result, channels_of(cmp)), put(std::move(qualityMap))});
 }
 
 VALUE quality_quality_psnr_create_2972(Args& args) {
@@ -9744,7 +9792,7 @@ VALUE quality_quality_psnr_compute_2973(Args& args) {
   args.done();
   cv::Scalar result{};
   without_gvl([&] { result = self->compute(cmp); });
-  return put(std::move(result));
+  return put_channels(result, channels_of(cmp));
 }
 
 VALUE quality_quality_psnr_empty_2974(Args& args) {
@@ -9778,7 +9826,7 @@ VALUE quality_quality_psnr_compute_2976(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualityPSNR::compute(ref, cmp, qualityMap, maxPixelValue); });
-  return put_result(Quality_QualityPSNR_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualityPSNR_ComputeResult, {put_channels(result, channels_of(cmp)), put(std::move(qualityMap))});
 }
 
 VALUE quality_quality_psnr_get_max_pixel_value_2977(Args& args) {
@@ -9812,7 +9860,7 @@ VALUE quality_quality_ssim_compute_2979(Args& args) {
   args.done();
   cv::Scalar result{};
   without_gvl([&] { result = self->compute(cmp); });
-  return put(std::move(result));
+  return put_channels(result, channels_of(cmp));
 }
 
 VALUE quality_quality_ssim_empty_2980(Args& args) {
@@ -9856,7 +9904,7 @@ VALUE quality_quality_ssim_compute_2983(Args& args) {
   cv::Mat qualityMap{};
   cv::Scalar result{};
   without_gvl([&] { result = cv::quality::QualitySSIM::compute(ref, cmp, qualityMap); });
-  return put_result(Quality_QualitySSIM_ComputeResult, {put(std::move(result)), put(std::move(qualityMap))});
+  return put_result(Quality_QualitySSIM_ComputeResult, {put_channels(result, channels_of(cmp)), put(std::move(qualityMap))});
 }
 
 void init(Rice::Array& names) {
@@ -9945,6 +9993,8 @@ namespace rapid_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE Rapid_ExtractControlPointsResult;
 VALUE Rapid_ExtractLineBundleResult;
 VALUE Mat_FindCorrespondenciesResult;
@@ -9992,7 +10042,7 @@ VALUE rapid_draw_wireframe_2986(Args& args) {
   cv::Scalar color;
   args.required("color", color);
   int type = LINE_8;
-  args.optional("type", type);
+  args.optional("type", type, symbols_line_types);
   bool cullBackface = false;
   args.optional("cull_backface", cullBackface);
   args.done();
@@ -10009,13 +10059,13 @@ VALUE rapid_extract_control_points_2987(Args& args) {
   int len;
   args.required("len", len);
   cv::Mat pts3d;
-  args.required("pts3d", pts3d);
+  args.required_points("pts3d", pts3d);
   cv::Mat rvec;
-  args.required("rvec", rvec);
+  args.required_matrix("rvec", rvec);
   cv::Mat tvec;
-  args.required("tvec", tvec);
+  args.required_matrix("tvec", tvec);
   cv::Mat K;
-  args.required("k", K);
+  args.required_matrix("k", K);
   cv::Size imsize;
   args.required("imsize", imsize);
   cv::Mat tris;
@@ -10067,7 +10117,7 @@ VALUE rapid_convert_correspondencies_2990(Args& args) {
   cv::Mat srcLocations;
   args.required("src_locations", srcLocations);
   InOut pts3d;
-  args.optional("pts3d", pts3d);
+  args.optional_points("pts3d", pts3d);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
@@ -10086,15 +10136,15 @@ VALUE rapid_rapid_2991(Args& args) {
   int len;
   args.required("len", len);
   cv::Mat pts3d;
-  args.required("pts3d", pts3d);
+  args.required_points("pts3d", pts3d);
   cv::Mat tris;
   args.required("tris", tris);
   cv::Mat K;
-  args.required("k", K);
+  args.required_matrix("k", K);
   InOut rvec;
-  args.required("rvec", rvec);
+  args.required_matrix("rvec", rvec);
   InOut tvec;
-  args.required("tvec", tvec);
+  args.required_matrix("tvec", tvec);
   args.done();
   detach(pts3d);
   double rmsd{};
@@ -10116,11 +10166,11 @@ VALUE rapid_tracker_compute_2992(Args& args) {
   int len;
   args.required("len", len);
   cv::Mat K;
-  args.required("k", K);
+  args.required_matrix("k", K);
   InOut rvec;
-  args.required("rvec", rvec);
+  args.required_matrix("rvec", rvec);
   InOut tvec;
-  args.required("tvec", tvec);
+  args.required_matrix("tvec", tvec);
   cv::TermCriteria termcrit = TermCriteria(TermCriteria::MAX_ITER | TermCriteria::EPS, 5, 1.5);
   args.optional("termcrit", termcrit);
   args.done();
@@ -10142,7 +10192,7 @@ VALUE rapid_tracker_clear_state_2993(Args& args) {
 VALUE rapid_rapid_create_2994(Args& args) {
   using namespace cv::rapid;  // for default values
   cv::Mat pts3d;
-  args.required("pts3d", pts3d);
+  args.required_points("pts3d", pts3d);
   cv::Mat tris;
   args.required("tris", tris);
   args.done();
@@ -10157,7 +10207,7 @@ VALUE rapid_rapid_create_2994(Args& args) {
 VALUE rapid_ols_tracker_create_2995(Args& args) {
   using namespace cv::rapid;  // for default values
   cv::Mat pts3d;
-  args.required("pts3d", pts3d);
+  args.required_points("pts3d", pts3d);
   cv::Mat tris;
   args.required("tris", tris);
   int histBins = 8;
@@ -10177,7 +10227,7 @@ VALUE rapid_ols_tracker_create_2995(Args& args) {
 VALUE rapid_gos_tracker_create_2996(Args& args) {
   using namespace cv::rapid;  // for default values
   cv::Mat pts3d;
-  args.required("pts3d", pts3d);
+  args.required_points("pts3d", pts3d);
   cv::Mat tris;
   args.required("tris", tris);
   int histBins = 4;
@@ -10272,6 +10322,8 @@ namespace reg_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE reg_map_warp_2997(Args& args) {
   using namespace cv::reg;  // for default values
   Ref<cv::reg::Map> self;
@@ -10340,7 +10392,7 @@ VALUE reg_map_affine_map_affine_3002(Args& args) {
 VALUE reg_map_affine_map_affine_3003(Args& args) {
   using namespace cv::reg;  // for default values
   cv::Mat linTr;
-  args.required("lin_tr", linTr);
+  args.required_matrix("lin_tr", linTr);
   cv::Mat shift;
   args.required("shift", shift);
   args.done();
@@ -10754,7 +10806,7 @@ VALUE reg_map_projec_map_projec_3037(Args& args) {
 VALUE reg_map_projec_map_projec_3038(Args& args) {
   using namespace cv::reg;  // for default values
   cv::Mat projTr;
-  args.required("proj_tr", projTr);
+  args.required_matrix("proj_tr", projTr);
   args.done();
   require(projTr.type() == CV_64F && projTr.size() == Size(3, 3), "expected a 3x3 matrix of the type CV_64F");
   std::shared_ptr<cv::reg::MapProjec> result;
@@ -11043,6 +11095,8 @@ namespace rgbd_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE ColoredKinfu_ColoredKinFu_CloudResult;
 VALUE Kinfu_KinFu_CloudResult;
 VALUE LargeKinfu_LargeKinfu_CloudResult;
@@ -11052,7 +11106,7 @@ VALUE new_colored_kinfu_params(Args& args) {
   auto result = std::make_shared<cv::colored_kinfu::Params>();
   args.optional("frame_size", result->frameSize);
   args.optional("rgb_frame_size", result->rgb_frameSize);
-  args.optional("volume_kind", result->volumeKind);
+  args.optional("volume_kind", result->volumeKind, symbols_volume_type);
   args.optional("intr", result->intr);
   args.optional("rgb_intr", result->rgb_intr);
   args.optional("depth_factor", result->depthFactor);
@@ -11127,7 +11181,7 @@ VALUE set_colored_kinfu_params_volume_kind(Args& args) {
   args.receiver(self);
   args.check_frozen();
   cv::VolumeType value;
-  args.required("volume_kind", value);
+  args.required("volume_kind", value, symbols_volume_type);
   args.done();
   self->volumeKind = std::move(value);
   return args.self();
@@ -11695,7 +11749,7 @@ VALUE set_kinfu_volume_params_kind(Args& args) {
   args.receiver(self);
   args.check_frozen();
   cv::VolumeType value;
-  args.required("kind", value);
+  args.required("kind", value, symbols_volume_type);
   args.done();
   self->kind = std::move(value);
   return args.self();
@@ -12494,7 +12548,7 @@ VALUE set_large_kinfu_volume_params_kind(Args& args) {
   args.receiver(self);
   args.check_frozen();
   cv::VolumeType value;
-  args.required("kind", value);
+  args.required("kind", value, symbols_volume_type);
   args.done();
   self->kind = std::move(value);
   return args.self();
@@ -12693,7 +12747,7 @@ VALUE set_large_kinfu_volume_params_raycast_step_factor(Args& args) {
 VALUE large_kinfu_volume_params_default_params_3214(Args& args) {
   using namespace cv::large_kinfu;  // for default values
   cv::VolumeType volumeType;
-  args.required("volume_type", volumeType);
+  args.required("volume_type", volumeType, symbols_volume_type);
   args.done();
   std::shared_ptr<cv::large_kinfu::VolumeParams> result;
   without_gvl([&] { result = cv::large_kinfu::VolumeParams::defaultParams(volumeType); });
@@ -12703,7 +12757,7 @@ VALUE large_kinfu_volume_params_default_params_3214(Args& args) {
 VALUE large_kinfu_volume_params_coarse_params_3215(Args& args) {
   using namespace cv::large_kinfu;  // for default values
   cv::VolumeType volumeType;
-  args.required("volume_type", volumeType);
+  args.required("volume_type", volumeType, symbols_volume_type);
   args.done();
   std::shared_ptr<cv::large_kinfu::VolumeParams> result;
   without_gvl([&] { result = cv::large_kinfu::VolumeParams::coarseParams(volumeType); });
@@ -14131,6 +14185,8 @@ namespace saliency_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE algorithm_write_121(Args& args) {
   Ref<cv::Algorithm> self;
   args.receiver(self);
@@ -14608,6 +14664,8 @@ namespace shape_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE ShapeContextDistanceExtractor_ImagesResult;
 VALUE ShapeTransformer_ApplyTransformationResult;
 VALUE histogram_cost_extractor_build_cost_matrix_3347(Args& args) {
@@ -14671,7 +14729,7 @@ VALUE norm_histogram_cost_extractor_set_norm_flag_3352(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int flag;
-  args.required("flag", flag);
+  args.required("flag", flag, symbols_distance_types);
   args.done();
   self->setNormFlag(flag);
   return args.self();
@@ -14688,7 +14746,7 @@ VALUE norm_histogram_cost_extractor_get_norm_flag_3353(Args& args) {
 
 VALUE create_norm_histogram_cost_extractor_3354(Args& args) {
   int flag = DIST_L2;
-  args.optional("flag", flag);
+  args.optional("flag", flag, symbols_distance_types);
   int nDummies = 25;
   args.optional("n_dummies", nDummies);
   float defaultCost = 0.2f;
@@ -14706,7 +14764,7 @@ VALUE emd_histogram_cost_extractor_set_norm_flag_3355(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int flag;
-  args.required("flag", flag);
+  args.required("flag", flag, symbols_distance_types);
   args.done();
   self->setNormFlag(flag);
   return args.self();
@@ -14723,7 +14781,7 @@ VALUE emd_histogram_cost_extractor_get_norm_flag_3356(Args& args) {
 
 VALUE create_emd_histogram_cost_extractor_3357(Args& args) {
   int flag = DIST_L2;
-  args.optional("flag", flag);
+  args.optional("flag", flag, symbols_distance_types);
   int nDummies = 25;
   args.optional("n_dummies", nDummies);
   float defaultCost = 0.2f;
@@ -15071,7 +15129,7 @@ VALUE hausdorff_distance_extractor_set_distance_flag_3388(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int distanceFlag;
-  args.required("distance_flag", distanceFlag);
+  args.required("distance_flag", distanceFlag, symbols_norm_types);
   args.done();
   self->setDistanceFlag(distanceFlag);
   return args.self();
@@ -15108,7 +15166,7 @@ VALUE hausdorff_distance_extractor_get_rank_proportion_3391(Args& args) {
 
 VALUE create_hausdorff_distance_extractor_3392(Args& args) {
   int distanceFlag = cv::NORM_L2;
-  args.optional("distance_flag", distanceFlag);
+  args.optional("distance_flag", distanceFlag, symbols_norm_types);
   float rankProp = 0.6f;
   args.optional("rank_prop", rankProp);
   args.done();
@@ -15151,9 +15209,9 @@ VALUE shape_transformer_warp_image_3395(Args& args) {
   cv::Mat transformingImage;
   args.required("transforming_image", transformingImage);
   int flags = INTER_LINEAR;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_interpolation_flags);
   int borderMode = BORDER_CONSTANT;
-  args.optional("border_mode", borderMode);
+  args.optional("border_mode", borderMode, symbols_border_types);
   cv::Scalar borderValue = Scalar();
   args.optional("border_value", borderValue);
   args.done();
@@ -15349,6 +15407,8 @@ namespace signal_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE signal_resample_signal_3402(Args& args) {
   cv::Mat inputSignal;
   args.receiver(inputSignal);
@@ -15393,6 +15453,9 @@ namespace structured_light_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+const Symbols symbols_phase_methods{false, {{"ftp", static_cast<long long>(cv::structured_light::FTP)}, {"psp", static_cast<long long>(cv::structured_light::PSP)}, {"faps", static_cast<long long>(cv::structured_light::FAPS)}}};
+const Symbols symbols_pattern_decoders{false, {{"underworld", static_cast<long long>(cv::structured_light::DECODE_3D_UNDERWORLD)}}};
 
 VALUE StructuredLight_GrayCodePattern_ImagesForShadowMasksResult;
 VALUE StructuredLight_SinusoidalPattern_ComputePhaseMapResult;
@@ -15482,10 +15545,10 @@ VALUE new_structured_light_sinusoidal_pattern_params(Args& args) {
   args.optional("height", result->height);
   args.optional("nbr_of_periods", result->nbrOfPeriods);
   args.optional("shift_value", result->shiftValue);
-  args.optional("method_id", result->methodId);
+  args.optional("method_id", result->methodId, symbols_phase_methods);
   args.optional("nbr_of_pixels_between_markers", result->nbrOfPixelsBetweenMarkers);
   args.optional("horizontal", result->horizontal);
-  args.optional("set_markers", result->setMarkers);
+  args.optional("markers", result->setMarkers);
   args.done();
   return initialize<cv::structured_light::SinusoidalPattern::Params>(args.self(), std::move(result));
 }
@@ -15579,7 +15642,7 @@ VALUE set_structured_light_sinusoidal_pattern_params_method_id(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int value;
-  args.required("method_id", value);
+  args.required("method_id", value, symbols_phase_methods);
   args.done();
   self->methodId = std::move(value);
   return args.self();
@@ -15623,7 +15686,7 @@ VALUE set_structured_light_sinusoidal_pattern_params_horizontal(Args& args) {
   return args.self();
 }
 
-VALUE structured_light_sinusoidal_pattern_params_set_markers(Args& args) {
+VALUE structured_light_sinusoidal_pattern_params_markers(Args& args) {
   Ref<cv::structured_light::SinusoidalPattern::Params> self;
   args.receiver(self);
   args.done();
@@ -15631,12 +15694,12 @@ VALUE structured_light_sinusoidal_pattern_params_set_markers(Args& args) {
   return put(std::move(value));
 }
 
-VALUE set_structured_light_sinusoidal_pattern_params_set_markers(Args& args) {
+VALUE set_structured_light_sinusoidal_pattern_params_markers(Args& args) {
   Ref<cv::structured_light::SinusoidalPattern::Params> self;
   args.receiver(self);
   args.check_frozen();
   bool value;
-  args.required("set_markers", value);
+  args.required("markers", value);
   args.done();
   self->setMarkers = std::move(value);
   return args.self();
@@ -15747,7 +15810,7 @@ VALUE structured_light_structured_light_pattern_decode_3432(Args& args) {
   std::vector<cv::Mat> whiteImages = {};
   args.optional("white_images", whiteImages);
   int flags = DECODE_3D_UNDERWORLD;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_pattern_decoders);
   args.done();
   cv::Mat disparityMap{};
   check_decode(*self, patternImages, blackImages, whiteImages);
@@ -15804,8 +15867,8 @@ void init(Rice::Array& names) {
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "nbr_of_pixels_between_markers=", RUBY_METHOD_FUNC((method<set_structured_light_sinusoidal_pattern_params_nbr_of_pixels_between_markers>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "horizontal?", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_params_horizontal>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "horizontal=", RUBY_METHOD_FUNC((method<set_structured_light_sinusoidal_pattern_params_horizontal>)), -1);
-  protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "set_markers?", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_params_set_markers>)), -1);
-  protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "set_markers=", RUBY_METHOD_FUNC((method<set_structured_light_sinusoidal_pattern_params_set_markers>)), -1);
+  protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "markers?", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_params_markers>)), -1);
+  protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern::Params>, "markers=", RUBY_METHOD_FUNC((method<set_structured_light_sinusoidal_pattern_params_markers>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern>, "initialize", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_create_3426>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern>, "compute_phase_map", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_compute_phase_map_3427>)), -1);
   protect(rb_define_method, class_of<cv::structured_light::SinusoidalPattern>, "unwrap_phase_map", RUBY_METHOD_FUNC((method<structured_light_sinusoidal_pattern_unwrap_phase_map_3428>)), -1);
@@ -15837,6 +15900,8 @@ namespace surface_matching_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_icp_sampling{false, {{"uniform", static_cast<long long>(cv::ppf_match_3d::ICP::ICP_SAMPLING_TYPE_UNIFORM)}, {"gelfand", static_cast<long long>(cv::ppf_match_3d::ICP::ICP_SAMPLING_TYPE_GELFAND)}}};
+
 VALUE PPFMatch3D_ICP_RegisterModelToSceneResult;
 VALUE ppf_match_3d_icp_icp_3433(Args& args) {
   using namespace cv::ppf_match_3d;  // for default values
@@ -15858,7 +15923,7 @@ VALUE ppf_match_3d_icp_icp_3434(Args& args) {
   int numLevels = 6;
   args.optional("num_levels", numLevels);
   int sampleType = ICP::ICP_SAMPLING_TYPE_UNIFORM;
-  args.optional("sample_type", sampleType);
+  args.optional("sample_type", sampleType, symbols_icp_sampling);
   int numMaxCorr = 1;
   args.optional("num_max_corr", numMaxCorr);
   args.done();
@@ -16300,6 +16365,9 @@ namespace text_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_text_er_grouping_modes{false, {{"horiz", static_cast<long long>(cv::text::ERGROUPING_ORIENTATION_HORIZ)}, {"any", static_cast<long long>(cv::text::ERGROUPING_ORIENTATION_ANY)}}};
+const Symbols symbols_er_filter_modes{false, {{"rgbl_grad", static_cast<long long>(cv::text::ERFILTER_NM_RGBLGrad)}, {"ihs_grad", static_cast<long long>(cv::text::ERFILTER_NM_IHSGrad)}}};
+
 VALUE Mat_DetectTextSwtResult;
 VALUE Text_TextDetector_Detection;
 VALUE Text_TextDetectorCNN_Detection;
@@ -16400,7 +16468,7 @@ VALUE text_compute_nm_channels_3470(Args& args) {
   cv::Mat _src;
   args.receiver(_src);
   int _mode = ERFILTER_NM_RGBLGrad;
-  args.optional("mode", _mode);
+  args.optional("mode", _mode, symbols_er_filter_modes);
   args.done();
   std::vector<cv::Mat> _channels{};
   without_gvl([&] { cv::text::computeNMChannels(_src, _channels, _mode); });
@@ -16416,7 +16484,7 @@ VALUE text_er_grouping_3471(Args& args) {
   std::vector<std::vector<cv::Point>> regions;
   args.required("regions", regions);
   int method = ERGROUPING_ORIENTATION_HORIZ;
-  args.optional("method", method);
+  args.optional("method", method, symbols_text_er_grouping_modes);
   std::string filename = String();
   args.optional_path("filename", filename);
   float minProbablity = (float)0.5;
@@ -16454,7 +16522,7 @@ VALUE text_detect_regions_3473(Args& args) {
   Ref<cv::text::ERFilter> er_filter2;
   args.required("er_filter2", er_filter2);
   int method = ERGROUPING_ORIENTATION_HORIZ;
-  args.optional("method", method);
+  args.optional("method", method, symbols_text_er_grouping_modes);
   std::string filename = String();
   args.optional_path("filename", filename);
   float minProbability = (float)0.5;
@@ -16615,6 +16683,8 @@ namespace tracking_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+const Symbols symbols_tracker_kcf_mode{true, {{"gray", static_cast<long long>(cv::TrackerKCF::GRAY)}, {"cn", static_cast<long long>(cv::TrackerKCF::CN)}, {"custom", static_cast<long long>(cv::TrackerKCF::CUSTOM)}}};
 
 VALUE Legacy_MultiTracker_UpdateResult;
 VALUE new_tracker_csrt_params(Args& args) {
@@ -17200,8 +17270,8 @@ VALUE new_tracker_kcf_params(Args& args) {
   args.optional("compress_feature", result->compress_feature);
   args.optional("max_patch_size", result->max_patch_size);
   args.optional("compressed_size", result->compressed_size);
-  args.optional("desc_pca", result->desc_pca);
-  args.optional("desc_npca", result->desc_npca);
+  args.optional("desc_pca", result->desc_pca, symbols_tracker_kcf_mode);
+  args.optional("desc_npca", result->desc_npca, symbols_tracker_kcf_mode);
   args.done();
   return initialize<cv::TrackerKCF::Params>(args.self(), std::move(result));
 }
@@ -17447,7 +17517,7 @@ VALUE set_tracker_kcf_params_desc_pca(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int value;
-  args.required("desc_pca", value);
+  args.required("desc_pca", value, symbols_tracker_kcf_mode);
   args.done();
   self->desc_pca = std::move(value);
   return args.self();
@@ -17466,7 +17536,7 @@ VALUE set_tracker_kcf_params_desc_npca(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int value;
-  args.required("desc_npca", value);
+  args.required("desc_npca", value, symbols_tracker_kcf_mode);
   args.done();
   self->desc_npca = std::move(value);
   return args.self();
@@ -17849,6 +17919,8 @@ namespace wechat_qrcode_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+
+
 VALUE WeChatQRCode_WeChatQRCode_DetectAndDecodeResult;
 VALUE wechat_qrcode_we_chat_qr_code_we_chat_qr_code_3580(Args& args) {
   using namespace cv::wechat_qrcode;  // for default values
@@ -17955,6 +18027,17 @@ namespace xfeatures2d_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+const Symbols symbols_xfeatures2d_beblid_beblid_size{false, {{"size_512_bits", static_cast<long long>(cv::xfeatures2d::BEBLID::SIZE_512_BITS)}, {"size_256_bits", static_cast<long long>(cv::xfeatures2d::BEBLID::SIZE_256_BITS)}}};
+const Symbols symbols_xfeatures2d_daisy_normalization_type{false, {{"none", static_cast<long long>(cv::xfeatures2d::DAISY::NRM_NONE)}, {"partial", static_cast<long long>(cv::xfeatures2d::DAISY::NRM_PARTIAL)}, {"full", static_cast<long long>(cv::xfeatures2d::DAISY::NRM_FULL)}, {"sift", static_cast<long long>(cv::xfeatures2d::DAISY::NRM_SIFT)}}};
+const Symbols symbols_xfeatures2d_pct_signatures_distance_function{false, {{"l0_25", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L0_25)}, {"l0_5", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L0_5)}, {"l1", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L1)}, {"l2", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L2)}, {"l2squared", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L2SQUARED)}, {"l5", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L5)}, {"l_infinity", static_cast<long long>(cv::xfeatures2d::PCTSignatures::L_INFINITY)}}};
+const Symbols symbols_xfeatures2d_pct_signatures_point_distribution{false, {{"uniform", static_cast<long long>(cv::xfeatures2d::PCTSignatures::UNIFORM)}, {"regular", static_cast<long long>(cv::xfeatures2d::PCTSignatures::REGULAR)}, {"normal", static_cast<long long>(cv::xfeatures2d::PCTSignatures::NORMAL)}}};
+const Symbols symbols_xfeatures2d_pct_signatures_similarity_function{false, {{"minus", static_cast<long long>(cv::xfeatures2d::PCTSignatures::MINUS)}, {"gaussian", static_cast<long long>(cv::xfeatures2d::PCTSignatures::GAUSSIAN)}, {"heuristic", static_cast<long long>(cv::xfeatures2d::PCTSignatures::HEURISTIC)}}};
+const Symbols symbols_vgg_types{false, {{"vgg_120", static_cast<long long>(cv::xfeatures2d::VGG::VGG_120)}, {"vgg_80", static_cast<long long>(cv::xfeatures2d::VGG::VGG_80)}, {"vgg_64", static_cast<long long>(cv::xfeatures2d::VGG::VGG_64)}, {"vgg_48", static_cast<long long>(cv::xfeatures2d::VGG::VGG_48)}}};
+const Symbols symbols_boost_desc_types{false, {{"bgm", static_cast<long long>(cv::xfeatures2d::BoostDesc::BGM)}, {"bgm_hard", static_cast<long long>(cv::xfeatures2d::BoostDesc::BGM_HARD)}, {"bgm_bilinear", static_cast<long long>(cv::xfeatures2d::BoostDesc::BGM_BILINEAR)}, {"lbgm", static_cast<long long>(cv::xfeatures2d::BoostDesc::LBGM)}, {"binboost_64", static_cast<long long>(cv::xfeatures2d::BoostDesc::BINBOOST_64)}, {"binboost_128", static_cast<long long>(cv::xfeatures2d::BoostDesc::BINBOOST_128)}, {"binboost_256", static_cast<long long>(cv::xfeatures2d::BoostDesc::BINBOOST_256)}}};
+const Symbols symbols_agast_types{false, {{"agast_5_8", static_cast<long long>(cv::xfeatures2d::AgastFeatureDetector::AGAST_5_8)}, {"agast_7_12d", static_cast<long long>(cv::xfeatures2d::AgastFeatureDetector::AGAST_7_12d)}, {"agast_7_12s", static_cast<long long>(cv::xfeatures2d::AgastFeatureDetector::AGAST_7_12s)}, {"oast_9_16", static_cast<long long>(cv::xfeatures2d::AgastFeatureDetector::OAST_9_16)}}};
+const Symbols symbols_diffusivities{false, {{"pm_g1", static_cast<long long>(cv::xfeatures2d::KAZE::DIFF_PM_G1)}, {"pm_g2", static_cast<long long>(cv::xfeatures2d::KAZE::DIFF_PM_G2)}, {"weickert", static_cast<long long>(cv::xfeatures2d::KAZE::DIFF_WEICKERT)}, {"charbonnier", static_cast<long long>(cv::xfeatures2d::KAZE::DIFF_CHARBONNIER)}}};
+const Symbols symbols_akaze_descriptors{false, {{"kaze_upright", static_cast<long long>(cv::xfeatures2d::AKAZE::DESCRIPTOR_KAZE_UPRIGHT)}, {"kaze", static_cast<long long>(cv::xfeatures2d::AKAZE::DESCRIPTOR_KAZE)}, {"mldb_upright", static_cast<long long>(cv::xfeatures2d::AKAZE::DESCRIPTOR_MLDB_UPRIGHT)}, {"mldb", static_cast<long long>(cv::xfeatures2d::AKAZE::DESCRIPTOR_MLDB)}}};
 
 VALUE xfeatures2d_freak_create_3584(Args& args) {
   using namespace cv::xfeatures2d;  // for default values
@@ -18471,7 +18554,7 @@ VALUE xfeatures2d_beblid_create_3628(Args& args) {
   float scale_factor;
   args.required("scale_factor", scale_factor);
   int n_bits = BEBLID::SIZE_512_BITS;
-  args.optional("n_bits", n_bits);
+  args.optional("n_bits", n_bits, symbols_xfeatures2d_beblid_beblid_size);
   args.done();
   require(scale_factor > 0 && scale_factor < 1e3, "the scale factor is out of range");
   std::shared_ptr<cv::xfeatures2d::BEBLID> result;
@@ -18519,7 +18602,7 @@ VALUE xfeatures2d_teblid_create_3632(Args& args) {
   float scale_factor;
   args.required("scale_factor", scale_factor);
   int n_bits = TEBLID::SIZE_256_BITS;
-  args.optional("n_bits", n_bits);
+  args.optional("n_bits", n_bits, symbols_xfeatures2d_beblid_beblid_size);
   args.done();
   require(scale_factor > 0 && scale_factor < 1e3, "the scale factor is out of range");
   std::shared_ptr<cv::xfeatures2d::TEBLID> result;
@@ -18550,7 +18633,7 @@ VALUE xfeatures2d_daisy_create_3634(Args& args) {
   int q_hist = 8;
   args.optional("q_hist", q_hist);
   cv::xfeatures2d::DAISY::NormalizationType norm = DAISY::NRM_NONE;
-  args.optional("norm", norm);
+  args.optional("norm", norm, symbols_xfeatures2d_daisy_normalization_type);
   cv::Mat H = cv::Mat();
   args.optional("h", H);
   bool interpolation = true;
@@ -18659,7 +18742,7 @@ VALUE xfeatures2d_daisy_set_norm_3643(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int norm;
-  args.required("norm", norm);
+  args.required("norm", norm, symbols_xfeatures2d_daisy_normalization_type);
   args.done();
   self->setNorm(norm);
   return args.self();
@@ -18998,7 +19081,7 @@ VALUE xfeatures2d_msd_detector_get_default_name_3671(Args& args) {
 VALUE xfeatures2d_vgg_create_3672(Args& args) {
   using namespace cv::xfeatures2d;  // for default values
   int desc = VGG::VGG_120;
-  args.optional("desc", desc);
+  args.optional("desc", desc, symbols_vgg_types);
   float isigma = 1.4f;
   args.optional("isigma", isigma);
   bool img_normalize = true;
@@ -19140,7 +19223,7 @@ VALUE xfeatures2d_vgg_get_use_normalize_descriptor_3683(Args& args) {
 VALUE xfeatures2d_boost_desc_create_3684(Args& args) {
   using namespace cv::xfeatures2d;  // for default values
   int desc = BoostDesc::BINBOOST_256;
-  args.optional("desc", desc);
+  args.optional("desc", desc, symbols_boost_desc_types);
   bool use_scale_orientation = true;
   args.optional("use_scale_orientation", use_scale_orientation);
   float scale_factor = 6.25f;
@@ -19214,7 +19297,7 @@ VALUE xfeatures2d_pct_signatures_create_3690(Args& args) {
   int initSeedCount = 400;
   args.optional("init_seed_count", initSeedCount);
   int pointDistribution = 0;
-  args.optional("point_distribution", pointDistribution);
+  args.optional("point_distribution", pointDistribution, symbols_xfeatures2d_pct_signatures_point_distribution);
   args.done();
   require(initSampleCount > 0 && initSampleCount <= 1 << 20, "the number of samples is out of range");
   std::shared_ptr<cv::xfeatures2d::PCTSignatures> result;
@@ -19302,7 +19385,7 @@ VALUE xfeatures2d_pct_signatures_generate_init_points_3696(Args& args) {
   int count;
   args.required("count", count);
   int pointDistribution;
-  args.required("point_distribution", pointDistribution);
+  args.required("point_distribution", pointDistribution, symbols_xfeatures2d_pct_signatures_point_distribution);
   args.done();
   std::vector<cv::Point2f> initPoints{};
   require(count >= 0 && count <= 1 << 20, "the number of points is out of range");
@@ -19752,7 +19835,7 @@ VALUE xfeatures2d_pct_signatures_set_distance_function_3736(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int distanceFunction;
-  args.required("distance_function", distanceFunction);
+  args.required("distance_function", distanceFunction, symbols_xfeatures2d_pct_signatures_distance_function);
   args.done();
   self->setDistanceFunction(distanceFunction);
   return args.self();
@@ -19761,9 +19844,9 @@ VALUE xfeatures2d_pct_signatures_set_distance_function_3736(Args& args) {
 VALUE xfeatures2d_pct_signatures_sqfd_create_3737(Args& args) {
   using namespace cv::xfeatures2d;  // for default values
   int distanceFunction = 3;
-  args.optional("distance_function", distanceFunction);
+  args.optional("distance_function", distanceFunction, symbols_xfeatures2d_pct_signatures_distance_function);
   int similarityFunction = 2;
-  args.optional("similarity_function", similarityFunction);
+  args.optional("similarity_function", similarityFunction, symbols_xfeatures2d_pct_signatures_similarity_function);
   float similarityParameter = 1.0f;
   args.optional("similarity_parameter", similarityParameter);
   args.done();
@@ -20205,7 +20288,7 @@ VALUE xfeatures2d_agast_feature_detector_create_3772(Args& args) {
   bool nonmaxSuppression = true;
   args.optional("nonmax_suppression", nonmaxSuppression);
   int type = AgastFeatureDetector::OAST_9_16;
-  args.optional("type", type);
+  args.optional("type", type, symbols_agast_types);
   args.done();
   std::shared_ptr<cv::xfeatures2d::AgastFeatureDetector> result;
   without_gvl([&] { result = cv::xfeatures2d::AgastFeatureDetector::create(threshold, nonmaxSuppression, type); });
@@ -20264,7 +20347,7 @@ VALUE xfeatures2d_agast_feature_detector_set_type_3777(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int type;
-  args.required("type", type);
+  args.required("type", type, symbols_agast_types);
   args.done();
   self->setType(type);
   return args.self();
@@ -20303,7 +20386,7 @@ VALUE xfeatures2d_kaze_create_3780(Args& args) {
   int nOctaveLayers = 4;
   args.optional("n_octave_layers", nOctaveLayers);
   int diffusivity = KAZE::DIFF_PM_G2;
-  args.optional("diffusivity", diffusivity);
+  args.optional("diffusivity", diffusivity, symbols_diffusivities);
   args.done();
   require(nOctaves > 0 && nOctaves <= 8 && nOctaveLayers > 0 && nOctaveLayers <= 16, "there must be 1 to 8 octaves and 1 to 16 layers");
   std::shared_ptr<cv::xfeatures2d::KAZE> result;
@@ -20431,7 +20514,7 @@ VALUE xfeatures2d_kaze_set_diffusivity_3791(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int diff;
-  args.required("diff", diff);
+  args.required("diff", diff, symbols_diffusivities);
   args.done();
   self->setDiffusivity(diff);
   return args.self();
@@ -20460,7 +20543,7 @@ VALUE xfeatures2d_kaze_get_default_name_3793(Args& args) {
 VALUE xfeatures2d_akaze_create_3794(Args& args) {
   using namespace cv::xfeatures2d;  // for default values
   int descriptor_type = AKAZE::DESCRIPTOR_MLDB;
-  args.optional("descriptor_type", descriptor_type);
+  args.optional("descriptor_type", descriptor_type, symbols_akaze_descriptors);
   int descriptor_size = 0;
   args.optional("descriptor_size", descriptor_size);
   int descriptor_channels = 3;
@@ -20472,7 +20555,7 @@ VALUE xfeatures2d_akaze_create_3794(Args& args) {
   int nOctaveLayers = 4;
   args.optional("n_octave_layers", nOctaveLayers);
   int diffusivity = KAZE::DIFF_PM_G2;
-  args.optional("diffusivity", diffusivity);
+  args.optional("diffusivity", diffusivity, symbols_diffusivities);
   int max_points = -1;
   args.optional("max_points", max_points);
   args.done();
@@ -20490,7 +20573,7 @@ VALUE xfeatures2d_akaze_set_descriptor_type_3795(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int dtype;
-  args.required("dtype", dtype);
+  args.required("dtype", dtype, symbols_akaze_descriptors);
   args.done();
   self->setDescriptorType(dtype);
   return args.self();
@@ -20624,7 +20707,7 @@ VALUE xfeatures2d_akaze_set_diffusivity_3807(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int diff;
-  args.required("diff", diff);
+  args.required("diff", diff, symbols_diffusivities);
   args.done();
   self->setDiffusivity(diff);
   return args.self();
@@ -20787,7 +20870,7 @@ VALUE xfeatures2d_bowk_means_trainer_bowk_means_trainer_3820(Args& args) {
   int attempts = 3;
   args.optional("attempts", attempts);
   int flags = KMEANS_PP_CENTERS;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_kmeans_flags);
   args.done();
   require(!(termcrit.type & TermCriteria::EPS) || std::abs(termcrit.epsilon) < 1e100, "epsilon is too large");
   require(attempts <= 100000, "attempts must be at most 100000");
@@ -21481,6 +21564,16 @@ namespace ximgproc_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_ximgproc_thinning_types{false, {{"zhangsuen", static_cast<long long>(cv::ximgproc::THINNING_ZHANGSUEN)}, {"guohall", static_cast<long long>(cv::ximgproc::THINNING_GUOHALL)}}};
+const Symbols symbols_ximgproc_local_binarization_methods{false, {{"niblack", static_cast<long long>(cv::ximgproc::BINARIZATION_NIBLACK)}, {"sauvola", static_cast<long long>(cv::ximgproc::BINARIZATION_SAUVOLA)}, {"wolf", static_cast<long long>(cv::ximgproc::BINARIZATION_WOLF)}, {"nick", static_cast<long long>(cv::ximgproc::BINARIZATION_NICK)}}};
+const Symbols symbols_ximgproc_edge_drawing_gradient_operator{false, {{"prewitt", static_cast<long long>(cv::ximgproc::EdgeDrawing::PREWITT)}, {"sobel", static_cast<long long>(cv::ximgproc::EdgeDrawing::SOBEL)}, {"scharr", static_cast<long long>(cv::ximgproc::EdgeDrawing::SCHARR)}, {"lsd", static_cast<long long>(cv::ximgproc::EdgeDrawing::LSD)}}};
+const Symbols symbols_ximgproc_edge_aware_filters_list{false, {{"dtf_nc", static_cast<long long>(cv::ximgproc::DTF_NC)}, {"dtf_ic", static_cast<long long>(cv::ximgproc::DTF_IC)}, {"dtf_rf", static_cast<long long>(cv::ximgproc::DTF_RF)}, {"guided_filter", static_cast<long long>(cv::ximgproc::GUIDED_FILTER)}, {"am_filter", static_cast<long long>(cv::ximgproc::AM_FILTER)}}};
+const Symbols symbols_ximgproc_angle_range_option{false, {{"aro_0_45", static_cast<long long>(cv::ximgproc::ARO_0_45)}, {"aro_45_90", static_cast<long long>(cv::ximgproc::ARO_45_90)}, {"aro_90_135", static_cast<long long>(cv::ximgproc::ARO_90_135)}, {"aro_315_0", static_cast<long long>(cv::ximgproc::ARO_315_0)}, {"aro_315_45", static_cast<long long>(cv::ximgproc::ARO_315_45)}, {"aro_45_135", static_cast<long long>(cv::ximgproc::ARO_45_135)}, {"aro_315_135", static_cast<long long>(cv::ximgproc::ARO_315_135)}, {"ctr_hor", static_cast<long long>(cv::ximgproc::ARO_CTR_HOR)}, {"ctr_ver", static_cast<long long>(cv::ximgproc::ARO_CTR_VER)}}};
+const Symbols symbols_ximgproc_hough_op{false, {{"min", static_cast<long long>(cv::ximgproc::FHT_MIN)}, {"max", static_cast<long long>(cv::ximgproc::FHT_MAX)}, {"add", static_cast<long long>(cv::ximgproc::FHT_ADD)}, {"ave", static_cast<long long>(cv::ximgproc::FHT_AVE)}}};
+const Symbols symbols_ximgproc_hough_deskew_option{false, {{"raw", static_cast<long long>(cv::ximgproc::HDO_RAW)}, {"deskew", static_cast<long long>(cv::ximgproc::HDO_DESKEW)}}};
+const Symbols symbols_ximgproc_slic_type{false, {{"slic", static_cast<long long>(cv::ximgproc::SLIC)}, {"slico", static_cast<long long>(cv::ximgproc::SLICO)}, {"mslic", static_cast<long long>(cv::ximgproc::MSLIC)}}};
+const Symbols symbols_ximgproc_wmf_weight_type{false, {{"exp", static_cast<long long>(cv::ximgproc::WMF_EXP)}, {"iv1", static_cast<long long>(cv::ximgproc::WMF_IV1)}, {"iv2", static_cast<long long>(cv::ximgproc::WMF_IV2)}, {"cos", static_cast<long long>(cv::ximgproc::WMF_COS)}, {"jac", static_cast<long long>(cv::ximgproc::WMF_JAC)}, {"off", static_cast<long long>(cv::ximgproc::WMF_OFF)}}};
+
 VALUE XImgProc_EdgeBoxes_BoundingBoxesResult;
 VALUE Mat_DetectedEllipse;
 VALUE XImgProc_ContourFitting_EstimateTransformationResult;
@@ -21491,13 +21584,13 @@ VALUE ximgproc_ni_black_threshold_3841(Args& args) {
   double maxValue;
   args.required("max_value", maxValue);
   int type;
-  args.required("type", type);
+  args.required("type", type, symbols_threshold_types);
   int blockSize;
   args.required("block_size", blockSize);
   double k;
   args.required("k", k);
   int binarizationMethod = BINARIZATION_NIBLACK;
-  args.optional("binarization_method", binarizationMethod);
+  args.optional("binarization_method", binarizationMethod, symbols_ximgproc_local_binarization_methods);
   double r = 128;
   args.optional("r", r);
   args.done();
@@ -21511,7 +21604,7 @@ VALUE ximgproc_thinning_3842(Args& args) {
   cv::Mat src;
   args.receiver(src);
   int thinningType = THINNING_ZHANGSUEN;
-  args.optional("thinning_type", thinningType);
+  args.optional("thinning_type", thinningType, symbols_ximgproc_thinning_types);
   args.done();
   cv::Mat dst{};
   without_gvl([&] { cv::ximgproc::thinning(src, dst, thinningType); });
@@ -21588,7 +21681,7 @@ VALUE ximgproc_qdft_3848(Args& args) {
   cv::Mat img;
   args.receiver(img);
   int flags;
-  args.required("flags", flags);
+  args.required("flags", flags, symbols_dft_flags);
   bool sideLeft;
   args.required("side_left", sideLeft);
   args.done();
@@ -21860,7 +21953,7 @@ VALUE ximgproc_get_disparity_vis_3869(Args& args) {
 VALUE new_ximgproc_edge_drawing_params(Args& args) {
   auto result = std::make_shared<cv::ximgproc::EdgeDrawing::Params>();
   args.optional("pf_mode", result->PFmode);
-  args.optional("edge_detection_operator", result->EdgeDetectionOperator);
+  args.optional("edge_detection_operator", result->EdgeDetectionOperator, symbols_ximgproc_edge_drawing_gradient_operator);
   args.optional("gradient_threshold_value", result->GradientThresholdValue);
   args.optional("anchor_threshold_value", result->AnchorThresholdValue);
   args.optional("scan_interval", result->ScanInterval);
@@ -21908,7 +22001,7 @@ VALUE set_ximgproc_edge_drawing_params_edge_detection_operator(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int value;
-  args.required("edge_detection_operator", value);
+  args.required("edge_detection_operator", value, symbols_ximgproc_edge_drawing_gradient_operator);
   args.done();
   self->EdgeDetectionOperator = std::move(value);
   return args.self();
@@ -22251,7 +22344,7 @@ VALUE ximgproc_dt_filter_filter_3908(Args& args) {
   cv::Mat src;
   args.required("src", src);
   int dDepth = -1;
-  args.optional("d_depth", dDepth);
+  args.optional("d_depth", dDepth, symbols_mat_types);
   args.done();
   cv::Mat dst{};
   without_gvl([&] { self->filter(src, dst, dDepth); });
@@ -22267,7 +22360,7 @@ VALUE ximgproc_create_dt_filter_3909(Args& args) {
   double sigmaColor;
   args.required("sigma_color", sigmaColor);
   int mode = DTF_NC;
-  args.optional("mode", mode);
+  args.optional("mode", mode, symbols_ximgproc_edge_aware_filters_list);
   int numIters = 3;
   args.optional("num_iters", numIters);
   args.done();
@@ -22289,7 +22382,7 @@ VALUE ximgproc_dt_filter_3910(Args& args) {
   double sigmaColor;
   args.required("sigma_color", sigmaColor);
   int mode = DTF_NC;
-  args.optional("mode", mode);
+  args.optional("mode", mode, symbols_ximgproc_edge_aware_filters_list);
   int numIters = 3;
   args.optional("num_iters", numIters);
   args.done();
@@ -22305,7 +22398,7 @@ VALUE ximgproc_guided_filter_filter_3911(Args& args) {
   cv::Mat src;
   args.required("src", src);
   int dDepth = -1;
-  args.optional("d_depth", dDepth);
+  args.optional("d_depth", dDepth, symbols_mat_types);
   args.done();
   cv::Mat dst{};
   without_gvl([&] { self->filter(src, dst, dDepth); });
@@ -22341,7 +22434,7 @@ VALUE ximgproc_guided_filter_3913(Args& args) {
   double eps;
   args.required("eps", eps);
   int dDepth = -1;
-  args.optional("d_depth", dDepth);
+  args.optional("d_depth", dDepth, symbols_mat_types);
   double scale = 1.0;
   args.optional("scale", scale);
   args.done();
@@ -22432,7 +22525,7 @@ VALUE ximgproc_joint_bilateral_filter_3919(Args& args) {
   double sigmaSpace;
   args.required("sigma_space", sigmaSpace);
   int borderType = BORDER_DEFAULT;
-  args.optional("border_type", borderType);
+  args.optional("border_type", borderType, symbols_border_types);
   args.done();
   cv::Mat dst{};
   require(d < 1 << 12 && std::abs(sigmaColor) < 1e6 && std::abs(sigmaSpace) < 1e3, "d or a sigma is out of range");
@@ -22473,7 +22566,7 @@ VALUE ximgproc_rolling_guidance_filter_3921(Args& args) {
   int numOfIter = 4;
   args.optional("num_of_iter", numOfIter);
   int borderType = BORDER_DEFAULT;
-  args.optional("border_type", borderType);
+  args.optional("border_type", borderType, symbols_border_types);
   args.done();
   cv::Mat dst{};
   require(numOfIter >= 0 && numOfIter <= 1000, "num_of_iter must be 0 to 1000");
@@ -22963,13 +23056,13 @@ VALUE ximgproc_fast_hough_transform_3957(Args& args) {
   cv::Mat src;
   args.receiver(src);
   int dstMatDepth;
-  args.required("dst_mat_depth", dstMatDepth);
+  args.required("dst_mat_depth", dstMatDepth, symbols_mat_types);
   int angleRange = ARO_315_135;
-  args.optional("angle_range", angleRange);
+  args.optional("angle_range", angleRange, symbols_ximgproc_angle_range_option);
   int op = FHT_ADD;
-  args.optional("op", op);
+  args.optional("op", op, symbols_ximgproc_hough_op);
   int makeSkew = HDO_DESKEW;
-  args.optional("make_skew", makeSkew);
+  args.optional("make_skew", makeSkew, symbols_ximgproc_hough_deskew_option);
   args.done();
   cv::Mat dst{};
   without_gvl([&] { cv::ximgproc::FastHoughTransform(src, dst, dstMatDepth, angleRange, op, makeSkew); });
@@ -22983,9 +23076,9 @@ VALUE ximgproc_hough_point2_line_3958(Args& args) {
   cv::Mat srcImgInfo;
   args.required("src_img_info", srcImgInfo);
   int angleRange = ARO_315_135;
-  args.optional("angle_range", angleRange);
+  args.optional("angle_range", angleRange, symbols_ximgproc_angle_range_option);
   int makeSkew = HDO_DESKEW;
-  args.optional("make_skew", makeSkew);
+  args.optional("make_skew", makeSkew, symbols_ximgproc_hough_deskew_option);
   int rules = RO_IGNORE_BORDERS;
   args.optional("rules", rules);
   args.done();
@@ -23293,7 +23386,7 @@ VALUE ximgproc_radon_transform_3979(Args& args) {
 VALUE ximgproc_ridge_detection_filter_create_3980(Args& args) {
   using namespace cv::ximgproc;  // for default values
   int ddepth = CV_32FC1;
-  args.optional("ddepth", ddepth);
+  args.optional("ddepth", ddepth, symbols_mat_types);
   int dx = 1;
   args.optional("dx", dx);
   int dy = 1;
@@ -23301,13 +23394,13 @@ VALUE ximgproc_ridge_detection_filter_create_3980(Args& args) {
   int ksize = 3;
   args.optional("ksize", ksize);
   int out_dtype = CV_8UC1;
-  args.optional("out_dtype", out_dtype);
+  args.optional("out_dtype", out_dtype, symbols_mat_types);
   double scale = 1;
   args.optional("scale", scale);
   double delta = 0;
   args.optional("delta", delta);
   int borderType = BORDER_DEFAULT;
-  args.optional("border_type", borderType);
+  args.optional("border_type", borderType, symbols_border_types);
   args.done();
   std::shared_ptr<cv::ximgproc::RidgeDetectionFilter> result;
   without_gvl([&] { result = cv::ximgproc::RidgeDetectionFilter::create(ddepth, dx, dy, ksize, out_dtype, scale, delta, borderType); });
@@ -23907,7 +24000,7 @@ VALUE ximgproc_create_superpixel_slic_4028(Args& args) {
   cv::Mat image;
   args.required("image", image);
   int algorithm = SLICO;
-  args.optional("algorithm", algorithm);
+  args.optional("algorithm", algorithm, symbols_ximgproc_slic_type);
   int region_size = 10;
   args.optional("region_size", region_size);
   float ruler = 10.0f;
@@ -23929,11 +24022,11 @@ VALUE ximgproc_sparse_match_interpolator_interpolate_4029(Args& args) {
   cv::Mat from_image;
   args.required("from_image", from_image);
   cv::Mat from_points;
-  args.required("from_points", from_points);
+  args.required_points("from_points", from_points);
   cv::Mat to_image;
   args.required("to_image", to_image);
   cv::Mat to_points;
-  args.required("to_points", to_points);
+  args.required_points("to_points", to_points);
   args.done();
   cv::Mat dense_flow{};
   check_interpolation(*self, self.state(), from_image, to_image, from_points, to_points);
@@ -24208,7 +24301,7 @@ VALUE ximgproc_ric_interpolator_set_superpixel_mode_4053(Args& args) {
   args.receiver(self);
   args.check_frozen();
   int mode = 100;
-  args.optional("mode", mode);
+  args.optional("mode", mode, symbols_superpixel_types);
   args.done();
   self->setSuperpixelMode(mode);
   return args.self();
@@ -24527,7 +24620,7 @@ VALUE ximgproc_weighted_median_filter_4078(Args& args) {
   double sigma = 25.5;
   args.optional("sigma", sigma);
   int weightType = WMF_EXP;
-  args.optional("weight_type", weightType);
+  args.optional("weight_type", weightType, symbols_ximgproc_wmf_weight_type);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
@@ -24964,6 +25057,9 @@ namespace xobjdetect_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_hog_descriptor_histogram_norm_type{false, {{"l2_hys", static_cast<long long>(cv::HOGDescriptor::L2Hys)}}};
+const Symbols symbols_cascade_flags{true, {{"do_canny_pruning", static_cast<long long>(cv::CASCADE_DO_CANNY_PRUNING)}, {"scale_image", static_cast<long long>(cv::CASCADE_SCALE_IMAGE)}, {"find_biggest_object", static_cast<long long>(cv::CASCADE_FIND_BIGGEST_OBJECT)}, {"do_rough_search", static_cast<long long>(cv::CASCADE_DO_ROUGH_SEARCH)}}};
+
 VALUE RectangleGroup;
 VALUE CascadeClassifier_Detection;
 VALUE CascadeClassifier_LeveledDetection;
@@ -25049,7 +25145,7 @@ VALUE cascade_classifier_detect_multi_scale_4085(Args& args) {
   int minNeighbors = 3;
   args.optional("min_neighbors", minNeighbors);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_cascade_flags);
   cv::Size minSize = Size();
   args.optional("min_size", minSize);
   cv::Size maxSize = Size();
@@ -25070,7 +25166,7 @@ VALUE cascade_classifier_detect_multi_scale_4086(Args& args) {
   int minNeighbors = 3;
   args.optional("min_neighbors", minNeighbors);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_cascade_flags);
   cv::Size minSize = Size();
   args.optional("min_size", minSize);
   cv::Size maxSize = Size();
@@ -25092,7 +25188,7 @@ VALUE cascade_classifier_detect_multi_scale_4087(Args& args) {
   int minNeighbors = 3;
   args.optional("min_neighbors", minNeighbors);
   int flags = 0;
-  args.optional("flags", flags);
+  args.optional("flags", flags, symbols_cascade_flags);
   cv::Size minSize = Size();
   args.optional("min_size", minSize);
   cv::Size maxSize = Size();
@@ -25267,7 +25363,7 @@ VALUE hog_descriptor_hog_descriptor_4105(Args& args) {
   double _winSigma = -1;
   args.optional("win_sigma", _winSigma);
   cv::HOGDescriptor::HistogramNormType _histogramNormType = HOGDescriptor::L2Hys;
-  args.optional("histogram_norm_type", _histogramNormType);
+  args.optional("histogram_norm_type", _histogramNormType, symbols_hog_descriptor_histogram_norm_type);
   double _L2HysThreshold = 0.2;
   args.optional("l2_hys_threshold", _L2HysThreshold);
   bool _gammaCorrection = true;
@@ -25428,9 +25524,9 @@ VALUE hog_descriptor_compute_gradient_4116(Args& args) {
   cv::Mat img;
   args.required("img", img);
   InOut grad;
-  args.required("grad", grad);
+  args.optional("grad", grad);
   InOut angleOfs;
-  args.required("angle_ofs", angleOfs);
+  args.optional("angle_ofs", angleOfs);
   cv::Size paddingTL = Size();
   args.optional("padding_tl", paddingTL);
   cv::Size paddingBR = Size();
@@ -25542,13 +25638,17 @@ namespace xphoto_module {
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+const Symbols symbols_xphoto_transform_types{false, {{"haar", static_cast<long long>(cv::xphoto::HAAR)}}};
+const Symbols symbols_xphoto_bm3d_steps{false, {{"stepall", static_cast<long long>(cv::xphoto::BM3D_STEPALL)}, {"step1", static_cast<long long>(cv::xphoto::BM3D_STEP1)}, {"step2", static_cast<long long>(cv::xphoto::BM3D_STEP2)}}};
+const Symbols symbols_xphoto_inpaint_types{false, {{"shiftmap", static_cast<long long>(cv::xphoto::INPAINT_SHIFTMAP)}, {"fsr_best", static_cast<long long>(cv::xphoto::INPAINT_FSR_BEST)}, {"fsr_fast", static_cast<long long>(cv::xphoto::INPAINT_FSR_FAST)}}};
+
 VALUE Mat_Bm3dDenoisingResult;
 VALUE xphoto_bm3d_denoising_4119(Args& args) {
   using namespace cv::xphoto;  // for default values
   cv::Mat src;
   args.receiver(src);
   InOut dstStep1;
-  args.required("dst_step1", dstStep1);
+  args.optional("dst_step1", dstStep1);
   float h = 1;
   args.optional("h", h);
   int templateWindowSize = 4;
@@ -25566,11 +25666,11 @@ VALUE xphoto_bm3d_denoising_4119(Args& args) {
   float beta = 2.0f;
   args.optional("beta", beta);
   int normType = cv::NORM_L2;
-  args.optional("norm_type", normType);
+  args.optional("norm_type", normType, symbols_norm_types);
   int step = cv::xphoto::BM3D_STEPALL;
-  args.optional("step", step);
+  args.optional("step", step, symbols_xphoto_bm3d_steps);
   int transformType = cv::xphoto::HAAR;
-  args.optional("transform_type", transformType);
+  args.optional("transform_type", transformType, symbols_xphoto_transform_types);
   args.done();
   cv::Mat dstStep2{};
   without_gvl([&] { cv::xphoto::bm3dDenoising(src, dstStep1.m, dstStep2, h, templateWindowSize, searchWindowSize, blockMatchingStep1, blockMatchingStep2, groupSize, slidingStep, beta, normType, step, transformType); }, !NIL_P(dstStep1.object));
@@ -25598,11 +25698,11 @@ VALUE xphoto_bm3d_denoising_4120(Args& args) {
   float beta = 2.0f;
   args.optional("beta", beta);
   int normType = cv::NORM_L2;
-  args.optional("norm_type", normType);
+  args.optional("norm_type", normType, symbols_norm_types);
   int step = cv::xphoto::BM3D_STEPALL;
-  args.optional("step", step);
+  args.optional("step", step, symbols_xphoto_bm3d_steps);
   int transformType = cv::xphoto::HAAR;
-  args.optional("transform_type", transformType);
+  args.optional("transform_type", transformType, symbols_xphoto_transform_types);
   args.done();
   cv::Mat dst{};
   without_gvl([&] { cv::xphoto::bm3dDenoising(src, dst, h, templateWindowSize, searchWindowSize, blockMatchingStep1, blockMatchingStep2, groupSize, slidingStep, beta, normType, step, transformType); });
@@ -25630,7 +25730,7 @@ VALUE xphoto_inpaint_4122(Args& args) {
   cv::Mat mask;
   args.required("mask", mask);
   int algorithmType;
-  args.required("algorithm_type", algorithmType);
+  args.required("algorithm_type", algorithmType, symbols_xphoto_inpaint_types);
   args.done();
   cv::Mat dst{};
   require(!src.empty() && mask.type() == CV_8UC1 && mask.size() == src.size(), "the mask must be CV_8UC1 and as large as the image");
@@ -25652,7 +25752,7 @@ VALUE xphoto_oil_painting_4123(Args& args) {
   int dynRatio;
   args.required("dyn_ratio", dynRatio);
   int code;
-  args.required("code", code);
+  args.required("code", code, symbols_color_conversion_codes);
   args.done();
   cv::Mat dst{};
   require(size <= 1000, "size must be at most 1000");
@@ -26145,6 +26245,8 @@ namespace xstereo_module {
 
 using namespace cv;  // for default values
 using rbcv::Mat;
+
+
 
 VALUE new_stereo_match_quasi_dense(Args& args) {
   auto result = std::make_shared<cv::stereo::MatchQuasiDense>();

@@ -9,6 +9,7 @@ sig/generated.rbs, test/fuzz_signatures.rb and docs/opencv-names*.md. Needs an O
 Users of the gem do not need this script.
 """
 import collections
+import os
 import pathlib
 import re
 import subprocess
@@ -74,7 +75,10 @@ CONTOUR = dict.fromkeys("""
   fitEllipseDirect fitLine intersectConvexConvex matchShapes minAreaRect minEnclosingCircle
   minEnclosingConvexPolygon minEnclosingTriangle moments pointPolygonTest
 """.split())
-CONTOUR.update(contourArea="area", isContourConvex="convex?", fourierDescriptor=None, contourSampling=None)
+CONTOUR.update(contourArea="area", isContourConvex="convex?")
+CONTOUR.update(dict.fromkeys("""
+  fourierDescriptor contourSampling getPerspectiveTransform getAffineTransform findHomography estimateAffine2D estimateAffinePartial2D
+""".split()))
 # Return a Contour, or an Array of them.
 POINTS = {("approxPolyDP", "approxCurve"), ("approxPolyN", "approxCurve"), ("convexHull", "hull"),
           ("findContours", "contours"), ("findContoursLinkRuns", "contours"),
@@ -201,8 +205,7 @@ RESULT_NAMES = {
     "linemod.Detector.addTemplate": "template_id", "ml.EM.predict": "value", "ml.StatModel.predict": "value",
     "ml.LogisticRegression.predict": "value", "ml.KNearest.findNearest": "value", "ml.NormalBayesClassifier.predictProb": "value",
     "ml.SVM.getDecisionFunction": "rho", "ml.StatModel.calcError": "error", "ml.StatModel.calcError.resp": "responses",
-    "VideoCapture.waitAny": None, "quality.QualityGMSD.compute": "value", "quality.QualityMSE.compute": "value",
-    "quality.QualityPSNR.compute": "value", "quality.QualitySSIM.compute": "value"}
+    "VideoCapture.waitAny": None, "matMulDeriv.dABdA": "dab_da", "matMulDeriv.dABdB": "dab_db"}
 # Lists of the same length: one object for each thing that was found, instead of one list for each of its values.
 # The class of the object, inside of the class of the method, and its members in the order of the results.
 FOUND_ITEMS = {
@@ -260,11 +263,17 @@ SPLIT_OUTPUTS = {
     "fitLine.line": [("direction", "Point | Point3", "put_half(line, 0)"), ("point", "Point | Point3", "put_half(line, 1)")],
     "connectedComponentsWithStats.stats": [("components", "Array[ConnectedComponent]", "put_components(stats, centroids)")],
     "connectedComponentsWithStats.centroids": [],
+    **{f"meanStdDev.{name}": columns(name, (name, 0)) for name in ["mean", "stddev"]},
     "clipLine.pt1": [("line", "LineSegment", "put_line(pt1, pt2)")], "clipLine.pt2": []}
 SPLIT_OUTPUTS["HoughCirclesWithAccumulator.circles"] = [
     *SPLIT_OUTPUTS["HoughCircles.circles"], *columns("circles", ("votes", 3, "int"))]
 # What a C++ function returns as one value although it is several: (name, RBS type, C++ expression).
 SPLIT_RESULTS = {
+    # A Scalar always has four numbers.
+    **{name: [(name, "Array[Float]", "put_channels(result, src.channels())")] for name in ["mean", "sum"]},
+    "trace": [("trace", "Array[Float]", "put_channels(result, mtx.channels())")],
+    **{f"quality.Quality{name}.compute": [("value", "Array[Float]", "put_channels(result, channels_of(cmp))")]
+       for name in ["GMSD", "MSE", "PSNR", "SSIM"]},
     "ml.EM.predict2": [("log_likelihood", "Float", "put(result[0])"),
                        ("component", "Integer", "put(static_cast<int>(result[1]))")],
     "face.StandardCollector.getResults": [("labels", "Array[Integer]", "put_member(result, &std::pair<int, double>::first)"),
@@ -335,6 +344,178 @@ TYPE_OF.update({key: "vector_UMat" for key in [
 CHECKED_ENUMS = {"cv::ccm::ColorSpace": "cv::ccm::COLOR_SPACE_LAB_E_10",
                  "cv::ccm::ColorCheckerType": "cv::ccm::COLORCHECKER_DIGITAL_SG",
                  "cv::OdometryFramePyramidType": "cv::PYR_NORMMASK"}
+# Arguments that take the names of constants as symbols: image.cvt_color(:bgr2gray) for RbCV::COLOR_BGR2GRAY. Arguments
+# of an enum type and those with a constant as the default are found without these tables, which are for plain integers.
+# A list of constants is an enum of OpenCV, or one of these: name => the constants, as a pattern for "ml.SVM.RBF".
+SYMBOL_LISTS = {
+    "flip_codes": {"vertical": "0", "horizontal": "1", "both": "-1"},  # OpenCV has no names for them
+    "filled": {"filled": "cv::FILLED"},
+    "superpixel_types": {"slic": "100", "slico": "101", "mslic": "102"},  # of ximgproc, which optflow also uses
+    "mat_types": {f"cv_{depth.lower()}c{n}": f"CV_MAKETYPE(CV_{depth}, {n})" for depth in
+                  ["8U", "8S", "16U", "16S", "32S", "32F", "64F", "16F", "16BF", "Bool", "64U", "64S", "32U"]
+                  for n in range(1, 5)},
+    "calibration_flags": r"CALIB_(?!CB_|HAND_|ROBOT_|MODEL_)\w+", "chessboard_flags": r"CALIB_CB_\w+",
+    "fisheye_calibration_flags": r"fisheye\.CALIB_\w+", "omnidir_calibration_flags": r"omnidir\.CALIB_\w+",
+    "omnidir_rectification": r"omnidir\.RECTIFY_\w+", "omnidir_point_types": r"omnidir\.XYZ\w*",
+    "robust_methods": r"LMEDS|RANSAC|RHO|USAC_\w+", "fundamental_methods": r"FM_\w+|LMEDS|RANSAC|RHO|USAC_\w+",
+    "motion_types": r"MOTION_\w+", "optical_flow_flags": r"OPTFLOW_\w+", "inpaint_methods": r"INPAINT_\w+",
+    "edge_preserving_filters": r"(RECURS|NORMCONV)_FILTER", "cascade_flags": r"CASCADE_\w+",
+    "capture_properties": r"CAP_PROP_\w+", "imwrite_params": r"IMWRITE_\w+",
+    "warp_polar_flags": r"WARP_\w+|INTER_(NEAREST|LINEAR|CUBIC|AREA|LANCZOS4)", "struct_flags": r"FileNode\.(SEQ|MAP|FLOW)",
+    "sgbm_modes": r"StereoSGBM\.MODE_\w+", "pre_filter_types": r"StereoBM\.PREFILTER_\w+",
+    "edge_types": r"Subdiv2D\.(NEXT|PREV)_\w+", "dis_presets": r"DISOpticalFlow\.PRESET_\w+",
+    "blender_types": r"detail\.Blender\.\w+", "compensator_types": r"detail\.ExposureCompensator\.\w+",
+    "seam_finder_types": r"detail\.SeamFinder\.\w+", "timelapser_types": r"detail\.Timelapser\.\w+",
+    "ml_flags": r"ml\.(StatModel\.[A-Z]\w+|DTrees\.PREDICT_\w+|ANN_MLP\.(UPDATE_WEIGHTS|NO_\w+_SCALE))",
+    "retina_colors": r"bioinspired\.RETINA_COLOR_\w+", "ft_functions": r"ft\.(LINEAR|SINUS)",
+    "ft_algorithms": r"ft\.(ONE_STEP|MULTI_STEP|ITERATIVE)", "phase_methods": r"structured_light\.(FTP|PSP|FAPS)",
+    "pattern_decoders": r"structured_light\.DECODE_\w+", "icp_sampling": r"ppf_match_3d\.ICP\.ICP_\w+",
+    "er_filter_modes": r"text\.ERFILTER_\w+", "vgg_types": r"xfeatures2d\.VGG\.\w+",
+    "boost_desc_types": r"xfeatures2d\.BoostDesc\.\w+", "agast_types": r"xfeatures2d\.AgastFeatureDetector\.\w+AST_\w+",
+    "diffusivities": r"xfeatures2d\.KAZE\.DIFF_\w+", "akaze_descriptors": r"xfeatures2d\.AKAZE\.DESCRIPTOR_\w+"}
+# The part of the names that symbols leave out, where it is not the same for all constants of the list.
+SYMBOL_PREFIXES = {"LineTypes": [""], "InterpolationFlags": ["INTER_", "WARP_"], "warp_polar_flags": ["INTER_", "WARP_"],
+                   "DftFlags": ["DFT_", "DCT_"], "fundamental_methods": ["FM_"], "robust_methods": [""], "ml_flags": [""],
+                   "ContourApproximationModes": ["CHAIN_"], "DataLayout": ["DATA_LAYOUT_", "DNN_LAYOUT_"]}
+# Names that are no choice.
+NOT_SYMBOLS = {"INTER_MAX", "THRESH_MASK", "NORM_TYPE_MASK", "SOLVEPNP_MAX_COUNT", "PUT_TEXT_ALIGN_MASK", "PREDICT_MASK",
+               "FORMAT_MASK", "N_PYRAMIDS", "IMAGE_METADATA_MAX", "THRESH_DRYRUN", "CALIB_NINTRINSIC"}
+# These can be combined: [:binary, :otsu] is THRESH_BINARY | THRESH_OTSU.
+SYMBOL_FLAGS = set("""
+  SortFlags CovarFlags KmeansFlags DecompTypes NormTypes GemmFlags DftFlags BorderTypes InterpolationFlags ThresholdTypes
+  FloodFillFlags HersheyFonts PutTextFlags DrawMatchesFlags line_descriptor.DrawLinesMatchesFlags ImreadModes WindowFlags FileStorage.Mode SVD.Flags
+  calibration_flags chessboard_flags fisheye_calibration_flags omnidir_calibration_flags optical_flow_flags cascade_flags
+  warp_polar_flags struct_flags ml_flags TrackerKCF.MODE robust_methods fundamental_methods
+""".split())
+# The list for an argument, by its name in Ruby ...
+SYMBOLS_BY_NAME = {name: group for group, names in {
+    "BorderTypes": "border_type border_mode pyr_border deriv_border", "AdaptiveThresholdTypes": "adaptive_method",
+    "mat_types": "ddepth dtype sdepth sqdepth ctype ktype ltype dst_type d_depth dst_mat_depth m1type dstmap1type out_dtype "
+                 "patch_type",
+    "InterpolationFlags": "interpolation interp_mode interp_flags", "LineTypes": "line_type",
+    "VideoCaptureAPIs": "api_preference", "dnn.Backend": "backend backend_id", "dnn.Target": "target target_id",
+    "dnn.EngineType": "engine", "ConnectedComponentsAlgorithmsTypes": "ccltype", "CmpTypes": "cmpop",
+    "ColorConversionCodes": "code bayer_pattern", "ColormapTypes": "colormap", "MarkerTypes": "marker_type",
+    "aruco.CornerRefineMethod": "corner_refinement_method", "aruco.PredefinedDictionaryType": "dict",
+    "HersheyFonts": "font_face", "motion_types": "motion_type", "NormTypes": "norm_type", "MorphShapes": "shape",
+    "RotateFlags": "rotate_code", "flip_codes": "flip_code", "ml.SampleTypes": "layout", "diffusivities": "diff diffusivity",
+    "RetrievalModes": "", "ImageMetadataType": "metadata_types", "ThresholdTypes": "threshold_type"}.items()
+    for name in names.split()}
+# ... or by "function.argument" in C++. None: the argument is another number.
+SYMBOLS_BY_ARGUMENT = {key: group for group, keys in {
+    None: "MSTEdge.target", "ThresholdTypes": "threshold.type thresholdWithMask.type ximgproc.niBlackThreshold.type",
+    "filled": "circle.thickness ellipse.thickness rectangle.thickness drawContours.thickness",
+    "xphoto.InpaintTypes": "xphoto.inpaint.algorithmType", "DistanceTransformMasks": "distanceTransform.maskSize",
+    "DistanceTypes": "fitLine.distType wrapperEMD.distType distanceTransform.distanceType "
+                     "EMDHistogramCostExtractor.setNormFlag.flag NormHistogramCostExtractor.setNormFlag.flag",
+    "NormTypes": "HausdorffDistanceExtractor.setDistanceFlag.distanceFlag",
+    "xfeatures2d.PCTSignatures.DistanceFunction": "xfeatures2d.PCTSignatures.setDistanceFunction.distanceFunction "
+                                                  "xfeatures2d.PCTSignaturesSQFD.create.distanceFunction",
+    "xfeatures2d.PCTSignatures.SimilarityFunction": "xfeatures2d.PCTSignaturesSQFD.create.similarityFunction",
+    "xfeatures2d.PCTSignatures.PointDistribution": "xfeatures2d.PCTSignatures.create.pointDistribution "
+                                                   "xfeatures2d.PCTSignatures.generateInitPoints.pointDistribution",
+    "ximgproc.EdgeDrawing.GradientOperator": "ximgproc.EdgeDrawing.Params.EdgeDetectionOperator",
+    "cascade_flags": "CascadeClassifier.detectMultiScale.flags",
+    "optical_flow_flags": "FarnebackOpticalFlow.create.flags FarnebackOpticalFlow.setFlags.flags "
+        "SparsePyrLKOpticalFlow.create.flags SparsePyrLKOpticalFlow.setFlags.flags calcOpticalFlowPyrLK.flags "
+        "calcOpticalFlowFarneback.flags",
+    "SVD.Flags": "SVDecomp.flags", "FileStorage.Mode": "FileStorage.FileStorage.flags",
+    "struct_flags": "FileStorage.startWriteStruct.flags", "CovarFlags": "calcCovarMatrix.flags",
+    "calibration_flags": "calibrateCamera.flags calibrateCameraRO.flags registerCameras.flags stereoCalibrate.flags "
+                         "calibrateMultiview.flags stereoRectify.flags",
+    "fisheye_calibration_flags": "calibrate.flags", "omnidir_calibration_flags": "omnidir.calibrate.flags omnidir.stereoCalibrate.flags",
+    "omnidir_rectification": "omnidir.initUndistortRectifyMap.flags omnidir.undistortImage.flags omnidir.stereoReconstruct.flag",
+    "chessboard_flags": "findChessboardCorners.flags findChessboardCornersSB.flags findCirclesGrid.flags",
+    "DftFlags": "dft.flags idft.flags dct.flags idct.flags mulSpectrums.flags divSpectrums.flags ximgproc.qdft.flags",
+    "GemmFlags": "gemm.flags", "DecompTypes": "solve.flags invert.flags", "KmeansFlags": "kmeans.flags "
+        "xfeatures2d.BOWKMeansTrainer.BOWKMeansTrainer.flags",
+    "SortFlags": "sort.flags sortIdx.flags", "FloodFillFlags": "floodFill.flags", "inpaint_methods": "inpaint.flags",
+    "ImreadModes": " ".join(f"{name}.flags" for name in "imcount imdecode imdecodeWithMetadata imdecodemulti imread "
+                            "imreadWithMetadata imreadmulti".split()),
+    "SeamlessCloneFlags": "seamlessClone.flags", "edge_preserving_filters": "edgePreservingFilter.flags",
+    "SolvePnPMethod": "solveP3P.flags solvePnP.flags solvePnPGeneric.flags solvePnPRansac.flags",
+    "InterpolationFlags": "warpAffine.flags warpPerspective.flags ShapeTransformer.warpImage.flags",
+    "warp_polar_flags": "warpPolar.flags",
+    "ml_flags": "ml.EM.predict.flags ml.LogisticRegression.predict.flags ml.NormalBayesClassifier.predictProb.flags "
+                "ml.StatModel.predict.flags ml.StatModel.train.flags ml.RTrees.getVotes.flags",
+    "pattern_decoders": "structured_light.StructuredLightPattern.decode.flags", "HoughModes": "HoughCircles.method HoughCirclesWithAccumulator.method",
+    "HistCompMethods": "compareHist.method", "ContourApproximationModes": "findContours.method",
+    "RetrievalModes": "findContours.mode", "fundamental_methods": "findFundamentalMat.method",
+    "robust_methods": "findHomography.method findEssentialMat.method recoverPose.method estimateAffine2D.method "
+                      "estimateAffinePartial2D.method estimateTranslation2D.method",
+    "ShapeMatchModes": "matchShapes.method", "TemplateMatchModes": "matchTemplate.method",
+    "ml.ANN_MLP.TrainingMethods": "ml.ANN_MLP.setTrainMethod.method", "sgbm_modes": "StereoSGBM.setMode.mode",
+    "img_hash.BlockMeanHashMode": "img_hash.BlockMeanHash.setMode.mode", "MorphTypes": "morphologyEx.op",
+    "LightGlueNormalization": "LightGlueMatcher.setKeypointNormalization.normalization",
+    "xfeatures2d.DAISY.NormalizationType": "xfeatures2d.DAISY.setNorm.norm",
+    "pre_filter_types": "StereoBM.setPreFilterType.preFilterType",
+    "capture_properties": "VideoCapture.get.propId VideoCapture.set.propId VideoCapture.VideoCapture.params",
+    "VideoWriterProperties": "VideoWriter.get.propId VideoWriter.set.propId VideoWriter.VideoWriter.params",
+    "WindowPropertyFlags": "setWindowProperty.prop_id getWindowProperty.prop_id", "WindowFlags": "setWindowProperty.prop_value",
+    "imwrite_params": " ".join(f"{name}.params" for name in "imwrite imwriteWithMetadata imwritemulti imwriteanimation imencode "
+                               "imencodeWithMetadata imencodemulti imencodeanimation".split()),
+    "ReduceTypes": "reduce.rtype ReduceParams.rtype", "ml.SVM.KernelTypes": "ml.SVM.setKernel.kernelType",
+    "ml.SVM.ParamTypes": "ml.SVM.getDefaultGridPtr.param_id",
+    "ml.SVM.Types": "ml.SVM.setType.val",
+    "ml.KNearest.Types": "ml.KNearest.setAlgorithmType.val", "ml.EM.Types": "ml.EM.setCovarianceMatrixType.val",
+    "ml.Boost.Types": "ml.Boost.setBoostType.val", "ml.LogisticRegression.RegKinds": "ml.LogisticRegression.setRegularization.val",
+    "ml.LogisticRegression.Methods": "ml.LogisticRegression.setTrainMethod.val",
+    "ml.SVMSGD.SvmsgdType": "ml.SVMSGD.setSvmsgdType.svmsgdType", "ml.SVMSGD.MarginType": "ml.SVMSGD.setMarginType.marginType",
+    "ml.ANN_MLP.ActivationFunctions": "ml.ANN_MLP.setActivationFunction.type",
+    "blender_types": "detail.Blender.createDefault.type", "compensator_types": "detail.ExposureCompensator.createDefault.type",
+    "seam_finder_types": "detail.SeamFinder.createDefault.type", "timelapser_types": "detail.Timelapser.createDefault.type",
+    "mat_types": "createHanningWindow.type rescaleDepth.type RgbdNormals.create.depth SIFT.create.descriptorType",
+    "agast_types": "xfeatures2d.AgastFeatureDetector.setType.type", "edge_types": "Subdiv2D.getEdge.nextEdgeType",
+    "superpixel_types": "optflow.DenseRLOFOpticalFlow.setRICSLICType.val optflow.DenseRLOFOpticalFlow.create.ricSLICType "
+        "optflow.calcOpticalFlowDenseRLOF.ricSLICType ximgproc.RICInterpolator.setSuperpixelMode.mode",
+    "akaze_descriptors": "xfeatures2d.AKAZE.setDescriptorType.dtype", "ft_functions": "ft.createKernel.function ft.inpaint.function",
+    "ft_algorithms": "ft.inpaint.algorithm", "phase_methods": "structured_light.SinusoidalPattern.Params.methodId",
+    "TrackerKCF.MODE": "TrackerKCF.Params.desc_npca TrackerKCF.Params.desc_pca"}.items() for key in keys.split()}
+USED_SYMBOLS = set()
+# Inputs that the function also works without, although others follow: leave them out with keywords, or pass nil.
+OPTIONAL_INOUT = {(function, name) for function, names in {
+    "calcCovarMatrix": "mean", "PCACompute": "mean", "kmeans": "bestLabels", "accumulate": "dst", "accumulateSquare": "dst",
+    "accumulateProduct": "dst", "accumulateWeighted": "dst", "grabCut": "mask bgdModel fgdModel", "floodFill": "mask",
+    "calcOpticalFlowPyrLK": "nextPts", "calcOpticalFlowFarneback": "flow", "findTransformECC": "warpMatrix",
+    "findTransformECCWithMask": "warpMatrix", "findTransformECCMultiScale": "warpMatrix", "DenseOpticalFlow.calc": "flow",
+    "SparseOpticalFlow.calc": "nextPts",
+    "calibrateCamera": "cameraMatrix distCoeffs", "calibrateCameraRO": "cameraMatrix distCoeffs", "stereoCalibrate": "R T",
+    "registerCameras": "R T", "calibrate": "K D", "omnidir.calibrate": "K xi D", "optflow.calcOpticalFlowSparseRLOF": "nextPts",
+    "HOGDescriptor.computeGradient": "grad angleOfs", "xphoto.bm3dDenoising": "dstStep1"}.items() for name in names.split()}
+# Other required arguments with a value that OpenCV takes for "none".
+DEFAULTS = {("resize", "dsize"): "cv::Size()"}
+# [[x, y], ...] and a Contour become points with Floats, which these need.
+POINT_ARGUMENTS = set("""
+  object_points object_points1 object_points2 obj_points image_points image_points1 image_points2 before_points after_points
+  dst_points points1 points2 pts2 pt2 to prev_pts proj_points1 proj_points2 from_points to_points detected_corners
+  rejected_corners next_pts marker_corners charuco_corners diamond_corners kundistorted in_points pts3d
+""".split()) | {(function, "dst") for function in """
+  estimateAffine3D estimateTranslation3D getAffineTransform getPerspectiveTransform
+""".split()} | {(function, "corners") for function in """
+  cornerSubPix find4QuadCornerSubpix drawChessboardCorners drawDetectedMarkers estimateChessboardSharpness
+""".split()} | {(function, "points") for function in """
+  GraphicalCodeDetector.decode GraphicalCodeDetector.decodeMulti QRCodeDetector.decodeCurved barcode.BarcodeDetector.decodeWithType
+  face.drawFacemarks
+""".split()}
+# The same for the points that a method belongs to.
+POINT_RECEIVERS = set("""
+  getPerspectiveTransform getAffineTransform findHomography estimateAffine2D estimateAffinePartial2D
+""".split())
+# [[1, 0], [0, 1]] is a matrix here, not a list of points.
+MATRIX_ARGUMENTS = set("""
+  kernel kernel_x kernel_y camera_matrix camera_matrix1 camera_matrix2 new_camera_matrix registered_camera_matrix knew
+  k k1 k2 in_k m f q rt pose camera_pose world2cam proj_matr2 lin_tr proj_tr icovar low high transition_matrix measurement_matrix control_matrix
+  dist_coeffs dist_coeffs1 dist_coeffs2 rvec tvec d d1 d2 xi xi1 xi2
+  process_noise_cov measurement_noise_cov error_cov_pre error_cov_post gain cost constr
+""".split()) | {(function, name) for function, names in {
+    "stereoRectify": "R", "decomposeHomographyMat": "K", "initUndistortRectifyMap": "R", "initInverseRectificationMap": "R",
+    "undistortPoints": "R P", "stereoCalibrate": "R T", "registerCameras": "R T", "calibrateHandEye": "R_gripper2base R_target2cam", "gemm": "src2 src3", "solve": "src2",
+    "calibrateRobotWorldHandEye": "R_world2cam R_base2gripper", "matMulDeriv": "B"}.items() for name in names.split()}
+# Drawing needs whole pixels.
+PIXEL_ARGUMENTS = {("fillPoly", "pts"), ("polylines", "pts"), ("fillConvexPoly", "points"), ("drawContours", "contours")}
+# The name of an argument that has none in OpenCV, or a worse one.
+ARGUMENT_NAMES = {("Feature2D.read", "arg1"): "node", ("DescriptorMatcher.read", "arg1"): "node",
+                  ("detail.ExposureCompensator.setMatGains", "arg1"): "mat_gains", ("PyRotationWarper.setScale", "arg1"): "scale"}
 # Draws on an image that the header calls const.
 MODIFIED = {("addText", "img")}
 # Images to draw on, for the flag DRAW_MATCHES_FLAGS_DRAW_OVER_OUTIMG. Optional, as they are rarely given.
@@ -1225,7 +1406,7 @@ NEW_STATE = {
     "phase_unwrapping.HistogramPhaseUnwrapping.create": "size_state(cv::Mat(parameters.height, parameters.width, CV_8U))",
     "stereo.QuasiDenseStereo.create": "size_state(cv::Mat(monoImgSize, CV_8U))",
 }
-USED_CHECKS, USED_COPIES = set(), set()
+USED_CHECKS, USED_COPIES, USED_ARGUMENTS = set(), set(), set()
 # Code that runs after the call succeeded.
 AFTER = {
     "optflow.calcOpticalFlowSparseRLOF": "if (points > 1) nextPts.m = nextPts.m.reshape(2, points);",
@@ -1353,6 +1534,11 @@ for name in ["BlocksGainCompensator", "BlocksChannelsCompensator"]:
     CHECKS[f"detail.{name}.{name}"] = 'require(bl_width > 0 && bl_height > 0, "the block size must be positive");'
 for name, size in {"setBlockSize(width)": "width > 0 && height > 0", "setBlockSize(size)": "!size.empty()"}.items():
     CHECKS[f"detail.BlocksCompensator.{name}"] = f'require({size}, "the block size must be positive");'
+for name in ["accumulate", "accumulateSquare", "accumulateWeighted", "accumulateProduct"]:
+    CHECKS[name] = CHECKS.get(name, "") + f"\nprepare_sum(dst.m, {'src1' if name == 'accumulateProduct' else 'src'});"
+for name, argument in {"correct": "measurement", "predict": "control"}.items():
+    key = f"KalmanFilter.{name}"  # an Array has numbers of the type CV_64F
+    CHECKS[key] = f"{argument}.convertTo({argument}, self->transitionMatrix.depth());\n" + CHECKS.get(key, "")
 # Declared again in the subclass.
 for checks in CHECKS, AFTER:
     checks["BackgroundSubtractorMOG2.apply"] = checks["BackgroundSubtractor.apply"]
@@ -1444,10 +1630,11 @@ OVERLOAD_NAMES = {("Octree.radiusNNSearch", 5): "radiusNNSearchWithColors"}
 OVERLOAD_NAMES |= {("CascadeClassifier.detectMultiScale", 8): "detectMultiScaleWithCounts",
                    ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels"}
 RENAMED = {("face.FaceRecognizer.predict", 1): "predictLabel", ("face.FaceRecognizer.predict", 2): "predictCollect",
-           ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels"}
+           ("CascadeClassifier.detectMultiScale", 10): "detectMultiScaleWithLevels",
+           ("DescriptorMatcher.clone", 1): "copy"}  # Object#clone has another argument
 MEMBER_NAMES = {"isOpened": "open?", "checkChessboard": "chessboard?", "release": "close", "releaseAndGetString": "close_and_get_string",
                 "operator[]": "[]", "getkNNSamples": "knn_samples", "setkNNSamples": "knn_samples=",
-                "initialize": "prepare", "compute2": "compute", "wait_for": "wait_for", "operator ()": "apply"}
+                "initialize": "prepare", "compute2": "compute", "wait_for": "wait_for", "isNone": "missing?", "getMethod": "method_type", "operator ()": "apply"}
 CLASS_CHECKS = {
     "VideoCapture.VideoCapture": 'check(result->isOpened(), "cannot open the video", {0});',
     "VideoWriter.VideoWriter": 'check(result->isOpened(), "cannot create the video", {0});',
@@ -1576,7 +1763,7 @@ def type_of(name):
 # Names that differ from the name in OpenCV: overloads that OpenCV renames for Python, and words without capital letters.
 NAMES = {"filter2Dp": "filter2D", "computeImageFeatures2": "computeImageFeatures", "isParallel": "parallel",
          "imreadanimation": "imread", "imdecodeanimation": "imdecode", "imwriteanimation": "imwrite",
-         "imencodeanimation": "imencode", "BIMEF2": "BIMEF", "pHash": "phash", "createKernel1": "createKernel",
+         "imencodeanimation": "imencode", "setMarkers": "markers", "VideoCaptureAPIs": "VideoCaptureApis", "BIMEF2": "BIMEF", "pHash": "phash", "createKernel1": "createKernel",
          "HoughPoint2Line": "houghPointToLine", "PFmode": "pfMode", "getobjectnessValues": "getObjectnessValues",
          "getIsParallel": "getParallel", "setIsParallel": "setParallel", "getIsClassifier": "getClassifier",
          "setIsClassifier": "setClassifier", "setImagesize": "setImageSize",
@@ -1622,10 +1809,90 @@ def member_name(overload, constant):
     return without_get(name)
 
 
-Arg = collections.namedtuple("Arg", "type name ruby default pointer")
+# symbols: the name of a SymbolList, or None. how: the end of the name of the function that reads it.
+Arg = collections.namedtuple("Arg", "type name ruby default pointer symbols how", defaults=[None, ""])
 # cpp: the name for the tables above: "blur" or "CLAHE.apply". owner: a Class, or None for a function.
 # kind: "function", "new", "static" or "method"
 Overload = collections.namedtuple("Overload", "cpp receiver inputs outputs result owner kind member")
+
+
+# members: symbol => C++ expression
+SymbolList = collections.namedtuple("SymbolList", "name ruby members flags module header")
+# name => SymbolList, and the last part of the name of a constant => names of the lists that have it
+SYMBOLS, LISTS_OF = {}, {}
+
+
+def symbol_names(name, constants):
+    """{symbol: constant}. The symbol is the name of the constant in lower case, without what all of them begin with."""
+    shorts = {c: c.rpartition(".")[2] for c in constants}
+    shorts = {c: last for c, last in shorts.items() if last not in NOT_SYMBOLS}
+    prefixes = SYMBOL_PREFIXES.get(name) or [re.sub(r"[^_]+$", "", os.path.commonprefix(list(shorts.values())))]
+    result = {}
+    for constant, last in shorts.items():
+        prefix = next((p for p in prefixes if p and last.startswith(p)), "")
+        word = last.removeprefix(prefix)
+        if word[0].isdigit():  # no name for a symbol
+            word = prefix.rstrip("_").rpartition("_")[2] + "_" + word
+        result.setdefault(word.lower() if word.isupper() else snake(word), constant)
+    return result
+
+
+def read_symbols(declarations):
+    """Fills SYMBOLS."""
+    everything = {}
+    for header, declaration in declarations:
+        if not declaration[0].startswith("enum"):
+            continue
+        full = declaration[0].split()[-1].removeprefix("cv.")
+        names = [constant[0].removeprefix("const ").removeprefix("cv.") for constant in declaration[3]]
+        if full.startswith("cvflann"):
+            names = [name for name in names if name.startswith("cvflann.FLANN_")]
+        everything.update(dict.fromkeys(names, header))
+        if not full.endswith("<unnamed>") and full.split(".")[-1] not in SKIPPED_ENUMS and names:
+            add_symbols(full, symbol_names(full, names), header)
+    for name, found in SYMBOL_LISTS.items():
+        if isinstance(found, str):
+            names = [constant for constant in everything if re.fullmatch(found, constant)]
+            if not names:
+                sys.exit(f"SYMBOL_LISTS: no constant matches {found}")
+            add_symbols(name, symbol_names(name, names), everything[names[0]])
+        else:
+            add_symbols(name, found, None)
+
+
+def add_symbols(name, found, header):
+    members = {symbol: constant if name in SYMBOL_LISTS and "." not in constant and not isinstance(SYMBOL_LISTS[name], str)
+               else ("" if constant.startswith("cvflann") else "cv::") + constant.replace(".", "::")
+               for symbol, constant in found.items()}
+    SYMBOLS[name] = SymbolList(name, "_".join(snake(part) for part in name.split(".")), members,
+                               name in SYMBOL_FLAGS, header and module_of(header), header)
+    for constant in found.values():
+        LISTS_OF.setdefault(constant.rpartition(".")[2].rpartition("::")[2], []).append(name)
+
+
+def symbols_of(cpp, type_, name, ruby, default):
+    """The name of the list of constants that an argument takes, or None."""
+    key = f"{cpp.removesuffix('=')}.{name}"
+    found = None
+    if key in SYMBOLS_BY_ARGUMENT:
+        found = SYMBOLS_BY_ARGUMENT[key]
+        USED_SYMBOLS.add(key)
+    elif TYPES.get(type_, ("", "", ""))[1] == "Integer" and TYPES[type_][0].startswith("cv"):
+        found = TYPES[type_][0].removeprefix("cv::").replace("::", ".")
+    elif type_ not in ("int", "vector_int"):
+        return None
+    elif re.search(r"\bCV_\d+[SUF]", default or ""):
+        found = "mat_types"
+    elif (constant := re.search(r"[A-Z][A-Z\d]*_?[A-Z\d_]+\w*", (default or "").rpartition("::")[2])) and constant[0] in LISTS_OF:
+        lists = LISTS_OF[constant[0]]
+        scope = cpp.split(".")[0]
+        # The one in the namespace of the function, if several have such a constant.
+        found = next((name for name in lists if SYMBOLS[name].module and name.startswith(scope)), lists[0])
+    elif ruby in SYMBOLS_BY_NAME:
+        found = SYMBOLS_BY_NAME[ruby]
+    if found and found not in SYMBOLS:
+        sys.exit(f"{key}: there is no list {found}")
+    return found
 
 
 def load_parser(version):
@@ -1737,6 +2004,18 @@ def is_ignored(cpp, type_, name, default):
     return type_ == "RNG*" and default or (cpp, name) in IGNORED
 
 
+def how_to_read(cpp, arg):
+    """The end of the name of the functions of Args that read an argument."""
+    names = {arg.ruby, (cpp, arg.name)}
+    if arg.type in ("path", "bytes"):
+        return "_" + arg.type
+    if arg.type in ("Mat", "vector_Mat", "InOut"):
+        if names & PIXEL_ARGUMENTS:
+            return "_pixels"
+        return "_points" if names & POINT_ARGUMENTS else "_matrix" if names & MATRIX_ARGUMENTS else ""
+    return ""
+
+
 def read_overload(cpp, declaration, owner=None, member=None):
     """Splits the arguments into inputs and outputs. Raises KeyError for an unsupported type."""
     receiver, inputs, outputs = None, [], []
@@ -1763,8 +2042,15 @@ def read_overload(cpp, declaration, owner=None, member=None):
             default = "{}"
         elif (cpp, name) in CANVAS:
             default = "cv::Mat()"
+        elif (cpp, name) in OPTIONAL_INOUT and type_ == "InOut":
+            default = "cv::Mat()"
+            USED_ARGUMENTS.add((cpp, name))
+        elif (cpp, name) in DEFAULTS:
+            default = DEFAULTS[cpp, name]
+            USED_ARGUMENTS.add((cpp, name))
         default = re.sub(r"(?<![\w:])Mat\b", "cv::Mat", default)
-        arg = Arg(type_, name, snake(name.lstrip("_")), default, pointer)
+        arg = Arg(type_, name, ARGUMENT_NAMES.get((cpp, name)) or snake(name.lstrip("_")), default, pointer)
+        arg = arg._replace(symbols=symbols_of(cpp, type_, name, arg.ruby, default), how=how_to_read(cpp, arg))
         if is_output:
             outputs.append(arg)
             continue
@@ -1956,6 +2242,10 @@ def fill_result(body):
     return re.sub(r"@(rows|result) (\S+) ([^@]*)@", fill, body)
 
 
+def symbols_argument(arg):
+    return f", symbols_{SYMBOLS[arg.symbols].ruby}" if arg.symbols else ""
+
+
 def emit(function, call_path, overload, order, where, module):
     """The C++ of one overload. order: the names of all arguments, as OpenCV wants them."""
     lines = [f"VALUE {function}(Args& args) {{"]
@@ -1973,16 +2263,15 @@ def emit(function, call_path, overload, order, where, module):
             owner.name not in CLOSABLE and re.match("[gs]et", overload.member) and len(overload.inputs) < 2)
     if overload.receiver:
         lines += [f"  {cpp_type(overload.receiver)} {overload.receiver.name};",
-                  f"  args.receiver({overload.receiver.name});"]
+                  f"  args.receiver{'_points' if overload.cpp in POINT_RECEIVERS else ''}({overload.receiver.name});"]
     for arg in overload.inputs:
-        reads = {"path": "_path", "bytes": "_bytes"}.get(arg.type, "")
         initial = f" = {arg.default}" if arg.default and not arg.type.startswith("InOut") else ""
         if cpp_type(arg).startswith("Ref<") and arg.default:
             initial = f"{{{arg.default}}}"
         if arg.default and arg.type == "vector_Mat" and "Mat" in initial:
             initial = "{}"  # noArray(), which a list cannot start from
         lines.append(f"  {cpp_type(arg)} {arg.name}{initial};")
-        lines.append(f"  args.{'optional' if arg.default else 'required'}{reads}(\"{arg.ruby}\", {arg.name});")
+        lines.append(f"  args.{'optional' if arg.default else 'required'}{arg.how}(\"{arg.ruby}\", {arg.name}{symbols_argument(arg)});")
     lines.append("  args.done();")
     if kind == "method" and owner.name in CLOSABLE and overload.member not in ("isOpened", "release"):
         lines.append(f"  check(self->isOpened(), \"the {CLOSABLE[owner.name]} is closed\");")
@@ -2085,7 +2374,9 @@ def emit(function, call_path, overload, order, where, module):
     elif returned:
         if overload.cpp in RAISE_ON_EMPTY:
             lines.append(f"  check(!result.empty(), \"{RAISE_ON_EMPTY[overload.cpp]}\"{path});")
-        results += [value for *_, value in SPLIT_RESULTS.get(overload.cpp, [("put(std::move(result))",)])]
+        compared = "cmpImgs" if "cmpImgs" in names else "cmp"
+        results += [value.replace("(cmp)", f"({compared})")
+                    for *_, value in SPLIT_RESULTS.get(overload.cpp, [("put(std::move(result))",)])]
     if overload.cpp in RAISE_ON_EMPTY_OUTPUT:
         name, message = RAISE_ON_EMPTY_OUTPUT[overload.cpp]
         lines.append(f"  check(!{name}.empty(), \"{message}\"{path});")
@@ -2104,9 +2395,14 @@ def emit(function, call_path, overload, order, where, module):
     return "\n".join([*lines, f"  return {value};", "}"])
 
 
+def property_argument(bound, type_, name, default):
+    arg = Arg(type_, name, snake(name), default, False)
+    return arg._replace(symbols=symbols_of(bound.name, type_, name, arg.ruby, ""), how=how_to_read(bound.name, arg))
+
+
 def emit_property(bound, type_, name, writable):
     """Yields (method, C++ function, overload) for a public member, like attr_accessor."""
-    ruby, arg = snake(name), Arg(type_, name, snake(name), None, False)
+    ruby, arg = snake(name), property_argument(bound, type_, name, None)
     prefix = f"{snake(bound.name.replace('.', '_'))}_{ruby}"
     reader = Overload(f"{bound.name}.{name}", None, [], [], type_, bound, "method", name)
     head = [f"  Ref<{bound.cpp}> self;", "  args.receiver(self);"]
@@ -2116,8 +2412,10 @@ def emit_property(bound, type_, name, writable):
     if writable:
         yield ruby + "=", "\n".join([
             f"VALUE set_{prefix}(Args& args) {{", *head, "  args.check_frozen();",
-            f"  {type_of(type_)[0]} value;", f"  args.required(\"{ruby}\", value);", "  args.done();",
-            *(["  detach(value);"] if type_ in ("Mat", "vector_Mat") else []), f"  self->{name} = std::move(value);",
+            f"  {type_of(type_)[0]} value;", f"  args.required{arg.how}(\"{ruby}\", value{symbols_argument(arg)});",
+            "  args.done();", *(["  detach(value);"] if type_ in ("Mat", "vector_Mat") else []),
+            # Numbers from an Array are of the type CV_64F, which the filter does not mix with others.
+            *([f"  value.convertTo(value, self->{name}.depth());"] if bound.name == "KalmanFilter" else []), f"  self->{name} = std::move(value);",
             "  return args.self();", "}"]), \
             f"set_{prefix}", Overload(f"{bound.name}.{name}=", None, [arg], [], "", bound, "method", name)
 
@@ -2125,12 +2423,12 @@ def emit_property(bound, type_, name, writable):
 def emit_settings(bound):
     """The constructor of a class that only has members, which are its arguments."""
     function = f"new_{snake(bound.name.replace('.', '_'))}"
+    arguments = [property_argument(bound, t, n, "default") for t, n, _ in bound.properties]
     return function, "\n".join([
         f"VALUE {function}(Args& args) {{", f"  auto result = std::make_shared<{bound.cpp}>();",
-        *(f"  args.optional(\"{snake(name)}\", result->{name});" for _, name, _ in bound.properties),
+        *(f"  args.optional{a.how}(\"{a.ruby}\", result->{a.name}{symbols_argument(a)});" for a in arguments),
         "  args.done();", *(f"  detach(result->{name});" for type_, name, _ in bound.properties if type_ in ("Mat", "vector_Mat")), f"  return initialize<{bound.cpp}>(args.self(), std::move(result));", "}"]), \
-        Overload(bound.name, None, [Arg(t, n, snake(n), "default", False) for t, n, _ in bound.properties], [], "",
-                 bound, "new", None)
+        Overload(bound.name, None, arguments, [], "", bound, "new", None)
 
 
 def has_settings(bound):
@@ -2156,6 +2454,7 @@ def generate():
     declarations = list(parse(include, parser))
     enums = {declaration[0].split()[-1] for _, declaration in declarations if declaration[0].startswith("enum")}
     class_names = read_types(declarations)
+    read_symbols(declarations)
 
     def add(function, body, places, overload):
         bodies[function] = body
@@ -2285,6 +2584,8 @@ def generate():
     write_rbs(version, constants, methods)
     write_fuzz(version, methods)
     write_names(version, methods)
+    write_symbols(version, methods)
+    write_api(version, methods, modules)
     print(f"{len(bodies)} functions, {len(set(c.name for c in CLASSES.values()))} classes, {len(methods)} methods, "
           f"{len(constants)} constants")
     print("Unsupported types:", *(f"  {name}: {type_}" for name, type_ in unsupported), sep="\n")
@@ -2297,6 +2598,22 @@ def add_class(bound, classes):
     if outer in CLASSES:
         add_class(CLASSES[outer], classes)
     classes[bound.name] = True
+
+
+def copy_function(bound):
+    if bound.name == "DescriptorMatcher" or bound.base == "DescriptorMatcher":
+        return f"copy_matcher<{bound.cpp}>"
+    return f"copy<{bound.cpp}>" if bound.simple else "no_copy"
+
+
+def symbol_tables(text, module):
+    """The lists of constants that the code uses."""
+    lines = []
+    for found in {f.ruby: f for f in SYMBOLS.values() if f.module == module}.values():
+        if re.search(rf"\bsymbols_{found.ruby}\b", text):
+            members = ", ".join(f'{{"{symbol}", static_cast<long long>({cpp})}}' for symbol, cpp in found.members.items())
+            lines.append(f"inline const Symbols symbols_{found.ruby}{{{str(found.flags).lower()}, {{{members}}}}};")
+    return "\n".join(lines)
 
 
 def write_cpp(version, headers, constants, bodies, methods, modules):
@@ -2328,6 +2645,9 @@ void init_contrib();
 
 {traits(None)}
 
+// The symbols for constants of OpenCV.
+{symbol_tables(chr(10).join(bodies.values()), None)}
+
 }}  // namespace rbcv
 """)
 
@@ -2354,7 +2674,7 @@ void init_contrib();
             lines += [
                 f"  class_of<{found.cpp}> = protect(rb_define_class_under, {owners[outer or 'RbCV']}, \"{last}\", {parent});",
                 f"  protect(rb_gc_register_mark_object, class_of<{found.cpp}>);",
-                f"  rb_define_method(class_of<{found.cpp}>, \"initialize_copy\", {f'copy<{found.cpp}>' if found.simple else 'no_copy'}, 1);",
+                f"  rb_define_method(class_of<{found.cpp}>, \"initialize_copy\", {copy_function(found)}, 1);",
                 f"  rb_define_alloc_func(class_of<{found.cpp}>, allocate<Root<{found.cpp}>>);"
                 if (found.ruby, "initialize", False) in methods else f"  rb_undef_alloc_func(class_of<{found.cpp}>);"]
         for path, found in RESULT_CLASSES.items():
@@ -2413,6 +2733,8 @@ namespace {module}_module {{
 using namespace cv;  // for default values
 using rbcv::Mat;
 
+{symbol_tables(text, module).replace("inline const", "const")}
+
 {text}
 void init(Rice::Array& names) {{
   names.push(Rice::Symbol("{module}"));
@@ -2453,26 +2775,41 @@ void init_contrib() {{
 
 
 def rbs_type(arg):
+    if arg.symbols:
+        found = SYMBOLS[arg.symbols]
+        if arg.type == "vector_int":
+            return f"Array[{found.ruby}]" + ("" if arg.ruby != "params" else " | Hash[Symbol, Integer | Symbol | bool]")
+        return f"{found.ruby} | Array[{found.ruby}]" if found.flags else found.ruby
+    if arg.how == "_matrix" or arg.how == "_points":
+        return {"Mat": "matrix", "vector_Mat": "Array[matrix]", "InOut": "matrix"}[arg.type] if arg.how == "_matrix" \
+            else "input" if arg.type == "InOut" else type_of(arg.type)[1]
     return {"path": "path", "bytes": "String", "InOut": "Mat?", "InOutList": "Array[Mat]"}.get(arg.type) \
         or type_of(arg.type)[1]
 
 
 def rbs_signature(overload, returned):
-    required = [f"{rbs_type(a)} {a.ruby}" for a in overload.inputs if not a.default]
-    optional = [a for a in overload.inputs if a.default]
-    arguments = required + [f"?{rbs_type(a)} pos_{a.ruby}" for a in optional] \
-        + [f"?{a.ruby}: {rbs_type(a)}" for a in optional]
+    # An argument that is followed by a required one can only be left out with keywords.
+    last = max((i for i, a in enumerate(overload.inputs) if not a.default), default=-1)
+    required, optional = overload.inputs[:last + 1], overload.inputs[last + 1:]
+    options = [f"?{a.ruby}: {rbs_type(a)}" for a in optional]
+    forms = [[f"{rbs_type(a)} {a.ruby}" for a in required] + [f"?{rbs_type(a)} pos_{a.ruby}" for a in optional] + options]
+    if any(a.default for a in required):
+        forms.append([f"{'?' if a.default else ''}{a.ruby}: {rbs_type(a)}" for a in required] + options)
     if overload.kind == "new":
-        return f"({', '.join(arguments)}) -> void"
-    if not returned:  # an attribute
+        returned = "void"
+    elif not returned:  # an attribute
         returned = type_of(overload.result)[2] if overload.result else "self"
-    return f"({', '.join(arguments)}) -> {returned}"
+    return [f"({', '.join(arguments)}) -> {returned}" for arguments in forms]
 
 
 def write_rbs(version, constants, methods):
     bases = {bound.ruby: bound.base and CLASSES[bound.base].ruby or "" for bound in CLASSES.values()}
     bases.update({"Mat": "", "Contour": ""}, **dict.fromkeys(DATA_CLASSES, "Data"))
     lines = [f"# Generated by bin/generate-bindings from OpenCV {version}. Do not edit.", "module RbCV"]
+    used = {a.symbols for overloads in methods.values() for _, o in overloads for a in o.inputs if a.symbols}
+    used |= {"mat_types"}  # in rbcv.rbs
+    lines += [f"  type {found.ruby} = Integer | {' | '.join(':' + symbol for symbol in found.members)}"
+              for found in sorted({f.ruby: f for f in (SYMBOLS[name] for name in used)}.values())]
     owners = ["RbCV", "Mat", "Contour", *DATA_CLASSES, *NAMESPACES.values(),
               *dict.fromkeys(bound.ruby for bound in CLASSES.values())]
     for owner in owners:
@@ -2486,7 +2823,8 @@ def write_rbs(version, constants, methods):
                 continue
             signatures = dict.fromkeys(
                 # Inside of RbCV::Rapid, Rapid means the class RbCV::Rapid::Rapid.
-                rbs_signature(o, (RETURNED.get(f) or "").replace(f"{owner}::", "")) for f, o in overloads)
+                signature for f, o in overloads
+                for signature in rbs_signature(o, (RETURNED.get(f) or "").replace(f"{owner}::", "")))
             separator = "\n" + " " * (len(indent) + len(name) + (5 if is_class else 0) + 4) + "| "
             lines.append(f"{indent}def {'self.' if is_class else ''}{name}: " + separator.join(signatures))
         if owner != "RbCV":
@@ -2539,6 +2877,102 @@ def write_names(version, methods):
         (ROOT / f"docs/opencv-names{'-contrib' if part else ''}.md").write_text("\n".join(lines))
 
 
+RUBY_KEYWORDS = set("""
+  alias and begin break case class def do else elsif end ensure false for if in module next nil not or redo rescue retry
+  return self super then true undef unless until when while yield
+""".split())
+
+
+def ruby_default(arg):
+    """The default of an argument, as Ruby code. nil if Ruby has no short form for it: nil means the default everywhere."""
+    default = (arg.default or "").strip()
+    if arg.symbols and (constant := re.fullmatch(r"(?:\w+::)*(\w+)", default)):
+        for symbol, cpp in SYMBOLS[arg.symbols].members.items():
+            if cpp.rpartition("::")[2] == constant[1]:
+                return f":{symbol}"
+    if re.fullmatch(r"-?\d+", default) or default in ("true", "false"):
+        return default
+    if number := re.fullmatch(r"(-?\d*)\.(\d*)f?", default):
+        return f"{number[1] or 0}.{number[2] or 0}"
+    return "nil"
+
+
+def write_api(version, methods, modules):
+    """Files for rdoc and yard, which cannot read the names of the arguments from the C++ code. Ruby never runs them."""
+    texts = {None: [], "contrib": []}
+    places = {}
+    for (owner, name, is_class), overloads in methods.items():
+        places.setdefault((owner, "contrib" if modules[owner, name, is_class] else None), []).append((name, is_class, overloads))
+    kinds = {bound.ruby: "class" for bound in CLASSES.values()} | dict.fromkeys(["Mat", "Contour", *DATA_CLASSES], "class")
+    for (owner, part), found in places.items():
+        lines = []
+        for name, is_class, overloads in found:
+            forms, cpp, lists, early = [], [], {}, {}
+            for function, overload in overloads:
+                required = [a for a in overload.inputs if not a.default]
+                last = overload.inputs.index(required[-1]) if required else -1
+                arguments = [a.ruby if i <= last else f"{a.ruby} = {ruby_default(a)}" for i, a in enumerate(overload.inputs)]
+                returned = RETURNED.get(function) or (type_of(overload.result)[2] if overload.result else "self")
+                forms.append((arguments, owner if name == "initialize" else returned))
+                if function in DECLARED:
+                    cpp.append("cv::" + DECLARED[function][0].replace(".", "::").replace("wrapperEMD", "EMD"))
+                early.update(dict.fromkeys(a.ruby for a in overload.inputs[:max(last, 0)] if a.default))
+                lists.update({a.ruby: SYMBOLS[a.symbols] for a in overload.inputs if a.symbols})
+            shown = "new" if name == "initialize" else name
+            note = [f"OpenCV: {', '.join(dict.fromkeys(cpp))}", ""] if cpp else []
+            note += [f"  {shown.removesuffix('=') + ' = ' + arguments[0] if shown.endswith('=') and len(arguments) == 1 else shown + ('(' + ', '.join(arguments) + ')' if arguments else '')} -> {returned}"
+                     for arguments, returned in forms]
+            for path in RESULT_CLASSES:
+                if any(re.search(rf"(^|[^\w:]){path}($|[^\w:])", returned) for _, returned in forms):
+                    note += ["", f"{path} has {', '.join(members_of(path))}."]
+            if early:
+                note += ["", f"Keyword arguments can leave out {', '.join(early)}."]
+            for argument, symbols in lists.items():
+                names = list(symbols.members)
+                text = ", ".join(f":{n}" for n in names[:14]) + (f" and {len(names) - 14} more, see docs/symbols.md" if len(names) > 14 else "")
+                note += ["", f"{argument}: {text}" + (". An Array combines several." if symbols.flags else "")]
+            arguments = max((f[0] for f in forms), key=len)
+            safe = [re.sub(r"^\w+", lambda m: m[0] + "_" if m[0] in RUBY_KEYWORDS else m[0], a) for a in arguments]
+            lines += [f"    # {line}".rstrip() for line in note]
+            name = name if re.fullmatch(r"\w+[?=]?", name) else {"[]": "[]"}[name]
+            lines.append(f"    def {'self.' if is_class else ''}{name}{f"({', '.join(safe)})" if safe else ''}; end\n")
+        # The whole path on one line would not define the modules around it.
+        *outer, last = owner.split("::") if owner != "RbCV" else [""]
+        paths = ["::".join(outer[:i + 1]) for i in range(len(outer))]
+        opening = [f"{kinds.get(path, 'module')} {path.rpartition('::')[2]}" for path in paths]
+        opening += [f"{kinds.get(owner, 'module')} {last}"] if last else []
+        texts[part].append("module RbCV\n" + "".join(f"  {line}\n" for line in opening) + "\n".join(lines)
+                           + "  end\n" * len(opening) + "end\n")
+    for part, found in texts.items():
+        (ROOT / f"docs/api/rbcv{'_contrib' if part else ''}.rb").write_text(
+            f"# Generated by bin/generate-bindings from OpenCV {version}. Do not edit.\n"
+            "# Only for rdoc and yard: the methods are written in C++.\n\n" + "\n".join(found))
+
+
+def write_symbols(version, methods):
+    """docs/symbols.md"""
+    users = {}
+    for (owner, name, is_class), overloads in methods.items():
+        for _, overload in overloads:
+            for arg in overload.inputs:
+                if arg.symbols:
+                    shown = f"{owner}.new" if name == "initialize" else f"{owner}{'.' if is_class or owner == 'RbCV' else '#'}{name}"
+                    users.setdefault(SYMBOLS[arg.symbols].ruby, {}).setdefault(shown, arg.ruby)
+    lists = {found.ruby: found for found in SYMBOLS.values() if found.ruby in users}
+    lines = ["# Symbols for constants", "", f"Generated by `bin/generate-bindings` from OpenCV {version}. Do not edit.", "",
+             "Arguments that take a constant of OpenCV also take a symbol: `image.cvt_color(:bgr2gray)` is "
+             "`image.cvt_color(RbCV::COLOR_BGR2GRAY)`. The symbol is the name of the constant in lower case, without the part "
+             "that all constants of the list have in common. Where a list says so, an Array combines several: "
+             "`[:binary, :otsu]` is `THRESH_BINARY | THRESH_OTSU`.", ""]
+    for ruby, found in sorted(lists.items(), key=lambda item: item[1].name.lower()):
+        lines += [f"## {found.name if found.name not in SYMBOL_LISTS else ruby.replace('_', ' ')}", "",
+                  " ".join(f"`:{symbol}`" for symbol in found.members), ""]
+        lines += ["Can be combined.", ""] if found.flags else []
+        names = [f"`{shown}` (`{argument}`)" for shown, argument in sorted(users[ruby].items())]
+        lines += ["Used by " + ", ".join(names), ""]
+    (ROOT / "docs/symbols.md").write_text("\n".join(lines))
+
+
 def fuzz_type(name):
     if name.startswith("vector_") and name not in TYPES:
         return "vector_" + fuzz_type(name.removeprefix("vector_"))
@@ -2570,3 +3004,7 @@ if unused := COPIED - USED_COPIES:
     sys.exit(f"These arguments to copy do not exist: {sorted(unused)}")
 if unused := CHECKS.keys() - USED_CHECKS:
     sys.exit(f"These checks belong to no function: {', '.join(sorted(unused))}")
+if unused := {key for key in SYMBOLS_BY_ARGUMENT} - USED_SYMBOLS:
+    sys.exit(f"These arguments for symbols do not exist: {sorted(unused)}")
+if unused := (OPTIONAL_INOUT | DEFAULTS.keys()) - USED_ARGUMENTS:
+    sys.exit(f"These optional arguments do not exist: {sorted(unused)}")
