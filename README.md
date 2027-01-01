@@ -4,28 +4,37 @@ OpenCV 5 bindings for Ruby. Covers all main modules of OpenCV: image processing,
 
 ## Installation
 
-Install OpenCV 5 first. OpenCV 4 is not supported.
+RbCV needs Ruby 3.3 or later, a C++17 compiler and OpenCV 5. OpenCV 4 is not supported. Installing the gem compiles it, which takes a few minutes.
 
-macOS:
+### macOS
 
 ```bash
 brew install opencv
 ```
 
-Linux: distribution packages such as Ubuntu's `libopencv-dev` are still OpenCV 4, so build it from source. From a checkout of this repository (needs CMake, a C++17 compiler and pkg-config):
+### Linux
+
+Packages of distributions, such as Ubuntu's `libopencv-dev`, are still OpenCV 4, so build it from source. On Ubuntu or Debian, install what the build needs:
 
 ```bash
-bin/build-opencv ~/.local/opencv5
+sudo apt install build-essential cmake curl git pkg-config ruby-dev \
+  libavcodec-dev libavformat-dev libavutil-dev libswscale-dev \
+  libjpeg-dev libpng-dev libtiff-dev libwebp-dev
+```
+
+Leave out `ruby-dev` if your Ruby comes from rbenv, mise or another version manager. Ruby 3.3 is in Ubuntu 26.04; Ubuntu 24.04 has an older one. Without the FFmpeg packages (`libav*` and `libswscale-dev`), only Motion JPEG `.avi` files can be read and written. Without the image packages, OpenCV uses its own copies of these libraries.
+
+Then build OpenCV:
+
+```bash
+git clone https://github.com/DoiYu1025/rbcv
+rbcv/bin/build-opencv ~/.local/opencv5
 export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
 ```
 
-Before building, install the FFmpeg development packages. Without them only Motion JPEG `.avi` files can be read and written:
+`JOBS` sets the number of parallel jobs (default 4). The build takes about 15 minutes with 4 jobs, and the result about 130 MB. `PKG_CONFIG_PATH` is only needed while the gem is installed, not to use it.
 
-```bash
-sudo apt install libavcodec-dev libavformat-dev libavutil-dev libswscale-dev
-```
-
-Install the JPEG, PNG, TIFF and WebP development packages as well to use the system codecs. `JOBS` sets the number of parallel jobs (default 4). The build takes about 15 minutes with 4 jobs, and the result about 100 MB.
+### The gem
 
 The gem is not on RubyGems.org yet. Install it from git:
 
@@ -232,7 +241,7 @@ See [sig/generated.rbs](sig/generated.rbs) and [sig/rbcv.rbs](sig/rbcv.rbs) for 
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To install this gem onto your local machine, run `bundle exec rake install`. `bin/check-gem` installs it into an empty directory and tries it there. [docs/releasing.md](https://github.com/DoiYu1025/rbcv/blob/main/docs/releasing.md) explains how to release a new version (in Japanese).
 
 ## Contributing
 

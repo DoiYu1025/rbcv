@@ -13,6 +13,7 @@ bundle exec rake compile -- --without-contrib  # 追加モジュールなしで�
 bundle exec ruby -Itest test/test_mat.rb       # 1 ファイルだけテスト（先に compile）
 bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）。FUZZ_ONLY='^DNN' で絞れる。FUZZ_SEED=1 で毎回同じ呼び出しになる（PR の CI はこれ。毎回違うものは週 1 回の fuzz.yml）
 bundle exec rake rbs                           # 型定義の検証だけ
+bin/check-gem                                  # gem を空の場所に入れて動かす（約 1 分）。gem に入れ忘れたファイルを見つける
 bin/generate-bindings                          # 生成ファイルの作り直し（Python 3 が必要。利用者には不要）
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 分）
 ```
@@ -36,6 +37,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - `test/fuzz_usual.rb`、`test/fuzz_usual_contrib.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
 - `docs/api/handwritten.rb`: 手書きの C++ のメソッドの説明。`docs/api` は gem に入る
 - `docs/from-opencv.md`: OpenCV との違いを説明する、利用者向けのガイド（英語）。日本語版は `docs/from-opencv.ja.md` で、直訳せず自然な日本語で書く。`test/test_docs.rb` が両方の例を動かし、コードが同じことを確かめる
+- `docs/releasing.md`: RubyGems.org への公開の手順
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 
 ## 決まりごと
