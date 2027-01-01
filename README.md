@@ -189,12 +189,12 @@ puts code.text unless code.text.empty?
 | `cv::ocl::useOpenCL()`, `cv::fisheye::undistortImage(...)` | `RbCV::OCL.use_opencl?`, `mat.fisheye_undistort_image(...)` |
 
 - Arguments are in OpenCV's order, without the outputs. All can also be given as keywords: `gaussian_blur([5, 5], 0, border_type: RbCV::BORDER_WRAP)`.
-- Several results come as one object, whose members have the names of the outputs: `mat.find_contours(...)` has `contours` and `hierarchy`. The value that a function returns gets a name too, such as `value` for `threshold`. `=> { contours:, hierarchy: }` takes such an object apart.
-- Detectors that find several things return an `Array` with one object for each: `model.detect(image).each { |found| p found.class_id, found.rect }` for a `DNN::DetectionModel`.
-- Points are `RbCV::Point` (`x`, `y`) or `Point3`, sizes `Size` (`width`, `height`), rectangles `Rect` (`x`, `y`, `width`, `height`), and termination criteria `TermCriteria` (`type`, `max_count`, `epsilon`). As arguments, arrays such as `[x, y]` work too. `to_a` makes an array, and `round` makes the numbers Integers, for drawing.
-- Colors are `[b, g, r]` or a number.
-- Numbers and colors also work as operands: `image.add(10)`, `image.subtract([10, 0, 0])`.
-- Use `Mat.from_array([[1.0, 0.0], [0.0, 1.0]], RbCV::CV_64FC1)` and `Mat#to_a` for matrices and points that are not Integers.
+- Several results come as one object, whose members have the names of the outputs: `mat.find_contours(...)` has `contours` and `hierarchy`.
+- Detectors that find several things return an `Array` with one object for each.
+- Points, sizes and rectangles are `RbCV::Point`, `Size` and `Rect` objects. As arguments, arrays such as `[x, y]` work too.
+- `image[x, y]` has x first, `image.crop` makes a copy, and `Mat` has no operators such as `+`.
+
+[Coming from OpenCV](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.md) explains the differences, also for users of Python. To look up a function by its name in OpenCV, see the tables for [the main modules](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names.md) and [opencv_contrib](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names-contrib.md).
 
 ### Notes
 

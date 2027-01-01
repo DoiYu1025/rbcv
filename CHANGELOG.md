@@ -3,6 +3,7 @@
 - `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers
 - `Mat.from_array`, `Mat#to_a`, `Mat#shape`, crop and pixel access
 - `Mat#convert_to` changes the type of the elements, as `convertTo` does in C++
+- A guide to the differences from OpenCV, and tables of all names
 - `RbCV::Contour`, `RbCV::RotatedRect`, `RbCV::KeyPoint` and `RbCV::DMatch`
 - Points, sizes, rectangles and termination criteria are `RbCV::Point`, `Point3`, `Size`, `Rect` and `TermCriteria`; arrays also work as arguments
 - Methods with several results return an object with names, such as `Mat::MinMaxLocResult`, and detectors return one object for each thing that they find, such as `DetectedFace`, `LineSegment` or `Mat::Circle`

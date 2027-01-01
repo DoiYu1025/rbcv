@@ -1579,7 +1579,7 @@ VALUE copy_make_border_1(Args& args) {
 VALUE add_2(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
@@ -1587,14 +1587,14 @@ VALUE add_2(Args& args) {
   args.optional("dtype", dtype);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::add(src1, src2, dst, mask, dtype); });
+  without_gvl([&] { cv::add(src1, src2.of(src1), dst, mask, dtype); });
   return put(std::move(dst));
 }
 
 VALUE subtract_3(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
@@ -1602,14 +1602,14 @@ VALUE subtract_3(Args& args) {
   args.optional("dtype", dtype);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::subtract(src1, src2, dst, mask, dtype); });
+  without_gvl([&] { cv::subtract(src1, src2.of(src1), dst, mask, dtype); });
   return put(std::move(dst));
 }
 
 VALUE multiply_4(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   double scale = 1;
   args.optional("scale", scale);
@@ -1617,14 +1617,14 @@ VALUE multiply_4(Args& args) {
   args.optional("dtype", dtype);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::multiply(src1, src2, dst, scale, dtype); });
+  without_gvl([&] { cv::multiply(src1, src2.of(src1), dst, scale, dtype); });
   return put(std::move(dst));
 }
 
 VALUE divide_5(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   double scale = 1;
   args.optional("scale", scale);
@@ -1632,20 +1632,20 @@ VALUE divide_5(Args& args) {
   args.optional("dtype", dtype);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::divide(src1, src2, dst, scale, dtype); });
+  without_gvl([&] { cv::divide(src1, src2.of(src1), dst, scale, dtype); });
   return put(std::move(dst));
 }
 
 VALUE divide_6(Args& args) {
   double scale;
   args.required("scale", scale);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   int dtype = -1;
   args.optional("dtype", dtype);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::divide(scale, src2, dst, dtype); });
+  without_gvl([&] { cv::divide(scale, src2.m, dst, dtype); });
   return put(std::move(dst));
 }
 
@@ -1667,7 +1667,7 @@ VALUE add_weighted_8(Args& args) {
   args.receiver(src1);
   double alpha;
   args.required("alpha", alpha);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   double beta;
   args.required("beta", beta);
@@ -1677,7 +1677,7 @@ VALUE add_weighted_8(Args& args) {
   args.optional("dtype", dtype);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::addWeighted(src1, alpha, src2, beta, gamma, dst, dtype); });
+  without_gvl([&] { cv::addWeighted(src1, alpha, src2.of(src1), beta, gamma, dst, dtype); });
   return put(std::move(dst));
 }
 
@@ -2241,39 +2241,39 @@ VALUE vconcat_56(Args& args) {
 VALUE bitwise_and_57(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::bitwise_and(src1, src2, dst, mask); });
+  without_gvl([&] { cv::bitwise_and(src1, src2.of(src1), dst, mask); });
   return put(std::move(dst));
 }
 
 VALUE bitwise_or_58(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::bitwise_or(src1, src2, dst, mask); });
+  without_gvl([&] { cv::bitwise_or(src1, src2.of(src1), dst, mask); });
   return put(std::move(dst));
 }
 
 VALUE bitwise_xor_59(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   cv::Mat mask = cv::Mat();
   args.optional("mask", mask);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::bitwise_xor(src1, src2, dst, mask); });
+  without_gvl([&] { cv::bitwise_xor(src1, src2.of(src1), dst, mask); });
   return put(std::move(dst));
 }
 
@@ -2291,11 +2291,11 @@ VALUE bitwise_not_60(Args& args) {
 VALUE absdiff_61(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::absdiff(src1, src2, dst); });
+  without_gvl([&] { cv::absdiff(src1, src2.of(src1), dst); });
   return put(std::move(dst));
 }
 
@@ -2313,48 +2313,48 @@ VALUE copy_to_62(Args& args) {
 VALUE in_range_63(Args& args) {
   cv::Mat src;
   args.receiver(src);
-  cv::Mat lowerb;
+  Operand lowerb;
   args.required("lowerb", lowerb);
-  cv::Mat upperb;
+  Operand upperb;
   args.required("upperb", upperb);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::inRange(src, lowerb, upperb, dst); });
+  without_gvl([&] { cv::inRange(src, lowerb.of(src), upperb.of(src), dst); });
   return put(std::move(dst));
 }
 
 VALUE compare_64(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   int cmpop;
   args.required("cmpop", cmpop);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::compare(src1, src2, dst, cmpop); });
+  without_gvl([&] { cv::compare(src1, src2.of(src1), dst, cmpop); });
   return put(std::move(dst));
 }
 
 VALUE min_65(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::min(src1, src2, dst); });
+  without_gvl([&] { cv::min(src1, src2.of(src1), dst); });
   return put(std::move(dst));
 }
 
 VALUE max_66(Args& args) {
   cv::Mat src1;
   args.receiver(src1);
-  cv::Mat src2;
+  Operand src2;
   args.required("src2", src2);
   args.done();
   cv::Mat dst{};
-  without_gvl([&] { cv::max(src1, src2, dst); });
+  without_gvl([&] { cv::max(src1, src2.of(src1), dst); });
   return put(std::move(dst));
 }
 

@@ -5,7 +5,7 @@ Usage: bin/generate-bindings
 
 Reads the headers of the OpenCV that pkg-config finds, with the parser that OpenCV uses for its
 own Python bindings. Writes ext/rbcv/generated.hpp, generated.cpp and generated_contrib.cpp there,
-sig/generated.rbs and test/fuzz_signatures.rb. Needs an OpenCV with the modules of bin/build-opencv.
+sig/generated.rbs, test/fuzz_signatures.rb and docs/opencv-names*.md. Needs an OpenCV with the modules of bin/build-opencv.
 Users of the gem do not need this script.
 """
 import collections
@@ -308,6 +308,11 @@ TYPE_OF = {("aruco.Board.matchImagePoints", "detectedCorners"): "MatRows", ("ml.
 # Declared as arrays of any type, but only rectangles work.
 TYPE_OF.update({("face.Facemark.fit", "faces"): "vector_Rect", ("dnn.TextRecognitionModel.recognize", "roiRects"): "vector_Rect"})
 TYPE_OF.update({("FaceDetectorYN.detect", "faces"): "Faces", ("FaceRecognizerSF.alignCrop", "face_box"): "Face"})
+# An image, or a number or color for all of its pixels.
+TYPE_OF.update({(name, "src2"): "Operand" for name in [
+    "add", "subtract", "multiply", "divide", "absdiff", "min", "max", "bitwise_and", "bitwise_or", "bitwise_xor", "compare",
+    "addWeighted"]})
+TYPE_OF.update({("inRange", "lowerb"): "Operand", ("inRange", "upperb"): "Operand"})
 TYPE_OF.update({key: "LineSegments" for key in [
     ("HoughLinesP", "lines"), ("LineSegmentDetector.detect", "lines"), ("LineSegmentDetector.drawSegments", "lines"),
     ("LineSegmentDetector.compareSegments", "lines1"), ("LineSegmentDetector.compareSegments", "lines2"),
@@ -1506,6 +1511,7 @@ TYPES = {
     "Mat": ("cv::Mat", "input", "Mat"),
     "Face": ("Face", "DetectedFace | Mat", None),  # one row of the matrix of FaceDetectorYN
     "Faces": ("Faces", None, "Array[DetectedFace]"),
+    "Operand": ("Operand", "input", None),
     "LineSegments": ("LineSegments", "line_segments", "Array[LineSegment]"),
     "UMat": ("cv::UMat", "input", "Mat"),
     "Ptr_float": ("cv::Ptr<float>", "Numeric", "Float?"),
@@ -1843,6 +1849,8 @@ def share(overload):
 RESULT_CLASSES = {}
 # Name of a C++ function => RBS type of its result.
 RETURNED = {}
+# Name of a C++ function => the name in OpenCV of what it calls, and the module if it is in opencv_contrib.
+DECLARED = {}
 USED_RESULT_NAMES = set()
 
 
@@ -1982,6 +1990,8 @@ def emit(function, call_path, overload, order, where, module):
         prefix, suffix = "&" if arg.pointer else "", {"InOut": ".m", "InOutList": ".mats"}.get(arg.type, "")
         if (overload.cpp, name) in C_PATHS:
             suffix = ".c_str()"
+        if arg.type == "Operand":
+            suffix = f".of({overload.receiver.name})" if overload.receiver else ".m"
         if cpp_type(arg).startswith("Ref<"):
             holds_gvl = holds_gvl or type_of(arg.type)[1] in KEEPS_GVL
             prefix, suffix = ("", ".pointer()") if arg.type.startswith("Ptr_") else ("*", "")
@@ -2227,6 +2237,7 @@ def generate():
         seen.add(key)
         headers.append(header)
         function = f"{snake(re.sub(r'[^A-Za-z0-9]+', '_', short))}_{len(bodies)}"
+        DECLARED[function] = short, module
         add(function, emit(function, short.replace(".", "::"), overload,
                            [a[1] for a in declaration[3] if not is_ignored(overload.cpp, *a[:3])], places[0], module),
             places, overload)
@@ -2253,6 +2264,7 @@ def generate():
     write_cpp(version, headers, constants, bodies, methods, modules)
     write_rbs(version, constants, methods)
     write_fuzz(version, methods)
+    write_names(version, methods)
     print(f"{len(bodies)} functions, {len(set(c.name for c in CLASSES.values()))} classes, {len(methods)} methods, "
           f"{len(constants)} constants")
     print("Unsupported types:", *(f"  {name}: {type_}" for name, type_ in unsupported), sep="\n")
@@ -2464,6 +2476,47 @@ def write_rbs(version, constants, methods):
         lines += [f"    attr_reader {name}: {' | '.join(types)}" for name, types in members_of(path).items()]
         lines.append("  end")
     (ROOT / "sig/generated.rbs").write_text("\n".join([*lines, "end", ""]))
+
+
+def write_names(version, methods):
+    """The tables of docs/opencv-names.md and docs/opencv-names-contrib.md."""
+    tables = {None: {}, "contrib": {}}  # heading => {(C++ name, Ruby name): RBS types of the results}
+    for (owner, name, is_class), overloads in methods.items():
+        for function, overload in overloads:
+            if function not in DECLARED:  # an attribute
+                continue
+            short, module = DECLARED[function]
+            namespace, _, member = short.rpartition(".")
+            if overload.owner and namespace and owner != overload.owner.ruby:
+                continue  # a method of the parent class
+            cpp = "cv::" + short.replace(".", "::").replace("wrapperEMD", "EMD")
+            if name == "initialize":
+                ruby, returned = f"{owner}.new", owner
+            else:
+                ruby = f"RbCV.{name}" if owner == "RbCV" else f"{owner}{'.' if is_class else '#'}{name}"
+                returned = RETURNED[function]
+            for path in RESULT_CLASSES:
+                if re.search(rf"(^|[^\w:]){path}($|[^\w:])", returned):
+                    returned += f"` with `{'`, `'.join(members_of(path))}"
+            is_class_method = overload.owner and namespace in CLASSES
+            heading = f"cv::{namespace.replace('.', '::')}" if is_class_method else "Functions"
+            table = tables["contrib" if module else None].setdefault(heading, {})
+            types = table.setdefault((cpp.replace("operator ()", "operator()"), ruby), [])
+            if returned not in types:
+                types.append(returned)
+    for part, sections in tables.items():
+        what = "opencv_contrib" if part else "the main modules"
+        lines = [f"# Names of {what} in RbCV", "",
+                 f"Generated by `bin/generate-bindings` from OpenCV {version}. Do not edit.", "",
+                 "[Coming from OpenCV](from-opencv.md) explains the rules behind these names. All classes are in the module `RbCV`. "
+                 "`Mat#blur` is a method of an object, and `Mat.merge` one of the class. Public members of C++ classes are "
+                 "attributes with the same name in snake_case, and are not listed.", ""]
+        for heading in sorted(sections, key=lambda heading: (heading != "Functions", heading.lower())):
+            lines += [f"## {heading if heading == 'Functions' else f'`{heading}`'}", "", "| OpenCV | RbCV | Returns |", "|---|---|---|"]
+            rows = sorted(sections[heading].items(), key=lambda row: (row[0][0].lower(), row[0]))
+            lines += [f"| `{cpp}` | `{ruby}` | " + "<br>".join(f"`{t}`" for t in types).replace("|", "\\|") + " |"
+                      for (cpp, ruby), types in rows] + [""]
+        (ROOT / f"docs/opencv-names{'-contrib' if part else ''}.md").write_text("\n".join(lines))
 
 
 def fuzz_type(name):
