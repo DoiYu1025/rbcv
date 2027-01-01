@@ -353,7 +353,8 @@ BYTES = {(name, "buf") for name in ["imdecode", "imdecodeWithMetadata", "imdecod
 # Inputs that crash OpenCV or never finish, found by test/fuzz.rb. The code runs before the call.
 # "name(argument)" is for the overload whose first argument has that name.
 CHECKS = {
-    "findCirclesGrid": "if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});",
+    "findCirclesGrid": "require(patternSize.width > 1 || patternSize.height > 1, \"the pattern must have at least two circles\");\n"
+        "if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});",
     "approxPolyDP": "check_near(curve);",
     "text.detectTextSWT": "check_stroke_width(input);",
     "TrackerCSRT.create": """
@@ -551,8 +552,9 @@ require(!(dynamic_cast<TrackerMIL*>(&*self) || is_upgraded(*self)) || self.state
     "Feature2D.detect(image, mask)": "check_features(*self, {image}, {mask}, {}, self.state());",
     "Feature2D.detect(images, masks)": "check_features(*self, images, masks, {}, self.state());",
     "Feature2D.detectAndCompute": "check_features(*self, {image}, {mask}, {}, self.state());",
-    "Feature2D.compute(image, keypoints)": "check_features(*self, {image}, {}, {keypoints}, self.state());",
-    "Feature2D.compute(images, keypoints)": "check_features(*self, images, {}, keypoints, self.state());",
+    "face.BIF.create": 'require(num_rotations <= 1000, "num_rotations must be at most 1000");',
+    "Feature2D.compute(image, keypoints)": "renew_daisy(self);\ncheck_features(*self, {image}, {}, {keypoints}, self.state());",
+    "Feature2D.compute(images, keypoints)": "renew_daisy(self);\ncheck_features(*self, images, {}, keypoints, self.state());",
     "DenseOpticalFlow.calc": "check_dis(*self, I0);\ncheck_contrib_flow(*self, I0, I1);",
     "CalibrateCRF.process": """
 if (dynamic_cast<CalibrateRobertson*>(self.operator->()))

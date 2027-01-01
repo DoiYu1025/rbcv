@@ -59,6 +59,7 @@ class TestCalibration < Minitest::Test
 
     assert_equal 40, page.find_circles_grid([5, 4]).to_a.flatten.size
     assert_nil Mat.new(100, 100).find_circles_grid([5, 4])
+    assert_raises(ArgumentError) { page.find_circles_grid([1, 1]) } # used to crash
   end
 
   def test_disparity

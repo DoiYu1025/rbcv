@@ -464,4 +464,19 @@ class TestContrib < Minitest::Test
 
     assert_equal [3, 4, 2], network.layer_sizes.to_a.flatten
   end
+
+  needs(:xfeatures2d) do
+    image = Mat.new(39, 24, CV_8UC1, 9)
+    points = [KeyPoint.new([12, 15], 7)]
+    daisy = XFeatures2D::DAISY.new
+    daisy.compute(image, points)
+    daisy.q_radius = 5 # OpenCV used to read outside of the radii of the first call
+
+    assert_equal [1, ((5 * 8) + 1) * 8], daisy.compute(image, points).descriptors.shape
+    daisy.h = Mat.new(3, 3, CV_64FC1).set_identity
+    assert_raises(ArgumentError) { daisy.compute(image, points) } # used to write outside of the descriptors
+    daisy.interpolation = false
+
+    assert_equal 1, daisy.compute(image, points).descriptors.rows
+  end
 end

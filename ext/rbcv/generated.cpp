@@ -10204,6 +10204,7 @@ VALUE feature2d_compute_690(Args& args) {
   args.required("keypoints", keypoints);
   args.done();
   cv::Mat descriptors{};
+  renew_daisy(self);
   check_features(*self, {image}, {}, {keypoints}, self.state());
   without_gvl([&] { self->compute(image, keypoints, descriptors); });
   return put_result(Feature2D_ComputeResult, {put(std::move(keypoints)), put(std::move(descriptors))});
@@ -10218,6 +10219,7 @@ VALUE feature2d_compute_691(Args& args) {
   args.required("keypoints", keypoints);
   args.done();
   std::vector<cv::Mat> descriptors{};
+  renew_daisy(self);
   check_features(*self, images, {}, keypoints, self.state());
   without_gvl([&] { self->compute(images, keypoints, descriptors); });
   return put_result(Feature2D_ComputeResult, {put(std::move(keypoints)), put(std::move(descriptors))});
@@ -19546,6 +19548,7 @@ VALUE find_circles_grid_1473(Args& args) {
   args.required("parameters", parameters);
   args.done();
   cv::Mat centers{};
+  require(patternSize.width > 1 || patternSize.height > 1, "the pattern must have at least two circles");
   if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});
   bool result{};
   without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer(), parameters); });
@@ -19564,6 +19567,7 @@ VALUE find_circles_grid_1474(Args& args) {
   args.optional("blob_detector", blobDetector);
   args.done();
   cv::Mat centers{};
+  require(patternSize.width > 1 || patternSize.height > 1, "the pattern must have at least two circles");
   if (blobDetector.pointer()) check_features(*blobDetector, {image}, {});
   bool result{};
   without_gvl([&] { result = cv::findCirclesGrid(image, patternSize, centers, flags, blobDetector.pointer()); });

@@ -4977,6 +4977,7 @@ VALUE face_bif_create_2641(Args& args) {
   int num_rotations = 12;
   args.optional("num_rotations", num_rotations);
   args.done();
+  require(num_rotations <= 1000, "num_rotations must be at most 1000");
   std::shared_ptr<cv::face::BIF> result;
   without_gvl([&] { result = cv::face::BIF::create(num_bands, num_rotations); });
   check(result != nullptr, "OpenCV made no object");

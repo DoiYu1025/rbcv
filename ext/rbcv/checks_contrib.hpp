@@ -869,6 +869,34 @@ void check_affine_backend(cv::Feature2D& backend) {
 #endif
 }
 
+#ifdef RBCV_XFEATURES2D
+// It has tables for 64 radii, 64 directions of the gradients and 360 degrees.
+inline void check_daisy(const cv::xfeatures2d::DAISY& daisy, const std::vector<std::vector<cv::KeyPoint>>& points) {
+  auto within = [](double value, double smallest, double largest) { return value >= smallest && value <= largest; };
+  require(within(daisy.getRadius(), 1e-3, 1e3) && within(daisy.getQRadius(), 1, 63) && within(daisy.getQTheta(), 1, 360) &&
+              within(daisy.getQHist(), 1, 63),
+          "radius must be up to 1000, q_radius and q_hist 1 to 63, and q_theta 1 to 360");
+  cv::Mat h = daisy.getH();
+  require(h.empty() || (h.size() == cv::Size(3, 3) && h.channels() == 1 && cv::checkRange(h)), "h must be a 3x3 matrix");
+  // With both, OpenCV takes the height of the image for the number of directions, and writes outside of the descriptors.
+  require(h.empty() || !daisy.getInterpolation(), "h works only without interpolation; set interpolation = false");
+  if (!daisy.getUseOrientation()) return;
+  for (auto& list : points)
+    for (auto& p : list) require(p.angle >= 0 && p.angle < 360, "with use_orientation, every key point needs an angle from 0 to 360");
+}
+#endif
+
+void renew_daisy([[maybe_unused]] Ref<cv::Feature2D>& detector) {
+#ifdef RBCV_XFEATURES2D
+  auto* old = dynamic_cast<cv::xfeatures2d::DAISY*>(&*detector);
+  if (!old) return;
+  detector.replace(cv::xfeatures2d::DAISY::create(
+      old->getRadius(), old->getQRadius(), old->getQTheta(), old->getQHist(),
+      static_cast<cv::xfeatures2d::DAISY::NormalizationType>(old->getNorm()), old->getH(), old->getInterpolation(),
+      old->getUseOrientation()));
+#endif
+}
+
 void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks,
                     const std::vector<std::vector<cv::KeyPoint>>& points, bool tilted) {
 #ifdef RBCV_XFEATURES2D
@@ -902,6 +930,8 @@ void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images,
     smallest = static_cast<int>(std::min(size, 1e6)) + 1;
   } else if (auto* surf = dynamic_cast<SURF*>(&detector)) {
     check_scales(surf->getNOctaves(), surf->getNOctaveLayers());
+  } else if (auto* daisy = dynamic_cast<DAISY*>(&detector)) {
+    check_daisy(*daisy, points);
   }
   auto* star = dynamic_cast<StarDetector*>(&detector);
   if (star) require(star->getMaxSize() <= 128, "max_size must be at most 128");
