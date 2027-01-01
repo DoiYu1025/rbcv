@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+## [0.1.0] - 2027-01-01
+
 - `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers
 - `Mat.from_array`, `Mat#to_a`, `Mat#shape`, crop and pixel access
 - `Mat.new` with a color, `Mat#fill`, `Mat#[]=`, `Mat#size`, `Mat#width` and `Mat#height`

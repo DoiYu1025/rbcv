@@ -36,11 +36,11 @@ export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
 
 ### The gem
 
-The gem is not on RubyGems.org yet. Install it from git:
-
-```ruby
-gem "rbcv", git: "https://github.com/DoiYu1025/rbcv"
+```bash
+bundle add rbcv
 ```
+
+Without Bundler, run `gem install rbcv`.
 
 ### opencv_contrib
 

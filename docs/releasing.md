@@ -15,16 +15,6 @@ RubyGems.org に新しい版を公開する手順。公開するのは `DoiYu102
   gh api repos/DoiYu1025/rbcv/private-vulnerability-reporting
   ```
 
-- README を公開後の内容にする（0.1.0 のときだけ）。「The gem is not on RubyGems.org yet. Install it from git:」とその下の例を、次に置き換える。2 の PR に含める。
-
-  ````markdown
-  ```bash
-  bundle add rbcv
-  ```
-
-  Without Bundler, run `gem install rbcv`.
-  ````
-
 ## 2. 公開する版の PR
 
 1. 番号を決める。[セマンティックバージョニング](https://semver.org/lang/ja/)に従う。1.0.0 までは、今のコードが動かなくなる変更があれば 2 番目、なければ 3 番目の数を上げる。
