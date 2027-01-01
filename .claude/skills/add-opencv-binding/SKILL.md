@@ -40,7 +40,7 @@ description: rbcv に OpenCV の関数・クラス・定数を追加するとき
    ヒープの破壊は valgrind で場所を探す。`bundle exec` 経由だと rbenv のシェルだけを調べてしまうので、`ruby` の実体を直接渡す。valgrind は AVX-512 の経路を通らない。
    fuzz で落ちたら、`test/fuzz.rb replay SEED` で単独で再現するか確かめ、`test_dangerous_arguments_raise` に足してから直す。
    新しいソースファイルを足したときは `bundle exec rake clobber` をしてからビルドする（Makefile に載らないため）。
-   README に例を足したら、その例も実際に動かす。`extconf.rb` や gemspec を変えたら、空の `GEM_HOME` に `gem install` して読み込めるか確かめる。
+   README に例を足したら、その例も実際に動かす。`extconf.rb` や gemspec を変えたら、`bin/check-gem` で空の環境に入れて動くか確かめる。
    結果の値は、公式の Python 版（`opencv-contrib-python-headless`）に同じ入力を渡して比べる。OpenCV には入力の画像を書き換える関数があり（`text.detectRegions`）、RbCV は複製を渡すので、Python でも複製を渡して比べる。
    学習済みのモデルが要るものは、実物のモデルを読み込んだ状態でも、崩した画像、範囲、設定を渡す。モデルがないと手前で失敗し、落ちる場所まで届かない。モデルは opencv_zoo と、opencv_extra の `testdata/dnn/download_models.py` の配布元にある。
    最後に、4 で書いたコードをそのまま動かす。

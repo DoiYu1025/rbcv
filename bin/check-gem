@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Builds the gem, installs it into an empty directory and uses it from there, as after `gem install rbcv`.
+# Finds files that are missing in the gem, which the tests cannot notice. Needs OpenCV, like the gem itself.
+# Usage: bin/check-gem
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+gem build rbcv.gemspec --strict -o "$work/rbcv.gem"
+# Nothing from Bundler or from the gems of the user.
+unset BUNDLE_GEMFILE RUBYOPT RUBYLIB
+export GEM_HOME=$work/gems GEM_PATH=$work/gems
+gem install "$work/rbcv.gem" --document ri
+
+cd "$work"
+cat > check.rb <<'RUBY'
+require "rbcv"
+
+abort "not the installed gem" unless $LOADED_FEATURES.grep(/rbcv\/rbcv\./).all? { |path| path.include?("#{ENV.fetch("GEM_HOME")}/") }
+image = RbCV::Mat.new(120, 160, :cv_8uc3).circle([40, 60], 20, [0, 255, 255], :filled)
+image.rectangle([90, 40], [130, 80], [255, 255, 255], :filled).imwrite("in.png")
+RbCV::VideoWriter.open("out.avi", RbCV::VideoWriter.fourcc(*"MJPG".chars), 10, [160, 120]) { |video| 3.times { video << image } }
+abort "wrong number of frames" unless RbCV::VideoCapture.open("out.avi") { |video| video.count } == 3
+puts "RbCV #{RbCV::VERSION}, OpenCV #{RbCV::OPENCV_VERSION}, Ruby #{RUBY_VERSION}",
+     "opencv_contrib: #{RbCV::CONTRIB_MODULES.size} modules, NONFREE: #{RbCV::NONFREE}"
+RUBY
+ruby check.rb
+ruby "$(gem contents rbcv | grep examples/contours.rb)" in.png out.png | tee shapes.txt
+grep -q "^2 shapes" shapes.txt
+ri -T "RbCV::Mat#gaussian_blur" > ri.txt
+grep -q "gaussian_blur(ksize, sigma_x" ri.txt
+echo "The gem works."
