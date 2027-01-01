@@ -20,8 +20,8 @@ cat > check.rb <<'RUBY'
 require "rbcv"
 
 abort "not the installed gem" unless $LOADED_FEATURES.grep(/rbcv\/rbcv\./).all? { |path| path.include?("#{ENV.fetch("GEM_HOME")}/") }
-image = RbCV::Mat.new(120, 160, :cv_8uc3).circle([40, 60], 20, [0, 255, 255], :filled)
-image.rectangle([90, 40], [130, 80], [255, 255, 255], :filled).imwrite("in.png")
+image = RbCV::Mat.new(120, 160, :cv_8uc3, color: 255).circle([40, 60], 20, [0, 0, 255], :filled)
+image.rectangle([90, 40], [130, 80], 0, :filled).imwrite("in.png")
 RbCV::VideoWriter.open("out.avi", RbCV::VideoWriter.fourcc(*"MJPG".chars), 10, [160, 120]) { |video| 3.times { video << image } }
 abort "wrong number of frames" unless RbCV::VideoCapture.open("out.avi") { |video| video.count } == 3
 puts "RbCV #{RbCV::VERSION}, OpenCV #{RbCV::OPENCV_VERSION}, Ruby #{RUBY_VERSION}",

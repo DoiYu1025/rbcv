@@ -20,6 +20,10 @@ Metrics:
 Naming/MethodParameterName:
   AllowedNames: [x, y, pt]
 
+# :dict_6x6_250 is the name in OpenCV.
+Naming/VariableNumber:
+  CheckSymbols: false
+
 # mkmf is configured through globals.
 Style/GlobalVars:
   Exclude:
