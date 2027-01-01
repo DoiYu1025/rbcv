@@ -1,5 +1,7 @@
 # Coming from OpenCV
 
+[日本語](from-opencv.ja.md)
+
 RbCV has the functions of OpenCV 5, but not always in the same form. This guide is for people who know OpenCV from C++ or Python, or who follow [OpenCV's documentation](https://docs.opencv.org/5.x/) or a tutorial.
 
 To look up a single function, search for its OpenCV name in [the main modules](opencv-names.md) or [opencv_contrib](opencv-names-contrib.md). The tables have the name in RbCV and what the method returns.

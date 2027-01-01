@@ -194,7 +194,7 @@ puts code.text unless code.text.empty?
 - Points, sizes and rectangles are `RbCV::Point`, `Size` and `Rect` objects. As arguments, arrays such as `[x, y]` work too.
 - `image[x, y]` has x first, `image.crop` makes a copy, and `Mat` has no operators such as `+`.
 
-[Coming from OpenCV](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.md) explains the differences, also for users of Python. To look up a function by its name in OpenCV, see the tables for [the main modules](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names.md) and [opencv_contrib](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names-contrib.md).
+[Coming from OpenCV](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.md) ([日本語](https://github.com/DoiYu1025/rbcv/blob/main/docs/from-opencv.ja.md)) explains the differences, also for users of Python. To look up a function by its name in OpenCV, see the tables for [the main modules](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names.md) and [opencv_contrib](https://github.com/DoiYu1025/rbcv/blob/main/docs/opencv-names-contrib.md).
 
 ### Notes
 

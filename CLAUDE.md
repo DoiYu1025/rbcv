@@ -33,7 +33,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - `bin/build-opencv`: 必要なモジュールだけをビルドする
 - `bin/install-opencv`: CI が GitHub の Release に置いたビルド済みの OpenCV を入れる（Ubuntu 24.04 用）
 - `test/fuzz_usual.rb`、`test/fuzz_usual_contrib.rb`: 正しく動く呼び出しの一覧。fuzz が引数を崩して使い、テストも入力の生成に使う
-- `docs/from-opencv.md`: OpenCV との違いを説明する、利用者向けのガイド（英語）。`test/test_docs.rb` が例を動かす
+- `docs/from-opencv.md`: OpenCV との違いを説明する、利用者向けのガイド（英語）。日本語版は `docs/from-opencv.ja.md` で、直訳せず自然な日本語で書く。`test/test_docs.rb` が両方の例を動かし、コードが同じことを確かめる
 - `docs/full-api-plan.md`: 全 API 対応の調査結果と計画
 
 ## 決まりごと
@@ -62,7 +62,7 @@ CI は Ubuntu 24.04（`bin/build-opencv` の OpenCV）と、macOS（Apple シリ
 - API を増やす、変えるときは、Ruby らしく使えるかを毎回確かめる。確かめ方、今の API の形、改良の候補は `.claude/rules/ruby-api.md` にある。
 - メソッドの追加には `add-opencv-binding` スキルを使う。
 - コミットの前に `bundle exec rake` を最後まで通し、RuboCop の指摘が 0 件なのを見てから push する。
-- 利用者から見える変更は `CHANGELOG.md` に書く。OpenCV と使い方や値が違うものは `docs/from-opencv.md` にも書き、書いた内容は動かして確かめる。README の例は、書いたとおりに動かして確かめる。
+- 利用者から見える変更は `CHANGELOG.md` に書く。OpenCV と使い方や値が違うものは `docs/from-opencv.md` と日本語版にも書き、書いた内容は動かして確かめる。README の例は、書いたとおりに動かして確かめる。
 - 調べた結果、直さなかったものとその理由、確かめていないことは `docs/full-api-plan.md` に書く。数は、実行した出力から写す。
 - 結果が正しいかは、公式の Python 版（PyPI の `opencv-contrib-python-headless`、同じバージョン）に同じ入力を渡して比べる。学習済みのモデルが要る機能は、実物のモデルでも試す。大きいモデルや人物の写真はリポジトリに入れない。
 - 判断を頼むときは、選択肢ごとに、利用者のコードがどう変わるか、何が起きるかを具体的に書く。名前だけを並べない。
