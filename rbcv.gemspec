@@ -5,7 +5,7 @@ require_relative "lib/rbcv/version"
 Gem::Specification.new do |spec|
   spec.name = "rbcv"
   spec.version = RbCV::VERSION
-  spec.authors = ["DoiYu1025"]
+  spec.authors = ["DoiYu"]
 
   spec.summary = "OpenCV 5 bindings for Ruby"
   spec.description = "Nearly all functions of OpenCV 5 with a Ruby-style API: image processing, video, " \

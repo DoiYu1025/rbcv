@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- The name of the author is DoiYu now
+
 ## [0.1.0] - 2027-01-01
 
 - `RbCV::Mat` with the functions and constants of OpenCV's main modules, generated from its headers
