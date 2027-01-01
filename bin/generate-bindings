@@ -428,6 +428,11 @@ for (const cv::Mat& points : contours) check_coordinates(points, offset);
     "minEnclosingConvexPolygon": 'require(k != 3, "k must be 4 or more; use min_enclosing_triangle for 3");',
     "findContours": 'require(!image.empty(), "the image is empty");',
     "findContoursLinkRuns": 'require(!image.empty(), "the image is empty");',
+    "pyrUp": 'require(!src.empty(), "the image is empty");',
+    "Volume.integrate": "check_pose(pose);",
+    "Volume.raycast": "check_pose(cameraPose);",
+    "Volume.fetchNormals": "check_not_huge(points);",
+    "ml.ANN_MLP.setLayerSizes": "check_layer_sizes(_layer_sizes);",
     "FileStorage.endWriteStruct": """
 require(self.state() > 0, "no struct was started");
 --self.state();

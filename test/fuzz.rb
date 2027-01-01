@@ -4,6 +4,7 @@
 # instead of raising. Not part of `rake`: run it after changing the extension.
 # Usage: bundle exec ruby -Ilib test/fuzz.rb [SECONDS] [PROCESSES]
 #        bundle exec ruby -Ilib test/fuzz.rb replay SEED
+# FUZZ_SEED=NUMBER makes the same calls every time, as many as there is time for.
 # FUZZ_ONLY=REGEXP limits the calls to the methods whose "Class#name" matches.
 require "rbcv"
 require "tmpdir"
@@ -101,8 +102,8 @@ class FuzzCall
   # They wait for a window, or open one.
   WINDOWS = /window|trackbar|mouse_callback|wait_key|poll_key|imshow|select_roi|display_|current_ui|add_text\z/
   # They run as many iterations as they are told to.
-  ITERATING = Regexp.union(/\AMat#(kmeans|solve_poly|denoise_tvl1|calc_optical_flow_farneback)/, /\AANNIndex#build/,
-                           /\A\w+(OpticalFlow|Refinement|Robertson)#/).freeze
+  ITERATING = Regexp.union(/\AMat#(kmeans|solve_poly|denoise_tvl1|dt_filter|calc_optical_flow_farneback)/,
+                           /\AANNIndex#build/, /::(Superpixel\w+|ScanSegment)#/, /\A\w+(OpticalFlow|Refinement|Robertson)#/).freeze
   FUZZ_CLASSES = [*FUZZ_PARENTS.flatten, *FUZZ_SIGNATURES.filter_map { |owner, name| owner if name == :new },
                   "FileNode", "Octree", "DNN::Layer", "Detail::Timelapser", "FontFace"].uniq.freeze
   # OpenCV may lack modules of opencv_contrib.
@@ -492,8 +493,9 @@ class FuzzWorker
 
   attr_reader :calls, :failures
 
-  def initialize(log)
+  def initialize(log, seed)
     @log = log
+    @random = Random.new(seed)
     @calls = 0
     @failures = []
   end
@@ -502,7 +504,8 @@ class FuzzWorker
     while now < finish
       File.write("#{@log}.seed", "") # restarts the clock of watch
       reader, writer = IO.pipe
-      pid = fork { child(finish, writer) }
+      seeds = Random.new(@random.rand(2**40)) # not the same calls again after a crash
+      pid = fork { child(finish, writer, seeds) }
       writer.close
       status = watch(pid)
       @calls += reader.read.to_i
@@ -518,7 +521,7 @@ class FuzzWorker
 
   def now = Process.clock_gettime(Process::CLOCK_MONOTONIC)
 
-  def child(finish, writer)
+  def child(finish, writer, seeds)
     $stderr.reopen("#{@log}.err", "w") # OpenCV warnings and crash reports
     $stdout.reopen(File::NULL)
     Process.setrlimit(Process::RLIMIT_AS, MEMORY) if RUBY_PLATFORM.include?("linux") # macOS has no such limit
@@ -536,7 +539,7 @@ class FuzzWorker
       File.write("#{@log}.seed", "#{seed} #{method}")
     end
     while now < finish
-      seed = Random.new_seed % (2**40)
+      seed = seeds.rand(2**40)
       File.write("#{@log}.seed", "#{seed} prepare")
       exit!(CHANGED) unless FuzzCall.new(seed).run
       calls += 1
@@ -586,8 +589,9 @@ abort "Add these methods to HANDWRITTEN in #{__FILE__}: #{missing.join(", ")}" u
 
 seconds = Integer(ARGV[0] || 25)
 finish = Process.clock_gettime(Process::CLOCK_MONOTONIC) + seconds
+first_seed = Integer(ENV["FUZZ_SEED"] || Random.new_seed)
 workers = Dir.mktmpdir do |dir|
-  list = Array.new(Integer(ARGV[1] || 4)) { |i| FuzzWorker.new("#{dir}/#{i}") }
+  list = Array.new(Integer(ARGV[1] || 4)) { |i| FuzzWorker.new("#{dir}/#{i}", first_seed + i) }
   list.map { |worker| Thread.new { worker.run(finish) } }.each(&:join)
   list
 end

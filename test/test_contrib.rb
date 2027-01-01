@@ -453,4 +453,15 @@ class TestContrib < Minitest::Test
     assert_raises(ArgumentError) { search.process }
     assert_kind_of Array, search.clear_strategies.add_strategy(strategy).process
   end
+
+  # OpenCV used to write before its memory, and something else crashed later.
+  needs(:ml) do
+    network = ML::ANN_MLP.new
+    [(2**31) - 1, 2**30].each do |size|
+      assert_raises(ArgumentError) { network.layer_sizes = Mat.from_array([[size, 3]], CV_32SC1) }
+    end
+    network.layer_sizes = Mat.from_array([[3, 4, 2]], CV_32SC1)
+
+    assert_equal [3, 4, 2], network.layer_sizes.to_a.flatten
+  end
 end

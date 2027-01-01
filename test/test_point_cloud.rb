@@ -86,6 +86,16 @@ class TestPointCloud < Minitest::Test
     assert_equal points.shape, normals.shape
   end
 
+  def test_volume_rejects_infinity
+    volume = Volume.new(RbCV::VOLUME_TYPE_COLOR_TSDF)
+    points = Mat.from_array([[[Float::NAN, 0, 0, 0]]], CV_32FC4)
+
+    assert_equal [1, 1], volume.fetch_normals(points).shape
+    points = Mat.from_array([[[Float::INFINITY, 0, 0, 0]]], CV_32FC4)
+    assert_raises(ArgumentError) { volume.fetch_normals(points) } # used to read outside of the volume
+    assert_raises(ArgumentError) { volume.raycast(Mat.new(4, 4, CV_32FC1).add(Float::NAN)) }
+  end
+
   def test_rasterize
     vertices, indices = triangle
     view = floats([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, -3], [0, 0, 0, 1]])
