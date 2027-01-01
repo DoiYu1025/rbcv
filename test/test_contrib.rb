@@ -479,4 +479,13 @@ class TestContrib < Minitest::Test
 
     assert_equal 1, daisy.compute(image, points).descriptors.rows
   end
+
+  needs(:shape) do
+    contour = Contour.new([[0, 0], [9, 0], [9, 9], [0, 9]])
+    extractor = ShapeContextDistanceExtractor.new(-1, 7)
+    assert_raises(ArgumentError) { extractor.compute_distance(contour, contour) } # used to write outside of its memory
+    extractor.angular_bins = 12
+
+    assert_in_delta 0, extractor.compute_distance(contour, contour)
+  end
 end

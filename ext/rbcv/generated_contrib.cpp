@@ -5432,6 +5432,7 @@ VALUE face_mace_create_2679(Args& args) {
   int IMGSIZE = 64;
   args.optional("imgsize", IMGSIZE);
   args.done();
+  require(IMGSIZE > 0 && IMGSIZE <= 4096, "the size must be 1 to 4096");
   std::shared_ptr<cv::face::MACE> result;
   without_gvl([&] { result = cv::face::MACE::create(IMGSIZE); });
   check(result != nullptr, "OpenCV made no object");
@@ -14769,6 +14770,7 @@ VALUE shape_distance_extractor_compute_distance_3360(Args& args) {
   cv::Mat contour2;
   args.required("contour2", contour2);
   args.done();
+  check_shape_context(*self);
   float result{};
   without_gvl([&] { result = self->computeDistance(contour1, contour2); });
   return put(std::move(result));

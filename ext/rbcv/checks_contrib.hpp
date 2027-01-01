@@ -869,6 +869,16 @@ void check_affine_backend(cv::Feature2D& backend) {
 #endif
 }
 
+#ifdef RBCV_SHAPE
+// The constructor takes any numbers of bins. With negative ones, OpenCV writes before the memory that it gets.
+inline void check_shape_context(const cv::ShapeDistanceExtractor& extractor) {
+  auto* context = dynamic_cast<const cv::ShapeContextDistanceExtractor*>(&extractor);
+  if (!context) return;
+  for (int bins : {context->getAngularBins(), context->getRadialBins()})
+    require(bins > 0 && bins <= 1000, "angular_bins and radial_bins must be 1 to 1000");
+}
+#endif
+
 #ifdef RBCV_XFEATURES2D
 // It has tables for 64 radii, 64 directions of the gradients and 360 degrees.
 inline void check_daisy(const cv::xfeatures2d::DAISY& daisy, const std::vector<std::vector<cv::KeyPoint>>& points) {

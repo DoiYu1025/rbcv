@@ -789,6 +789,8 @@ require(inputToSegment.size() == self->getSize() && inputToSegment.channels() ==
     # face
     "face.FaceRecognizer.train": "check_lbph(*self, src);",
     "face.FaceRecognizer.update": "check_lbph(*self, src);",
+    "face.MACE.create": 'require(IMGSIZE > 0 && IMGSIZE <= 4096, "the size must be 1 to 4096");',
+    "ShapeDistanceExtractor.computeDistance": "check_shape_context(*self);",
     "face.MACE.load": "check_matrix_file(filename);",
     "face.Facemark.loadModel": "check_matrix_file(model);\ncheck_facemark_file(*self, model);",
     "face.Facemark.fit": "check_facemark_faces(*self, image, faces);",
