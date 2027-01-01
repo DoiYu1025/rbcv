@@ -5,13 +5,14 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-work=$(mktemp -d)
+work=$(cd "$(mktemp -d)" && pwd -P) # a link on macOS
 trap 'rm -rf "$work"' EXIT
 
 gem build rbcv.gemspec --strict -o "$work/rbcv.gem"
-# Nothing from Bundler or from the gems of the user.
-unset BUNDLE_GEMFILE RUBYOPT RUBYLIB
-export GEM_HOME=$work/gems GEM_PATH=$work/gems
+# Nothing from Bundler. The gems that come with Ruby stay visible, because rdoc is one of them since Ruby 4.1.
+unset BUNDLE_GEMFILE RUBYOPT RUBYLIB GEM_HOME GEM_PATH
+GEM_PATH=$work/gems:$(ruby -e "puts Gem.default_dir")
+export GEM_PATH GEM_HOME=$work/gems
 gem install "$work/rbcv.gem" --document ri
 
 cd "$work"
