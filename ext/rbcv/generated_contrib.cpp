@@ -1970,6 +1970,7 @@ VALUE ml_ann_mlp_set_layer_sizes_2464(Args& args) {
   cv::Mat _layer_sizes;
   args.required("layer_sizes", _layer_sizes);
   args.done();
+  check_layer_sizes(_layer_sizes);
   self->setLayerSizes(_layer_sizes);
   return args.self();
 }

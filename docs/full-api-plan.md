@@ -397,5 +397,9 @@ fuzz は CI の macOS では走らせない（Linux では走らせる）。引�
 ## 公開前の改良
 
 - **変換の速さ:** フル HD のカラー画像で、`Mat#to_a` は 6.1 秒から 0.2 秒、`Mat.from_array` は 5.8 秒から 0.2 秒になった。要素ごとに `Rice::Object` を作り、GC に登録していたのが原因。結果は前と同じ（型ごとに比べた）。
-- **CI:** 追加モジュールなし（`--without-contrib`）のテスト、型定義の検証、Linux での fuzz を加えた。
+- **CI:** 追加モジュールなし（`--without-contrib`）のテスト、型定義の検証、Linux での fuzz を加えた。PR では毎回同じ呼び出し（`FUZZ_SEED=1`）、週に 1 回の `fuzz.yml` では毎回違う呼び出しを試す。毎回違うと、変更と関係のない古い不具合で PR が失敗する。
 - **`SelectiveSearchSegmentation`:** 画像を入れ替えてもう一度 `process` を呼ぶと、OpenCV は前の画像のヒストグラムを使い、範囲の外を読み書きする。渡された strategy は毎回計算し直させる。`switch_to_...` が作る strategy には手が届かないので、画像を入れ替えたら `ArgumentError` にする。
+- **長い fuzz（約 20 分）で見つけたもの:** どれも引数を拒否するようにした。
+  - `ML::ANN_MLP#layer_sizes=` は、2^30 以上の数で計算があふれ、確保したメモリの外に書く。落ちるのは後で動く無関係なメソッド（`SelectiveSearchSegmentation#process` など）なので、直前の呼び出しの記録を再生し、1 つずつ減らして見つけた。
+  - `Volume#fetch_normals` は、無限大の点で範囲の外を読む（NaN の点は飛ばすが、無限大は座標変換の後で NaN になる）。
+  - `pyr_up` は、幅だけが 0 の画像で落ちる。

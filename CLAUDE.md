@@ -11,7 +11,7 @@ bundle exec rake                               # clobber + ビルド + テスト
 bundle exec rake compile                       # ビルドだけ
 bundle exec rake compile -- --without-contrib  # 追加モジュールなしでビルドする
 bundle exec ruby -Itest test/test_mat.rb       # 1 ファイルだけテスト（先に compile）
-bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）。FUZZ_ONLY='^DNN' で絞れる
+bundle exec ruby -Ilib test/fuzz.rb            # 不正な引数で落ちないかの確認（約 30 秒）。FUZZ_ONLY='^DNN' で絞れる。FUZZ_SEED=1 で毎回同じ呼び出しになる（PR の CI はこれ。毎回違うものは週 1 回の fuzz.yml）
 bundle exec rake rbs                           # 型定義の検証だけ
 bin/generate-bindings                          # 生成ファイルの作り直し（Python 3 が必要。利用者には不要）
 JOBS=8 bin/build-opencv ~/.local/opencv5       # OpenCV のビルド（約 10 分）

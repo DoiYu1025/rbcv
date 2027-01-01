@@ -36,6 +36,10 @@ inline void check_all_finite(const cv::Mat& m) {
 }
 
 #ifdef RBCV_ML
+// Twice the number of neurons must fit into an int. Otherwise OpenCV writes before the memory that it gets.
+inline void check_layer_sizes(const cv::Mat& sizes) {
+  require(cv::checkRange(sizes, true, nullptr, 0, 1 << 24), "a layer can have up to 2^24 neurons");
+}
 // The number of clusters can be set after the training.
 inline void check_em(const cv::ml::EM& em) {
   check(em.isTrained() && em.getMeans().rows == em.getClustersNumber(), "the model is not trained for clusters_number");

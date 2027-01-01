@@ -7173,6 +7173,7 @@ VALUE pyr_up_488(Args& args) {
   args.optional("border_type", borderType);
   args.done();
   cv::Mat dst{};
+  require(!src.empty(), "the image is empty");
   without_gvl([&] { cv::pyrUp(src, dst, dstsize, borderType); });
   return put(std::move(dst));
 }
@@ -26601,6 +26602,7 @@ VALUE volume_integrate_2074(Args& args) {
   cv::Mat pose;
   args.required("pose", pose);
   args.done();
+  check_pose(pose);
   without_gvl([&] { self->integrate(*frame, pose); });
   return args.self();
 }
@@ -26613,6 +26615,7 @@ VALUE volume_integrate_2075(Args& args) {
   cv::Mat pose;
   args.required("pose", pose);
   args.done();
+  check_pose(pose);
   without_gvl([&] { self->integrate(depth, pose); });
   return args.self();
 }
@@ -26627,6 +26630,7 @@ VALUE volume_integrate_2076(Args& args) {
   cv::Mat pose;
   args.required("pose", pose);
   args.done();
+  check_pose(pose);
   without_gvl([&] { self->integrate(depth, image, pose); });
   return args.self();
 }
@@ -26639,6 +26643,7 @@ VALUE volume_raycast_2077(Args& args) {
   args.done();
   cv::Mat points{};
   cv::Mat normals{};
+  check_pose(cameraPose);
   without_gvl([&] { self->raycast(cameraPose, points, normals); });
   return put_result(Volume_RaycastResult, {put(std::move(points)), put(std::move(normals))});
 }
@@ -26652,6 +26657,7 @@ VALUE volume_raycast_2078(Args& args) {
   cv::Mat points{};
   cv::Mat normals{};
   cv::Mat colors{};
+  check_pose(cameraPose);
   without_gvl([&] { self->raycast(cameraPose, points, normals, colors); });
   return put_result(Volume_RaycastColorResult, {put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
 }
@@ -26670,6 +26676,7 @@ VALUE volume_raycast_2079(Args& args) {
   args.done();
   cv::Mat points{};
   cv::Mat normals{};
+  check_pose(cameraPose);
   without_gvl([&] { self->raycast(cameraPose, height, width, K, points, normals); });
   return put_result(Volume_RaycastResult, {put(std::move(points)), put(std::move(normals))});
 }
@@ -26689,6 +26696,7 @@ VALUE volume_raycast_2080(Args& args) {
   cv::Mat points{};
   cv::Mat normals{};
   cv::Mat colors{};
+  check_pose(cameraPose);
   without_gvl([&] { self->raycast(cameraPose, height, width, K, points, normals, colors); });
   return put_result(Volume_RaycastExColorResult, {put(std::move(points)), put(std::move(normals)), put(std::move(colors))});
 }
@@ -26700,6 +26708,7 @@ VALUE volume_fetch_normals_2081(Args& args) {
   args.required("points", points);
   args.done();
   cv::Mat normals{};
+  check_not_huge(points);
   without_gvl([&] { self->fetchNormals(points, normals); });
   return put(std::move(normals));
 }

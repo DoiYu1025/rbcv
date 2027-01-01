@@ -60,6 +60,7 @@ class TestImage < Minitest::Test
     assert_equal [0, 0, 0], pixel(drawn, 50, 50)
     assert_equal [], canvas(CV_8UC1).find_contours(RETR_EXTERNAL, CHAIN_APPROX_SIMPLE).contours
     assert_raises(ArgumentError) { Mat.new(0, 5).find_contours(RETR_EXTERNAL, 5) } # used to segfault
+    assert_raises(ArgumentError) { Mat.new(5, 0).pyr_up } # so did this
   end
 
   def test_drawing_modifies_and_returns_self

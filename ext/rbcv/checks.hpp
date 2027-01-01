@@ -363,6 +363,16 @@ inline void check_finite(const cv::Point3f& p) {
   require(std::isfinite(p.x) && std::isfinite(p.y) && std::isfinite(p.z), "the point must be finite");
 }
 
+// OpenCV turns positions into indexes of voxels. It skips points with NaN, but infinity only becomes NaN afterwards.
+inline void check_not_huge(const cv::Mat& points) {
+  if (points.empty()) return;
+  cv::Mat huge = cv::abs(points.reshape(1)) > 1e15;
+  require(cv::countNonZero(huge) == 0, "the points must be below 1e15");
+}
+inline void check_pose(const cv::Mat& pose) {
+  require(cv::checkRange(pose, true, nullptr, -1e15, 1e15), "the pose must have finite numbers below 1e15");
+}
+
 // The length of the longest side of the box around the points.
 inline double cloud_span(const cv::Mat& points) {
   cv::Mat list = points.channels() == 1 && points.rows == 3 && points.cols != 3 ? cv::Mat(points.t()) : points.clone();
