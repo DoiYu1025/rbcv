@@ -403,3 +403,7 @@ fuzz は CI の macOS では走らせない（Linux では走らせる）。引�
   - `ML::ANN_MLP#layer_sizes=` は、2^30 以上の数で計算があふれ、確保したメモリの外に書く。落ちるのは後で動く無関係なメソッド（`SelectiveSearchSegmentation#process` など）なので、直前の呼び出しの記録を再生し、1 つずつ減らして見つけた。
   - `Volume#fetch_normals` は、無限大の点で範囲の外を読む（NaN の点は飛ばすが、無限大は座標変換の後で NaN になる）。
   - `pyr_up` は、幅だけが 0 の画像で落ちる。
+  - `XFeatures2D::DAISY` は 2 つある。`h` と補間（既定で有効）を一緒に使うと、ヒストグラムの数の代わりに画像の高さを使い、範囲外に書く。正しい結果にもならないので、`interpolation = false` を求める。`q_radius` などを変えても最初の呼び出しの半径を使い続けるので、`compute` のたびに同じ設定の新しいオブジェクトで計算する。
+  - `find_circles_grid` は、1x1 の模様で落ちる。円が 2 つ以上の模様だけを受け取る。
+  - `Face::BIF.new` は、回転の数だけフィルターを作るので、大きな数では終わらない。1000 までにした。
+  - `ShapeContextDistanceExtractor` は、`new` に負の数の区間を渡すと、`compute_distance` が確保したメモリの外に書く。`Face::MACE.new` は、負の大きさだと `salt` が終わらない。

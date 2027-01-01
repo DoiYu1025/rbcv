@@ -218,8 +218,9 @@ module RbCV
 
   # Functions of OpenCV are in generated.rbs. All arguments can also be passed as keywords.
   class Mat
-    def self.new: (Integer rows, Integer cols, ?Integer pos_type, ?type: Integer) -> Mat
-                | (rows: Integer, cols: Integer, ?type: Integer) -> Mat
+    # Filled with 0 without a color.
+    def self.new: (Integer rows, Integer cols, ?Integer pos_type, ?color? pos_color, ?type: Integer, ?color: color?) -> Mat
+                | (rows: Integer, cols: Integer, ?type: Integer, ?color: color?) -> Mat
     def self.from_binary: (String data, Integer rows, Integer cols, ?Integer pos_type, ?type: Integer) -> Mat
                         | (data: String, rows: Integer, cols: Integer, ?type: Integer) -> Mat
     # Rows of numbers, or of one Array per element if type has several channels.
@@ -229,6 +230,9 @@ module RbCV
     # -1 if there are more than two dimensions; see shape.
     def rows: () -> Integer
     def cols: () -> Integer
+    def height: () -> Integer
+    def width: () -> Integer
+    def size: () -> Size
     # [rows, cols] or more dimensions.
     def shape: () -> Array[Integer]
     def channels: () -> Integer
@@ -245,6 +249,10 @@ module RbCV
     def to_a: () -> Array[untyped]
     # One number per channel.
     def []: (Integer x, Integer y) -> Array[Numeric]
+    # One number for all channels, or one for each.
+    def []=: (Integer x, Integer y, color color) -> color
+    # With a mask, only the pixels where it is not 0.
+    def fill: (color color, ?input pos_mask, ?mask: input) -> self
     def crop: (Integer x, Integer y, Integer width, Integer height) -> Mat
             | (x: Integer, y: Integer, width: Integer, height: Integer) -> Mat
             | (rect rect) -> Mat

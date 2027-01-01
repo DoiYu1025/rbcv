@@ -464,4 +464,28 @@ class TestContrib < Minitest::Test
 
     assert_equal [3, 4, 2], network.layer_sizes.to_a.flatten
   end
+
+  needs(:xfeatures2d) do
+    image = Mat.new(39, 24, CV_8UC1, 9)
+    points = [KeyPoint.new([12, 15], 7)]
+    daisy = XFeatures2D::DAISY.new
+    daisy.compute(image, points)
+    daisy.q_radius = 5 # OpenCV used to read outside of the radii of the first call
+
+    assert_equal [1, ((5 * 8) + 1) * 8], daisy.compute(image, points).descriptors.shape
+    daisy.h = Mat.new(3, 3, CV_64FC1).set_identity
+    assert_raises(ArgumentError) { daisy.compute(image, points) } # used to write outside of the descriptors
+    daisy.interpolation = false
+
+    assert_equal 1, daisy.compute(image, points).descriptors.rows
+  end
+
+  needs(:shape) do
+    contour = Contour.new([[0, 0], [9, 0], [9, 9], [0, 9]])
+    extractor = ShapeContextDistanceExtractor.new(-1, 7)
+    assert_raises(ArgumentError) { extractor.compute_distance(contour, contour) } # used to write outside of its memory
+    extractor.angular_bins = 12
+
+    assert_in_delta 0, extractor.compute_distance(contour, contour)
+  end
 end

@@ -145,7 +145,7 @@ puts "class #{best.class_id}: #{best.confidence}"
 Find faces, with the model [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) of OpenCV:
 
 ```ruby
-detector = RbCV::FaceDetectorYN.new("face_detection_yunet_2023mar.onnx", "", [image.cols, image.rows])
+detector = RbCV::FaceDetectorYN.new("face_detection_yunet_2023mar.onnx", "", image.size)
 detector.detect(image).each do |face|
   image.rectangle(face.rect, [0, 255, 0], 2)
   image.circle(face.nose.round, 3, [0, 0, 255])

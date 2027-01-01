@@ -278,6 +278,8 @@ int check_contrib_flow(cv::SparseOpticalFlow& flow, const cv::Mat& a, const cv::
 void check_features(cv::Feature2D& detector, const std::vector<cv::Mat>& images, const std::vector<cv::Mat>& masks,
                     const std::vector<std::vector<cv::KeyPoint>>& points = {}, bool tilted = false);
 void check_affine_backend(cv::Feature2D& backend);
+// DAISY keeps the radii of the first image, even if q_radius changes. So every call uses a new one.
+void renew_daisy(Ref<cv::Feature2D>& detector);
 // Whether Legacy.upgrade_tracking_api made the tracker.
 bool is_upgraded(cv::Tracker& tracker);
 void check_contrib_tracker(cv::Tracker& tracker, const cv::Mat& image, const cv::Rect& box);

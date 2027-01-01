@@ -111,6 +111,69 @@ class TestMat < Minitest::Test
     assert_raises(RbCV::Error) { Mat.new(2**30, 2**25, RbCV::CV_64FC4) }
   end
 
+  def test_new_with_color
+    assert_equal [[[255, 0, 9]] * 3] * 2, Mat.new(2, 3, RbCV::CV_8UC3, [255, 0, 9]).to_a
+    assert_equal [[7, 7]], Mat.new(1, 2, color: 7).to_a
+    assert_equal [[[0.5, 0.5]]], Mat.new(1, 1, RbCV::CV_32FC2, 0.5).to_a
+    assert_equal Mat.new(2, 2), Mat.new(2, 2, RbCV::CV_8UC1, nil)
+    assert_predicate Mat.new(0, 3, RbCV::CV_8UC3, 1), :empty?
+  end
+
+  def test_fill
+    image = Mat.new(3, 2, RbCV::CV_8UC3)
+
+    assert_same image, image.fill([1, 2, 3])
+    assert_equal [[[1, 2, 3]] * 2] * 3, image.to_a
+    image.fill(5, mask: Mat.from_array([[0, 1], [0, 0], [255, 0]], RbCV::CV_8UC1))
+
+    assert_equal [[[1, 2, 3], [5, 5, 5]], [[1, 2, 3]] * 2, [[5, 5, 5], [1, 2, 3]]], image.to_a
+  end
+
+  def test_fill_with_itself_as_the_mask
+    mask = Mat.from_array([[0, 1, 2]], RbCV::CV_8UC1)
+
+    assert_equal [[0, 9, 9]], mask.fill(9, mask).to_a
+  end
+
+  def test_fill_of_any_type
+    five = Mat.merge([Mat.new(2, 3, RbCV::CV_16SC1)] * 5).fill([1, 2, 3, 4, -5])
+
+    assert_equal [1, 2, 3, 4, -5], five[2, 1]
+    assert_equal [2**62], Mat.new(1, 1, RbCV::CV_64SC1, 2**62)[0, 0]
+    assert_equal [(2**32) - 1], Mat.new(1, 1, RbCV::CV_32UC1, 1e20)[0, 0]
+    assert_equal [255, 0, 128], Mat.new(1, 1, RbCV::CV_8UC3, [1e20, -5, 127.6])[0, 0]
+  end
+
+  def test_set_pixel
+    image = Mat.new(2, 3, RbCV::CV_8UC3)
+    image[2, 1] = [1, 2, 3]
+    image[0, 0] = 9
+
+    assert_equal [[[9, 9, 9], [0, 0, 0], [0, 0, 0]], [[0, 0, 0], [0, 0, 0], [1, 2, 3]]], image.to_a
+    assert_raises(IndexError) { image[3, 0] = 1 }
+    assert_raises(IndexError) { image[-1, 0] = 1 }
+  end
+
+  def test_bad_colors
+    image = Mat.new(2, 3, RbCV::CV_8UC3)
+
+    assert_raises(ArgumentError) { image.fill([1, 2]) }
+    assert_raises(ArgumentError) { image.fill(Float::NAN) }
+    assert_raises(ArgumentError) { image.fill(1, Mat.new(1, 1)) }
+    assert_raises(TypeError) { image.fill("red") }
+    assert_raises(TypeError) { image.fill(nil) }
+    assert_raises(FrozenError) { image.dup.freeze.fill(1) }
+    assert_raises(FrozenError) { image.dup.freeze[0, 0] = 1 }
+  end
+
+  def test_size
+    image = Mat.new(2, 3)
+
+    assert_equal RbCV::Size.new(3, 2), image.size
+    assert_equal [3, 2], [image.width, image.height]
+    assert_equal [6, 4], Mat.new(1, 1).resize(RbCV::Size.new(6, 4)).size.to_a
+  end
+
   def test_gc_reclaims_pixels
     skip "needs /proc" unless File.exist?("/proc/self/status")
     300.times { Mat.new(2000, 2000, RbCV::CV_8UC3) } # 3.6 GB in total
