@@ -16,3 +16,129 @@
 .VPHero .image-src {
   border-radius: 12px;
 }
+
+.lookup-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 12px;
+}
+
+.lookup-fields input,
+.lookup-fields select {
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 8px;
+  background: var(--vp-c-bg-alt);
+  font-size: 16px;
+}
+
+.lookup-fields select {
+  appearance: auto;
+}
+
+.lookup-fields input {
+  flex: 1 1 320px;
+}
+
+.lookup-fields select {
+  flex: 0 1 240px;
+}
+
+.lookup .lookup-count,
+.lookup .lookup-module {
+  margin: 8px 0;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+}
+
+.lookup details {
+  margin: 0;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.lookup summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 10px 4px;
+  cursor: pointer;
+  font-family: var(--vp-font-family-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lookup summary:hover {
+  background: var(--vp-c-bg-alt);
+}
+
+.lookup-opencv {
+  color: var(--vp-c-text-2);
+}
+
+.lookup pre {
+  margin: 4px 0 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: var(--vp-code-block-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lookup pre code {
+  padding: 0;
+  background: none;
+  color: var(--vp-code-block-color);
+}
+
+.lookup details p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.lookup-symbol {
+  display: inline-block;
+  line-height: 1.5;
+}
+
+.lookup-table {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.lookup-found {
+  background: var(--vp-c-brand-soft);
+}
+
+.lookup button {
+  display: block;
+  margin: 16px auto;
+  padding: 8px 20px;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 20px;
+}
+
+@media (max-width: 600px) {
+  .lookup summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 8px 10px;
+}
+
+.vp-doc td code {
+  padding: 3px 4px;
+}
+
+.vp-doc td:first-child {
+  min-width: 7em;
+}

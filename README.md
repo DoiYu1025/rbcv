@@ -40,8 +40,8 @@ On Linux, build OpenCV from source first, because distributions still package Op
 - [Examples](https://doiyun.github.io/rbcv/examples/), and [programs](https://github.com/Doiyun/rbcv/tree/main/examples) to run with your own images
 - [Good to know](https://doiyun.github.io/rbcv/guide/notes): colors, coordinates, memory and threads
 - [Security](https://doiyun.github.io/rbcv/guide/security): read this before you process files from other people
-- [Coming from OpenCV](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.md) ([日本語](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.ja.md)): the differences, if you know OpenCV from Python or C++
-- Look up a name of OpenCV in [the main modules](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names.md) or [opencv_contrib](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names-contrib.md), or [a symbol for a constant](https://github.com/Doiyun/rbcv/blob/main/docs/symbols.md)
+- [Coming from OpenCV](https://doiyun.github.io/rbcv/from-opencv/): the differences, if you know OpenCV from Python or C++
+- Look up [a method](https://doiyun.github.io/rbcv/reference/methods) by its name in OpenCV, or [the symbol for a constant](https://doiyun.github.io/rbcv/reference/symbols)
 - `ri RbCV::Mat#gaussian_blur` shows the arguments of a method. The types are in [sig/](https://github.com/Doiyun/rbcv/tree/main/sig).
 
 ## Development

@@ -56,10 +56,10 @@ ruby edges.rb
 
 メソッドの引数は `ri RbCV::Mat#gaussian_blur` のようなコマンドや irb の補完で確認できます。メソッドの働きは [OpenCV のドキュメント](https://docs.opencv.org/5.x/)で説明されています。
 
-OpenCV での名前が分かっているときは、対応表を検索してください。対応表は[主要モジュール](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names.md)と [opencv_contrib](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names-contrib.md) に分かれています。
+OpenCV での名前が分かっているときは、[メソッドの検索](/ja/reference/methods)で調べてください。
 
 ## 次に読むページ
 
 - [使用例](/ja/examples/): よくある処理のプログラムと、処理前後の画像
 - [知っておくと役立つこと](/ja/guide/notes): 色、座標、メモリー、スレッド
-- [OpenCV との違い](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.ja.md): Python や C++ の OpenCV を使ったことがある人向けのガイド
+- [OpenCV との違い](/ja/from-opencv/): Python や C++ の OpenCV を使ったことがある人向けのガイド

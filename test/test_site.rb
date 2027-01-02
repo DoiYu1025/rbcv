@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "json"
 require_relative "../site/images"
 
 # Runs the code of the site, and compares the images with those that the pages show.
@@ -34,17 +35,35 @@ class TestSite < Minitest::Test
     in_directory { capture_io { blocks.each { |code| scope.eval(code, "site/examples/index.md") } } }
   end
 
-  # Only comments and prose are translated.
+  # Only comments, prose and what puts writes are translated.
   def test_same_code
-    pages = Dir["#{SiteImages::ROOT}/{guide,examples}/*.md"].map { |file| file[%r{(guide|examples)/\w[^.]*}] }
+    pages = Dir["#{SiteImages::ROOT}/{guide,examples,from-opencv}/*.md"].map { |file| file[%r{(guide|examples|from-opencv)/\w[^.]*}] }
     pages.each do |page|
       english, japanese = LANGUAGES.map { |language| read(page, language).scan(/^ *```.*?^ *```/m) }
 
-      assert_equal(*[english, japanese].map { |blocks| blocks.map { |code| code.gsub(%r{ *(?:# |// ).*}, "") } }, page)
+      translated = %r{ *(?:# |// ).*|(?<=puts )"[^"]*"}
+      assert_equal(*[english, japanese].map { |blocks| blocks.map { |code| code.gsub(translated, "") } }, page)
     end
   end
 
+  # The search for methods lists what RbCV has.
+  def test_methods
+    rows = JSON.parse(File.read("#{SiteImages::ROOT}/data/methods.json"))
+    rows = rows.reject { |row| row["contrib"] && !RbCV::CONTRIB_MODULES.include?(row["module"]) }
+
+    assert_operator rows.size, :>, 1500
+    missing = rows.map { |row| row["ruby"] }.reject { |name| exist?(name) }
+    assert_empty missing
+  end
+
   private
+
+  # "Mat#blur", "Mat.merge", "Mat.new" or "RbCV.tick_count"
+  def exist?(name)
+    owner, kind, method = name.partition(/[#.]/)
+    owner = owner == "RbCV" ? RbCV : RbCV.const_get(owner)
+    kind == "#" ? owner.method_defined?(method) : owner.respond_to?(method)
+  end
 
   def read(page, language = nil)
     File.read([SiteImages::ROOT, language, "#{page}.md"].compact.join("/"), encoding: "UTF-8")

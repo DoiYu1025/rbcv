@@ -1,6 +1,6 @@
 ## [Unreleased]
 
-- The documentation is a site now, in English and Japanese: https://doiyun.github.io/rbcv/
+- The documentation is a site now, in English and Japanese: https://doiyun.github.io/rbcv/. The guide for people who know OpenCV is part of it, and so is a search for methods and symbols
 
 ## [0.1.1] - 2027-01-01
 

@@ -2,21 +2,17 @@ import { defineConfig, type DefaultTheme } from 'vitepress'
 
 const repository = 'https://github.com/Doiyun/rbcv'
 
-// The same pages in both languages. Every link in the sidebar is a file.
+// The same pages in both languages
 function sidebar(prefix: string, text: Record<string, string>): DefaultTheme.SidebarItem[] {
   const page = (path: string) => ({ text: text[path], link: `${prefix}/${path}` })
   return [
     { text: text.guide, items: ['guide/getting-started', 'guide/installation', 'guide/notes', 'guide/security'].map(page) },
     { text: text.examples, items: ['examples/', 'examples/find-color', 'examples/outlines', 'examples/straighten-page'].map(page) },
     {
-      text: text.reference,
-      items: [
-        { text: text.fromOpenCV, link: `${repository}/blob/main/docs/from-opencv${prefix ? '.ja' : ''}.md` },
-        { text: text.names, link: `${repository}/blob/main/docs/opencv-names.md` },
-        { text: text.contribNames, link: `${repository}/blob/main/docs/opencv-names-contrib.md` },
-        { text: text.symbols, link: `${repository}/blob/main/docs/symbols.md` }
-      ]
-    }
+      text: text.fromOpenCV,
+      items: ['', 'names', 'arguments', 'results', 'mat', 'shapes', 'classes', 'missing'].map((name) => page(`from-opencv/${name}`))
+    },
+    { text: text.reference, items: ['reference/methods', 'reference/symbols'].map(page) }
   ]
 }
 
@@ -68,6 +64,8 @@ export default defineConfig({
         nav: [
           { text: 'Guide', link: '/guide/getting-started', activeMatch: '/guide/' },
           { text: 'Examples', link: '/examples/', activeMatch: '/examples/' },
+          { text: 'Coming from OpenCV', link: '/from-opencv/', activeMatch: '/from-opencv/' },
+          { text: 'Method search', link: '/reference/methods', activeMatch: '/reference/' },
           { text: 'Changelog', link: `${repository}/blob/main/CHANGELOG.md` }
         ],
         sidebar: sidebar('', {
@@ -82,10 +80,17 @@ export default defineConfig({
           'examples/outlines': 'Outline and recognize shapes',
           'examples/straighten-page': 'Straighten a photo of a page',
           reference: 'Reference',
+          'reference/methods': 'Method search',
+          'reference/symbols': 'Symbol search',
           fromOpenCV: 'Coming from OpenCV',
-          names: 'Names in OpenCV',
-          contribNames: 'Names in opencv_contrib',
-          symbols: 'Symbols for constants'
+          'from-opencv/': 'Overview',
+          'from-opencv/names': 'Names',
+          'from-opencv/arguments': 'Arguments and symbols',
+          'from-opencv/results': 'Results',
+          'from-opencv/mat': 'Mat and colors',
+          'from-opencv/shapes': 'Points, rectangles and drawing',
+          'from-opencv/classes': 'Classes, errors and threads',
+          'from-opencv/missing': 'What is missing'
         })
       }
     },
@@ -97,6 +102,8 @@ export default defineConfig({
         nav: [
           { text: 'ガイド', link: '/ja/guide/getting-started', activeMatch: '/ja/guide/' },
           { text: '使用例', link: '/ja/examples/', activeMatch: '/ja/examples/' },
+          { text: 'OpenCV との違い', link: '/ja/from-opencv/', activeMatch: '/ja/from-opencv/' },
+          { text: 'メソッドの検索', link: '/ja/reference/methods', activeMatch: '/ja/reference/' },
           { text: '変更履歴', link: `${repository}/blob/main/CHANGELOG.md` }
         ],
         sidebar: sidebar('/ja', {
@@ -111,10 +118,17 @@ export default defineConfig({
           'examples/outlines': '図形の輪郭を描いて見分ける',
           'examples/straighten-page': '書類の写真をまっすぐにする',
           reference: 'リファレンス',
+          'reference/methods': 'メソッドの検索',
+          'reference/symbols': 'シンボルの検索',
           fromOpenCV: 'OpenCV との違い',
-          names: 'OpenCV の名前との対応',
-          contribNames: 'opencv_contrib の名前との対応',
-          symbols: '定数の代わりのシンボル'
+          'from-opencv/': '概要',
+          'from-opencv/names': '名前の付け方',
+          'from-opencv/arguments': '引数とシンボル',
+          'from-opencv/results': '戻り値',
+          'from-opencv/mat': 'Mat と色',
+          'from-opencv/shapes': '点、四角形、描画',
+          'from-opencv/classes': 'クラス、例外、スレッド',
+          'from-opencv/missing': '対応していない機能'
         }),
         outline: { level: [2, 3], label: 'このページの内容' },
         docFooter: { prev: '前のページ', next: '次のページ' },

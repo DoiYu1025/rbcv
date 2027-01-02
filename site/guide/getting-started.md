@@ -56,10 +56,10 @@ ruby edges.rb
 
 `ri RbCV::Mat#gaussian_blur` shows the arguments of a method, and so does the completion in irb. For what a method does, see [OpenCV's documentation](https://docs.opencv.org/5.x/).
 
-If you know the name in OpenCV, search the tables of [the main modules](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names.md) or [opencv_contrib](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names-contrib.md).
+If you know the name in OpenCV, use the [method search](/reference/methods).
 
 ## Next
 
 - [Examples](/examples/): programs for common tasks, with images from before and after
 - [Good to know](/guide/notes): colors, coordinates, memory and threads
-- [Coming from OpenCV](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.md): the differences, if you know OpenCV from Python or C++
+- [Coming from OpenCV](/from-opencv/): the differences, if you know OpenCV from Python or C++
