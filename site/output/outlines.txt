@@ -1,0 +1,6 @@
+8 corners, area 6674
+5 corners, area 7466
+10 corners, area 4831
+4 corners, area 8611
+8 corners, area 8552
+3 corners, area 5275

@@ -1,5 +1,7 @@
 ## [Unreleased]
 
+- The documentation is a site now, in English and Japanese: https://doiyun.github.io/rbcv/
+
 ## [0.1.1] - 2027-01-01
 
 - The author and the GitHub account are now named Doiyun, and the repository is at https://github.com/Doiyun/rbcv

@@ -4,6 +4,7 @@ AllCops:
   Exclude:
     - "test/fuzz_signatures.rb" # generated
     - "docs/api/*" # generated
+    - "site/node_modules/**/*"
     - "tmp/**/*"
     - "vendor/**/*"
 
@@ -15,6 +16,7 @@ Style/StringLiteralsInInterpolation:
 
 Metrics:
   Exclude:
+    - "site/images.rb"
     - "test/**/*"
 
 Naming/MethodParameterName:
