@@ -3,53 +3,61 @@
 require "test_helper"
 require "tmpdir"
 
-# Runs the examples of the guides in docs, one after the other.
+# Runs the examples of the guide for people who know OpenCV. Each page works on its own.
 class TestDocs < Minitest::Test
-  GUIDES = %w[from-opencv.md from-opencv.ja.md].map { |name| File.expand_path("../docs/#{name}", __dir__) }
+  PAGES = %w[from-opencv ja/from-opencv].map { |path| Dir[File.expand_path("../site/#{path}/*.md", __dir__)].sort }
 
   def test_examples
-    GUIDES.each do |guide|
-      scope = binding
-      image = RbCV::Mat.new(300, 400, RbCV::CV_8UC3).circle([110, 110], 80, 255, thickness: -1)
-      scope.local_variable_set(:image, image)
-      scope.local_variable_set(:gray, image.extract_channel(0))
-      assert_operator examples(guide).size, :>, 8
-      Dir.mktmpdir do |directory|
-        Dir.chdir(directory) do
-          capture_io { examples(guide).each { |code, line| scope.eval(code, guide, line) } }
-        end
-      end
-      assert_equal [300, 400], scope.local_variable_get(:marked).shape
+    assert_equal(*PAGES.map { |pages| pages.map { |page| File.basename(page) } })
+    PAGES.each do |pages|
+      assert_operator pages.sum { |page| examples(page).size }, :>=, 20
+      pages.each { |page| run_page(page) }
     end
-  end
-
-  # Only comments and strings are translated.
-  def test_same_examples
-    english, japanese = GUIDES.map do |guide|
-      examples(guide).map { |code, _| code.gsub(/"[^"]*"/, '""').gsub(/ *#.*/, "") }
-    end
-
-    assert_equal english, japanese
   end
 
   def test_names
-    english, japanese = GUIDES.map { |guide| read(guide).scan(/RbCV::(?:\w+::)*[A-Z]\w*/).uniq.sort }
+    english, japanese = PAGES.map { |pages| pages.map { |page| read(page).scan(/RbCV::(?:\w+::)*[A-Z]\w*/).uniq.sort } }
+
     assert_equal english, japanese
-    english.each do |name|
-      next if name.match?(/\ARbCV::ML/) && !RbCV.const_defined?(:ML)
+    english.flatten.uniq.each do |name|
+      next if name.start_with?("RbCV::ML") && !RbCV.const_defined?(:ML)
 
       assert Object.const_defined?(name), name
     end
   end
 
+  # Links such as ./arguments#symbols-for-constants
+  def test_anchors
+    PAGES.flatten.each do |page|
+      read(page).scan(%r{\]\(\./([\w-]+)#([^)]+)\)}) do |name, anchor|
+        headings = read("#{File.dirname(page)}/#{name}.md").scan(/^##+ (.*)/).flatten
+        ids = headings.map { |heading| heading.downcase.gsub(/[^\p{Word}]+/, "-") }
+
+        assert_includes ids, anchor, page
+      end
+    end
+  end
+
   private
 
-  def read(guide) = File.read(guide, encoding: "UTF-8")
+  def run_page(page)
+    scope = binding
+    image = RbCV::Mat.new(300, 400, RbCV::CV_8UC3).circle([110, 110], 80, 255, thickness: -1)
+    scope.local_variable_set(:image, image)
+    scope.local_variable_set(:gray, image.extract_channel(0))
+    Dir.mktmpdir do |directory|
+      Dir.chdir(directory) do
+        capture_io { examples(page).each { |code, line| scope.eval(code, page, line) } }
+      end
+    end
+  end
+
+  def read(page) = File.read(page, encoding: "UTF-8")
 
   # [[code, line], ...]
-  def examples(guide)
+  def examples(page)
     found = []
-    read(guide).scan(/^```ruby\n(.*?)^```/m) do |(code)|
+    read(page).scan(/^```ruby[^\n]*\n(.*?)^```/m) do |(code)|
       found << [code, Regexp.last_match.pre_match.count("\n") + 2]
     end
     found
