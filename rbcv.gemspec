@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
   spec.metadata["source_code_uri"] = "https://github.com/Doiyun/rbcv/tree/main"
   spec.metadata["changelog_uri"] = "https://github.com/Doiyun/rbcv/blob/main/CHANGELOG.md"
 
-  spec.metadata["documentation_uri"] = "https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.md"
+  spec.metadata["documentation_uri"] = "https://doiyun.github.io/rbcv/"
   spec.metadata["bug_tracker_uri"] = "https://github.com/Doiyun/rbcv/issues"
   spec.metadata["rubygems_mfa_required"] = "true"
 
@@ -28,7 +28,7 @@ Gem::Specification.new do |spec|
   spec.files = IO.popen(%w[git ls-files -z], chdir: __dir__, err: IO::NULL) do |ls|
     ls.readlines("\x0", chomp: true).reject do |f|
       (f == gemspec) || (f.start_with?("docs/") && !f.start_with?("docs/api/", "docs/symbols.md")) ||
-        f.start_with?(*%w[bin/ .claude/ CLAUDE.md Gemfile Rakefile mise.toml .git test/ .rubocop.yml])
+        f.start_with?(*%w[bin/ .claude/ CLAUDE.md Gemfile Rakefile mise.toml .git site/ test/ .rubocop.yml])
     end
   end
   spec.extra_rdoc_files = spec.files.grep(%r{\Adocs/|\.md\z})

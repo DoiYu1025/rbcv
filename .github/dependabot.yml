@@ -1,6 +1,13 @@
 # The workflow names its actions by commit, so that nobody can change them. This proposes the updates.
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: monthly
+    groups:
+      site:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
