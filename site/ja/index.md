@@ -3,7 +3,7 @@ layout: home
 hero:
   name: RbCV
   text: Ruby で使う OpenCV 5
-  tagline: 画像処理、動画、ニューラルネットワークなど、OpenCV の機能を Ruby のメソッドとして使えます。
+  tagline: 画像処理や動画、ニューラルネットワークなど、OpenCV の機能を Ruby のメソッドとして使えます。
   image:
     src: /images/shapes-found.png
     alt: プログラムが見つけた図形。輪郭と角の数が描かれている
@@ -19,14 +19,14 @@ hero:
       link: https://github.com/Doiyun/rbcv
 features:
   - title: Ruby らしく書ける
-    details: 関数は、画像や輪郭のメソッドになっています。結果は名前の付いたオブジェクトで返り、定数はシンボルでも書けます。
-  - title: OpenCV のほぼ全機能
-    details: 主要モジュールのすべてに対応しています。OpenCV に opencv_contrib が入っていれば、そのモジュールも使えます。
-  - title: OpenCV の資料がそのまま役立つ
-    details: 名前、引数、省略時の値は OpenCV に合わせているので、OpenCV の解説を見ながら書けます。
+    details: 関数は、画像や輪郭のメソッドとして呼び出します。結果の値は名前で取り出せて、定数の代わりにシンボルも使えます。
+  - title: OpenCV のほぼすべての機能に対応
+    details: 主要モジュールのすべてに対応しています。OpenCV に opencv_contrib が入っていれば、opencv_contrib のモジュールも使えます。
+  - title: OpenCV の解説を見ながら書ける
+    details: 名前や引数、省略時の値を OpenCV に合わせているので、OpenCV の解説を参考にしてコードを書けます。
 ---
 
-## 3 つの言語で見比べる
+## 3 つの言語での書き方
 
 ::: code-group
 
@@ -53,4 +53,4 @@ cv::drawContours(image, contours, -1, cv::Scalar(60, 90, 255), 4);
 
 :::
 
-[プログラムの全体](/ja/examples/outlines)では角の数も数えます。
+[プログラムの全体](/ja/examples/outlines)では図形の角の数も数えています。

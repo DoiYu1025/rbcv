@@ -25,7 +25,7 @@ Distributions still package OpenCV 4, as Ubuntu does in `libopencv-dev`, so buil
      libjpeg-dev libpng-dev libtiff-dev libwebp-dev
    ```
 
-   Leave out `ruby-dev` if your Ruby comes from rbenv, mise or another version manager. Ubuntu 26.04 has Ruby 3.3, and Ubuntu 24.04 an older one.
+   Leave out `ruby-dev` if your Ruby comes from rbenv, mise or another version manager. Ubuntu 26.04 has Ruby 3.3, but the Ruby of Ubuntu 24.04 is too old.
 
 2. Build OpenCV. This takes about 15 minutes with 4 jobs, and the result needs about 130 MB. `JOBS` sets the number of jobs.
 
@@ -34,7 +34,7 @@ Distributions still package OpenCV 4, as Ubuntu does in `libopencv-dev`, so buil
    JOBS=4 rbcv/bin/build-opencv ~/.local/opencv5
    ```
 
-3. Install the gem. `PKG_CONFIG_PATH` tells it where OpenCV is, and is not needed after that.
+3. Install the gem. `PKG_CONFIG_PATH` tells it where OpenCV is. You only need it while you install the gem.
 
    ```sh
    export PKG_CONFIG_PATH="$HOME/.local/opencv5/lib/pkgconfig"
@@ -81,7 +81,7 @@ gem install rbcv -- --without-contrib
 
 ## Patents and licenses
 
-RbCV follows OpenCV: what OpenCV builds by default is included. Being part of OpenCV does not mean that nobody has a patent on an algorithm. The module surface_matching (`PPFMatch3D`), for example, [names patents](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt). It is up to you to check that you may use what you use. [The cases that we know of](https://github.com/Doiyun/rbcv/blob/main/docs/full-api-plan.md) are listed in Japanese.
+RbCV follows OpenCV: what OpenCV builds by default is included. Being part of OpenCV does not mean that nobody has a patent on an algorithm. The module surface_matching (`PPFMatch3D`), for example, [names patents](https://github.com/opencv/opencv_contrib/blob/master/modules/surface_matching/PATENTS.txt). It is up to you to check that you may use a method. We list [the cases that we know of](https://github.com/Doiyun/rbcv/blob/main/docs/full-api-plan.md) in Japanese.
 
 OpenCV keeps some methods behind its option `OPENCV_ENABLE_NONFREE`, because they are known to be patented or have other restrictions:
 
@@ -96,7 +96,7 @@ RbCV has them, but they raise `RbCV::Error` unless OpenCV was built with the opt
 OPENCV_ENABLE_NONFREE=ON rbcv/bin/build-opencv ~/.local/opencv5-nonfree
 ```
 
-`RbCV::NONFREE` tells whether the option is on. In Homebrew's OpenCV it is.
+`RbCV::NONFREE` tells whether the option is on. Homebrew's OpenCV has it on.
 
 ::: warning
 Before you use these methods or turn the option on, check that you may use them for your purpose and in your country. The license of RbCV gives no rights to them.

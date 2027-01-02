@@ -21,7 +21,7 @@ end
 image.imwrite("shapes-found.png")
 ```
 
-[The whole program](https://doiyun.github.io/rbcv/examples/outlines) also writes the numbers, and is there in Python and C++ too.
+[The whole program](https://doiyun.github.io/rbcv/examples/outlines) also draws the numbers on the image, and is there in Python and C++ too.
 
 ## Installation
 
@@ -52,7 +52,7 @@ The documentation is in [site/](https://github.com/Doiyun/rbcv/tree/main/site). 
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/Doiyun/rbcv. Please follow the [code of conduct](https://github.com/Doiyun/rbcv/blob/main/CODE_OF_CONDUCT.md). Report vulnerabilities in private, as [SECURITY.md](https://github.com/Doiyun/rbcv/blob/main/SECURITY.md) says.
+Bug reports and pull requests are welcome on GitHub at https://github.com/Doiyun/rbcv. Please follow the [code of conduct](https://github.com/Doiyun/rbcv/blob/main/CODE_OF_CONDUCT.md). Report vulnerabilities in private, as described in [SECURITY.md](https://github.com/Doiyun/rbcv/blob/main/SECURITY.md).
 
 ## License
 

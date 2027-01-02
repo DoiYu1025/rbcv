@@ -95,7 +95,7 @@ It prints:
 3. `find_contours` follows the edge of each white area. `:external` leaves out holes, such as the highlights here.
 4. `bounding_rect` gives the smallest upright rectangle around a contour.
 
-## Change it
+## Changing the program
 
 | To | Write |
 |---|---|
@@ -105,4 +105,4 @@ It prints:
 | Save what was found | `image.crop(rect).imwrite("ball.png")` before drawing |
 | Remove small specks | `mask.morphology_ex(:open, RbCV::Mat.structuring_element(:rect, [3, 3]))` |
 
-The same program for your own images is [find_color.rb](https://github.com/Doiyun/rbcv/blob/main/examples/find_color.rb).
+To try this on your own images, use [find_color.rb](https://github.com/Doiyun/rbcv/blob/main/examples/find_color.rb).

@@ -87,13 +87,13 @@ It prints:
 
 ## How it works
 
-1. `threshold` makes the image black and white. `:otsu` chooses the limit by itself, and `:binary_inv` makes the dark shapes white, because `find_contours` looks for white areas.
-2. `approx_poly_dp` replaces a contour by one with fewer points. The points that are left are the corners. Here, the new contour may be off by 2% of the length of the outline.
-3. A circle and an ellipse have no corners. Their number is how many straight lines it took to follow the curve.
+1. `threshold` makes the image black and white. `:otsu` chooses the limit automatically, and `:binary_inv` makes the dark shapes white, because `find_contours` looks for white areas.
+2. `approx_poly_dp` replaces a contour with one that has fewer points. The points that are left are the corners. Here, the new contour may be off by 2% of the length of the outline.
+3. A circle and an ellipse have no corners. The number shown for them is how many straight lines it took to follow the curve.
 
 `threshold` returns two values, the image and the limit that Otsu's method chose: `result.image` and `result.value`.
 
-## Change it
+## Changing the program
 
 | To | Write |
 |---|---|
@@ -101,6 +101,6 @@ It prints:
 | Count the shapes | `contours.size` |
 | Leave out small ones | `contours.reject { \|contour\| contour.area < 100 }` |
 | Get the center | `moments = contour.moments`, then `moments.m10 / moments.m00` and `moments.m01 / moments.m00` |
-| Draw a rotated rectangle around it | `contour.min_area_rect` |
+| Get a rotated rectangle around it | `contour.min_area_rect` |
 
-The same program for your own images is [contours.rb](https://github.com/Doiyun/rbcv/blob/main/examples/contours.rb).
+To try this on your own images, use [contours.rb](https://github.com/Doiyun/rbcv/blob/main/examples/contours.rb).

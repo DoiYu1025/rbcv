@@ -1,6 +1,6 @@
 # 色で見つける
 
-写真の中から赤いものをすべて見つけて、印を付け、位置を調べます。
+写真の中から赤いものをすべて見つけ、印を付けて位置を調べます。
 
 <Figures :items="[
   ['balls.png', 'balls.png'],
@@ -84,25 +84,25 @@ int main() {
 
 :::
 
-次のように表示されます。
+実行すると、見つけたものの大きさと位置が次のように表示されます。
 
 <<< @/output/find-color.txt
 
-## 仕組み
+## 処理の流れ
 
-1. `cvt_color(:bgr2hsv)` で、色相と明るさを分けます。明るいところも陰になったところも、1 つの範囲で指定できるようになります。
-2. `in_range` でマスクを作ります。3 つのチャンネルがすべて範囲に入る画素は 255、ほかは 0 になります。
-3. `find_contours` で、白い部分の輪郭をたどります。`:external` を指定すると、光の反射でできた穴のような内側の輪郭を省けます。
-4. `bounding_rect` で、輪郭を囲む最小の四角形を求めます。四角形は傾きません。
+1. `cvt_color(:bgr2hsv)` で、色相と明るさを分けた形式に変換します。明るいところも陰になったところも、1 つの範囲で指定できるようになります。
+2. `in_range` でマスクを作ります。3 つのチャンネルの値がすべて範囲に入る画素は 255、それ以外の画素は 0 になります。
+3. `find_contours` で、マスクの白い部分の輪郭を取り出します。`:external` を指定すると、光の反射でできた穴など、内側の輪郭を除けます。
+4. `bounding_rect` で、輪郭を囲む最小の四角形を求めます。この四角形は傾きません。
 
-## 変えてみる
+## プログラムの変更例
 
 | したいこと | 書き方 |
 |---|---|
-| 緑を見つける | `hsv.in_range([40, 80, 60], [80, 255, 255])` |
-| 黄色を見つける | `hsv.in_range([20, 120, 100], [35, 255, 255])` |
-| 青を見つける | `hsv.in_range([100, 120, 80], [130, 255, 255])` |
-| 見つけたものを切り抜いて保存する | 描き込む前に `image.crop(rect).imwrite("ball.png")` |
-| 細かいごみを消す | `mask.morphology_ex(:open, RbCV::Mat.structuring_element(:rect, [3, 3]))` |
+| 緑のものを見つける | `hsv.in_range([40, 80, 60], [80, 255, 255])` |
+| 黄色のものを見つける | `hsv.in_range([20, 120, 100], [35, 255, 255])` |
+| 青いものを見つける | `hsv.in_range([100, 120, 80], [130, 255, 255])` |
+| 見つけたものを切り抜いて保存する | 四角形を描き込む前に `image.crop(rect).imwrite("ball.png")` を実行する |
+| マスクの細かいごみを消す | `mask.morphology_ex(:open, RbCV::Mat.structuring_element(:rect, [3, 3]))` |
 
-自分の画像で試すときは、[find_color.rb](https://github.com/Doiyun/rbcv/blob/main/examples/find_color.rb) が使えます。
+手元の画像で試すときは、サンプルプログラムの [find_color.rb](https://github.com/Doiyun/rbcv/blob/main/examples/find_color.rb) が使えます。

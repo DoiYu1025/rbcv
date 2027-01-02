@@ -49,17 +49,17 @@ ruby edges.rb
 
 - `RbCV::Mat` is an image, or any other matrix. `Mat.imread` reads one from a file.
 - `cvt_color` converts colors. `:bgr2gray` is OpenCV's constant `COLOR_BGR2GRAY`, which works too.
-- Each method returns a new `Mat`, so you can chain them. `image` itself does not change.
+- `cvt_color`, `gaussian_blur` and `canny` each return a new `Mat`, so you can chain them. `image` itself does not change.
 - `[5, 5]` is the size of the blur, and `50` and `150` are the limits of `canny`. Lower limits find more edges.
 
 ## Look up a method
 
-`ri RbCV::Mat#gaussian_blur` shows the arguments of a method, and so does the completion in irb. What a method does is explained in [OpenCV's documentation](https://docs.opencv.org/5.x/).
+`ri RbCV::Mat#gaussian_blur` shows the arguments of a method, and so does the completion in irb. For what a method does, see [OpenCV's documentation](https://docs.opencv.org/5.x/).
 
 If you know the name in OpenCV, search the tables of [the main modules](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names.md) or [opencv_contrib](https://github.com/Doiyun/rbcv/blob/main/docs/opencv-names-contrib.md).
 
 ## Next
 
-- [Examples](/examples/): programs for common tasks, with images of what they do
+- [Examples](/examples/): programs for common tasks, with images from before and after
 - [Good to know](/guide/notes): colors, coordinates, memory and threads
 - [Coming from OpenCV](https://github.com/Doiyun/rbcv/blob/main/docs/from-opencv.md): the differences, if you know OpenCV from Python or C++

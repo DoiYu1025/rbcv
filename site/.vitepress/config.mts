@@ -48,7 +48,7 @@ export default defineConfig({
               button: { buttonText: '検索', buttonAriaLabel: '検索' },
               modal: {
                 displayDetails: '詳しい一覧を表示',
-                resetButtonTitle: '消す',
+                resetButtonTitle: '入力を消す',
                 backButtonTitle: '閉じる',
                 noResultsText: '見つかりませんでした:',
                 footer: { selectText: '開く', navigateText: '移動', closeText: '閉じる' }
@@ -81,7 +81,7 @@ export default defineConfig({
           'examples/find-color': 'Find things by color',
           'examples/outlines': 'Outline and recognize shapes',
           'examples/straighten-page': 'Straighten a photo of a page',
-          reference: 'Look up',
+          reference: 'Reference',
           fromOpenCV: 'Coming from OpenCV',
           names: 'Names in OpenCV',
           contribNames: 'Names in opencv_contrib',
@@ -110,8 +110,8 @@ export default defineConfig({
           'examples/find-color': '色で見つける',
           'examples/outlines': '図形の輪郭を描いて見分ける',
           'examples/straighten-page': '書類の写真をまっすぐにする',
-          reference: '調べる',
-          fromOpenCV: 'OpenCV から移る人へ',
+          reference: 'リファレンス',
+          fromOpenCV: 'OpenCV との違い',
           names: 'OpenCV の名前との対応',
           contribNames: 'opencv_contrib の名前との対応',
           symbols: '定数の代わりのシンボル'
@@ -124,7 +124,7 @@ export default defineConfig({
         darkModeSwitchTitle: '暗い表示にする',
         sidebarMenuLabel: 'メニュー',
         returnToTopLabel: '先頭に戻る',
-        langMenuLabel: '言語を変える'
+        langMenuLabel: '言語の変更'
       }
     }
   }

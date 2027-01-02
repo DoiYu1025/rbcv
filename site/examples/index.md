@@ -1,6 +1,6 @@
 # Examples
 
-These pages have a complete program, the images it reads and writes, and the same code in Python and C++.
+Each of these pages has a complete program, the images it reads and writes, and the same program in Python and C++.
 
 <Cards :items="[
   { link: '/examples/find-color', image: 'red-found.png', title: 'Find things by color', text: 'Mark everything red and get its position' },
@@ -12,7 +12,7 @@ The repository has [programs for more tasks](https://github.com/Doiyun/rbcv/tree
 
 ## Short examples
 
-In these, `image` is a color image and `gray` a gray one.
+In these, `image` is a color image and `gray` a grayscale one.
 
 ### Find circles and lines
 
@@ -96,7 +96,7 @@ detector.detect(image).each do |face|
 end
 ```
 
-### Learn from examples
+### Train an SVM
 
 This needs the module ml of opencv_contrib:
 
@@ -108,7 +108,7 @@ svm.train(samples, :row_sample, labels)
 svm.predict(RbCV::Mat.from_array([[7, 7]], :cv_32fc1)).results.to_a # => [[1.0]]
 ```
 
-### React to a trackbar in a window
+### Use a trackbar in a window
 
 This needs an OpenCV with a GUI, such as Homebrew's:
 

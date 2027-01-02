@@ -112,11 +112,11 @@ int main() {
 3. The corners come in no fixed order, so the program sorts them out by their coordinates.
 4. `get_perspective_transform` computes the matrix that moves the four corners to those of a 400x560 image, and `warp_perspective` applies it to every pixel.
 
-## Change it
+## Changing the program
 
 | To | Write |
 |---|---|
-| Keep the proportions of another page | Another size than 400x560 in both places |
+| Keep the proportions of another page | A size other than 400x560, in both places |
 | Make the text clearer | `cvt_color(:bgr2gray).adaptive_threshold(255, :gaussian_c, :binary, 31, 15)` on the result |
 | Find a light page on a light desk | `adaptive_threshold` or `canny` instead of `threshold` |
 

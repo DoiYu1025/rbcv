@@ -1,10 +1,10 @@
 # 図形の輪郭を描いて見分ける
 
-図形の輪郭を描き、角の数で見分けます。
+画像の中の図形に輪郭を描き、角の数で図形を見分けます。
 
 <Figures :items="[
   ['shapes.png', 'shapes.png'],
-  ['shapes-mask.png', 'threshold の後'],
+  ['shapes-mask.png', 'threshold の結果'],
   ['shapes-found.png', '結果（数字は角の数）'],
 ]" />
 
@@ -81,26 +81,26 @@ int main() {
 
 :::
 
-次のように表示されます。
+実行すると、図形ごとに角の数と面積が次のように表示されます。
 
 <<< @/output/outlines.txt
 
-## 仕組み
+## 処理の流れ
 
-1. `threshold` で画像を白黒にします。`:otsu` を指定すると、しきい値が自動で決まります。`find_contours` は白い部分を探すので、`:binary_inv` で暗い図形のほうを白くします。
-2. `approx_poly_dp` で、輪郭を少ない点で表し直します。残った点が角です。ここでは、輪郭の長さの 2% までのずれを許しています。
-3. 円と楕円には角がありません。表示された数は曲線を直線で近似するのに使った本数です。
+1. `threshold` で画像を白黒にします。`:otsu` を指定すると、しきい値が自動で決まります。`find_contours` は白い部分の輪郭を探すので、`:binary_inv` を指定して暗い図形のほうを白くします。
+2. `approx_poly_dp` で、輪郭を少ない点で表し直します。残った点が図形の角です。ここでは、輪郭の長さの 2% までのずれを許しています。
+3. 円と楕円には角がありません。表示されているのは、曲線を近似するのに使った直線の本数です。
 
-`threshold` の結果には画像と、自動で決まったしきい値が入っています。それぞれ `result.image` と `result.value` で取り出します。
+`threshold` は、白黒にした画像と、自動で決まったしきい値をまとめて返します。戻り値を `result` とすると、画像は `result.image`、しきい値は `result.value` で取り出せます。
 
-## 変えてみる
+## プログラムの変更例
 
 | したいこと | 書き方 |
 |---|---|
-| 暗い背景から明るい図形を見つける | `:binary_inv` の代わりに `:binary` |
+| 暗い背景にある明るい図形を見つける | `:binary_inv` の代わりに `:binary` を指定する |
 | 図形を数える | `contours.size` |
-| 小さいものを除く | `contours.reject { \|contour\| contour.area < 100 }` |
-| 重心を求める | `moments = contour.moments` の後、`moments.m10 / moments.m00` と `moments.m01 / moments.m00` |
+| 小さい図形を除く | `contours.reject { \|contour\| contour.area < 100 }` |
+| 重心を求める | `moments = contour.moments` を実行し、`moments.m10 / moments.m00` と `moments.m01 / moments.m00` を計算する |
 | 傾いた四角形で囲む | `contour.min_area_rect` |
 
-自分の画像で試すときは、[contours.rb](https://github.com/Doiyun/rbcv/blob/main/examples/contours.rb) が使えます。
+手元の画像で試すときは、サンプルプログラムの [contours.rb](https://github.com/Doiyun/rbcv/blob/main/examples/contours.rb) が使えます。

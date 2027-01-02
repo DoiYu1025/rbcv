@@ -19,10 +19,10 @@ hero:
       link: https://github.com/Doiyun/rbcv
 features:
   - title: Written like Ruby
-    details: Functions are methods of the image or contour they work on. Results are objects with names, and constants can be symbols.
+    details: Functions are methods of the image or contour they work on. Results are objects whose values have names, and you can write constants as symbols.
   - title: Nearly all of OpenCV
     details: All main modules, and those of opencv_contrib if your OpenCV has them.
-  - title: The documentation of OpenCV applies
+  - title: OpenCV's documentation applies
     details: Names, arguments and default values follow OpenCV, so its tutorials are easy to translate.
 ---
 

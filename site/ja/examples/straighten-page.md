@@ -1,6 +1,6 @@
 # 書類の写真をまっすぐにする
 
-写真の中から紙を見つけて、真上から見た形に直します。
+写真に写った紙を見つけて、真上から見た形に直します。
 
 <Figures :items="[
   ['page.png', 'page.png'],
@@ -105,19 +105,19 @@ int main() {
 
 :::
 
-## 仕組み
+## 処理の流れ
 
-1. 紙は机より明るいので、`threshold` に `:otsu` を指定すると分けられます。先にぼかして、ノイズを減らしておきます。
-2. 最も大きい輪郭が紙です。`approx_poly_dp` で四隅の点だけにします。
-3. 四隅の点は決まった順には並んでいないので、座標をもとに、どの角かを見分けます。
-4. `get_perspective_transform` で、四隅を 400x560 の画像の四隅に移す行列を求めます。`warp_perspective` で、その行列をすべての画素に当てはめます。
+1. 紙は机より明るいので、`threshold` に `:otsu` を指定すると紙と机を分けられます。その前に画像をぼかして、ノイズを減らしておきます。
+2. 見つかった輪郭のうち、最も大きいものが紙です。`approx_poly_dp` で、紙の輪郭を四隅の点だけにします。
+3. 四隅の点が並ぶ順番は決まっていないので、それぞれの点がどの角なのかを座標から判断します。
+4. `get_perspective_transform` で、紙の四隅を 400x560 の画像の四隅に移す行列を求めます。`warp_perspective` で、この行列をすべての画素に当てはめます。
 
-## 変えてみる
+## プログラムの変更例
 
 | したいこと | 書き方 |
 |---|---|
-| ほかの縦横比の紙に合わせる | 2 か所の 400x560 を別の大きさにする |
-| 文字を読みやすくする | 結果に `cvt_color(:bgr2gray).adaptive_threshold(255, :gaussian_c, :binary, 31, 15)` |
-| 明るい机の上の明るい紙を見つける | `threshold` の代わりに `adaptive_threshold` か `canny` |
+| 縦横比の違う紙に合わせる | プログラムに 2 か所ある 400x560 の大きさを変える |
+| 文字を読みやすくする | 結果の画像に `cvt_color(:bgr2gray).adaptive_threshold(255, :gaussian_c, :binary, 31, 15)` を実行する |
+| 明るい机に置いた明るい紙を見つける | `threshold` の代わりに `adaptive_threshold` か `canny` を使う |
 
-[scan_document.rb](https://github.com/Doiyun/rbcv/blob/main/examples/scan_document.rb) では、紙の大きさも写真から求めます。
+サンプルプログラムの [scan_document.rb](https://github.com/Doiyun/rbcv/blob/main/examples/scan_document.rb) では、紙の大きさも写真から求めます。

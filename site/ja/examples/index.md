@@ -1,18 +1,18 @@
 # 使用例
 
-次のページにはプログラムの全体と、処理の前後の画像があります。Python と C++ で書いた同じプログラムとも見比べられます。
+次の 3 つのページにはプログラムの全体と処理前後の画像を載せています。Python と C++ で書いた同じプログラムとも見比べられます。
 
 <Cards :items="[
-  { link: '/ja/examples/find-color', image: 'red-found.png', title: '色で見つける', text: '赤いものに印を付けて、位置を調べる' },
+  { link: '/ja/examples/find-color', image: 'red-found.png', title: '色で見つける', text: '赤いものに印を付けて位置を調べる' },
   { link: '/ja/examples/outlines', image: 'shapes-found.png', title: '図形の輪郭を描いて見分ける', text: '角の数で図形を見分ける' },
   { link: '/ja/examples/straighten-page', image: 'page-straight.png', title: '書類の写真をまっすぐにする', text: '紙を真上から見た形に直す' },
 ]" />
 
-リポジトリには[ほかの処理のプログラム](https://github.com/Doiyun/rbcv/tree/main/examples)もあります。試すための画像の入手先も載せています。
+ほかの処理をするプログラムはリポジトリの[サンプルプログラム](https://github.com/Doiyun/rbcv/tree/main/examples)にあります。試すための画像の入手先も載せています。
 
 ## 短い例
 
-`image` はカラー画像、`gray` はグレースケール画像です。
+以下の例の `image` はカラー画像、`gray` はグレースケール画像です。
 
 ### 円と直線を見つける
 
@@ -36,7 +36,7 @@ end
 
 ### 動画を読み込む
 
-ファイル、URL、カメラの番号を指定できます。次の例では 30 フレームごとに画像として保存します。
+読み込む動画として、ファイル、URL、カメラの番号を指定できます。次の例では 30 フレームごとに 1 枚の画像を保存します。
 
 ```ruby
 RbCV::VideoCapture.open("out.mp4") do |video|
@@ -45,7 +45,7 @@ RbCV::VideoCapture.open("out.mp4") do |video|
 end
 ```
 
-### 2 枚の画像で同じ点を見つける
+### 2 枚の画像に共通する点を見つける
 
 ```ruby
 orb = RbCV::ORB.new(nfeatures: 1000)
@@ -96,7 +96,7 @@ detector.detect(image).each do |face|
 end
 ```
 
-### 例から学習する
+### SVM を学習させて分類する
 
 opencv_contrib の ml モジュールが必要です。
 
@@ -110,7 +110,7 @@ svm.predict(RbCV::Mat.from_array([[7, 7]], :cv_32fc1)).results.to_a # => [[1.0]]
 
 ### ウィンドウのトラックバーを使う
 
-Homebrew の OpenCV のように、GUI に対応した OpenCV が必要です。
+Homebrew の OpenCV など、GUI に対応した OpenCV が必要です。
 
 ```ruby
 RbCV.named_window("edges")
