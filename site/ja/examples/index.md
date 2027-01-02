@@ -3,7 +3,7 @@
 次の 3 つのページにはプログラムの全体と処理前後の画像を載せています。Python と C++ で書いた同じプログラムとも見比べられます。
 
 <Cards :items="[
-  { link: '/ja/examples/find-color', image: 'red-found.png', title: '色で見つける', text: '赤いものに印を付けて位置を調べる' },
+  { link: '/ja/examples/find-color', image: 'red-found.png', title: '赤いボールを見つける', text: '色で見分け、印を付けて位置を調べる' },
   { link: '/ja/examples/outlines', image: 'shapes-found.png', title: '図形の輪郭を描いて見分ける', text: '角の数で図形を見分ける' },
   { link: '/ja/examples/straighten-page', image: 'page-straight.png', title: '書類の写真をまっすぐにする', text: '紙を真上から見た形に直す' },
 ]" />

@@ -9,7 +9,7 @@ hero:
     alt: プログラムが見つけた図形。輪郭と角の数が描かれている
   actions:
     - theme: brand
-      text: はじめる
+      text: クイックスタート
       link: /ja/guide/getting-started
     - theme: alt
       text: 使用例
